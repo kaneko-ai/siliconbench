@@ -47,5 +47,26 @@
     "trackingPixelUrl": "https://www14.a8.net/0.gif?a8mat=4BGVYA+84BUSY+348+1C8R5E",
     "buttonText": "ムームードメイン公式で独自ドメインを確認する",
     "isAffiliate": true
+  },
+  "xserver-vps": {
+    "name": "XServer VPS（通常版：月額1,265円〜・2GB/3コア・NVMe SSD）",
+    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
+    "trackingPixelUrl": "https://www11.a8.net/0.gif?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
+    "buttonText": "XServer VPS 公式サイトでプランを見る",
+    "isAffiliate": true
+  },
+  "xserver-vps-cloud": {
+    "name": "XServer VPS クラウド（4GB〜・日次自動バックアップ標準対応）",
+    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
+    "trackingPixelUrl": "https://www16.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
+    "buttonText": "XServer VPS クラウド公式で仕様・料金を見る",
+    "isAffiliate": true
+  },
+  "ablenet-vps": {
+    "name": "ABLENET VPS（稼働実績99.99%以上・最大10日間無料お試し）",
+    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
+    "trackingPixelUrl": "https://www19.a8.net/0.gif?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
+    "buttonText": "ABLENET VPS 公式サイトで無料お試しを見る",
+    "isAffiliate": true
   }
 }
