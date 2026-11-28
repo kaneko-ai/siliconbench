@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateBox from '../components/AffiliateBox.astro';
+
+const pageTitle = 'Apple Silicon × 主要ローカルLLM 動作早見マトリクス（8GB〜64GB以上対応表）';
+const pageDesc = 'M1/M2/M3/M4 のユニファイドメモリ別（8GB/16GB/24GB/32GB/64GB）と、Gemma 4 12B・Ternary-Bonsai-2.5-27B Q2_0・Qwen3.6 35B-A3B・Muse Glimmer 30B・Strata Q2_0・Qwen3.8 Flash Next・DeepSeek V4.1 Flash の動作可否・推奨構成を公式仕様と16GB実測値から整理。';
+const canonicalPath = '/apple-silicon-llm-matrix/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const metalCheckCmd = `# M4 Mac mini 等で Metal GPU 作業上限 (recommendedMaxWorkingSetSize) を確認する例
+swift -e 'import Metal; if let d = MTLCreateSystemDefaultDevice() { print(d.name, String(format: "%.2f GiB", Double(d.recommendedMaxWorkingSetSize)/1073741824.0)) }'`;
+
+const faqItems = [
+  {
+    q: '16GB の M4 Mac mini で本当に 27B クラスのモデルは動きますか？',
+    a: 'はい、Ternary-Bonsai-2.5-27B-Q2_0-mtp（ファイルサイズ 7.37 GiB）であれば 16GB 機の Metal 作業上限（実測 12.42 GiB）内に十分収まります。M4 Mac mini (16GB) での最適化実測では中長文 Decode 16.21 tok/s、Dirty Malloc ヒープ 236 MB、物理フットプリント 0.897 GB で安定稼働を確認しています。',
+  },
+  {
+    q: 'なぜ 16GB Mac では「モデルサイズ 13.9GB〜19.6GB」の 30B〜35B 帯が厳しいのですか？',
+    a: '16GB 統合メモリ機では macOS やエディタがシステムメモリを使うため、Metal GPU に割り当てられる作業領域上限（recommendedMaxWorkingSetSize）が実測 12.42 GiB になります。13.9GB の Qwen3.6 35B-A3B や 19.6GB の Muse Glimmer 30B は KV キャッシュを含めるとこの上限を超えるため、実用には 24GB〜32GB 以上が必要です。',
+  },
+  {
+    q: 'M1 / M2 / M3 / M4 の世代による違いは何ですか？',
+    a: '「モデルがメモリに乗るかどうか」は主にユニファイドメモリ容量（8GB〜64GB+）で決まり、世代（M1〜M4）や Pro/Max/Ultra グレードは「メモリ帯域幅による生成速度（tok/s）」と「Prefill 処理速度」に大きく影響します。容量が足りていれば M1〜M3 でも同じサイズ帯のモデルは動作します。',
+  },
+  {
+    q: '64GB クラスの Mac を買えば Strata や Qwen3.8 Flash Next も快適に動きますか？',
+    a: 'Strata Q2_0（Mac 46GB / 推奨 64GB）は 64GB 機で動作圏内に入りますが、Qwen3.8 Flash Next（70.1GB〜）は 64GB 機の総メモリ容量を超えるため 128GB 以上の大容量 Mac かクラウド GPU が必要になります。また DeepSeek V4.1 Flash（259GB〜）は個人向け Mac 単体では収まりません。',
+  },
+  {
+    q: '16GB 機と VPS / クラウドの併用はどう役割分担すべきですか？',
+    a: '16GB Mac mini は 7〜9GB 級のローカル LLM（Gemma 4 12B や 27B Q2_0）で収集・構造化抽出・要約などの定型バッチを限界費用 0 円で回し、外部公開窓口や API・セルフホスト基盤は低コスト VPS に逃がし、70GB〜259GB 級の超大型モデルが必要なときだけクラウド上位モデルを使うのが最もコスト効率に優れます。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本ページは Apple Silicon（M1〜M4）のメモリ仕様および M4 Mac mini (16GB) での実測値をもとに作成した動作早見マトリクスです。紹介する本体・VPS 等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">動作早見マトリクス</span>
+      <span>更新日: 2026-11-29</span>
+      <span>対象: Apple Silicon M1 / M2 / M3 / M4（8GB〜64GB以上）</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">早見マトリクスの結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>M4 Mac mini (16GB) の Metal GPU 作業上限は実測 <strong><code>12.42 GiB</code></strong> であり、実用的な快適ラインはモデル単体 <strong>7〜9 GB</strong>（<code>Gemma 4 12B</code> 7.1GB、<code>Ternary-Bonsai-2.5-27B Q2_0</code> 7.37GB）までです。</li>
+        <li><strong>30B〜35B 帯（13.9〜19.6GB）</strong>を快適に動かすには <strong>32GB 以上</strong>（24GB はモデルとコンテキスト次第）、<code>Strata Q2_0</code>（Mac 46GB / 推奨 64GB）には <strong>64GB 以上</strong> が必要です。</li>
+        <li><code>Qwen3.8 Flash Next</code>（70.1GB〜）や <code>DeepSeek V4.1 Flash</code>（259GB〜）は一般構成の Mac 単体には乗らないため、手元の 16GB〜32GB 機と外部クラウド／軽量 VPS のハイブリッド分離が最もコスパに優れます。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#memory-tiers">Apple Silicon（M1〜M4）ユニファイドメモリ容量別の実用上限</a></li>
+        <li><a href="#llm-matrix">主要ローカルLLM × メモリ容量 動作早見マトリクス表</a></li>
+        <li><a href="#m4-16gb-verified">M4 Mac mini (16GB) での実測検証データ（27B Q2_0）</a></li>
+        <li><a href="#tradeoffs">正直なデメリット：Swap 発生時の極端な速度低下と世代差</a></li>
+        <li><a href="#recommendations">ハイブリッド運用におすすめのハードウェア・軽量 VPS</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="memory-tiers">1. Apple Silicon（M1〜M4）ユニファイドメモリ容量別の実用上限</h2>
+    <p>
+      Mac でローカル LLM が動くかどうかの第一関門は、CPU 世代よりも<strong>ユニファイドメモリ容量と macOS が許可する Metal 作業上限</strong>です。OS やブラウザを同時起動したままスワップを起こさず動かすための現実的な目安は次の通りです。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ユニファイドメモリ</th>
+            <th>対象世代の例</th>
+            <th>実用モデルサイズ目安（OS・KVキャッシュ余白込み）</th>
+            <th>位置づけ・向いている運用</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>8 GB</strong></td>
+            <td>M1 / M2 / M3 最小構成</td>
+            <td>〜4 GB 程度まで（小型 3B〜7B 4bit 級）</td>
+            <td>テスト用途中心。12B や 27B Q2 の常駐運用は不可</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>16 GB</strong></td>
+            <td>M1 / M2 / M3 / M4 標準構成</td>
+            <td><strong>7〜9 GB 程度まで</strong>（M4 16GB 実測 Metal 上限 <code>12.42 GiB</code>）</td>
+            <td><strong>ハイブリッド常時稼働の最小最安構成</strong>（<code>Gemma 4 12B</code> / <code>27B Q2_0</code>）</td>
+          </tr>
+          <tr>
+            <td><strong>24 GB</strong></td>
+            <td>M2 / M3 / M4 増設構成</td>
+            <td>13〜16 GB 程度まで</td>
+            <td><code>Qwen3.6 35B-A3B</code>（13.9GB）クラスまで視野に入るが 30B 非MoE は窮屈</td>
+          </tr>
+          <tr>
+            <td><strong>32 GB</strong></td>
+            <td>M1〜M4 Pro / Max 等</td>
+            <td>20〜24 GB 程度まで</td>
+            <td><code>Qwen3.6 35B-A3B</code> や <code>Muse Glimmer 30B</code>（19.6GB）を安定稼働可能</td>
+          </tr>
+          <tr>
+            <td><strong>64 GB 以上</strong></td>
+            <td>M1〜M4 Max / Ultra 等</td>
+            <td>46 GB 以上（128GB〜 でさらに拡大）</td>
+            <td><code>Strata Q2_0</code>（Mac 46GB / 推奨 64GB）クラスが動作圏内</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code set:text={metalCheckCmd} /></pre>
+
+    <h2 id="llm-matrix">2. 主要ローカルLLM × メモリ容量 動作早見マトリクス表</h2>
+    <p>
+      モデル単体のファイル容量・推奨メモリ要件をもとに、Apple Silicon の各メモリ帯で「快適」「条件付き動作（コンテキスト制限）」「メモリ不足で不可」を整理しました。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>モデル名 / 量子化仕様</th>
+            <th class="num">モデル容量 / 要件</th>
+            <th>8 GB</th>
+            <th>16 GB</th>
+            <th>24 GB</th>
+            <th>32 GB</th>
+            <th>64 GB</th>
+            <th>運用メモ・推奨環境</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Gemma 4 12B</code></td>
+            <td class="num">7.1 GB</td>
+            <td>不可</td>
+            <td><strong>動作可</strong></td>
+            <td>快適</td>
+            <td>快適</td>
+            <td>快適</td>
+            <td>16GB 機でも Metal 上限（12.42 GiB）内に収まる軽量バランス型</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><code>Ternary-Bonsai-2.5-27B Q2_0</code></td>
+            <td class="num">7.37 GiB</td>
+            <td>不可</td>
+            <td><strong>快適（実測済）</strong></td>
+            <td>快適</td>
+            <td>快適</td>
+            <td>快適</td>
+            <td>M4 16GB で <strong>16.21 tok/s</strong>・ヒープ 236 MB を実測（<code>-c 12288</code>）</td>
+          </tr>
+          <tr>
+            <td><code>Qwen3.6 35B-A3B</code></td>
+            <td class="num">13.9 GB</td>
+            <td>不可</td>
+            <td>不可（12.42 GiB 超過）</td>
+            <td>動作可（短文向き）</td>
+            <td><strong>推奨</strong></td>
+            <td>快適</td>
+            <td>16GB 機には乗らない。32GB 以上なら常駐・長文運用が安定</td>
+          </tr>
+          <tr>
+            <td><code>Muse Glimmer 30B</code></td>
+            <td class="num">19.6 GB</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>ギリギリ（他アプリ圧迫）</td>
+            <td><strong>快適</strong></td>
+            <td>快適</td>
+            <td>24GB では KV キャッシュ余白が狭いため 32GB 以上を推奨</td>
+          </tr>
+          <tr>
+            <td><code>Strata Q2_0</code></td>
+            <td class="num">Mac 46 GB / 推奨 64 GB</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td><strong>推奨</strong></td>
+            <td>超大型モデルの層分割前提。16GB/32GB 機には物理的に乗らない</td>
+          </tr>
+          <tr>
+            <td><code>Qwen3.8 Flash Next</code></td>
+            <td class="num">70.1 GB〜</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>64GB 機でも不足。128GB 以上の Mac Studio 級またはクラウド GPU が必須</td>
+          </tr>
+          <tr>
+            <td><code>DeepSeek V4.1 Flash</code></td>
+            <td class="num">259 GB〜</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>不可</td>
+            <td>個人 Mac 単体では不可。大容量サーバーまたはクラウド API を利用</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="m4-16gb-verified">3. M4 Mac mini (16GB) での実測検証データ（27B Q2_0）</h2>
+    <p>
+      16GB 機でもフラグ設定次第で実用性と安定性が大きく変わります。当ラボの M4 Mac mini (16GB) 実機（macOS 27.2.1）で <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code>（7.37 GiB）を計測した実測値は以下の通りです。
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">中長文 Decode 速度</div>
+        <div class="kpi-value">16.21 tok/s</div>
+        <div class="kpi-delta">標準 10.30 tok/s から +57.4%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dirty Malloc ヒープ</div>
+        <div class="kpi-value">236 MB</div>
+        <div class="kpi-delta">2,374 MB から -90.1%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">物理フットプリント</div>
+        <div class="kpi-value">0.897 GB</div>
+        <div class="kpi-delta">2.840 GB から -68.4%</div>
+      </div>
+    </div>
+
+    <p>
+      詳しい起動フラグ（<code>--cache-ram 0 --no-webui --no-slots --spec-type draft-mtp</code>）や不採用設定の検証ログは、ピラー記事「<a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド</a>」にまとめています。
+    </p>
+
+    <h2 id="tradeoffs">4. 正直なデメリット：Swap 発生時の極端な速度低下と世代差</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">メモリ容量選びで後悔しないための注意点</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>「ギリギリ入る」構成は実用で破綻しやすい</strong>：モデル本体に加えてコンテキスト窓（KV キャッシュ）・macOS・他アプリのメモリが必要です。Swap が発生すると生成速度が急落するため、常に数 GB の余白を残してください。</li>
+        <li><strong>同じ 16GB / 32GB でも無印 vs Pro/Max で帯域が大きく違う</strong>：無印 M4（16GB）がコスパ最強なのは「小型〜27B Q2 クラスの定時バッチ」までです。30B〜35B 以上の常用を狙うならメモリ容量と帯域を同時に確保できる上位構成を検討してください。</li>
+        <li><strong>外付け SSD にモデルを置くなら USB4 / TB4 を選ぶ</strong>：内蔵 256GB / 512GB に複数モデルを置くと Swap 余白を圧迫するため、増設ストレージには 40Gbps 対応の USB4 / Thunderbolt 4 が適しています（詳細は<a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">外付け NVMe SSD ガイド</a>）。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">5. ハイブリッド運用におすすめのハードウェア・軽量 VPS</h2>
+    <p>
+      16GB〜24GB の Mac mini で定型ローカル処理を¥0で回しつつ、外部公開サイト・Webhook・隔離実行環境は低予算の VPS に分離する構成が最も再現しやすいスタートラインです。
+    </p>
+
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="ローカルLLM母艦（16GB / 24GB / 32GB）"
+      summary="16GB モデルは Gemma 4 12B や 27B Q2_0 を使った追加費用0円の常時バッチ母艦として優秀です。35B-A3B（13.9GB）や 30B 帯（19.6GB）まで手元で回す場合は 24GB / 32GB 以上を選びます。"
+      recommendedFor="用途に合うメモリ容量を選んで省電力・静音なローカルAI環境を作りたい方"
+    />
+
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="外部公開・動的処理の分離先 VPS"
+      summary="月額1,265円〜（2GB / 3コア・NVMe SSD）で、ローカル Mac とは切り離したセルフホスト Git ミラー・Webhook 受信・軽量 API 窓口を安定稼働させられます。"
+      recommendedFor="自宅 Mac をローカル推論に専念させ、外向き窓口を安全なデータセンターへ分けたい方"
+    />
+
+    <AffiliateBox
+      linkKey="ablenet-vps"
+      categoryLabel="長期稼働・無料お試し VPS"
+      summary="稼働実績99.99%以上・最大10日間無料お試しに対応しており、Mac との連携用リレーやボット隔離サンドボックスの安定性を事前に試せます。"
+      recommendedFor="本番契約前に一定期間の稼働テストを行ってから導入を決めたい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>
