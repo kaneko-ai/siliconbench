@@ -300,14 +300,21 @@ const jsonLd = [
     <h2 id="recommendations">6. ローカル LLM 用途におすすめのハードウェア・周辺機器</h2>
 
     <AffiliateBox
-      linkKey="external-nvme-ssd"
-      categoryLabel="ストレージ拡張の定番"
-      summary="256GB/512GB の本体容量を圧迫せずに複数の量子化モデルや HF キャッシュを保管できます。Mac では USB 3.2 Gen 2 (10Gbps) の手堅いモデルか、予算が許せば USB4 (40Gbps) 対応機を選ぶのが失敗しない基準です。"
-      recommendedFor="M4 Mac mini の内蔵ストレージを温存しつつ、7B〜27B の複数モデルを切り替えて検証したい方"
+      linkKey="rakuten-usb4-nvme-case"
+      categoryLabel="USB4 40Gbps エンクロージャ"
+      summary="Apple Silicon Mac の USB 3.2 Gen 2x2（10Gbps 低下）の制約を回避し、40Gbps 帯域で大容量モデルを高速ロードするための USB4 / Thunderbolt 4 対応外付けケース枠です。"
+      recommendedFor="手持ちまたは単体購入の M.2 NVMe SSD と放熱ケースを組み合わせて高速ストレージを作りたい方"
     />
 
     <AffiliateBox
-      linkKey="m4-mac-mini"
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="2TB PCIe Gen4 NVMe SSD"
+      summary="7GB〜15GB級の GGUF / MLX モデル群や HF_HOME キャッシュを余裕をもって並べて保管できる 2TB クラスの M.2 NVMe SSD です。内蔵 256GB/512GB 側の空き容量確保に役立ちます。"
+      recommendedFor="複数の量子化モデルやベンチマーク用アーカイブを容量不足を気にせず管理したい方"
+    />
+
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
       categoryLabel="ローカルLLM母艦"
       summary="最小構成の 256GB / 16GB モデルでも、外付け NVMe SSD とメモリ最適化フラグを組み合わせることでコスト効率よく常時稼働基盤を作れます。"
       recommendedFor="本体ストレージの増設費を抑え、外付け SSD 併用で賢く拡張したい開発者"

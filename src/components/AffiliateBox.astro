@@ -32,10 +32,16 @@ const linkRel = entry.isAffiliate ? 'nofollow sponsored noopener noreferrer' : '
   <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: #475569;">
     <strong>向いている人:</strong> {recommendedFor}
   </p>
-  <a class="affiliate-btn" href={entry.url} target="_blank" rel={linkRel}>
+  <a
+    class="affiliate-btn"
+    href={entry.url}
+    target="_blank"
+    rel={linkRel}
+    referrerpolicy={entry.isAffiliate ? 'no-referrer-when-downgrade' : undefined}
+  >
     {entry.buttonText} →
   </a>
   {entry.trackingPixelUrl && (
-    <img border="0" width="1" height="1" src={entry.trackingPixelUrl} alt="" />
+    <img src={entry.trackingPixelUrl} width="1" height="1" style="border:none;" alt="" loading="lazy" />
   )}
 </aside>

@@ -68,5 +68,33 @@
     "trackingPixelUrl": "https://www19.a8.net/0.gif?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
     "buttonText": "ABLENET VPS 公式サイトで無料お試しを見る",
     "isAffiliate": true
+  },
+  "rakuten-m4-mac-mini": {
+    "name": "Apple M4 Mac mini (16GB / 24GB / 32GB)",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FM4%2BMac%2Bmini%2F",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
+    "buttonText": "M4 Mac mini を楽天市場で見る",
+    "isAffiliate": true
+  },
+  "rakuten-usb4-nvme-case": {
+    "name": "USB4対応 外付けNVMe SSDケース（40Gbps）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FUSB4%2BNVMe%2F",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
+    "buttonText": "USB4対応 NVMe SSDケースを楽天市場で見る",
+    "isAffiliate": true
+  },
+  "rakuten-nvme-ssd-2tb": {
+    "name": "M.2 NVMe SSD 2TB（PCIe Gen4）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FNVMe%2BSSD%2B2TB%2F",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
+    "buttonText": "M.2 NVMe SSD 2TB を楽天市場で見る",
+    "isAffiliate": true
+  },
+  "rakuten-apc-ups": {
+    "name": "APC 無停電電源装置（UPS）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FAPC%2BUPS%2F",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
+    "buttonText": "APC 無停電電源装置（UPS）を楽天市場で見る",
+    "isAffiliate": true
   }
 }
