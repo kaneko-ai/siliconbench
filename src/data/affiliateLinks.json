@@ -1,0 +1,32 @@
+{
+  "m4-mac-mini": {
+    "name": "Apple M4 Mac mini (16GB / 24GB / 32GB)",
+    "url": "https://www.apple.com/jp/mac-mini/",
+    "buttonText": "Apple公式で Mac mini の仕様・価格を見る",
+    "isAffiliate": false
+  },
+  "external-nvme-ssd": {
+    "name": "外付けNVMe SSD (USB4 / Thunderbolt 4対応)",
+    "url": "https://www.crucial.jp/products/ssd/portable-ssds",
+    "buttonText": "Crucial公式でポータブルSSDを見る",
+    "isAffiliate": false
+  },
+  "watt-checker-power-strip": {
+    "name": "ワットチェッカー・雷ガード付き電源タップ",
+    "url": "https://www.sanwa.co.jp/product/oatap/index.html",
+    "buttonText": "サンワサプライ公式で電源タップ・計測機器を見る",
+    "isAffiliate": false
+  },
+  "vps-hosting": {
+    "name": "ConoHa VPS（外部公開・セルフホスト基盤）",
+    "url": "https://www.conoha.jp/vps/",
+    "buttonText": "ConoHa VPS 公式サイトでプランを見る",
+    "isAffiliate": false
+  },
+  "cloud-gpu": {
+    "name": "クラウドGPU (RunPod)",
+    "url": "https://www.runpod.io/",
+    "buttonText": "RunPod 公式サイトでGPU料金を見る",
+    "isAffiliate": false
+  }
+}

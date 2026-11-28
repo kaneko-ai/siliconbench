@@ -1,0 +1,78 @@
+---
+// M4 Mac mini (16GB) 実測ベンチマーク結果を視覚化するインラインSVGグラフ
+---
+
+<div class="chart-grid">
+  <figure class="chart-card">
+    <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
+      図1：中長文 Decode 生成速度（tok/s）の実測比較 — 高いほど高速
+    </figcaption>
+    <svg viewBox="0 0 760 230" role="img" aria-label="中長文 Decode 速度のBefore/After実測グラフ: Before 10.30, Stock最適化 15.53, M4専用カスタム 16.21 tok/s">
+      <rect x="0" y="0" width="760" height="230" rx="10" fill="#f8fafc" />
+      <line x1="230" y1="30" x2="230" y2="190" stroke="#cbd5e1" stroke-width="1.5" />
+      <line x1="360" y1="30" x2="360" y2="190" stroke="#e2e8f0" stroke-dasharray="4 4" />
+      <line x1="490" y1="30" x2="490" y2="190" stroke="#e2e8f0" stroke-dasharray="4 4" />
+      <line x1="620" y1="30" x2="620" y2="190" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+      <text x="230" y="210" font-size="11" fill="#64748b" text-anchor="middle">0</text>
+      <text x="360" y="210" font-size="11" fill="#64748b" text-anchor="middle">5</text>
+      <text x="490" y="210" font-size="11" fill="#64748b" text-anchor="middle">10</text>
+      <text x="620" y="210" font-size="11" fill="#64748b" text-anchor="middle">15</text>
+      <text x="720" y="210" font-size="11" fill="#64748b" text-anchor="middle">tok/s</text>
+
+      <!-- Before: 10.30 -->
+      <text x="218" y="62" font-size="13" font-weight="700" fill="#334155" text-anchor="end">Before（標準本番設定）</text>
+      <rect x="230" y="42" width="267.8" height="30" rx="6" fill="#94a3b8" />
+      <text x="506" y="62" font-size="13" font-weight="700" fill="#334155">10.30 tok/s</text>
+
+      <!-- After 1: 15.53 -->
+      <text x="218" y="114" font-size="13" font-weight="700" fill="#0369a1" text-anchor="end">After ①（標準バイナリ最適化）</text>
+      <rect x="230" y="94" width="403.8" height="30" rx="6" fill="#0284c7" />
+      <text x="642" y="114" font-size="13" font-weight="700" fill="#0369a1">15.53 (+50.8%)</text>
+
+      <!-- After 2: 16.21 -->
+      <text x="218" y="166" font-size="13" font-weight="700" fill="#047857" text-anchor="end">After ②（M4専用カスタム）</text>
+      <rect x="230" y="146" width="421.5" height="30" rx="6" fill="#059669" />
+      <text x="659" y="166" font-size="13" font-weight="800" fill="#047857">16.21 (+57.4%)</text>
+    </svg>
+    <p style="font-size: 0.82rem; color: #475569; margin: 0.6rem 0 0;">
+      条件: Apple M4 Mac mini (16GB) / Ternary-Bonsai-2.5-27B-Q2_0-mtp / ~995 tok 入力→192 tok 生成 × 4回中央値。
+    </p>
+  </figure>
+
+  <figure class="chart-card">
+    <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
+      図2：メモリ占有の削減（Dirty Malloc Large ヒープ MB）— 低いほど16GB機で安定稼働
+    </figcaption>
+    <svg viewBox="0 0 760 230" role="img" aria-label="Dirty Malloc Large ヒープ削減の実測グラフ: Before 2374 MB, Stock最適化 213 MB, M4専用カスタム 236 MB">
+      <rect x="0" y="0" width="760" height="230" rx="10" fill="#f8fafc" />
+      <line x1="230" y1="30" x2="230" y2="190" stroke="#cbd5e1" stroke-width="1.5" />
+      <line x1="390" y1="30" x2="390" y2="190" stroke="#e2e8f0" stroke-dasharray="4 4" />
+      <line x1="550" y1="30" x2="550" y2="190" stroke="#e2e8f0" stroke-dasharray="4 4" />
+      <line x1="710" y1="30" x2="710" y2="190" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+      <text x="230" y="210" font-size="11" fill="#64748b" text-anchor="middle">0 MB</text>
+      <text x="390" y="210" font-size="11" fill="#64748b" text-anchor="middle">1,000 MB</text>
+      <text x="550" y="210" font-size="11" fill="#64748b" text-anchor="middle">2,000 MB</text>
+      <text x="710" y="210" font-size="11" fill="#64748b" text-anchor="middle">3,000 MB</text>
+
+      <!-- Before: 2374 MB (scale: 0.16 px/MB) -->
+      <text x="218" y="62" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="end">Before（RAMキャッシュ有効）</text>
+      <rect x="230" y="42" width="379.8" height="30" rx="6" fill="#ef4444" />
+      <text x="618" y="62" font-size="13" font-weight="800" fill="#b91c1c">2,374 MB</text>
+
+      <!-- After 1: 213 MB -->
+      <text x="218" y="114" font-size="13" font-weight="700" fill="#0369a1" text-anchor="end">After ①（標準バイナリ最適化）</text>
+      <rect x="230" y="94" width="34.1" height="30" rx="6" fill="#0284c7" />
+      <text x="274" y="114" font-size="13" font-weight="700" fill="#0369a1">213 MB (-91.0%)</text>
+
+      <!-- After 2: 236 MB -->
+      <text x="218" y="166" font-size="13" font-weight="700" fill="#047857" text-anchor="end">After ②（M4専用カスタム）</text>
+      <rect x="230" y="146" width="37.8" height="30" rx="6" fill="#059669" />
+      <text x="278" y="166" font-size="13" font-weight="800" fill="#047857">236 MB (-90.1%)</text>
+    </svg>
+    <p style="font-size: 0.82rem; color: #475569; margin: 0.6rem 0 0;">
+      --cache-ram 0 と --no-webui --no-slots -sm none の組み合わせにより、物理フットプリントも 2.840 GB → 0.897 GB（-68.4%）へ縮小。
+    </p>
+  </figure>
+</div>

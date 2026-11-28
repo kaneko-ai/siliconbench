@@ -1,0 +1,424 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BenchmarkCharts from '../../components/BenchmarkCharts.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'AIエージェントの課金高騰・割り当て枯渇を防ぐ！M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド';
+const pageDesc = 'M4 Mac mini (16GB) で27BローカルLLMを10.30→16.21 tok/s、ヒープ2,374→236 MBへ最適化した実測データと、追加費用0円で日次バッチを回すハイブリッド設計・16GB機の限界（StrataやMagnitude上位モデルが乗らない理由）を解説。';
+const canonicalPath = '/articles/m4-mac-mini-16gb-hybrid-llm-guide/';
+
+const faqItems = [
+  {
+    q: 'M4 Mac mini (16GB) だけで、Claude Code のような自律コーディングエージェントを完全に置き換えられますか？',
+    a: 'いいえ、完全置換は推奨しません。16GB統合メモリで実用速度が出る27B Q2クラスは、JSON構造化抽出・分類・下書き作成といった定型バッチ処理には十分ですが、複雑な複数ファイル設計や高度な推論はクラウド上位モデルが有利です。大量バッチをローカルで処理し、最終判断だけをクラウドへ渡すハイブリッド運用が最も費用対効果に優れます。',
+  },
+  {
+    q: 'M4 Mac mini (16GB) で Strata や Magnitude の上位モデル構成は動きますか？',
+    a: 'Magnitude は 16GB 機でも小型の Gemma 4 12B 等は動作しますが、上位モデルの Qwen3.8 Flash Next（70.1GB〜）や DeepSeek V4.1 Flash（259GB〜）、さらに 30B〜35B帯（13.9〜19.6GB）はいずれも 16GB Mac の Metal 作業上限（12.42 GiB）を超えます。Strata のような超大型モデル層分割構成を含め、16GB機では 7〜9GB級モデルの常時稼働＋クラウド併用に割り切るのが現実的です。',
+  },
+  {
+    q: 'なぜ --cache-ram 0 と --no-webui --no-slots が 16GB Mac でそれほど重要なのですか？',
+    a: 'llama-server の既定値では最大 8,192 MiB の RAM キャッシュ用ヒープが確保されやすく、16GBマシンではスワップを誘発します。実測でも Dirty Malloc Large ヒープが 2,374 MB から 213〜236 MB（-90.1%）へ減少し、Swap増減が +2,621.2 MB から -122.8 MB へ改善しました。',
+  },
+  {
+    q: '内蔵 MTP（--spec-type draft-mtp）を使うと出力品質は劣化しませんか？',
+    a: '今回の決定論テスト（temperature=0.0, seed=42）では、JSON構造化出力の妥当性（q_ok=True）および日本語テキスト出力ともにベースラインとの一致率 1.0 を維持したまま、中長文 Decode が 10.30 → 16.21 tok/s（+57.4%）へ高速化しました。',
+  },
+  {
+    q: '24時間つけっぱなしにしても電気代やスリープ問題はありませんか？',
+    a: '長時間のバッチ実行やサーバー常駐では、macOS の自動スリープを防ぐために caffeinate -s（サーバー用）や caffeinate -i（スクリプト実行用）を併用するのが定石です。また、Apple Silicon の Mac mini は待機電力が低く、常時GPUインスタンスを借り続けるよりも固定費を抑えられます。',
+  },
+  {
+    q: 'これから Mac mini を買うなら 16GB と 24GB/32GB 以上のどちらを選ぶべきですか？',
+    a: '今回検証したような「27B Q2級＋軽量自動化＋クラウド併用」や Gemma 4 12B クラスの運用が目的なら 16GB モデルでも十分戦えます。一方で、Magnitude の 30B〜35B帯（13.9〜19.6GB）や Qwen3.8 Flash Next（70.1GB〜）等の大型ローカル構成を単体で回したい場合は、最初から 32GB〜大容量メモリ機を選ぶか、必要時だけクラウドGPUを借りる方が後悔しません。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://siliconbench.pages.dev${canonicalPath}`,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は実機でのベンチマーク検証結果をもとに構成していますが、紹介するハードウェア・VPS・クラウドGPU等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。検証数値やデメリットは実測に基づき独立して記載しています。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">実測ピラー記事</span>
+      <span>公開日: 2026-11-28</span>
+      <span>検証機: Apple M4 Mac mini (16GB) / macOS 27.2.1</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>クラウドAIエージェントの週間割り当て枯渇や二重課金を防ぐ現実解は、<strong>「大量の収集・抽出・前処理を M4 Mac mini ローカルLLM（追加費用¥0）へ逃がし、最終統合だけクラウドへ渡すハイブリッド設計」</strong>です。</li>
+        <li>M4 Mac mini (16GB) で 27B 量子化モデル（<code>Ternary-Bonsai-2.5-27B-Q2_0-mtp</code>）を最適化すると、生成速度は <strong><code>10.30 → 16.21 tok/s（+57.4%）</code></strong>、常駐ヒープは <strong><code>2,374 → 236 MB（-90.1%）</code></strong> まで改善します。</li>
+        <li>一方で 16GB機は Metal 作業上限が <code>12.42 GiB</code> のため、Magnitude でも小型の Gemma 4 12B 等は動くものの、<strong>上位の Qwen3.8 Flash Next（70.1GB〜）や DeepSeek V4.1 Flash（259GB〜）、30B〜35B帯（13.9〜19.6GB）や Strata 等の大型構成は物理的に乗りません</strong>。16GB機はハイブリッド専用と割り切るのが正解です。</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">中長文 Decode 速度</div>
+        <div class="kpi-value">16.21 tok/s</div>
+        <div class="kpi-delta">10.30 → 16.21（+57.4%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dirty Malloc ヒープ</div>
+        <div class="kpi-value">236 MB</div>
+        <div class="kpi-delta">2,374 → 236 MB（-90.1%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">物理フットプリント</div>
+        <div class="kpi-value">0.897 GB</div>
+        <div class="kpi-delta">2.840 → 0.897 GB（-68.4%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Swap 増減（実測）</div>
+        <div class="kpi-value">-122.8 MB</div>
+        <div class="kpi-delta">+2,621.2 MB から逆転</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#why-hybrid">なぜ今「クラウド単体常時稼働」が破綻しやすいのか（一次データから見る課題）</a></li>
+        <li><a href="#bench-env">実測環境スペックと計測条件</a></li>
+        <li><a href="#bench-results">Before / After 実測ベンチマーク比較表＆グラフ</a></li>
+        <li><a href="#flags">効いた最適化設定と「逆に悪化した」ボツ設定</a></li>
+        <li><a href="#architecture">追加費用0円ハイブリッド常時稼働の構成例</a></li>
+        <li><a href="#limitations">正直なデメリット：16GB機の限界と Strata / Magnitude 上位モデルが乗らない理由</a></li>
+        <li><a href="#recommendations">用途別おすすめ構成（ハードウェア・VPS・クラウドGPU）</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="why-hybrid">1. なぜ今「クラウド単体常時稼働」が破綻しやすいのか</h2>
+    <p>
+      コーディングエージェントや自律型AIワークフローを日常的に回すエンジニアの間で、ここ数ヶ月急速に顕在化しているのが<strong>「予想以上の割り当て枯渇」と「コスト構造の不透明さ」</strong>です。
+    </p>
+    <ul>
+      <li>
+        <strong>高負荷モードによる週間割り当ての即枯渇</strong>：モデル世代の切り替えや高推論設定により、月100ドル規模の定額プランでもわずか数時間で週間枠を使い切り、出力品質のブレ確認と再実行に時間を奪われる事例が報告されています（参考：<a href="https://news.ycombinator.com/item?id=50504061" target="_blank" rel="noopener noreferrer">Hacker News の議論スレッド</a>）。
+      </li>
+      <li>
+        <strong>常時稼働エージェントのサブスク負担</strong>：マルチエージェントを常時動かそうとするとAPIやサブスク費用が跳ね上がり、「夜間は停止して朝に手動再起動する」という本末転倒な運用を強いられるケースが増えています（参考：<a href="https://news.ycombinator.com/item?id=50391647" target="_blank" rel="noopener noreferrer">Ask HN: 常時稼働マルチエージェントのコスト課題</a>）。
+      </li>
+      <li>
+        <strong>BYOK でも消えない二重課金</strong>：クラウド型コーディングエージェントで自分のAPIキー（BYOK）を持ち込んでも、実行サンドボックス側のクレジット消費は残る二重コスト構造が課題になっています（参考：<a href="https://qiita.com/danqinlinan/items/b74c2174b6ed4616bda6" target="_blank" rel="noopener noreferrer">Qiita: Linear クラウドエージェントでの BYOK コスト構造解説</a>）。
+      </li>
+    </ul>
+    <p>
+      ここで重要なのは、<strong>「収集データの選別」「JSON構造化抽出」「簡易要約」「下書きスコアリング」といった大量の定型処理まで、わざわざ高価なフロンティアAPIで回す必要はない</strong>という点です。これらを手元の M4 Mac mini（ローカルサーバー <code>127.0.0.1:8080</code>）へ逃がせば、大量バッチの限界費用を <strong>¥0</strong> に落とせます。
+    </p>
+
+    <h2 id="bench-env">2. 実測環境スペックと計測条件</h2>
+    <p>
+      一般的な比較記事には「カタログスペックから推測した理論値」しか書かれていないものが多いため、本記事では最小構成の <strong>Apple M4 Mac mini (16GB)</strong> 実機上で、決定論的設定（再現可能な固定条件）で計測した実測値のみを公開します。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>実測環境の詳細</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>マシン / OS</td>
+            <td>Apple M4 Mac mini / macOS 27.2.1 (Build 26B131)</td>
+          </tr>
+          <tr>
+            <td>CPU / GPU</td>
+            <td>Apple M4 10コアCPU（P4 + E6） / 10コアGPU（Metal 4 / <code>MTLGPUFamilyApple9</code>）</td>
+          </tr>
+          <tr>
+            <td>統合メモリ（GPU上限）</td>
+            <td>16.0 GB（<code>recommendedMaxWorkingSetSize = 12.42 GiB</code>）</td>
+          </tr>
+          <tr>
+            <td>検証モデル</td>
+            <td><code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code>（ファイルサイズ 7.37 GiB / MTP層内蔵）</td>
+          </tr>
+          <tr>
+            <td>計測条件（決定論）</td>
+            <td><code>temperature=0.0</code>, <code>top_p=1.0</code>, <code>top_k=1</code>, <code>seed=42</code>, <code>cache_prompt=false</code></td>
+          </tr>
+          <tr>
+            <td>負荷シナリオ</td>
+            <td>中長文（~995 tokens → 192 tokens 生成 × 4回中央値）／長文（~2,482 tokens → 96 tokens 生成 × 2回中央値）＋JSON構造化＆日本語品質検証</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="bench-results">3. Before / After 実測ベンチマーク比較表＆グラフ</h2>
+    <p>
+      「Homebrew の素の <code>llama-server</code> 起動（Before）」に対し、「標準バイナリのまま設定最適化（After ①）」と「M4 専用コンパイル＋Metal カーネル最適化（After ②）」を同条件で比較した結果がこちらです。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>構成</th>
+            <th class="num">中長文 Prefill</th>
+            <th class="num">中長文 Decode</th>
+            <th class="num">長文 Decode</th>
+            <th class="num">物理フットプリント</th>
+            <th class="num">Dirty Malloc ヒープ</th>
+            <th class="num">Swap 増減</th>
+            <th class="num">起動時間</th>
+            <th>品質検証</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Before: 標準本番設定</strong></td>
+            <td class="num">54.55 tok/s</td>
+            <td class="num">10.30 tok/s</td>
+            <td class="num">10.26 tok/s</td>
+            <td class="num">2.840 GB</td>
+            <td class="num">2,374 MB</td>
+            <td class="num">+2,621.2 MB</td>
+            <td class="num">3.86 s</td>
+            <td>正常（基準）</td>
+          </tr>
+          <tr>
+            <td><strong>After ①: 標準バイナリ最良設定</strong></td>
+            <td class="num">52.80 tok/s</td>
+            <td class="num"><strong>15.53 tok/s (+50.8%)</strong></td>
+            <td class="num">10.41 tok/s (+1.5%)</td>
+            <td class="num"><strong>1.437 GB (-49.4%)</strong></td>
+            <td class="num"><strong>213 MB (-91.0%)</strong></td>
+            <td class="num">+115.3 MB</td>
+            <td class="num"><strong>2.08 s</strong></td>
+            <td>正常（一致率 1.0）</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>After ②: M4専用カスタム最良</strong></td>
+            <td class="num"><strong>55.02 tok/s (+0.9%)</strong></td>
+            <td class="num"><strong>16.21 tok/s (+57.4%)</strong></td>
+            <td class="num"><strong>10.74 tok/s (+4.7%)</strong></td>
+            <td class="num"><strong>0.897 GB (-68.4%)</strong></td>
+            <td class="num"><strong>236 MB (-90.1%)</strong></td>
+            <td class="num"><strong>-122.8 MB</strong></td>
+            <td class="num"><strong>2.33 s</strong></td>
+            <td>正常（一致率 1.0）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <BenchmarkCharts />
+
+    <p>
+      注目すべきは、速度（<code>10.30 → 16.21 tok/s</code>）以上に<strong>メモリ挙動の劇的な安定化</strong>です。16GB Mac でローカルLLMを常駐させると他のアプリやブラウザの動作が重くなりがちですが、不要な RAM キャッシュ等を停止するだけでプロセス専有の物理フットプリントが <strong><code>2.840 GB → 0.897 GB</code>（-68.4%）</strong>、常駐ヒープが <strong><code>2,374 MB → 236 MB</code>（-90.1%）</strong> まで縮み、Swap の増加も止まりました。
+    </p>
+
+    <h2 id="flags">4. 効いた最適化設定と「逆に悪化した」ボツ設定</h2>
+    <p>
+      16GB Mac mini で再現性高く効果が出たポイントと、逆に悪化して不採用とした設定を分けます。Homebrew 標準バイナリのままでも After ①（<code>15.53 tok/s</code> / ヒープ <code>213 MB</code>）まで到達できるため、ビルドが面倒な場合はコマンドフラグの調整だけでも十分な効果があります。
+    </p>
+
+    <h3>採用して大きく効いた最適化</h3>
+    <ol>
+      <li>
+        <strong>モデル内蔵 MTP（Multi-Token Prediction）の有効化</strong>：<code>--spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3</code> を指定し、モデル内に含まれていた予測層（<code>blk.64.nextn.*</code>）を有効化。採択率 <code>65.0%</code> で中長文 Decode が約1.5倍になりました。
+      </li>
+      <li>
+        <strong>RAMキャッシュ・WebUI・マルチスロットの停止</strong>：<code>--cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host</code> により、既定の巨大な RAM キャッシュ確保と CPU 側リパックを排除し、2GB超の不要ヒープを削ぎ落としました。
+      </li>
+      <li>
+        <strong>M4 ネイティブビルド＋Metal カーネル微調整（After ②）</strong>：<code>-mcpu=apple-m4 -O3</code> ビルドに加え、<code>dequantize_q2_0</code> の FP16 直接ビットパック化（<code>llama-bench pp1024</code> が <code>56.97 → 61.83 tok/s</code>）と Hadamard 変換カーネルの不要バリア削減により、Prefill 速度も回復しました。
+      </li>
+    </ol>
+
+    <pre><code># 標準バイナリ / M4カスタムバイナリ共通で効く最適化起動コマンド例（ポート8080常駐）
+caffeinate -s llama-server \
+  -m /path/to/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf \
+  --offline --alias bonsai-2.5-27b --no-mmproj --jinja \
+  -ngl 99 -fa on -c 12288 -np 1 -ctk q4_0 -ctv q4_0 \
+  --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3 \
+  --no-repack --no-host --no-webui --no-slots --cache-ram 0 -sm none \
+  --host 127.0.0.1 --port 8080</code></pre>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">実測で悪化したため不採用（リバート）とした設定</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><code>--load-mode none</code>（mmap無効化）：物理フットプリントが <strong><code>11.0 GB</code></strong> に膨張し、16GB機では即座に危険域へ到達。</li>
+        <li><code>GGML_METAL_TENSOR_ENABLE=1</code>：Decode は微増する一方、Prefill が <strong><code>-17%</code>（<code>46.32 tok/s</code>）</strong> に悪化。</li>
+        <li><code>--spec-type ngram-mod</code>：定型繰り返しでは速いものの、長文の新規文章では <strong><code>8.55 tok/s</code></strong> に低下。</li>
+        <li>MTP <code>--spec-draft-n-max 1</code>：1トークン先読みでは検証オーバーヘッドが上回り <strong><code>8.12 tok/s</code></strong> に悪化。</li>
+        <li>KVキャッシュの <code>q8_0</code> / <code>f16</code> 化：<code>q4_0</code> よりメモリを消費した上で速度も低下。</li>
+      </ul>
+    </div>
+
+    <h2 id="architecture">5. 追加費用0円ハイブリッド常時稼働の構成例</h2>
+    <p>
+      このローカルサーバー（<code>http://127.0.0.1:8080/v1</code>）を常駐させた上で、外部API課金を最小化するための2層パイプライン設計が以下です。
+    </p>
+    <ul>
+      <li>
+        <strong>日次自動処理（ローカル LLM × <code>launchd</code> × 追加費用¥0）</strong>：GitHub Issues・Hacker News・Zenn・Qiita 等の公開API/RSSから毎日一次データを収集し、<code>enable_thinking: false</code>＋<code>response_format: json_object</code> でローカル27Bモデルに厳格JSON抽出（悩み要約・支払意思スコア・競合名・タグ付け）を実行させて SQLite に蓄積します。
+      </li>
+      <li>
+        <strong>週次統合・難タスク（クラウド上位モデル / CLI）</strong>：ローカル側で決定論的にクラスタリング・根拠URLフィルタリングを済ませた上位テーマだけを、週1回（または必要な記事作成時だけ）クラウド上位モデルへ渡して企画・統合します。
+      </li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>比較項目</th>
+            <th>クラウドAI単体で常時稼働</th>
+            <th>GPUクラウド / 専用VPS常時稼働</th>
+            <th>M4 Mac mini (16GB) ハイブリッド</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>大量バッチ処理の従量課金</td>
+            <td>高い（トークン数・検索数に比例して増大）</td>
+            <td>時間課金が24時間発生</td>
+            <td><strong>追加費用 ¥0（ローカル完結）</strong></td>
+          </tr>
+          <tr>
+            <td>API制限・割り当て枯渇リスク</td>
+            <td>高い（夜間・連続バッチで枯渇しやすい）</td>
+            <td>低いが固定費が高額になりやすい</td>
+            <td><strong>低い（重い最終統合だけクラウド利用）</strong></td>
+          </tr>
+          <tr>
+            <td>初期投資</td>
+            <td>¥0</td>
+            <td>¥0（ただし月額負担が継続）</td>
+            <td>本体購入費のみ（既存Mac流用なら¥0）</td>
+          </tr>
+          <tr>
+            <td>機密・ローカルデータの扱い</td>
+            <td>全ログが外部APIへ送信される</td>
+            <td>外部サーバー上に配置</td>
+            <td><strong>一次データの選別・抽出は手元完結</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="limitations">6. 正直なデメリット：16GB機の限界と Strata / Magnitude 上位モデルが乗らない理由</h2>
+    <div class="callout callout-danger">
+      <span class="callout-title">購入・導入前に必ず知っておくべき 16GB モデルの限界</span>
+      <p style="margin: 0.35rem 0;">
+        M4 Mac mini (16GB) はコスパ抜群ですが、万能ではありません。Metal GPU が一度に確保できる作業領域の上限（<code>recommendedMaxWorkingSetSize</code>）は実測 <strong><code>12.42 GiB</code></strong> であり、macOS や開発エディタを同時に動かす実用環境では、モデルファイル単体で <strong>7〜9 GB 程度</strong>が快適な上限ラインです。
+      </p>
+      <p style="margin: 0.5rem 0 0;">
+        そのため、<strong>Strata</strong> や <strong>Magnitude</strong> といったローカルAI構成のうち、上位の大型モデル群を 16GB Mac mini にそのまま乗せて運用することはできません。
+      </p>
+      <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem;">
+        <li>
+          <strong>Magnitude の対応範囲と 16GB 機の壁</strong>：Magnitude は 16GB 機でも小型の <code>Gemma 4 12B</code> 等は動作しますが、上位モデルの <code>Qwen3.8 Flash Next</code>（<strong>70.1GB〜</strong>）や <code>DeepSeek V4.1 Flash</code>（<strong>259GB〜</strong>）、さらに中核となる <strong>30B〜35B帯（13.9〜19.6GB）</strong> はいずれも 16GB Mac の Metal 作業上限（<code>12.42 GiB</code>）を超えるため、実用運用するには 32GB〜大容量メモリ機またはクラウドGPUが必須になります。
+        </li>
+        <li>
+          <strong>Strata が 16GB 機に乗らない理由</strong>：Strata は 125B級などの超大型モデルを GPU VRAM と大容量システムRAM（32GB以上）の間で層分割・ストリーミングして動かす前提の設計であり、16GB 統合メモリ機では物理メモリ総量そのものが不足してスワップ・速度低下が顕著になります。
+        </li>
+      </ul>
+    </div>
+    <p>
+      したがって、判断基準は非常にシンプルです。<strong>「16GB機は 27B Q2級や Gemma 4 12B クラスで大量バッチ・構造化抽出を¥0で捌き、高度な推論はクラウドAPIへ逃がすハイブリッド機」</strong>として使うのが最も合理的です。逆に、クラウドAPIを完全に切って 30B〜35B帯（13.9〜19.6GB）や 70GB超・259GB級の大型モデルをローカル単体で回したい場合は、迷わず 32GB/大容量メモリ搭載MacまたはクラウドGPUを選択してください。
+    </p>
+
+    <h2 id="recommendations">7. 用途別おすすめ構成・周辺環境</h2>
+    <p>
+      自分のワークフローに合うハードウェアや補助インフラを選べるよう、実運用で効く選択肢を整理しました。
+    </p>
+
+    <AffiliateBox
+      linkKey="m4-mac-mini"
+      categoryLabel="ローカルLLM母艦"
+      summary="ハイブリッド常時稼働の最小・最安ベースは16GBモデル。24GB/32GB以上を選べる場合は、より長いコンテキストや大きめの量子化モデルまでローカル側へ寄せられます。"
+      recommendedFor="毎日のAPI課金を削りつつ、静かで省電力な24時間ローカルAIサーバーを自宅に置きたい開発者"
+    />
+
+    <AffiliateBox
+      linkKey="external-nvme-ssd"
+      categoryLabel="ストレージ拡張"
+      summary="複数の量子化GGUFモデル（1本 5〜15 GB）やログ・SQLiteデータベースを本体内蔵SSDを圧迫せずに保管・高速ロードするための必須投資です。"
+      recommendedFor="256GB / 512GB モデルの Mac mini で複数の検証モデルを切り替えて試したい方"
+    />
+
+    <AffiliateBox
+      linkKey="watt-checker-power-strip"
+      categoryLabel="常時稼働の安全対策"
+      summary="24時間365日の連続稼働では、負荷時の実消費電力の把握と瞬断・雷サージ対策が不可欠です。カフェイン設定（caffeinate -s）と併用して安定性を確保します。"
+      recommendedFor="夜間バッチや定期自動収集を自宅 Mac mini で無停止運用する方"
+    />
+
+    <AffiliateBox
+      linkKey="vps-hosting"
+      categoryLabel="外部公開・セルフホスト基盤"
+      summary="ローカル Mac mini 側でLLM抽出や公開データ処理を完結させつつ、公開ブログ・Webhook受信・セルフホストGitミラーなどの外向き窓口だけを安価なVPSへ分離できます。"
+      recommendedFor="自宅回線やIPを公開せず、月額数百円〜の軽量VPSとローカルMacを連携させたい方"
+    />
+
+    <AffiliateBox
+      linkKey="cloud-gpu"
+      categoryLabel="スポット大規模推論"
+      summary="16GB Mac mini に乗らない 30B〜35B帯（13.9〜19.6GB）や Qwen3.8 Flash Next（70.1GB〜）・DeepSeek V4.1 Flash（259GB〜）級、一時的なファインチューニングが必要なときだけ時間課金で借りるスポット併用先として最適です。"
+      recommendedFor="普段は16GB Macでコスト0円運用し、重い検証だけスポットGPUで済ませたい方"
+    />
+
+    <h2 id="faq">8. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>

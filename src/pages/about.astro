@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="運営・検証ポリシー｜SiliconBench"
+  description="SiliconBenchのベンチマーク計測ルール、独立編集方針、不採用結果も含めた公開基準について。"
+  canonicalPath="/about/"
+>
+  <article class="card">
+    <h1>運営・検証ポリシー</h1>
+    <p>
+      <strong>SiliconBench</strong> は、ローカルAI推論、Apple Silicon ハードウェア、VPS・開発インフラの費用対効果を実測値ベースで検証する独立系技術メディアです。
+    </p>
+
+    <h2>1. 計測の3原則</h2>
+    <ul>
+      <li><strong>決定論的再現性の確保</strong>: 速度比較では <code>temperature=0.0</code>・シード固定・プロンプトキャッシュ無効化を明示し、複数回実行の中央値で比較します。</li>
+      <li><strong>悪化した設定も隠さず公開する</strong>: 期待したほど速くならなかった設定や、メモリが膨張したボツ案も検証ログとしてそのまま公開します。</li>
+      <li><strong>16GB/低スペック機の限界を誇張しない</strong>: 16GB統合メモリで実用になる領域と、32GB〜48GB機やクラウドGPUへ任せるべき境界線を明確に線引きします。</li>
+    </ul>
+
+    <h2>2. 編集の独立性</h2>
+    <p>
+      特定のハードウェアメーカーやクラウド事業者から記事内容の事前検閲を受けることはありません。プロモーションやアフィリエイトプログラムを利用する場合も、実測データの数値やデメリットの記述を歪めないことを編集方針としています。
+    </p>
+  </article>
+</BaseLayout>

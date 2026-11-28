@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '/',
+  ogType = 'website',
+  jsonLd = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.pages.dev').toString();
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="SiliconBench" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/">
+          <span>SiliconBench</span>
+          <span class="brand-badge">実測検証ラボ</span>
+        </a>
+        <nav class="nav-links" aria-label="メインナビゲーション">
+          <a href="/">記事一覧</a>
+          <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4ハイブリッド運用ガイド</a>
+          <a href="/about/">検証ポリシー</a>
+          <a href="/privacy/">広告・プライバシー方針</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>SiliconBench</strong> — ローカルAI・Apple Silicon・クラウド併用環境の実測ベンチマーク検証メディア
+        </div>
+        <div>
+          <a href="/about/">運営・検証ポリシー</a> ・ <a href="/privacy/">プライバシーポリシー / PR表記</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
