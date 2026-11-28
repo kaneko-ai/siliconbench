@@ -7,6 +7,7 @@ interface Props {
   canonicalPath?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown>[];
+  lang?: 'ja' | 'en';
 }
 
 const {
@@ -15,13 +16,15 @@ const {
   canonicalPath = '/',
   ogType = 'website',
   jsonLd = [],
+  lang = 'ja',
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev').toString();
+const isEn = lang === 'en';
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,15 +45,26 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.
   <body>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="/">
+        <a class="brand" href={isEn ? '/en/m4-mac-mini-16gb-hybrid-llm-guide/' : '/'}>
           <span>SiliconBench</span>
-          <span class="brand-badge">実測検証ラボ</span>
+          <span class="brand-badge">{isEn ? 'Benchmark Lab' : '実測検証ラボ'}</span>
         </a>
-        <nav class="nav-links" aria-label="メインナビゲーション">
-          <a href="/">記事一覧</a>
-          <a href="/apple-silicon-llm-matrix/">LLM動作マトリクス</a>
-          <a href="/about/">検証ポリシー</a>
-          <a href="/privacy/">広告・プライバシー方針</a>
+        <nav class="nav-links" aria-label={isEn ? 'Main navigation' : 'メインナビゲーション'}>
+          {isEn ? (
+            <>
+              <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">English Guide</a>
+              <a href="/apple-silicon-llm-matrix/">LLM Matrix (JP)</a>
+              <a href="/">日本語トップ</a>
+            </>
+          ) : (
+            <>
+              <a href="/">記事一覧</a>
+              <a href="/apple-silicon-llm-matrix/">LLM動作マトリクス</a>
+              <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">English</a>
+              <a href="/about/">検証ポリシー</a>
+              <a href="/privacy/">広告・プライバシー方針</a>
+            </>
+          )}
         </nav>
       </div>
     </header>
@@ -62,10 +76,18 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.
     <footer class="site-footer">
       <div class="footer-inner">
         <div>
-          <strong>SiliconBench</strong> — ローカルAI・Apple Silicon・クラウド併用環境の実測ベンチマーク検証メディア
+          {isEn ? (
+            <><strong>SiliconBench</strong> — Independent benchmarks for local AI, Apple Silicon, and low-cost VPS infrastructure</>
+          ) : (
+            <><strong>SiliconBench</strong> — ローカルAI・Apple Silicon・クラウド併用環境の実測ベンチマーク検証メディア</>
+          )}
         </div>
         <div>
-          <a href="/about/">運営・検証ポリシー</a> ・ <a href="/privacy/">プライバシーポリシー / PR表記</a>
+          {isEn ? (
+            <><a href="/">Japanese Home</a> ・ <a href="/about/">Editorial Policy</a> ・ <a href="/privacy/">Privacy &amp; Disclosure</a></>
+          ) : (
+            <><a href="/about/">運営・検証ポリシー</a> ・ <a href="/privacy/">プライバシーポリシー / PR表記</a></>
+          )}
         </div>
       </div>
     </footer>

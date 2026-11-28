@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'rtk (Rust Token Killer) を M4 Mac mini で実測検証！Claude Code / CLI の出力トークン削減効果と限界';
+const pageDesc = 'rtk 1.2.1 を M4 Mac mini に導入し、git status・git log・pytest・npm run build の生出力 vs rtk 圧縮出力のバイト数・推定トークン削減率（最大87.3%）と情報欠落リスクを実測検証。';
+const canonicalPath = '/articles/rtk-rust-token-killer-m4-benchmark-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const rtkUsageSnippet = `# Homebrew で導入（エージェントのグローバルフックは有効化せず検証）
+brew install rtk
+rtk --version  # rtk 1.2.1
+
+# 効果が高い使い方: テスト実行や長い git log だけ明示的に rtk 経由で呼ぶ
+rtk test .venv/bin/pytest
+rtk git log -n 20
+rtk git status`;
+
+const faqItems = [
+  {
+    q: 'rtk（Rust Token Killer）を使うと、すべてのコマンドで 80% 以上トークンが減りますか？',
+    a: 'いいえ、コマンドの種類によって削減率は大きく異なります。今回の M4 Mac mini 実測では pytest（rtk test 経由）が 87.3%、git log -n 20 が 39.3% 削減された一方、未追跡ファイルが多い git status は 6.5%、Astro 独自の出力形式を持つ npm run build は 1.7% にとどまりました。',
+  },
+  {
+    q: 'rtk pytest と打てばそのまま動きますか？',
+    a: 'rtk 1.2.1 には pytest 単体のトップレベルサブコマンドはなく、rtk test .venv/bin/pytest のように rtk test 経由で実行します。実行前に rtk --help で対応サブコマンドを確認しておくとスムーズです。',
+  },
+  {
+    q: 'エージェントのグローバルフック（rtk init）を最初から有効化しても大丈夫ですか？',
+    a: '開発初期やデバッグ重視の環境では、いきなり全コマンドをフックで書き換える運用は推奨しません。圧縮時に長いコミット本文や詳細なエラーコンテキストが省略される場合があるため、まずは rtk test や rtk git log のように効果が大きく安全な箇所から明示呼び出しで併用するのが安全です。',
+  },
+  {
+    q: 'rtk 自体の実行オーバーヘッドでテストやビルドが遅くなりませんか？',
+    a: 'Rust 製の単一バイナリのため起動は高速です。今回の実測でも git status は 0.01s→0.03s、git log -n 20 は 0.01s→0.01s、pytest は 0.28s→0.17s、npm run build は 1.47s→0.91s と実用上の遅延は問題になりませんでした。',
+  },
+  {
+    q: 'ローカル LLM や低予算定額プランと rtk を組み合わせるメリットは何ですか？',
+    a: 'AI コーディングエージェントはツール実行結果（標準出力）がコンテキスト窓に蓄積して課金・割り当て消費を増やします。pytest や長大な git log の出力を rtk で圧縮しつつ、大量の定型抽出はローカル LLM へ逃がすことで、クラウド側の枠を節約できます。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は Apple M4 Mac mini 実機での <code>rtk 1.2.1</code> 実測ベンチマーク結果をもとに構成しています。紹介するハードウェア・VPS 等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #7</span>
+      <span>公開日: 2026-11-29</span>
+      <span>検証環境: Apple M4 Mac mini / rtk 1.2.1 (Homebrew)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>M4 Mac mini 上で <code>rtk 1.2.1</code> を実測した結果、<code>pytest</code>（<code>rtk test</code> 経由）で <strong>87.3%</strong>（726 B → 92 B）、<code>git log -n 20</code> で <strong>39.3%</strong>（5,704 B → 3,460 B）の出力削減を確認しました。</li>
+        <li>一方で、未追跡ファイルが多い <code>git status</code> は <strong>6.5%</strong>、独自フォーマッタを持つ <code>npm run build</code>（Astro）は <strong>1.7%</strong> にとどまり、コマンドにより効果差が顕著でした。</li>
+        <li>長いコミット本文等の省略リスクもあるため、<strong>グローバルフックの全面有効化は急がず、<code>rtk test</code> と <code>rtk git log</code> を選んで使う運用</strong>が最も安全かつ高効率です。</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">pytest 削減率 (rtk test)</div>
+        <div class="kpi-value">87.3%</div>
+        <div class="kpi-delta">726 B → 92 B（182 → 23 tok）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">git log -n 20 削減率</div>
+        <div class="kpi-value">39.3%</div>
+        <div class="kpi-delta">5,704 B → 3,460 B（1,400 → 839 tok）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">git status 削減率</div>
+        <div class="kpi-value">6.5%</div>
+        <div class="kpi-delta">2,078 B → 1,943 B（520 → 486 tok）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">npm run build 削減率</div>
+        <div class="kpi-value">1.7%</div>
+        <div class="kpi-delta">2,082 B → 2,046 B（504 → 495 tok）</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#why-rtk">なぜエージェント開発で「CLI出力の肥大化」が問題になるのか</a></li>
+        <li><a href="#benchmark">M4 Mac mini 実測ベンチマーク（生出力 vs rtk 1.2.1）</a></li>
+        <li><a href="#per-command">コマンド別の圧縮挙動と情報欠落チェック</a></li>
+        <li><a href="#tradeoffs">正直なデメリット：グローバルフックをすぐ入れない理由</a></li>
+        <li><a href="#recommendations">低コストAI開発基盤におすすめの環境</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="why-rtk">1. なぜエージェント開発で「CLI出力の肥大化」が問題になるのか</h2>
+    <p>
+      AI コーディングエージェントは、テスト実行や <code>git log</code> の標準出力をそのまま会話コンテキストへ取り込みます。テストが進むたびに長い進捗ドットや重複ログが毎回入力トークンとして再送信されるため、プロンプトキャッシュの効率や週間利用枠をじわじわ圧迫します。
+    </p>
+    <p>
+      そこで注目されているのが、Rust 製 CLI プロキシの <code>rtk</code>（Rust Token Killer）です。本記事では実稼働中の開発リポジトリ群を対象に、<code>rtk 1.2.1</code>（Homebrew 導入、グローバルフック未有効化）がどこまで実用的に出力を削れるかを実測しました。
+    </p>
+
+    <h2 id="benchmark">2. M4 Mac mini 実測ベンチマーク（生出力 vs rtk 1.2.1）</h2>
+    <p>
+      推定トークン数は出力文字数を 4 で割って切り上げた概算値（<code>ceil(len(text) / 4)</code>）です。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：コマンド別のバイト削減率実測（rtk 1.2.1 on Apple M4 Mac mini）</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="rtk 1.2.1 のバイト削減率実測: pytest 87.3%, git log -n 20 39.3%, git status 6.5%, npm run build 1.7%">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <line x1="230" y1="25" x2="230" y2="180" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="350" y1="25" x2="350" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="470" y1="25" x2="470" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="590" y1="25" x2="590" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="710" y1="25" x2="710" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+        <text x="230" y="200" font-size="11" fill="#64748b" text-anchor="middle">0%</text>
+        <text x="350" y="200" font-size="11" fill="#64748b" text-anchor="middle">25%</text>
+        <text x="470" y="200" font-size="11" fill="#64748b" text-anchor="middle">50%</text>
+        <text x="590" y="200" font-size="11" fill="#64748b" text-anchor="middle">75%</text>
+        <text x="710" y="200" font-size="11" fill="#64748b" text-anchor="middle">100%</text>
+
+        <!-- pytest: 87.3% -> 419px -->
+        <text x="218" y="54" font-size="12.5" font-weight="800" fill="#047857" text-anchor="end">rtk test .venv/bin/pytest</text>
+        <rect x="230" y="36" width="419" height="26" rx="5" fill="#059669" />
+        <text x="657" y="54" font-size="12" font-weight="800" fill="#047857">87.3%</text>
+
+        <!-- git log -n 20: 39.3% -> 188.6px -->
+        <text x="218" y="92" font-size="12.5" font-weight="700" fill="#0369a1" text-anchor="end">rtk git log -n 20</text>
+        <rect x="230" y="74" width="188.6" height="26" rx="5" fill="#0284c7" />
+        <text x="427" y="92" font-size="12" font-weight="700" fill="#0369a1">39.3%</text>
+
+        <!-- git status: 6.5% -> 31.2px -->
+        <text x="218" y="130" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">rtk git status</text>
+        <rect x="230" y="112" width="31.2" height="26" rx="5" fill="#64748b" />
+        <text x="269" y="130" font-size="12" font-weight="600" fill="#334155">6.5%</text>
+
+        <!-- npm run build: 1.7% -> 8.2px -->
+        <text x="218" y="168" font-size="12.5" font-weight="600" fill="#64748b" text-anchor="end">rtk npm run build</text>
+        <rect x="230" y="150" width="8.2" height="26" rx="5" fill="#94a3b8" />
+        <text x="246" y="168" font-size="12" font-weight="600" fill="#64748b">1.7%</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>コマンド</th>
+            <th>対象リポ</th>
+            <th>生出力（bytes / 行 / 推定tok）</th>
+            <th><code>rtk</code> 出力（bytes / 行 / 推定tok）</th>
+            <th class="num">バイト削減率</th>
+            <th>実行時間（生 → rtk）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><code>rtk test .venv/bin/pytest</code></td>
+            <td><code>market-demand-radar</code></td>
+            <td>726 B / 13行 / 182 tok</td>
+            <td>92 B / 2行 / 23 tok</td>
+            <td class="num"><strong>87.3%</strong></td>
+            <td>0.28s → 0.17s</td>
+          </tr>
+          <tr>
+            <td><code>rtk git log -n 20</code></td>
+            <td><code>auto-growth-engine</code></td>
+            <td>5,704 B / 154行 / 1,400 tok</td>
+            <td>3,460 B / 37行 / 839 tok</td>
+            <td class="num"><strong>39.3%</strong></td>
+            <td>0.01s → 0.01s</td>
+          </tr>
+          <tr>
+            <td><code>rtk git status</code></td>
+            <td><code>auto-growth-engine</code></td>
+            <td>2,078 B / 40行 / 520 tok</td>
+            <td>1,943 B / 34行 / 486 tok</td>
+            <td class="num">6.5%</td>
+            <td>0.01s → 0.03s</td>
+          </tr>
+          <tr>
+            <td><code>rtk npm run build</code></td>
+            <td><code>affiliate-authority-blog</code></td>
+            <td>2,082 B / 42行 / 504 tok</td>
+            <td>2,046 B / 37行 / 495 tok</td>
+            <td class="num">1.7%</td>
+            <td>1.47s → 0.91s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="per-command">3. コマンド別の圧縮挙動と情報欠落チェック</h2>
+    <ul>
+      <li><strong><code>rtk test .venv/bin/pytest</code>（87.3% 削減）</strong>：<code>platform darwin</code> ヘッダやドット進捗行を除去し、サマリー行のみへ集約。全件パス時は必要情報の欠落がなく、最も効果が高い領域です。</li>
+      <li><strong><code>rtk git log -n 20</code>（39.3% 削減）</strong>：<code>Author:</code> / <code>Date:</code> / 空行を 1 行形式（ハッシュ・要約・相対時刻・著者）へ圧縮。履歴俯瞰には十分な一方、複数行のコミット本文が必要な調査時は素の <code>git log</code> を使います。</li>
+      <li><strong><code>rtk git status</code>（6.5% 削減）</strong>：説明文を削り porcelain 風へ整理。未追跡ファイルが多いと削減幅は小さいものの視認性は上がります。</li>
+      <li><strong><code>rtk npm run build</code>（1.7% 削減）</strong>：Astro/Vite の出力行はそのまま通過するため、圧縮効果は限定的です。</li>
+    </ul>
+
+    <pre><code set:text={rtkUsageSnippet} /></pre>
+
+    <h2 id="tradeoffs">4. 正直なデメリット：グローバルフックをすぐ入れない理由</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">導入時の注意点（実運用上の割り切り）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>全コマンド自動フックはデバッグ時の取りこぼしリスクがある</strong>：原因切り分けで「普段なら見ない細かい警告行」が必要になる場面では、最初から <code>rtk init</code> で全面置換するより明示的に <code>rtk test</code> / <code>rtk git log</code> を呼ぶほうが安全です。</li>
+        <li><strong>サブコマンドの流儀を覚える必要がある</strong>：<code>rtk pytest</code> ではなく <code>rtk test ...</code> のように指定するため、スクリプトへ組み込む前に <code>rtk --help</code> で確認する必要があります。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">5. 低コスト AI 開発基盤におすすめの環境</h2>
+    <p>
+      <code>rtk</code> によるコンテキスト節約と、M4 Mac mini のローカルバッチ処理・軽量 VPS への窓口分離を組み合わせることで、クラウド API 課金をさらに抑えられます。
+    </p>
+
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="ローカルLLM × CLI 母艦"
+      summary="rtk による出力圧縮と M4 Mac mini (16GB) でのローカル 27B 構造化抽出を組み合わせることで、定型バッチのクラウド課金をゼロに近づけられます。"
+      recommendedFor="開発ワークフロー全体のトークン消費とAPI課金を根本から抑えたい開発者"
+    />
+
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="外部公開・セルフホスト分離 VPS"
+      summary="月額1,265円〜（2GB / 3コア・NVMe SSD）で、セルフホスト Git ミラーや Webhook 受信を手元 Mac から分離して常時稼働させられます。"
+      recommendedFor="ローカル開発機と外向きサーバーを安全に分離したい方"
+    />
+
+    <AffiliateBox
+      linkKey="ablenet-vps"
+      categoryLabel="無料お試し対応・高稼働 VPS"
+      summary="稼働実績99.99%以上・最大10日間無料お試しに対応しており、CI テストやエージェント隔離サンドボックスの安定性を事前に検証できます。"
+      recommendedFor="隔離実行環境や常時稼働テストベッドをリスクを抑えて試したい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>
