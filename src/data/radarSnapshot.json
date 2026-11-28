@@ -1,0 +1,408 @@
+{
+  "source": "Cloudflare Radar API v4",
+  "fetchedAt": "2026-11-28T14:37:28Z",
+  "dateRangeParam": "28d",
+  "period": {
+    "startTime": "2026-10-31T14:00:00Z",
+    "endTime": "2026-11-28T14:00:00Z",
+    "lastUpdated": "2026-11-28T13:50:00Z"
+  },
+  "endpoints": {
+    "bot_class_global": "https://api.cloudflare.com/client/v4/radar/http/summary/bot_class?dateRange=28d",
+    "bot_class_jp": "https://api.cloudflare.com/client/v4/radar/http/summary/bot_class?dateRange=28d&location=JP",
+    "ai_bots_ua_global": "https://api.cloudflare.com/client/v4/radar/ai/bots/summary/user_agent?dateRange=28d",
+    "ai_bots_ua_jp": "https://api.cloudflare.com/client/v4/radar/ai/bots/summary/user_agent?dateRange=28d&location=JP",
+    "ai_bots_crawl_purpose": "https://api.cloudflare.com/client/v4/radar/ai/bots/summary/crawl_purpose?dateRange=28d",
+    "bot_category_global": "https://api.cloudflare.com/client/v4/radar/bots/summary/bot_category?dateRange=28d",
+    "outages_28d": "https://api.cloudflare.com/client/v4/radar/annotations/outages?dateRange=28d&limit=100"
+  },
+  "botClass": {
+    "global": {
+      "human": 61.0,
+      "bot": 39.0,
+      "raw": {
+        "human": "60.999093",
+        "bot": "39.000907"
+      }
+    },
+    "jp": {
+      "human": 76.04,
+      "bot": 23.96,
+      "raw": {
+        "human": "76.040979",
+        "bot": "23.959021"
+      }
+    }
+  },
+  "aiBotsUserAgent": {
+    "global": [
+      {
+        "name": "Googlebot",
+        "pct": 26.35
+      },
+      {
+        "name": "ClaudeBot",
+        "pct": 11.77
+      },
+      {
+        "name": "Applebot",
+        "pct": 8.42
+      },
+      {
+        "name": "Bingbot",
+        "pct": 7.7
+      },
+      {
+        "name": "Meta-ExternalAgent",
+        "pct": 7.42
+      },
+      {
+        "name": "GPTBot",
+        "pct": 6.97
+      },
+      {
+        "name": "ShapBot",
+        "pct": 6.37
+      },
+      {
+        "name": "OAI-SearchBot",
+        "pct": 5.31
+      },
+      {
+        "name": "Amazonbot",
+        "pct": 4.34
+      },
+      {
+        "name": "other",
+        "pct": 15.35
+      }
+    ],
+    "jp": [
+      {
+        "name": "ClaudeBot",
+        "pct": 13.39
+      },
+      {
+        "name": "Googlebot",
+        "pct": 11.79
+      },
+      {
+        "name": "Bingbot",
+        "pct": 6.05
+      },
+      {
+        "name": "ChatGPT-User",
+        "pct": 5.13
+      },
+      {
+        "name": "Bytespider",
+        "pct": 4.77
+      },
+      {
+        "name": "Applebot",
+        "pct": 4.72
+      },
+      {
+        "name": "GPTBot",
+        "pct": 4.66
+      },
+      {
+        "name": "Meta-ExternalAgent",
+        "pct": 4.58
+      },
+      {
+        "name": "OAI-SearchBot",
+        "pct": 4.56
+      },
+      {
+        "name": "other",
+        "pct": 40.34
+      }
+    ]
+  },
+  "aiBotsCrawlPurpose": [
+    {
+      "name": "Mixed Purpose",
+      "pct": 42.47
+    },
+    {
+      "name": "Training",
+      "pct": 41.25
+    },
+    {
+      "name": "Search",
+      "pct": 11.61
+    },
+    {
+      "name": "User Action",
+      "pct": 3.58
+    },
+    {
+      "name": "Undeclared",
+      "pct": 1.08
+    }
+  ],
+  "botCategory": [
+    {
+      "name": "SEARCH_ENGINE_CRAWLER",
+      "pct": 35.07
+    },
+    {
+      "name": "AI_CRAWLER",
+      "pct": 15.46
+    },
+    {
+      "name": "AI_ASSISTANT",
+      "pct": 11.38
+    },
+    {
+      "name": "PAGE_PREVIEW",
+      "pct": 10.25
+    },
+    {
+      "name": "MONITORING_AND_ANALYTICS",
+      "pct": 9.25
+    },
+    {
+      "name": "SEARCH_ENGINE_OPTIMIZATION",
+      "pct": 9.17
+    },
+    {
+      "name": "ADVERTISING_AND_MARKETING",
+      "pct": 7.31
+    },
+    {
+      "name": "SECURITY",
+      "pct": 1.13
+    },
+    {
+      "name": "ACADEMIC_RESEARCH",
+      "pct": 0.84
+    },
+    {
+      "name": "other",
+      "pct": 0.13
+    }
+  ],
+  "outages": {
+    "totalCount": 13,
+    "byCause": [
+      {
+        "cause": "POWER_OUTAGE",
+        "count": 6
+      },
+      {
+        "cause": "TECHNICAL_PROBLEM",
+        "count": 3
+      },
+      {
+        "cause": "UNKNOWN",
+        "count": 2
+      },
+      {
+        "cause": "CABLE_CUT",
+        "count": 1
+      },
+      {
+        "cause": "MILITARY_ACTION",
+        "count": 1
+      }
+    ],
+    "byType": [
+      {
+        "type": "NETWORK",
+        "count": 5
+      },
+      {
+        "type": "REGIONAL",
+        "count": 4
+      },
+      {
+        "type": "NATIONWIDE",
+        "count": 3
+      },
+      {
+        "type": "PLATFORM",
+        "count": 1
+      }
+    ],
+    "recentEvents": [
+      {
+        "id": "1756",
+        "startDate": "2026-11-26T16:00:00Z",
+        "endDate": null,
+        "description": "Reported damage to infrastructure along National Road 1 caused a complete loss of Internet traffic from Digicel Haiti (AS27653).",
+        "cause": "CABLE_CUT",
+        "type": "NETWORK",
+        "entities": [
+          "Digicel Haiti (HT)"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2126328871523942485"
+      },
+      {
+        "id": "1755",
+        "startDate": "2026-11-24T20:00:00Z",
+        "endDate": "2026-11-25T03:30:00Z",
+        "description": "Digicel Haiti experiencing damage to its fiber-optic infrastructure along National Highway #1.",
+        "cause": "TECHNICAL_PROBLEM",
+        "type": "NETWORK",
+        "entities": [
+          "Digicel Haiti (HT)"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2125371049294659805"
+      },
+      {
+        "id": "1754",
+        "startDate": "2026-11-23T15:30:00Z",
+        "endDate": "2026-11-23T18:45:00Z",
+        "description": "An incident on the high-voltage grid disrupted power in Abidjan and other areas, causing a significant drop in Internet traffic across Côte d'Ivoire.",
+        "cause": "POWER_OUTAGE",
+        "type": "NATIONWIDE",
+        "entities": [
+          "Côte d'Ivoire"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2124925847068917811"
+      },
+      {
+        "id": "1753",
+        "startDate": "2026-11-20T23:00:00Z",
+        "endDate": "2026-11-21T04:15:00Z",
+        "description": "A fault on 90 kV transmission lines cut power to French Guiana's coastal grid, causing a significant drop in Internet traffic across providers.",
+        "cause": "POWER_OUTAGE",
+        "type": "REGIONAL",
+        "entities": [
+          "French Guiana"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2124838923268763794"
+      },
+      {
+        "id": "1752",
+        "startDate": "2026-11-18T19:15:00Z",
+        "endDate": "2026-11-18T23:00:00Z",
+        "description": "A fixed-line network disruption caused a significant drop in Internet traffic from Salt (AS15796) in Switzerland",
+        "cause": "UNKNOWN",
+        "type": "NETWORK",
+        "entities": [
+          "SALT-CH (CH)"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2123352509846818853"
+      },
+      {
+        "id": "1751",
+        "startDate": "2026-11-18T12:30:00Z",
+        "endDate": "2026-11-20T08:00:00Z",
+        "description": "A fault on the SEA-ME-WE 5 submarine cable off Pakistan's coast caused a drop in Internet traffic across Pakistan",
+        "cause": "UNKNOWN",
+        "type": "NATIONWIDE",
+        "entities": [
+          "Pakistan"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2123214677220217086"
+      },
+      {
+        "id": "1749",
+        "startDate": "2026-11-12T16:45:00Z",
+        "endDate": "2026-11-13T13:00:00Z",
+        "description": "A global Microsoft 365 disruption impacted Exchange Online and dependent services, including Outlook, Copilot and Teams calendar features. Microsoft said a large number of servers had become unexpectedly unavailable.",
+        "cause": "TECHNICAL_PROBLEM",
+        "type": "PLATFORM",
+        "entities": [
+          "Microsoft Azure australiacentral",
+          "Microsoft Azure australiacentral2",
+          "Microsoft Azure australiaeast",
+          "Microsoft Azure australiasoutheast",
+          "Microsoft Azure austriaeast",
+          "Microsoft Azure belgiumcentral",
+          "Microsoft Azure brazilne",
+          "Microsoft Azure brazilse",
+          "Microsoft Azure brazilsouth",
+          "Microsoft Azure canadacentral",
+          "Microsoft Azure canadaeast",
+          "Microsoft Azure centralfrance",
+          "Microsoft Azure centralindia",
+          "Microsoft Azure centralus",
+          "Microsoft Azure centraluseuap",
+          "Microsoft Azure chilec",
+          "Microsoft Azure denmarkeast",
+          "Microsoft Azure eastasia",
+          "Microsoft Azure eastus",
+          "Microsoft Azure eastus2",
+          "Microsoft Azure eastus2euap",
+          "Microsoft Azure eastus3",
+          "Microsoft Azure germanyn",
+          "Microsoft Azure germanywc",
+          "Microsoft Azure global",
+          "Microsoft Azure indiasouthcentral",
+          "Microsoft Azure indonesiacentral",
+          "Microsoft Azure israelcentral",
+          "Microsoft Azure israelnorthwest",
+          "Microsoft Azure italynorth",
+          "Microsoft Azure japaneast",
+          "Microsoft Azure japanwest",
+          "Microsoft Azure jioindiacentral",
+          "Microsoft Azure jioindiawest",
+          "Microsoft Azure koreacentral",
+          "Microsoft Azure koreasouth",
+          "Microsoft Azure malaysiasouth",
+          "Microsoft Azure malaysiawest",
+          "Microsoft Azure mexicocentral",
+          "Microsoft Azure newzealandnorth",
+          "Microsoft Azure northcentralus",
+          "Microsoft Azure northeastus5",
+          "Microsoft Azure northeurope",
+          "Microsoft Azure northeurope2",
+          "Microsoft Azure norwaye",
+          "Microsoft Azure norwayw",
+          "Microsoft Azure polandcentral",
+          "Microsoft Azure qatarcentral",
+          "Microsoft Azure saudiarabiaeast",
+          "Microsoft Azure southafricanorth",
+          "Microsoft Azure southafricawest",
+          "Microsoft Azure southcentralus",
+          "Microsoft Azure southcentralus2",
+          "Microsoft Azure southeastasia",
+          "Microsoft Azure southeastasia3",
+          "Microsoft Azure southeastus",
+          "Microsoft Azure southeastus3",
+          "Microsoft Azure southeastus5",
+          "Microsoft Azure southfrance",
+          "Microsoft Azure southindia",
+          "Microsoft Azure southwestus",
+          "Microsoft Azure spaincentral",
+          "Microsoft Azure swedencentral",
+          "Microsoft Azure swedensouth",
+          "Microsoft Azure switzerlandn",
+          "Microsoft Azure switzerlandw",
+          "Microsoft Azure taiwannorth",
+          "Microsoft Azure taiwannorthwest",
+          "Microsoft Azure uaecentral",
+          "Microsoft Azure uaenorth",
+          "Microsoft Azure uksouth",
+          "Microsoft Azure ukwest",
+          "Microsoft Azure usstagec",
+          "Microsoft Azure usstagee",
+          "Microsoft Azure westcentralus",
+          "Microsoft Azure westeurope",
+          "Microsoft Azure westindia",
+          "Microsoft Azure westus",
+          "Microsoft Azure westus2",
+          "Microsoft Azure westus3"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2121241680007377398"
+      },
+      {
+        "id": "1748",
+        "startDate": "2026-11-08T03:15:00Z",
+        "endDate": "2026-11-08T21:00:00Z",
+        "description": "Russian strikes on energy infrastructure caused power outages that significantly reduced Internet traffic from Ukraine's Dnipropetrovsk Oblast.",
+        "cause": "POWER_OUTAGE",
+        "type": "REGIONAL",
+        "entities": [
+          "Ukraine",
+          "Dnipropetrovsk, Ukraine (UA)"
+        ],
+        "linkedUrl": "https://x.com/CloudflareRadar/status/2119759535682535615"
+      }
+    ]
+  }
+}

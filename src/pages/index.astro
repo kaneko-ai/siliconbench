@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import radarSnapshot from '../data/radarSnapshot.json';
 ---
 
 <BaseLayout
@@ -15,7 +16,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </p>
   </section>
 
-  <h2 style="margin-top: 0;">検証ピラー記事一覧（全5本）</h2>
+  <h2 style="margin-top: 0;">検証ピラー記事一覧（全6本）</h2>
 
   <div style="display: grid; gap: 1.35rem;">
     <article class="card">
@@ -127,6 +128,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </p>
       <p style="margin: 0.85rem 0 0;">
         <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>記事を読む →</strong></a>
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #6｜AIボット防御 × Cloudflare Radar実測</span>
+        <span>公開日: 2026-11-28</span>
+        <span>一次データ: Cloudflare Radar API（28日間）</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">
+          Cloudflare Radar公式データで見るAIボット・自動トラフィックの実態！個人VPS・ブログの無料枠防御＆低予算運用ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        Cloudflare Radar API v4 の28日間実測データ（世界トラフィックの <strong>{radarSnapshot.botClass.global.bot}%</strong>・日本の <strong>{radarSnapshot.botClass.jp.bot}%</strong> が自動ボット、AIボットの <strong>{(radarSnapshot.aiBotsCrawlPurpose[0].pct + radarSnapshot.aiBotsCrawlPurpose[1].pct).toFixed(2)}%</strong> が学習・複合目的）をもとに、無料枠の静的配信＋Cloudflare WAF＋<code>robots.txt</code> と軽量 VPS 分離による低予算防御設計を解説します。
+      </p>
+      <div class="kpi-grid" style="margin-bottom: 0.5rem;">
+        <div class="kpi-card">
+          <div class="kpi-label">世界（Global）自動ボット</div>
+          <div class="kpi-value">{radarSnapshot.botClass.global.bot}%</div>
+          <div class="kpi-delta">人間: {radarSnapshot.botClass.global.human}%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">日本（JP）自動ボット</div>
+          <div class="kpi-value">{radarSnapshot.botClass.jp.bot}%</div>
+          <div class="kpi-delta">ClaudeBot が UA 別首位 (13.39%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">直近28日の検証済み障害</div>
+          <div class="kpi-value">{radarSnapshot.outages.totalCount} 件</div>
+          <div class="kpi-delta">停電・技術障害・ケーブル切断等</div>
+        </div>
+      </div>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>記事を読む →</strong></a>
       </p>
     </article>
   </div>

@@ -1,0 +1,546 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import radarSnapshot from '../../data/radarSnapshot.json';
+
+const pageTitle = 'Cloudflare Radar公式データで見るAIボット・自動トラフィックの実態！個人VPS・ブログの無料枠防御＆低予算運用ガイド';
+const pageDesc = `Cloudflare Radar APIの28日間実測データ（世界トラフィックの${radarSnapshot.botClass.global.bot}%・日本の${radarSnapshot.botClass.jp.bot}%が自動ボット、AIボットの学習・複合目的が計${(radarSnapshot.aiBotsCrawlPurpose[0].pct + radarSnapshot.aiBotsCrawlPurpose[1].pct).toFixed(2)}%）を根拠に、個人VPSとブログを守る無料枠Cloudflare WAF・robots.txt・静的配信＋低予算VPS分離構成を解説。`;
+const canonicalPath = '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const globalBotPct = radarSnapshot.botClass.global.bot;
+const globalHumanPct = radarSnapshot.botClass.global.human;
+const jpBotPct = radarSnapshot.botClass.jp.bot;
+const jpHumanPct = radarSnapshot.botClass.jp.human;
+
+const trainingAndMixedPct = Number(
+  (
+    (radarSnapshot.aiBotsCrawlPurpose.find((x) => x.name === 'Mixed Purpose')?.pct ?? 0) +
+    (radarSnapshot.aiBotsCrawlPurpose.find((x) => x.name === 'Training')?.pct ?? 0)
+  ).toFixed(2)
+);
+
+const aiCategorySumPct = Number(
+  (
+    (radarSnapshot.botCategory.find((x) => x.name === 'AI_CRAWLER')?.pct ?? 0) +
+    (radarSnapshot.botCategory.find((x) => x.name === 'AI_ASSISTANT')?.pct ?? 0)
+  ).toFixed(2)
+);
+
+const globalAiMap = Object.fromEntries(
+  radarSnapshot.aiBotsUserAgent.global.map((item) => [item.name, item.pct])
+);
+const jpAiMap = Object.fromEntries(
+  radarSnapshot.aiBotsUserAgent.jp.map((item) => [item.name, item.pct])
+);
+
+const mergedUaNames = Array.from(
+  new Set([
+    ...radarSnapshot.aiBotsUserAgent.global.map((x) => x.name),
+    ...radarSnapshot.aiBotsUserAgent.jp.map((x) => x.name),
+  ])
+).filter((name) => name !== 'other');
+
+const uaComparisonRows = [
+  ...mergedUaNames.map((name) => ({
+    name,
+    globalPct: globalAiMap[name] ?? null,
+    jpPct: jpAiMap[name] ?? null,
+  })),
+  {
+    name: 'other（その他）',
+    globalPct: globalAiMap['other'] ?? null,
+    jpPct: jpAiMap['other'] ?? null,
+  },
+];
+
+// 図2用の主要上位UA（Global / JP 比較バーチャート用、other除く上位6種）
+const topChartUas = ['Googlebot', 'ClaudeBot', 'Applebot', 'Bingbot', 'Meta-ExternalAgent', 'GPTBot'];
+
+const causeLabelMap: Record<string, string> = {
+  POWER_OUTAGE: '停電・電力網障害 (POWER_OUTAGE)',
+  TECHNICAL_PROBLEM: '技術・プラットフォーム障害 (TECHNICAL_PROBLEM)',
+  UNKNOWN: '原因調査中・非公開 (UNKNOWN)',
+  CABLE_CUT: '光ファイバー・海底ケーブル切断 (CABLE_CUT)',
+  MILITARY_ACTION: '軍事行動に伴うインフラ被害 (MILITARY_ACTION)',
+};
+
+const categoryLabelMap: Record<string, string> = {
+  SEARCH_ENGINE_CRAWLER: '検索エンジンクローラー',
+  AI_CRAWLER: 'AIクローラー（学習・収集）',
+  AI_ASSISTANT: 'AIアシスタント（リアルタイム取得）',
+  PAGE_PREVIEW: 'SNS・チャット等のリンクプレビュー',
+  MONITORING_AND_ANALYTICS: '死活監視・アナリティクス',
+  SEARCH_ENGINE_OPTIMIZATION: 'SEO分析ツール',
+  ADVERTISING_AND_MARKETING: '広告・マーケティング計測',
+  SECURITY: 'セキュリティスキャン',
+  ACADEMIC_RESEARCH: '学術研究クロール',
+  other: 'その他',
+};
+
+const purposeLabelMap: Record<string, string> = {
+  'Mixed Purpose': 'Mixed Purpose（複合目的：検索+学習等）',
+  Training: 'Training（モデル学習専用）',
+  Search: 'Search（AI検索インデックス）',
+  'User Action': 'User Action（ユーザー指示による取得）',
+  Undeclared: 'Undeclared（目的未宣言）',
+};
+
+const robotsSnippet = `# /robots.txt（静的サイトのルートに配置するAI学習クローラー制御例）
+# ※ 検索流入を維持するため Googlebot / Bingbot は許可し、学習用クローラーのみ制御する例
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+# 検索・ユーザー明示取得（OAI-SearchBot / ChatGPT-User 等）まで止める場合は業務方針に応じて追記
+User-agent: *
+Allow: /`;
+
+const cloudflareWafSnippet = `# Cloudflare 無料プラン WAF カスタムルール式（ダッシュボード > Security > WAF > Custom rules）
+# 1. WordPress/PHP系の自動脆弱性スキャンパス（静的サイトや非WP環境で即ブロック）
+(http.request.uri.path contains "/wp-login.php") or
+(http.request.uri.path contains "/xmlrpc.php") or
+(http.request.uri.path contains "/.env") or
+(http.request.uri.path contains "/.git")
+
+# 2. 特定のAIクローラーや無名スクレイパーを Managed Challenge / Block へ振り分け（例）
+(http.user_agent contains "ClaudeBot") or
+(http.user_agent contains "Bytespider") or
+(http.user_agent contains "GPTBot")`;
+
+const nginxRateLimitSnippet = `# 動的アプリ・APIを置く軽量VPS側（Nginx）のレート制限＆オリジン保護例
+# /etc/nginx/conf.d/rate_limit.conf
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=5r/s;
+limit_conn_zone $binary_remote_addr zone=conn_limit:10m;
+
+server {
+    listen 443 ssl http2;
+    server_name api.yourdomain.example;
+
+    # 1IPからの過剰な同時接続・連続クロールを制限（バースト10件まで許容）
+    location /api/ {
+        limit_req zone=api_limit burst=10 nodelay;
+        limit_conn conn_limit 10;
+        proxy_pass http://127.0.0.1:8000;
+    }
+}`;
+
+const faqItems = [
+  {
+    q: 'robots.txt を書くだけで AI クローラーや自動ボットのアクセスは完全に止まりますか？',
+    a: `いいえ、robots.txt はあくまで「礼儀正しいクローラー向けの意思表示」であり、強制力はありません。今回の Cloudflare Radar 実測でも、世界トラフィックの ${globalBotPct}%（日本は ${jpBotPct}%）が自動トラフィックであり、宣言を守らないスクレイパーや脆弱性スキャンを確実に止めるには Cloudflare WAF や VPS 側のレート制限との併用が不可欠です。`,
+  },
+  {
+    q: 'AI ボットを一律で全ブロックすると検索流入（SEO）に悪影響は出ませんか？',
+    a: 'User-Agent を見分けずに自動トラフィック全体を遮断すると、Googlebot や Bingbot までブロックして検索インデックスが消える危険があります。実測データでも AI ボット内では Googlebot（世界 26.35% / 日本 11.79%）が上位を占めているため、検索クローラーと AI 学習ボット（GPTBot・ClaudeBot・Bytespider 等）を切り分けて制御するのが鉄則です。',
+  },
+  {
+    q: '小規模ブログやドキュメントサイトを VPS 上の WordPress で運用するのと静的サイト配信では何が違いますか？',
+    a: 'WordPress 等の動的 CMS を公開 VPS で直受けすると、リクエストごとに PHP・DB プロセスが起動するため、ボットやスキャンの集中時にメモリ不足や CPU 100% でサイト全体が落ちやすくなります。読み取り中心のブログは Cloudflare Workers / Pages 等の静的エッジ配信へ逃がし、軽量 VPS には API・管理ツール・セルフホスト基盤だけを置く分離構成が低予算で最も安定します。',
+  },
+  {
+    q: 'Cloudflare 無料プランだけでどこまでボット対策ができますか？',
+    a: '無料プランでも DNS プロキシ経由の DDoS 緩和、WAF カスタムルール（最大5ルール）、AI Bots のブロック設定、静的アセットのキャッシュ配信が追加費用 0 円で利用できます。ただし、プロキシをバイパスしてオリジン VPS の IP アドレスに直接アクセスされると素通りするため、VPS 側のファイアウォールで送信元 IP を制限する設計が重要です。',
+  },
+  {
+    q: 'この記事のグラフや数値はどの期間・どのデータソースに基づいていますか？',
+    a: `すべて Cloudflare Radar API v4 の公開実測データ（対象期間: ${radarSnapshot.period.startTime} 〜 ${radarSnapshot.period.endTime}、直近 28 日間、取得日時: ${radarSnapshot.fetchedAt}）から取得した一次数値のみを使用しています。`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は Cloudflare Radar 公式 API から取得した公開実測データ（期間: {radarSnapshot.period.startTime} 〜 {radarSnapshot.period.endTime}）をもとに構成した技術検証ガイドです。紹介する VPS・ドメインサービスのリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #6</span>
+      <span>公開日: 2026-11-28</span>
+      <span>一次データ: Cloudflare Radar API v4（28日間実測）</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Cloudflare Radar の直近 28 日間実測では、世界の HTTP トラフィックの <strong>{globalBotPct}%</strong>（日本でも <strong>{jpBotPct}%</strong>）が自動ボットであり、さらに AI ボットの <strong>{trainingAndMixedPct}%</strong> が「学習（Training）」または「複合目的（Mixed Purpose）」で巡回しています。</li>
+        <li>日本（JP）の AI ボット内訳では <strong>ClaudeBot（{jpAiMap['ClaudeBot']}%）が Googlebot（{jpAiMap['Googlebot']}%）を上回り最多</strong> となっており、小規模 VPS へ動的アプリを直置きするとクロール負荷だけでメモリ・帯域を消費します。</li>
+        <li>追加費用 0 円で堅牢に守る定石は、<strong>「静的ページはエッジ配信（Cloudflare）＋ 無料 WAF / robots.txt で一次遮断」</strong>し、<strong>動的処理や常駐ツールだけを背後の軽量 VPS へ分離する構成</strong>です。</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">世界（Global）自動ボット比率</div>
+        <div class="kpi-value">{globalBotPct}%</div>
+        <div class="kpi-delta">人間: {globalHumanPct}%（28日間実測）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">日本（JP）自動ボット比率</div>
+        <div class="kpi-value">{jpBotPct}%</div>
+        <div class="kpi-delta">人間: {jpHumanPct}%（28日間実測）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">AIボット 学習・複合目的比率</div>
+        <div class="kpi-value">{trainingAndMixedPct}%</div>
+        <div class="kpi-delta">Mixed {radarSnapshot.aiBotsCrawlPurpose[0].pct}% + Training {radarSnapshot.aiBotsCrawlPurpose[1].pct}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">検証済み障害イベント（28日）</div>
+        <div class="kpi-value">{radarSnapshot.outages.totalCount} 件</div>
+        <div class="kpi-delta">電力網・技術障害・ケーブル切断等</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#radar-data">Cloudflare Radar 公式 API 28日間実測データ（一次証拠）</a></li>
+        <li><a href="#outages-risk">直近28日間のネット障害と「オリジン直受け VPS」のリスク</a></li>
+        <li><a href="#defense-architecture">追加費用0円で始める無料枠防御（静的配信＋Cloudflare WAF＋robots.txt）</a></li>
+        <li><a href="#tradeoffs">正直なデメリット：過ブロックと静的配信の限界</a></li>
+        <li><a href="#recommendations">防御とコストを両立するおすすめ VPS・ドメイン環境</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="radar-data">1. Cloudflare Radar 公式 API 28日間実測データ（一次証拠）</h2>
+    <p>
+      「最近 VPS のアクセスログが AI クローラーだらけで重い」という体感は、実際のグローバル観測データでも明確に裏付けられています。本記事では Cloudflare Radar API v4（対象期間: <code>{radarSnapshot.period.startTime}</code> 〜 <code>{radarSnapshot.period.endTime}</code>、取得日時: <code>{radarSnapshot.fetchedAt}</code>）から取得した実測値のみをもとに現状を整理します。
+    </p>
+
+    <div class="chart-grid">
+      <figure class="chart-card">
+        <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
+          図1：Global vs Japan の Human / Bot 比率 ＆ 認証済みボットカテゴリ内訳（Cloudflare Radar 28日間実測）
+        </figcaption>
+        <svg viewBox="0 0 760 360" role="img" aria-label={`GlobalはBot ${globalBotPct}%・Human ${globalHumanPct}%、JapanはBot ${jpBotPct}%・Human ${jpHumanPct}%。認証済みボット内訳は検索エンジン35.07%、AIクローラー15.46%、AIアシスタント11.38%など`}>
+          <rect x="0" y="0" width="760" height="360" rx="10" fill="#f8fafc" />
+
+          <!-- セクションA: Human vs Bot 積み上げバー -->
+          <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">A. HTTP リクエストの Human vs Automated Bot 比率</text>
+
+          <text x="160" y="60" font-size="12.5" font-weight="700" fill="#334155" text-anchor="end">世界全体 (Global)</text>
+          <rect x="170" y="42" width={Number((globalHumanPct * 4.8).toFixed(1))} height="26" rx="4" fill="#0284c7" />
+          <rect x={170 + Number((globalHumanPct * 4.8).toFixed(1))} y="42" width={Number((globalBotPct * 4.8).toFixed(1))} height="26" rx="4" fill="#ea580c" />
+          <text x="662" y="60" font-size="12" font-weight="700" fill="#334155">Human {globalHumanPct}% / Bot {globalBotPct}%</text>
+
+          <text x="160" y="98" font-size="12.5" font-weight="700" fill="#334155" text-anchor="end">日本 (JP)</text>
+          <rect x="170" y="80" width={Number((jpHumanPct * 4.8).toFixed(1))} height="26" rx="4" fill="#0284c7" />
+          <rect x={170 + Number((jpHumanPct * 4.8).toFixed(1))} y="80" width={Number((jpBotPct * 4.8).toFixed(1))} height="26" rx="4" fill="#ea580c" />
+          <text x="662" y="98" font-size="12" font-weight="700" fill="#334155">Human {jpHumanPct}% / Bot {jpBotPct}%</text>
+
+          <!-- 凡例 -->
+          <rect x="170" y="116" width="12" height="12" rx="2" fill="#0284c7" />
+          <text x="188" y="126" font-size="11" fill="#475569">Human（人間）</text>
+          <rect x="285" y="116" width="12" height="12" rx="2" fill="#ea580c" />
+          <text x="303" y="126" font-size="11" fill="#475569">Bot（自動トラフィック）</text>
+
+          <!-- セクションB: 認証済みボットカテゴリ上位 -->
+          <line x1="20" y1="142" x2="740" y2="142" stroke="#e2e8f0" stroke-width="1" />
+          <text x="20" y="166" font-size="13" font-weight="800" fill="#0f172a">B. 認証済みボット（Verified Bots）カテゴリ別シェア（Global・上位7項目）</text>
+
+          {radarSnapshot.botCategory.slice(0, 7).map((item, idx) => {
+            const yBase = 184 + idx * 24;
+            const barW = Number((item.pct * 10.5).toFixed(1));
+            const isAi = item.name === 'AI_CRAWLER' || item.name === 'AI_ASSISTANT';
+            const fillColor = isAi ? '#059669' : '#64748b';
+            const textColor = isAi ? '#065f46' : '#334155';
+            const label = categoryLabelMap[item.name] ?? item.name;
+            return (
+              <g>
+                <text x="235" y={yBase + 13} font-size="11.5" font-weight={isAi ? '800' : '600'} fill={textColor} text-anchor="end">{label}</text>
+                <rect x="245" y={yBase} width={barW} height="17" rx="4" fill={fillColor} />
+                <text x={253 + barW} y={yBase + 13} font-size="11.5" font-weight={isAi ? '800' : '600'} fill={textColor}>{item.pct}%</text>
+              </g>
+            );
+          })}
+        </svg>
+        <p style="font-size: 0.82rem; color: #475569; margin: 0.6rem 0 0;">
+          出典: Cloudflare Radar API (<code>http/summary/bot_class</code>, <code>bots/summary/bot_category</code>)。AI_CRAWLER（{radarSnapshot.botCategory[1].pct}%）と AI_ASSISTANT（{radarSnapshot.botCategory[2].pct}%）を合算すると、認証済みボット全体の <strong>{aiCategorySumPct}%</strong> を AI 関連トラフィックが占めています。
+        </p>
+      </figure>
+
+      <figure class="chart-card">
+        <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
+          図2：AIボット User-Agent シェア（Global vs JP）とクロール目的別内訳
+        </figcaption>
+        <svg viewBox="0 0 760 390" role="img" aria-label={`AIボットUAシェアはGlobalでGooglebot ${globalAiMap['Googlebot']}%・ClaudeBot ${globalAiMap['ClaudeBot']}%、日本ではClaudeBot ${jpAiMap['ClaudeBot']}%が首位。目的別はMixed Purpose ${radarSnapshot.aiBotsCrawlPurpose[0].pct}%、Training ${radarSnapshot.aiBotsCrawlPurpose[1].pct}%`}>
+          <rect x="0" y="0" width="760" height="390" rx="10" fill="#f8fafc" />
+
+          <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">A. 主要 AI ボット User-Agent 別シェア比較（青: Global / 緑: 日本 JP）</text>
+          <rect x="460" y="16" width="11" height="11" rx="2" fill="#0284c7" />
+          <text x="476" y="26" font-size="11" fill="#334155">Global</text>
+          <rect x="530" y="16" width="11" height="11" rx="2" fill="#059669" />
+          <text x="546" y="26" font-size="11" fill="#334155">Japan (JP)</text>
+
+          {topChartUas.map((ua, idx) => {
+            const yTop = 44 + idx * 30;
+            const gVal = globalAiMap[ua] ?? 0;
+            const jVal = jpAiMap[ua] ?? 0;
+            const gW = Number((gVal * 15).toFixed(1));
+            const jW = Number((jVal * 15).toFixed(1));
+            return (
+              <g>
+                <text x="155" y={yTop + 15} font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">{ua}</text>
+                <rect x="165" y={yTop} width={gW} height="10" rx="3" fill="#0284c7" />
+                <text x={171 + gW} y={yTop + 9} font-size="10.5" font-weight="700" fill="#0369a1">{gVal}%</text>
+                <rect x="165" y={yTop + 12} width={jW} height="10" rx="3" fill="#059669" />
+                <text x={171 + jW} y={yTop + 21} font-size="10.5" font-weight="700" fill="#047857">{jVal}%</text>
+              </g>
+            );
+          })}
+
+          <!-- セクションB: クロール目的別 -->
+          <line x1="20" y1="234" x2="740" y2="234" stroke="#e2e8f0" stroke-width="1" />
+          <text x="20" y="256" font-size="13" font-weight="800" fill="#0f172a">B. AI ボットのクロール目的別割合（ai/bots/summary/crawl_purpose・Global）</text>
+
+          {radarSnapshot.aiBotsCrawlPurpose.map((item, idx) => {
+            const yBase = 272 + idx * 22;
+            const barW = Number((item.pct * 8.2).toFixed(1));
+            const highlight = item.name === 'Mixed Purpose' || item.name === 'Training';
+            return (
+              <g>
+                <text x="275" y={yBase + 12} font-size="11.5" font-weight={highlight ? '800' : '600'} fill={highlight ? '#92400e' : '#334155'} text-anchor="end">
+                  {purposeLabelMap[item.name] ?? item.name}
+                </text>
+                <rect x="285" y={yBase} width={barW} height="15" rx="4" fill={highlight ? '#d97706' : '#64748b'} />
+                <text x={293 + barW} y={yBase + 12} font-size="11.5" font-weight={highlight ? '800' : '600'} fill={highlight ? '#92400e' : '#334155'}>{item.pct}%</text>
+              </g>
+            );
+          })}
+        </svg>
+        <p style="font-size: 0.82rem; color: #475569; margin: 0.6rem 0 0;">
+          出典: Cloudflare Radar API (<code>ai/bots/summary/user_agent</code>, <code>ai/bots/summary/crawl_purpose</code>)。日本（JP）では <code>other</code> が {jpAiMap['other']}% と多様化している点も特徴です。
+        </p>
+      </figure>
+    </div>
+
+    <p>
+      世界全体（Global）と日本国内（<code>location=JP</code>）の AI ボット User-Agent シェアを全項目並べると、検索クローラー以外の比率や日本特有の偏りがより鮮明になります。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User-Agent</th>
+            <th class="num">Global シェア</th>
+            <th class="num">Japan (JP) シェア</th>
+            <th>主な役割・運用上の扱い</th>
+          </tr>
+        </thead>
+        <tbody>
+          {uaComparisonRows.map((row) => (
+            <tr class={row.name === 'ClaudeBot' ? 'highlight-row' : undefined}>
+              <td><code>{row.name}</code></td>
+              <td class="num">{row.globalPct !== null ? `${row.globalPct}%` : '上位圏外 (other合算)'}</td>
+              <td class="num">{row.jpPct !== null ? `${row.jpPct}%` : '上位圏外 (other合算)'}</td>
+              <td>
+                {row.name === 'Googlebot' && 'Google 検索インデックス（原則許可）'}
+                {row.name === 'Bingbot' && 'Microsoft Bing 検索インデックス（原則許可）'}
+                {row.name === 'ClaudeBot' && 'Anthropic 学習・取得クローラー（JP で 13.39% と首位）'}
+                {row.name === 'Applebot' && 'Apple 検索・AI 機能向けクローラー'}
+                {row.name === 'Meta-ExternalAgent' && 'Meta AI モデル学習・取得エージェント'}
+                {row.name === 'GPTBot' && 'OpenAI モデル学習用クローラー'}
+                {row.name === 'OAI-SearchBot' && 'OpenAI 検索インデックス用（学習とは分離）'}
+                {row.name === 'ChatGPT-User' && 'ChatGPT ユーザーの明示的指示によるページ取得'}
+                {row.name === 'Bytespider' && 'ByteDance 系クローラー（JP で 4.77% が上位出現）'}
+                {row.name === 'ShapBot' && 'Global 上位 6.37% の自動クローラー'}
+                {row.name === 'Amazonbot' && 'Amazon 検索・Alexa 等向けクローラー'}
+                {row.name.startsWith('other') && '上記以外の多様な AI ボット・新規クローラー群'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="outages-risk">2. 直近28日間のネット障害と「オリジン直受け VPS」のリスク</h2>
+    <p>
+      Cloudflare Radar の検証済みインターネット障害イベント（<code>annotations/outages</code>）を確認すると、同じ 28 日間だけで世界中で <strong>{radarSnapshot.outages.totalCount} 件</strong> の大規模障害が記録されています。注目すべきは、サイバー攻撃だけでなく「停電（<code>POWER_OUTAGE</code>: 6件）」「プラットフォーム技術障害（<code>TECHNICAL_PROBLEM</code>: 3件）」「ケーブル切断（<code>CABLE_CUT</code>: 1件）」など物理・基盤レイヤーの障害が多数を占めている点です。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>発生日時 (UTC)</th>
+            <th>影響対象</th>
+            <th>分類 / 原因</th>
+            <th>概要（Radar 公式記録）</th>
+          </tr>
+        </thead>
+        <tbody>
+          {radarSnapshot.outages.recentEvents.slice(0, 5).map((ev) => (
+            <tr>
+              <td style="white-space: nowrap;">{ev.startDate?.slice(0, 10)}</td>
+              <td>{ev.entities.length > 2 ? `${ev.entities[0]} 他計${ev.entities.length}リージョン` : ev.entities.join(', ')}</td>
+              <td><code>{ev.type}</code> / <code>{ev.cause}</code></td>
+              <td>{ev.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      ここには 2 つの重要な設計上の教訓があります。第一に、小規模な個人 VPS 1 台に動的サイトを直置きすると、世界 {globalBotPct}%（日本 {jpBotPct}%）の自動ボットと脆弱性スキャンをすべて自前サーバーの CPU・PHP/Node プロセスで捌くことになり、高負荷で容易にダウンします。第二に、外部ネットワークや電源障害（上記 {radarSnapshot.outages.totalCount} 件の事例）が起きても配信が止まらないよう、<strong>静的コンテンツはグローバルエッジ（Cloudflare）にキャッシュさせ、VPS 側は必要な動的 API・非公開管理処理だけに絞る構成</strong>が合理的です。
+    </p>
+
+    <h2 id="defense-architecture">3. 追加費用0円で始める無料枠防御（静的配信＋Cloudflare WAF＋robots.txt）</h2>
+    <p>
+      ボット対策とコスト削減を両立するには、1つの対策に頼るのではなく「境界（エッジ）→ ポリシー（robots.txt）→ オリジン（VPS）」の 3 層で防ぐのが最も安価で確実です。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>防御レイヤー</th>
+            <th>追加費用</th>
+            <th>防げるトラフィック</th>
+            <th>限界・注意点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>robots.txt</code> のみ</td>
+            <td>0円</td>
+            <td><code>GPTBot</code> / <code>ClaudeBot</code> 等、規約を尊重する公式 AI ボット</td>
+            <td>無視するスクレイパーや脆弱性スキャンには無力</td>
+          </tr>
+          <tr>
+            <td>VPS 側 Nginx レート制限</td>
+            <td>0円（既存VPS）</td>
+            <td>同一 IP からの連続バーストアクセス・簡易スクレイピング</td>
+            <td>分散 IP からの攻撃時はオリジン帯域・CPU を消費する</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>静的エッジ配信 ＋ Cloudflare 無料 WAF</strong></td>
+            <td><strong>0円（無料枠）</strong></td>
+            <td><strong>大量クロールのエッジ吸収・WP走査遮断・DDoS緩和・AI学習ボット遮断</strong></td>
+            <td>動的 API や DB 処理は別途バックエンド VPS が必要</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ステップ①：<code>robots.txt</code> で検索と学習クローラーを明確に分ける</h3>
+    <p>
+      検索エンジン（<code>Googlebot</code>・<code>Bingbot</code>）のクロールを止めずに学習用クローラーだけを断りたい場合は、まずサイトのルートに明確なルールを配置します。
+    </p>
+    <pre><code set:text={robotsSnippet} /></pre>
+
+    <h3>ステップ②：Cloudflare 無料プラン WAF で不正スキャンと無断収集をエッジ遮断する</h3>
+    <p>
+      静的サイトや非 WordPress 環境に対して最も多い無駄トラフィックは、<code>/wp-login.php</code> や <code>/.env</code> を狙った自動スキャンです。Cloudflare 無料プランの WAF カスタムルール（最大 5 ルールまで無料）でこれらをオリジン到達前に落とします。
+    </p>
+    <pre><code set:text={cloudflareWafSnippet} /></pre>
+
+    <h3>ステップ③：どうしても動的処理が必要な API は軽量 VPS ＋ レート制限で隔離する</h3>
+    <p>
+      フォーム処理・Webhook・セルフホスト Git・ローカル連携 API など静的配信できない機能だけを軽量 VPS に置き、Nginx の <code>limit_req</code> と Cloudflare 経由のみを許可するファイアウォールを組み合わせてオリジンを守ります。
+    </p>
+    <pre><code set:text={nginxRateLimitSnippet} /></pre>
+
+    <h2 id="tradeoffs">4. 正直なデメリット：過ブロックと静的配信の限界</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">導入前に知っておくべき3つの制約</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong><code>other</code> カテゴリ（日本 {jpAiMap['other']}%）の新興ボットは UA 名だけでは見分けきれない</strong>：User-Agent 偽装や新興ツールからのアクセスは <code>robots.txt</code> や単純な UA ルールをすり抜けるため、重要 API には認証やレート制限が必須です。</li>
+        <li><strong>過度な WAF ルールは正常な監視ボット・プレビューも止める</strong>：<code>PAGE_PREVIEW</code>（10.25%）や <code>MONITORING_AND_ANALYTICS</code>（9.25%）まで一律で Challenge すると、SNS の OGP 画像展開や死活監視ツールが失敗することがあります。</li>
+        <li><strong>静的サイト配信だけでは常駐処理・DB・重計算は動かせない</strong>：静的ブログ部分は無料枠のエッジ配信で完結できても、Webhook 受信やバックエンド API・定期バッチを動かすにはやはり常時稼働の軽量 VPS やローカル機が必要です。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">5. 防御とコストを両立するおすすめ VPS・ドメイン環境</h2>
+    <p>
+      静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS と独自ドメインを選ぶなら、以下の構成が低予算で扱いやすい組み合わせです。
+    </p>
+
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="エッジ背後の動的基盤 VPS"
+      summary="月額1,265円〜（2GB / 3コア・NVMe SSD）で、静的サイトから分離した API サーバー・Webhook 受信・セルフホスト Git ミラーを安定稼働させられます。Cloudflare WAF を前段に挟むことでオリジン負荷も最小化できます。"
+      recommendedFor="静的フロントと分離した低予算・高コスパな動的バックエンド VPS を探している方"
+    />
+
+    <AffiliateBox
+      linkKey="ablenet-vps"
+      categoryLabel="無料お試し・高稼働率 VPS"
+      summary="稼働実績99.99%以上・最大10日間無料お試しに対応。ボット対策の Nginx レート制限やファイアウォール設定、常時稼働サービスの負荷耐性を初期コストを抑えて事前テストできます。"
+      recommendedFor="本契約前に一定期間の安定稼働やボット遮断設定をじっくり検証したい方"
+    />
+
+    <AffiliateBox
+      linkKey="muumuu-domain"
+      categoryLabel="Cloudflare 連携用 独自ドメイン"
+      summary="Cloudflare の無料 DNS・WAF・キャッシュ機能を有効にするには独自ドメインの運用が前提になります。サブドメイン単位で静的サイト（エッジ）と VPS（動的API）を綺麗に切り分けられます。"
+      recommendedFor="Cloudflare 無料枠 WAF と軽量 VPS を組み合わせた独自ドメイン運用を始めたい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>
