@@ -11,11 +11,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <span class="pill">実測データ・一次証拠重視の技術検証メディア</span>
     <h1 style="margin-top: 0.6rem;">クラウドAIの課金高騰と開発基盤の停止リスクを、実測と設計で抑える。</h1>
     <p style="color: var(--text-muted); margin-bottom: 0;">
-      SiliconBench は、Apple Silicon Mac・ローカルLLM・セキュアなサンドボックス・セルフホスト開発基盤の「実測値と一次仕様」だけをもとに、本当に再現可能でコスパの良い運用構成を検証・記録する独立技術メディアです。
+      SiliconBench は、Apple Silicon Mac・ローカルLLM・外付け高速ストレージ・セキュアなサンドボックス・セルフホスト開発基盤の「実測値と一次仕様」だけをもとに、本当に再現可能でコスパの良い運用構成を検証・記録する独立技術メディアです。
     </p>
   </section>
 
-  <h2 style="margin-top: 0;">検証ピラー記事一覧（全3本）</h2>
+  <h2 style="margin-top: 0;">検証ピラー記事一覧（全5本）</h2>
 
   <div style="display: grid; gap: 1.35rem;">
     <article class="card">
@@ -89,6 +89,44 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </p>
       <p style="margin: 0.85rem 0 0;">
         <a href="/articles/selfhosted-git-low-latency-cli-iac-guide/"><strong>記事を読む →</strong></a>
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #4｜ストレージ設計 × NVMe SSD</span>
+        <span>公開日: 2026-11-28</span>
+        <span>テーマ: USB4 / Thunderbolt 4・モデル保管設計</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">
+          M4 Mac mini (16GB) で複数ローカルLLMを扱うための外付けNVMe SSD選びとストレージ設計ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        256GB / 512GB 内蔵 SSD を GGUF モデルと <code>HF_HOME</code> キャッシュで圧迫しないためのデータ配置設計と、Apple Silicon Mac で「USB 3.2 Gen 2x2（20Gbps）製品が 10Gbps へ低下する罠」を避ける外付け SSD の選定基準を解説します。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>記事を読む →</strong></a>
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #5｜24時間常駐運用 × 電源・launchd</span>
+        <span>公開日: 2026-11-28</span>
+        <span>テーマ: caffeinate・pmset・電源保護・ログ管理</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">
+          自宅のM4 Mac miniでローカルLLM・自動Botを24時間365日無停止運用するための電源・スリープ・launchd設計ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        <code>caffeinate -s</code> / <code>-i</code> の使い分け、ポート 8080 競合を防ぐ <code>launchd</code> の時刻ずらし設計、ログ肥大化や FileVault 再起動ロックへの向き合い方、雷サージ・ワットチェッカーによる物理電源防衛までを実践的に整理しました。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>記事を読む →</strong></a>
       </p>
     </article>
   </div>

@@ -43,8 +43,9 @@
   },
   "muumuu-domain": {
     "name": "ムームードメイン（セルフホスト用独自ドメイン）",
-    "url": "https://muumuu-domain.com/",
+    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+84BUSY+348+1C8R5E",
+    "trackingPixelUrl": "https://www14.a8.net/0.gif?a8mat=4BGVYA+84BUSY+348+1C8R5E",
     "buttonText": "ムームードメイン公式で独自ドメインを確認する",
-    "isAffiliate": false
+    "isAffiliate": true
   }
 }

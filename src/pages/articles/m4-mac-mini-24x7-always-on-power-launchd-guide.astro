@@ -1,0 +1,361 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = '自宅のM4 Mac miniでローカルLLM・自動Botを24時間365日無停止運用するための電源・スリープ・launchd設計ガイド';
+const pageDesc = '自宅M4 Mac miniでローカルLLMサーバーや定期収集スクリプトを24時間安定稼働させるためのcaffeinate -s/-i、pmset設定、launchd時刻ずらし設計、ログ肥大化防止、雷サージ・電力監視の実務ガイド。';
+const canonicalPath = '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const pmsetCheckCmd = `# 現在の省エネルギー設定を確認する
+pmset -g
+
+# サーバー常駐や手動の長バッチには caffeinate を先頭に付ける
+caffeinate -s llama-server --host 127.0.0.1 --port 8080 ...
+caffeinate -i .venv/bin/python batch_job.py`;
+
+const launchdSnippet = `<!-- ~/Library/LaunchAgents/com.example.localbatch.plist の最小構成イメージ -->
+<dict>
+  <key>Label</key>
+  <string>com.example.localbatch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-i</string>
+    <string>/path/to/.venv/bin/python</string>
+    <string>-m</string>
+    <string>my_worker.cli</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>6</integer>
+    <key>Minute</key><integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/path/to/logs/daily.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/path/to/logs/daily.err.log</string>
+</dict>`;
+
+const faqItems = [
+  {
+    q: 'caffeinate -s と caffeinate -i の違いは何ですか？',
+    a: 'caffeinate -s は AC 電源接続中のシステムスリープを防止するため、ポート 8080 等で常時待ち受けるローカル LLM サーバー（llama-server）に向いています。一方、caffeinate -i は対象コマンドが動いている間だけアイドルスリープを防止するため、日次バッチや長時間スクリプト実行に最適です。',
+  },
+  {
+    q: 'macOS の定時実行には cron と launchd のどちらを使うべきですか？',
+    a: 'macOS では Apple 公式のスケジューラである launchd（~/Library/LaunchAgents/*.plist）を使うのが標準です。cron はスリープ中に予定時刻を過ぎるとスキップされますが、launchd の StartCalendarInterval はスリープ復帰後に未実行分を補完でき、環境変数やログ出力先の管理も明確です。',
+  },
+  {
+    q: '同じ M4 Mac mini (16GB) 上で複数の自動バッチを回すときの注意点は何ですか？',
+    a: 'ローカル LLM サーバー（-np 1 設定など）を共有する場合、2つの重い launchd ジョブが同時刻に起動すると推論待ちやタイムアウト・メモリ競合が起きます。日次収集・抽出ジョブ（例: 06:30）と別の執筆・集計ジョブ（例: 08:10 / 12:10 / 20:10）のように起動時刻を明確にずらす設計が重要です。',
+  },
+  {
+    q: '24時間稼働させていると、知らないうちにログファイルや SQLite で容量がいっぱいになりませんか？',
+    a: 'はい、特に llama-server の標準エラーログや launchd の StandardOutPath はローテーションしないと数ヶ月で肥大化します。サーバー起動時の --no-webui による余分な出力削減に加え、定期的なログサイズ監視・切り詰め、SQLite の WAL モード＋定期整理を組み込む必要があります。',
+  },
+  {
+    q: '停電や macOS アップデートの再起動が起きた場合はどうなりますか？',
+    a: 'FileVault（ディスク暗号化）が有効な環境では、停電復帰や OS 再起動後のログイン画面で一度パスワードを入力するまでユーザー空間の LaunchAgents は動き出しません。絶対止めてはいけない外部公開窓口は軽量 VPS に逃がし、自宅 Mac は「再起動後に復帰させる処理母艦」と割り切るのが安全です。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は macOS の公式仕様および自宅常駐サーバーの運用設計をもとに構成しています。紹介する電源機器・Mac本体・ストレージ・VPS等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #5</span>
+      <span>公開日: 2026-11-28</span>
+      <span>テーマ: 24時間365日 電源・スリープ・launchd運用</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>自宅 Mac mini の常駐運用が夜間に止まる最大原因は「アイドルスリープ」です。常駐サーバーには <strong><code>caffeinate -s</code></strong>、定時バッチには <strong><code>caffeinate -i</code></strong> を噛ませるのが基本です。</li>
+        <li>16GB 機でローカル LLM（<code>-np 1</code>）を共有する場合、<strong>複数の <code>launchd</code> ジョブが同時刻にぶつからないようタイムテーブルをずらす設計</strong>がタイムアウトと OOM を防ぎます。</li>
+        <li>ハード面では<strong>雷サージ対応タップ＋ワットチェッカー</strong>で負荷時の消費電力を見える化し、外向きの公開機能は軽量 VPS へ逃がして自宅側の単一障害点リスクを下げます。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#four-failures">自宅 Mac mini の常時稼働で起きがちな 4 つの停止トラブル</a></li>
+        <li><a href="#defense-layers">無停止運用を支える 4 層防御アーキテクチャ（図解＆比較表）</a></li>
+        <li><a href="#schedule-collision">ローカル LLM ポート競合を防ぐ launchd 時刻設計</a></li>
+        <li><a href="#power-hardware">電源タップ・ワットチェッカー・UPS の選び分け</a></li>
+        <li><a href="#tradeoffs">正直なデメリット：OS 再起動・FileVault・放熱管理</a></li>
+        <li><a href="#recommendations">24時間安定稼働におすすめの機材・周辺環境</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="four-failures">1. 自宅 Mac mini の常時稼働で起きがちな 4 つの停止トラブル</h2>
+    <p>
+      Mac mini は静音で消費電力も低い優れた常駐マシンですが、買ったままの設定で自動バッチやローカル LLM サーバーを放置すると、次の 4 パターンで予期せず止まりやすくなります。
+    </p>
+    <ol>
+      <li><strong>深夜のアイドルスリープ突入</strong>：画面を消した状態で長時間バッチを走らせると、OS 省電力機能により処理途中で通信や推論が中断する。</li>
+      <li><strong><code>launchd</code> ジョブ同士のポート 8080 競合</strong>：日次収集のローカル LLM 抽出と別ワークフローの推論ジョブが同じ時間帯に重なり、16GB 機のメモリや処理スロット（<code>-np 1</code>）を取り合ってタイムアウトする。</li>
+      <li><strong>ログ肥大化によるディスク圧迫</strong>：<code>StandardOutPath</code> / <code>StandardErrorPath</code> やサーバーのデバッグログを放置し、じわじわと空き容量を削る。</li>
+      <li><strong>雷サージ・瞬断によるハードウェア／ファイルシステム損傷</strong>：無保護の電源タップ接続による突発的な電源断。</li>
+    </ol>
+
+    <h2 id="defense-layers">2. 無停止運用を支える 4 層防御アーキテクチャ</h2>
+    <p>
+      トラブルを未然に防ぐには、電源物理層・OS スリープ制御・ジョブスケジューラ・ストレージ保全の 4 層で対策を揃えておくのが確実です。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：自宅 M4 Mac mini 無停止運用の 4 層防御スタック</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="電源保護・OSスリープ防止・launchd制御・ログ保全の4層防御図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <rect x="30" y="20" width="700" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" />
+        <text x="380" y="45" font-size="13" font-weight="800" fill="#0369a1" text-anchor="middle">第4層：スケジュール＆ログ保全（時刻ずらし launchd + ログサイズ監視 + SQLite WAL）</text>
+
+        <rect x="30" y="70" width="700" height="40" rx="8" fill="#d1fae5" stroke="#059669" />
+        <text x="380" y="95" font-size="13" font-weight="800" fill="#065f46" text-anchor="middle">第3層：ジョブ個別スリープ防止（バッチ実行時は caffeinate -i で処理完了まで待機維持）</text>
+
+        <rect x="30" y="120" width="700" height="40" rx="8" fill="#fef3c7" stroke="#d97706" />
+        <text x="380" y="145" font-size="13" font-weight="800" fill="#92400e" text-anchor="middle">第2層：OS 常駐サーバー維持（llama-server は caffeinate -s + pmset 確認で常時待ち受け）</text>
+
+        <rect x="30" y="170" width="700" height="36" rx="8" fill="#f1f5f9" stroke="#475569" />
+        <text x="380" y="193" font-size="13" font-weight="800" fill="#1e293b" text-anchor="middle">第1層：物理電源保護（雷サージガード付きタップ + ワットチェッカーで実消費電力を監視）</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>スリープ対策手段</th>
+            <th>対象となるプロセス</th>
+            <th>動作仕様と使い分け</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>caffeinate -s</code></td>
+            <td>常時起動のローカル LLM サーバー</td>
+            <td>AC 電源接続中、システム全体の自動スリープを禁止する（終了すると解除）</td>
+          </tr>
+          <tr>
+            <td><code>caffeinate -i</code></td>
+            <td>深夜・早朝の日次バッチスクリプト</td>
+            <td>ラップしたコマンドが実行中の間だけアイドルスリープを抑制する</td>
+          </tr>
+          <tr>
+            <td><code>pmset -g</code> 確認</td>
+            <td>macOS 全体設定</td>
+            <td><code>sleep 0</code> やネットワーク復帰設定（<code>womp</code>）の現状確認に使う</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code set:text={pmsetCheckCmd} /></pre>
+
+    <h2 id="schedule-collision">3. ローカル LLM ポート競合を防ぐ launchd 時刻設計</h2>
+    <p>
+      macOS で定時処理を組む際は、<code>cron</code> ではなく <code>launchd</code>（<code>~/Library/LaunchAgents/*.plist</code>）を標準採用します。さらに 16GB 機では 1 つのローカル推論ポート（例: <code>127.0.0.1:8080</code>）を複数ジョブが同時に叩かないよう、時間帯を分けて設計します。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：ポート 8080 競合を防ぐ 1 日のジョブ分散タイムライン例（JST）</p>
+      <svg viewBox="0 0 760 175" role="img" aria-label="06:30日次抽出、08:10・12:10・20:10別タスク、日曜21:00週次統合の分散スケジュール図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="175" rx="10" fill="#f8fafc" />
+        <line x1="40" y1="88" x2="720" y2="88" stroke="#94a3b8" stroke-width="2" />
+
+        <!-- Node 1 -->
+        <circle cx="110" cy="88" r="9" fill="#059669" />
+        <rect x="42" y="20" width="136" height="48" rx="8" fill="#d1fae5" stroke="#059669" />
+        <text x="110" y="40" font-size="11.5" font-weight="800" fill="#065f46" text-anchor="middle">06:30 日次バッチ</text>
+        <text x="110" y="57" font-size="10.5" fill="#064e3b" text-anchor="middle">収集＋ローカル抽出</text>
+
+        <!-- Node 2 -->
+        <circle cx="275" cy="88" r="9" fill="#0284c7" />
+        <rect x="207" y="108" width="136" height="48" rx="8" fill="#e0f2fe" stroke="#0284c7" />
+        <text x="275" y="128" font-size="11.5" font-weight="800" fill="#0369a1" text-anchor="middle">08:10 / 12:10 枠</text>
+        <text x="275" y="145" font-size="10.5" fill="#0c4a6e" text-anchor="middle">別ジョブ執筆（分離）</text>
+
+        <!-- Node 3 -->
+        <circle cx="465" cy="88" r="9" fill="#0284c7" />
+        <rect x="397" y="20" width="136" height="48" rx="8" fill="#e0f2fe" stroke="#0284c7" />
+        <text x="465" y="40" font-size="11.5" font-weight="800" fill="#0369a1" text-anchor="middle">20:10 夜間枠</text>
+        <text x="465" y="57" font-size="10.5" fill="#0c4a6e" text-anchor="middle">日次サマリー処理</text>
+
+        <!-- Node 4 -->
+        <circle cx="640" cy="88" r="9" fill="#d97706" />
+        <rect x="562" y="108" width="156" height="48" rx="8" fill="#fef3c7" stroke="#d97706" />
+        <text x="640" y="128" font-size="11.5" font-weight="800" fill="#92400e" text-anchor="middle">日曜 21:00 週次統合</text>
+        <text x="640" y="145" font-size="10.5" fill="#78350f" text-anchor="middle">採点＋レポート生成</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>スケジューラ方式</th>
+            <th>スリープ復帰時の挙動</th>
+            <th>環境変数・ログ管理</th>
+            <th>macOS 常駐での推奨度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>従来の <code>cron</code></td>
+            <td>スリープ中の時刻はスキップされる</td>
+            <td>環境が最小限でデバッグしづらい</td>
+            <td>低い</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong><code>launchd</code>（<code>StartCalendarInterval</code>）</strong></td>
+            <td><strong>復帰後に未実行ジョブを実行する設計</strong></td>
+            <td><strong><code>plist</code> 内で PATH とログ先を明示可能</strong></td>
+            <td><strong>高い（macOS 標準）</strong></td>
+          </tr>
+          <tr>
+            <td><code>launchd</code>（<code>KeepAlive</code> 常駐）</td>
+            <td>停止時に自動再起動する</td>
+            <td>ローカル LLM サーバーの常時起動向き</td>
+            <td>サーバー常駐用として併用</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code set:text={launchdSnippet} /></pre>
+
+    <h2 id="power-hardware">4. 電源タップ・ワットチェッカー・UPS の選び分け</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>電源保護レベル</th>
+            <th>防げるトラブル</th>
+            <th>導入コスト</th>
+            <th>おすすめ対象</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>一般の延長タップ</td>
+            <td>なし（雷サージや電力把握ができない）</td>
+            <td>低</td>
+            <td>常時稼働用途には非推奨</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>雷サージガード付きタップ ＋ ワットチェッカー</strong></td>
+            <td><strong>落雷サージ保護 ＋ 月額電気代・負荷推移の可視化</strong></td>
+            <td><strong>数千円〜</strong></td>
+            <td><strong>自宅 Mac mini 常駐の最低限スタンダード</strong></td>
+          </tr>
+          <tr>
+            <td>小型 UPS（無停電電源装置）</td>
+            <td>数分間の瞬断・停電時の安全シャットダウン</td>
+            <td>1〜2万円台〜</td>
+            <td>外付け SSD 書き換え中に絶対電源を落としたくない環境</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="tradeoffs">5. 正直なデメリット：OS 再起動・FileVault・放熱管理</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">自宅サーバー化で割り切るべき制約</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>FileVault 有効時の自動再起動後ロック</strong>：macOS アップデートや停電後に再起動すると、初回ログインまでユーザー領域の <code>LaunchAgents</code> は起動しません。完全無停止が必要なサービスは VPS 側へ逃がす前提で組むのが安全です。</li>
+        <li><strong>吸気・排気スペースとホコリ</strong>：Mac mini は底面・背面の通気を使うため、密閉ラックやカーペットの上に直置きすると連続推論時の熱がこもりやすくなります。風通しの良い硬い棚面に置くだけで十分効果があります。</li>
+        <li><strong>定期的なログ肥大化チェック</strong>：<code>logs/*.log</code> は自動では消えないため、月1回の確認または <code>newsyslog</code> / スクリプト側でのローテーション設計を忘れないようにしてください。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">6. 24時間安定稼働におすすめの機材・周辺環境</h2>
+
+    <AffiliateBox
+      linkKey="watt-checker-power-strip"
+      categoryLabel="常時稼働の必需品"
+      summary="24時間365日の連続稼働では、負荷時の実消費電力（ワット数）の確認と雷サージからの本体・SSD保護が不可欠です。低コストで安心感を高められる最初の投資先です。"
+      recommendedFor="自宅の M4 Mac mini を夜間・週末も動かし続けて電気代と安全性を管理したい方"
+    />
+
+    <AffiliateBox
+      linkKey="m4-mac-mini"
+      categoryLabel="省電力ホームサーバー母艦"
+      summary="デスクトップ機ながら待機時・中負荷時のワットパフォーマンスに優れ、自室の隅に置いても動作音が気になりにくいのが常駐用途での大きな強みです。"
+      recommendedFor="月額数万円の GPU クラウドを借りずに、手元で定時バッチを回し続けたい方"
+    />
+
+    <AffiliateBox
+      linkKey="external-nvme-ssd"
+      categoryLabel="ログ・モデル分離用ストレージ"
+      summary="モデル群や長期ログアーカイブを外付け NVMe SSD に逃がすことで、内蔵 SSD の空き容量不足による OS 不安定化を防げます。"
+      recommendedFor="長期運用を前提にストレージの健全性を保ちたい方"
+    />
+
+    <AffiliateBox
+      linkKey="sakura-vps"
+      categoryLabel="停電・再起動に強い外部窓口"
+      summary="自宅 Mac mini は重いローカル推論やバッチ処理に専念させ、外部公開サイトや Git ミラー・Webhook 受信など「止まると困る窓口」はデータセンターの軽量 VPS に分離できます。"
+      recommendedFor="FileVault 再起動ロックや自宅回線断の影響を受けないハイブリッド基盤を作りたい方"
+    />
+
+    <h2 id="faq">7. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>

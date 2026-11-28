@@ -3,6 +3,14 @@ import affiliateLinks from '../data/affiliateLinks.json';
 
 type LinkKey = keyof typeof affiliateLinks;
 
+interface AffiliateEntry {
+  name: string;
+  url: string;
+  buttonText: string;
+  isAffiliate: boolean;
+  trackingPixelUrl?: string;
+}
+
 interface Props {
   linkKey: LinkKey;
   categoryLabel: string;
@@ -11,8 +19,8 @@ interface Props {
 }
 
 const { linkKey, categoryLabel, summary, recommendedFor } = Astro.props;
-const entry = affiliateLinks[linkKey];
-const linkRel = entry.isAffiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+const entry = affiliateLinks[linkKey] as AffiliateEntry;
+const linkRel = entry.isAffiliate ? 'nofollow sponsored noopener noreferrer' : 'noopener noreferrer';
 ---
 
 <aside class="affiliate-box">
@@ -27,4 +35,7 @@ const linkRel = entry.isAffiliate ? 'sponsored noopener noreferrer' : 'noopener 
   <a class="affiliate-btn" href={entry.url} target="_blank" rel={linkRel}>
     {entry.buttonText} →
   </a>
+  {entry.trackingPixelUrl && (
+    <img border="0" width="1" height="1" src={entry.trackingPixelUrl} alt="" />
+  )}
 </aside>

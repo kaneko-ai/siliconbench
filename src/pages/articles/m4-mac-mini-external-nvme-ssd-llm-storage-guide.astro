@@ -1,0 +1,331 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'M4 Mac mini (16GB) で複数ローカルLLMを扱うための外付けNVMe SSD選びとストレージ設計ガイド';
+const pageDesc = '256GB/512GB内蔵SSDをGGUFモデルやキャッシュで圧迫しないための外付けNVMe SSD選定基準（USB4 40Gbps vs USB 3.2 Gen 2x2の10Gbpsフォールバック罠）と、モデル保管・Swap余白を守るストレージ配置設計を解説。';
+const canonicalPath = '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const envPlacementSnippet = `# 外付けSSD（例: /Volumes/AIVault）へHugging FaceキャッシュとGGUFモデルを分離する設定
+export HF_HOME="/Volumes/AIVault/hf-cache"
+
+# 例: ~/.zshrc に追記しておくと内蔵SSDの圧迫を防げる
+mkdir -p /Volumes/AIVault/models /Volumes/AIVault/hf-cache
+
+# 外付けSSD上のモデルファイルを直接 llama-server で読み込む例（APFSフォーマット推奨）
+llama-server \\
+  -m /Volumes/AIVault/models/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf \\
+  --alias bonsai-2.5-27b -ngl 99 -fa on -c 12288 --cache-ram 0 \\
+  --host 127.0.0.1 --port 8080`;
+
+const faqItems = [
+  {
+    q: 'M4 Mac mini で「USB 3.2 Gen 2x2（最大20Gbps）」の外付けSSDを買えば20Gbpsで動きますか？',
+    a: 'いいえ、ここが Mac ユーザーの定番の落とし穴です。Apple Silicon Mac は USB 3.2 Gen 2x2（20Gbps）の 2レーン束ね仕様をサポートしていないため、実効上限は USB 3.2 Gen 2（最大10Gbps）へフォールバックします。10Gbps を超える高速転送が必要な場合は、必ず USB4（40Gbps）または Thunderbolt 4 対応製品を選んでください。',
+  },
+  {
+    q: '256GB や 512GB の内蔵 SSD にモデルを保存し続けてはいけないのですか？',
+    a: '16GB 統合メモリの Mac mini では、macOS のメモリ圧縮・Swap 領域や開発用ツールチェーンの作業領域を内蔵 SSD 上で確保する必要があります。7GB〜15GB級の GGUF モデルや Hugging Face キャッシュを何本も内蔵 SSD に置くと空き容量が急減し、全体の応答性が落ちやすくなります。',
+  },
+  {
+    q: '外付け SSD にモデルを置くと、トークン生成速度（tok/s）は遅くなりますか？',
+    a: 'モデルがメモリ（GPU/統合メモリ）へロードされた後の推論速度は、SSD ではなくメモリ帯域幅で決まります。SSD の速度が効くのは「初回起動・モデル切り替え時の読み込み時間」と「メモリ不足で mmap ページングが起きたとき」です。そのため USB4 接続なら、複数モデルの切り替え待ち時間を大きく短縮できます。',
+  },
+  {
+    q: '出来合いのポータブルSSDと「NVMeケース＋M.2 SSD自作」のどちらがおすすめですか？',
+    a: '扱いやすさとメーカー保証を重視するなら、市販のポータブル SSD（または USB4 完成品）が安心です。一方、容量単価を抑えつつヒートシンクで放熱を強めたい場合は、放熱フィン付き USB4 外付けエンクロージャ＋信頼性の高い M.2 NVMe SSD（PCIe Gen4）の組み合わせが合理的です。',
+  },
+  {
+    q: '外付け SSD 上のモデルを llama-server で開いたままケーブルを抜くとどうなりますか？',
+    a: '多くのローカル推論ランタイムは mmap 経由でモデルファイルを直接マッピングしているため、稼働中に外付けドライブが切断・スリープ解除失敗するとサーバーが即座にクラッシュ（I/Oエラー）します。常時稼働させるモデルは外付けの電源安定性が高い背面ポートへ接続し、「可能な場合はハードディスクをスリープさせる」設定を見直すことが重要です。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は Apple Silicon のハードウェア仕様およびローカルLLM運用設計をもとに構成しています。紹介するストレージ・PC本体・電源機器等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #4</span>
+      <span>公開日: 2026-11-28</span>
+      <span>テーマ: 外付けNVMe SSD × ローカルLLM ストレージ設計</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>M4 Mac mini (256GB / 512GB) で複数のローカル LLM を検証すると、<strong>7GB〜15GB級の量子化モデルと Hugging Face キャッシュが瞬く間に内蔵 SSD を圧迫し、macOS の Swap 余白を奪います</strong>。</li>
+        <li>Mac 用に外付け SSD を選ぶ最大の注意点は、<strong>「USB 3.2 Gen 2x2（20Gbps）対応品でも Apple Silicon Mac では最大 10Gbps に落ちる」</strong>こと。高速ロードを狙うなら USB4 / Thunderbolt 4（40Gbps）対応一択です。</li>
+        <li>内蔵 SSD には「OS・Swap・SQLite・開発ツール」、外付け NVMe SSD には「GGUF モデル群・HF キャッシュ・ログアーカイブ」と明確に分離するのが、16GB機を長持ちさせる最適解です。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#why-full">なぜ 256GB / 512GB の内蔵 SSD はローカル LLM 運用ですぐ満杯になるのか</a></li>
+        <li><a href="#interface-trap">Mac で絶対に踏んではいけない USB 3.2 Gen 2x2 の速度低下罠（図解＆比較表）</a></li>
+        <li><a href="#storage-layout">内蔵 SSD vs 外付け NVMe SSD の最適データ配置設計</a></li>
+        <li><a href="#form-factor">市販ポータブル SSD vs USB4 ケース＋M.2 SSD 自作の比較</a></li>
+        <li><a href="#tradeoffs">正直なデメリット：発熱・mmap 切断リスク・ファイルシステム</a></li>
+        <li><a href="#recommendations">ローカル LLM 用途におすすめのハードウェア・周辺機器</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="why-full">1. なぜ 256GB / 512GB の内蔵 SSD はローカル LLM 運用ですぐ満杯になるのか</h2>
+    <p>
+      Mac mini のベースモデル（256GB または 512GB）は価格を抑えやすくハイブリッド運用の母艦に最適ですが、複数のローカル LLM を比較検証し始めると、想定以上のスピードで内蔵ストレージが枯渇します。
+    </p>
+    <ul>
+      <li><strong>モデルファイル 1 本あたりの容量が大きい</strong>：実稼働クラスの 27B Q2 量子化モデル（<code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code>）でも単体で <strong>7.37 GiB</strong> あり、比較用の 8B〜14B 量子化モデルや MLX 変換済みモデルを数本並べるだけで 50〜100 GB 以上を占有します。</li>
+      <li><strong><code>~/.cache/huggingface</code> の二重保持</strong>：<code>-hf</code> 指定や Python スクリプトからモデルを落とすと、知らないうちに隠しキャッシュディレクトリへ数十 GB が溜まります。</li>
+      <li><strong>16GB 統合メモリ機ほど内蔵 SSD の空きが重要</strong>：macOS はメモリ圧迫時に内蔵 SSD を Swap 領域として使うため、内蔵 SSD の空きが極端に減ると OS 全体や開発エディタのレスポンスが不安定になります。</li>
+    </ul>
+
+    <h2 id="interface-trap">2. Mac で絶対に踏んではいけない USB 3.2 Gen 2x2 の速度低下罠</h2>
+    <p>
+      Amazon や量販店で外付け SSD を探すと、「最大 2,000 MB/s（USB 3.2 Gen 2x2 / 20Gbps）」と書かれた製品が多く見つかります。しかし、<strong>Apple Silicon（M1〜M4）の Mac は USB 3.2 Gen 2x2 規格をサポートしていません</strong>。結果として 20Gbps 対応 SSD を繋いでも <strong>USB 3.2 Gen 2（10Gbps）上限で頭打ち</strong> になります。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：Apple Silicon (M4 Mac mini) 接続時の規格別・理論リンク帯域の違い</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="Apple SiliconにおけるUSB 3.2 Gen 2、Gen 2x2フォールバック、USB4 40Gbpsのリンク帯域比較図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <line x1="250" y1="30" x2="250" y2="185" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="365" y1="30" x2="365" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="480" y1="30" x2="480" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="595" y1="30" x2="595" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="710" y1="30" x2="710" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+        <text x="250" y="205" font-size="11" fill="#64748b" text-anchor="middle">0</text>
+        <text x="365" y="205" font-size="11" fill="#64748b" text-anchor="middle">10 Gbps</text>
+        <text x="480" y="205" font-size="11" fill="#64748b" text-anchor="middle">20 Gbps</text>
+        <text x="595" y="205" font-size="11" fill="#64748b" text-anchor="middle">30 Gbps</text>
+        <text x="710" y="205" font-size="11" fill="#64748b" text-anchor="middle">40 Gbps</text>
+
+        <!-- USB 3.2 Gen 2 -->
+        <text x="238" y="62" font-size="12.5" font-weight="700" fill="#334155" text-anchor="end">USB 3.2 Gen 2（標準10Gbps）</text>
+        <rect x="250" y="42" width="115" height="28" rx="6" fill="#64748b" />
+        <text x="373" y="61" font-size="12" font-weight="700" fill="#334155">10 Gbps（実用・安価）</text>
+
+        <!-- USB 3.2 Gen 2x2 -->
+        <text x="238" y="112" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="end">USB 3.2 Gen 2x2（20Gbps製品）</text>
+        <rect x="250" y="92" width="115" height="28" rx="6" fill="#f59e0b" />
+        <rect x="365" y="92" width="115" height="28" rx="6" fill="none" stroke="#f59e0b" stroke-dasharray="4 3" />
+        <text x="488" y="111" font-size="12" font-weight="700" fill="#b45309">Macでは 10 Gbps へ低下（非対応）</text>
+
+        <!-- USB4 / TB4 -->
+        <text x="238" y="162" font-size="12.5" font-weight="800" fill="#047857" text-anchor="end">USB4 / Thunderbolt 4（40Gbps）</text>
+        <rect x="250" y="142" width="460" height="28" rx="6" fill="#059669" />
+        <text x="480" y="161" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">40 Gbps フル対応（大容量モデル高速ロード）</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>接続規格</th>
+            <th>Mac でのリンク上限</th>
+            <th>コスト感</th>
+            <th>ローカル LLM 用途での評価</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>USB 3.2 Gen 2（10Gbps）</td>
+            <td>10 Gbps</td>
+            <td>安い（定番の汎用SSD）</td>
+            <td>モデル保管庫・ログ退避・軽量モデル用としてはコスパ良好</td>
+          </tr>
+          <tr>
+            <td>USB 3.2 Gen 2x2（20Gbps）</td>
+            <td><strong>10 Gbps（フォールバック）</strong></td>
+            <td>やや高い</td>
+            <td><strong>Mac 専用なら割高になりやすく非推奨</strong></td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>USB4 / Thunderbolt 4（40Gbps）</strong></td>
+            <td><strong>40 Gbps</strong></td>
+            <td>高め</td>
+            <td><strong>7〜15GB級モデルの頻繁な切り替え・高速ロードに最適</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="storage-layout">3. 内蔵 SSD vs 外付け NVMe SSD の最適データ配置設計</h2>
+    <p>
+      なんでも外付けへ逃がせばよいわけではありません。SQLite データベースの細かなトランザクションや macOS の Swap ファイルはレイテンシが低い内蔵 SSD に置き、<strong>容量は大きいがシーケンシャル読み出しが中心のモデルバイナリやキャッシュ</strong>を外付け SSD へ寄せるのが理想です。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：M4 Mac mini（256GB / 512GB）と外付け NVMe SSD の役割分担マップ</p>
+      <svg viewBox="0 0 760 195" role="img" aria-label="内蔵SSDと外付けNVMe SSDのデータ役割分担図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="195" rx="10" fill="#f8fafc" />
+        <rect x="25" y="25" width="335" height="145" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
+        <text x="192" y="54" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">内蔵 SSD（常時空き 50GB+ 維持）</text>
+        <text x="192" y="82" font-size="12" fill="#0c4a6e" text-anchor="middle">・macOS / Swap 領域 / 開発エディタ</text>
+        <text x="192" y="106" font-size="12" fill="#0c4a6e" text-anchor="middle">・稼働中の本番スクリプト・SQLite (WAL)</text>
+        <text x="192" y="130" font-size="12" fill="#0c4a6e" text-anchor="middle">・よく使う常駐モデル 1 本（任意）</text>
+
+        <line x1="360" y1="97" x2="400" y2="97" stroke="#475569" stroke-width="2" />
+
+        <rect x="400" y="25" width="335" height="145" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8" />
+        <text x="567" y="54" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="middle">外付け NVMe SSD（1TB〜2TB / APFS）</text>
+        <text x="567" y="82" font-size="12" fill="#064e3b" text-anchor="middle">・複数の GGUF / MLX 量子化モデル群</text>
+        <text x="567" y="106" font-size="12" fill="#064e3b" text-anchor="middle">・HF_HOME キャッシュディレクトリ</text>
+        <text x="567" y="130" font-size="12" fill="#064e3b" text-anchor="middle">・ベンチマーク結果ログ・過去アーカイブ</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>データ種別</th>
+            <th>推奨配置先</th>
+            <th>理由</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>OS・Swap・Python/Node仮想環境・SQLite DB</td>
+            <td>内蔵 SSD</td>
+            <td>ランダムI/O性能が高く、USB切断事故の影響を受けない</td>
+          </tr>
+          <tr>
+            <td>GGUF モデル群・<code>HF_HOME</code> キャッシュ</td>
+            <td>外付け NVMe SSD（APFS）</td>
+            <td>数GB〜数十GBの塊が多く、環境変数1つで簡単に外へ逃がせる</td>
+          </tr>
+          <tr>
+            <td>週次/日次ログの過去アーカイブ</td>
+            <td>外付け NVMe SSD</td>
+            <td>長期稼働での内蔵 SSD 容量逼迫を防ぐ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code set:text={envPlacementSnippet} /></pre>
+
+    <h2 id="form-factor">4. 市販ポータブル SSD vs USB4 ケース＋M.2 SSD 自作の比較</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>タイプ</th>
+            <th>初期導入の手軽さ</th>
+            <th>放熱・連続負荷耐性</th>
+            <th>向いているケース</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>メーカー完成品ポータブル SSD（USB 3.2 Gen 2 / USB4）</td>
+            <td><strong>高い（繋いでAPFS初期化するだけ）</strong></td>
+            <td>標準（小型筐体は連続書込で温度が上がりやすい）</td>
+            <td>相性トラブルを避け、保証付きで手早く容量を増やしたい場合</td>
+          </tr>
+          <tr>
+            <td>USB4 エンクロージャ ＋ PCIe Gen4 M.2 NVMe SSD</td>
+            <td>中（組み立て＋サーマルパッド貼付）</td>
+            <td><strong>高い（アルミ大型ヒートシンク・ファン付きも選択可）</strong></td>
+            <td>2TB〜4TB クラスを割安に組み、複数モデルを高速ロードしたい場合</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="tradeoffs">5. 正直なデメリット：発熱・mmap 切断リスク・ファイルシステム</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">外付け SSD 運用で気をつけるべき 3 つの落とし穴</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>exFAT のまま使わない</strong>：工場出荷時の exFAT はジャーナリングがなく、電源断や切断で破損しやすいため、Mac 専用なら「ディスクユーティリティ」で <strong>APFS</strong> へ初期化してから使うのが安全です。</li>
+        <li><strong>モデルロード中のケーブル接触・スリープ切断</strong>：<code>llama-server</code> 等はデフォルトで <code>mmap</code> によりモデルファイルを直接参照します。推論中に外付けドライブがアンマウントされると即座にプロセスが落ちるため、Mac mini 背面の安定した Thunderbolt/USB4 ポートを使い、スリープ管理を合わせて見直してください。</li>
+        <li><strong>USB4 ケースの連続書込発熱</strong>：40Gbps 級の外付けケースはモデルを連続コピー・変換する際かなり熱を持ちます。金属ボディや放熱シート付きの製品を選び、風通しの良い場所へ設置するのが安定運用のコツです。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">6. ローカル LLM 用途におすすめのハードウェア・周辺機器</h2>
+
+    <AffiliateBox
+      linkKey="external-nvme-ssd"
+      categoryLabel="ストレージ拡張の定番"
+      summary="256GB/512GB の本体容量を圧迫せずに複数の量子化モデルや HF キャッシュを保管できます。Mac では USB 3.2 Gen 2 (10Gbps) の手堅いモデルか、予算が許せば USB4 (40Gbps) 対応機を選ぶのが失敗しない基準です。"
+      recommendedFor="M4 Mac mini の内蔵ストレージを温存しつつ、7B〜27B の複数モデルを切り替えて検証したい方"
+    />
+
+    <AffiliateBox
+      linkKey="m4-mac-mini"
+      categoryLabel="ローカルLLM母艦"
+      summary="最小構成の 256GB / 16GB モデルでも、外付け NVMe SSD とメモリ最適化フラグを組み合わせることでコスト効率よく常時稼働基盤を作れます。"
+      recommendedFor="本体ストレージの増設費を抑え、外付け SSD 併用で賢く拡張したい開発者"
+    />
+
+    <AffiliateBox
+      linkKey="watt-checker-power-strip"
+      categoryLabel="常時稼働の電源保護"
+      summary="外付け SSD を繋いだまま 24 時間稼働させる場合、瞬断や雷サージによるファイルシステム損傷を防ぐ電源保護もセットで備えておくと安心です。"
+      recommendedFor="外付け SSD にモデルや重要ログを置いて無停止運用する方"
+    />
+
+    <h2 id="faq">7. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>
