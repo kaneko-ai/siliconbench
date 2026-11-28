@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Apple Silicon ローカルLLM メモリ容量・生成速度・電気代シミュレーター（16GB〜64GB対応）';
+const pageDesc = 'M4 Mac mini等のユニファイドメモリ容量（16GB/24GB/32GB/64GB）、モデル規模（7B/14B/27B/70B）、量子化（Q2_0/Q4_K_M/Q8_0）、月間トークン数と電気代単価から、Metal上限判定・月額電気代・クラウドAPI損益分岐点を即時試算する計算ツール。';
+const canonicalPath = '/tools/apple-silicon-llm-calculator/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+const pageUrl = new URL(canonicalPath, siteBase).toString();
+
+const faqItems = [
+  {
+    q: 'この計算ツールで実測値と推定値はどのように区別されていますか？',
+    a: 'M4 Mac mini (16GB) の Metal 作業上限（12.42 GiB）、Ternary-Bonsai-2.5-27B Q2_0（ファイルサイズ 7.37 GiB）の最適化後 Decode 速度（16.21 tok/s）、および Dirty Malloc ヒープ（236 MB）は実機実測値です。それ以外の 24GB/32GB/64GB 機や各量子化の数値は、モデル重みと macOS の推奨作業領域割合（約75%目安）から算出した参考推定値として明示しています。',
+  },
+  {
+    q: '16GB Mac mini で 27B モデルの Q4_K_M や Q8_0 が「Metal上限超過」になるのはなぜですか？',
+    a: 'macOS が 16GB 統合メモリ機で Metal GPU に割り当てる推奨上限（recommendedMaxWorkingSetSize）は実測 12.42 GiB です。27B Q4_K_M は重みだけで約 16GB 台となり、KV キャッシュや OS 領域を加えると上限を大きく超えるため、16GB 機では Q2_0（7.37 GiB）や 7B〜14B 帯を選択する必要があります。',
+  },
+  {
+    q: '電気代とクラウドAPIの損益分岐点は実運用でもそのまま当てはまりますか？',
+    a: '出力トークン課金のみを単純比較した試算であり、実際のクラウドAPI利用では入力トークンやプロンプトキャッシュ、検索ツールの利用有無で差が出ます。月間生成量が多い定型バッチ・抽出処理をローカルへ逃がし、高度な推論だけをクラウドへ残すハイブリッド構成の投資判断目安としてご活用ください。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Apple Silicon ローカルLLM メモリ容量・生成速度・電気代シミュレーター',
+    url: pageUrl,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'ja',
+    description: pageDesc,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'JPY',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="website"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本ツールは M4 Mac mini (16GB) の実測値と標準仕様モデルに基づく試算シミュレーターです。紹介する本体・ストレージ・UPS・VPS 等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">対話型計算ツール</span>
+      <span>更新日: 2026-11-29</span>
+      <span>外部依存ゼロ・ブラウザ完結試算</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <p style="color: var(--text-muted);">
+      手元の Mac（または購入検討中の Apple Silicon Mac）で「狙っているモデルが Metal GPU 上限に収まるか」「クラウド API と比べて月にいくら電気代で回るか」を即座に試算できます。<strong>16GB + 27B Q2_0 の実測基準値</strong>（<code>12.42 GiB</code> 上限 / <code>16.21 tok/s</code> / Dirtyヒープ <code>236 MB</code>）をベースに、他の条件は推定目安として計算します。
+    </p>
+
+    <section class="card" style="margin: 1.5rem 0;">
+      <h2 style="margin-top: 0;">1. 構成パラメーターを選択</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+          ユニファイドメモリ容量
+          <select id="calc-ram" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+            <option value="16" selected>16 GB（M4 Mac mini 実測上限 12.42 GiB）</option>
+            <option value="24">24 GB（推奨Metal上限 推定約 18.0 GiB）</option>
+            <option value="32">32 GB（推奨Metal上限 推定約 24.0 GiB）</option>
+            <option value="64">64 GB（推奨Metal上限 推定約 48.0 GiB）</option>
+          </select>
+        </label>
+
+        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+          モデル規模（パラメーター数）
+          <select id="calc-params" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+            <option value="7">7B〜8B クラス</option>
+            <option value="14">12B〜14B クラス</option>
+            <option value="27" selected>27B クラス（Bonsai-2.5-27B 基準）</option>
+            <option value="70">70B クラス</option>
+          </select>
+        </label>
+
+        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+          量子化フォーマット
+          <select id="calc-quant" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+            <option value="q2" selected>Ternary / Q2_0（16GB+27B 実測 7.37 GiB）</option>
+            <option value="q4">Q4_K_M（標準 4-bit 推定）</option>
+            <option value="q8">Q8_0（高精度 8-bit 推定）</option>
+          </select>
+        </label>
+
+        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+          月間出力トークン量（M tokens）
+          <input id="calc-tokens" type="number" min="1" max="500" step="1" value="20" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;" />
+        </label>
+
+        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+          電気代単価（円 / kWh）
+          <input id="calc-kwh" type="number" min="10" max="80" step="1" value="31" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;" />
+        </label>
+
+        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+          比較クラウドAPI 出力単価（円 / 1M tokens）
+          <select id="calc-api-rate" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+            <option value="300">軽量モデル目安（300円 / 1M tokens）</option>
+            <option value="900" selected>中上位API目安（900円 / 1M tokens）</option>
+            <option value="2250">最上位フラッグシップ目安（2,250円 / 1M tokens）</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" style="margin: 1.5rem 0;">
+      <h2 style="margin-top: 0;">2. 判定結果・試算ダッシュボード</h2>
+      <div id="calc-status-banner" class="callout callout-info" style="margin-top: 0.5rem;">
+        <span class="callout-title" id="calc-verdict-title">判定読み込み中...</span>
+        <p id="calc-verdict-detail" style="margin: 0.25rem 0 0;"></p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Metal 上限 / 必要メモリ目安</div>
+          <div class="kpi-value" id="kpi-memory">--</div>
+          <div class="kpi-delta" id="kpi-memory-note">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">生成速度（Decode）</div>
+          <div class="kpi-value" id="kpi-speed">--</div>
+          <div class="kpi-delta" id="kpi-speed-note">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">月間電気代（常時稼働推定）</div>
+          <div class="kpi-value" id="kpi-power">--</div>
+          <div class="kpi-delta" id="kpi-power-note">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">クラウドAPI比較・月額差額</div>
+          <div class="kpi-value" id="kpi-savings">--</div>
+          <div class="kpi-delta" id="kpi-breakeven">--</div>
+        </div>
+      </div>
+
+      <h3>条件別コスト比較テーブル（24時間常駐＋月間推論）</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>試算値</th>
+            <th>根拠区分・前提条件</th>
+          </tr>
+        </thead>
+        <tbody id="calc-breakdown-body">
+          <tr>
+            <td>モデル重みサイズ</td>
+            <td id="row-weights">--</td>
+            <td id="row-weights-note">--</td>
+          </tr>
+          <tr>
+            <td>KVキャッシュ・ランタイム余裕（c=12288, Q4_0想定）</td>
+            <td id="row-kv">--</td>
+            <td><code>-ctk q4_0 -ctv q4_0 --cache-ram 0</code> 適用時の推定目安</td>
+          </tr>
+          <tr>
+            <td>推論稼働時間（月間トークン生成所要時間）</td>
+            <td id="row-gen-hours">--</td>
+            <td>月間生成量 ÷ 該当モデルの Decode 速度で算出</td>
+          </tr>
+          <tr>
+            <td>推定消費電力内訳（アイドル約 6W / 推論時約 26W 目安）</td>
+            <td id="row-kwh-detail">--</td>
+            <td>自宅 M4 Mac mini 級の省電力目安による参考推定値</td>
+          </tr>
+          <tr>
+            <td>同トークン量のクラウドAPI出力換算コスト</td>
+            <td id="row-api-cost">--</td>
+            <td>選択単価 × 月間出力トークン数（入力トークン別）</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>3. 試算結果を踏まえた次の確認リンク（内部ガイド）</h2>
+    <ul>
+      <li><strong>全モデル比較表を見る:</strong> <a href="/apple-silicon-llm-matrix/">Apple Silicon × 主要ローカルLLM 動作早見マトリクス（8GB〜64GB以上対応表）</a></li>
+      <li><strong>16GB実測チューニング手順:</strong> <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド</a></li>
+      <li><strong>外付けSSDへのモデル逃がし方:</strong> <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">M4 Mac mini (16GB) で複数ローカルLLMを扱うための外付けNVMe SSD選びとストレージ設計ガイド</a></li>
+      <li><strong>24時間稼働とlaunchd設計:</strong> <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">自宅のM4 Mac miniでローカルLLM・自動Botを24時間365日無停止運用するための電源・スリープ・launchd設計ガイド</a></li>
+    </ul>
+
+    <h2>4. 推奨ハードウェア・VPS（必要な場合の構成候補）</h2>
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="ローカルLLM母艦"
+      summary="ローカルLLMの省電力常駐母艦。16GBでも最適化で27B Q2_0（7.37 GiB）が16.21 tok/sで実用動作。"
+      recommendedFor="手元の電気代だけでローカルLLMバッチを回し、クラウドAPI枠を節約したい方"
+    />
+    <AffiliateBox
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="外付けNVMe SSD"
+      summary="複数GGUFモデルとHF_HOMEキャッシュを内蔵SSDから分離し、macOSのSwap余白を守る2TB NVMe SSD。"
+      recommendedFor="256GB/512GBの内蔵SSDを圧迫せず複数の量子化モデルを使い分けたい方"
+    />
+    <AffiliateBox
+      linkKey="rakuten-apc-ups"
+      categoryLabel="電源防衛 UPS"
+      summary="24時間稼働の突然の停電・瞬断から外付けSSDとローカルDBを守る無停電電源装置（UPS）。"
+      recommendedFor="深夜バッチや常駐ローカルサーバーを停止リスクから守りたい方"
+    />
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="外部公開 VPS"
+      summary="外部公開エンドポイントや常時Webhook受け口を自宅Macから切り離して運用するための国内軽量VPS。"
+      recommendedFor="自宅Macはローカル推論に専念させ、外部窓口は安全なデータセンターへ分けたい方"
+    />
+
+    <h2 id="faq">5. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <div class="card" style="margin-bottom: 1rem;">
+        <h3 style="margin-top: 0; font-size: 1.05rem;">Q. {item.q}</h3>
+        <p style="margin-bottom: 0; color: var(--text-muted);">{item.a}</p>
+      </div>
+    ))}
+  </article>
+
+  <script is:inline>
+    (function () {
+      const elRam = document.getElementById('calc-ram');
+      const elParams = document.getElementById('calc-params');
+      const elQuant = document.getElementById('calc-quant');
+      const elTokens = document.getElementById('calc-tokens');
+      const elKwh = document.getElementById('calc-kwh');
+      const elApiRate = document.getElementById('calc-api-rate');
+
+      const METAL_LIMITS = {
+        16: { limit: 12.42, measured: true },
+        24: { limit: 18.0, measured: false },
+        32: { limit: 24.0, measured: false },
+        64: { limit: 48.0, measured: false },
+      };
+
+      // 実測値 (27B Q2_0 = 7.37 GiB) と各サイズ・量子化の概算重量テーブル
+      const WEIGHT_GIB = {
+        7: { q2: 2.6, q4: 4.5, q8: 7.7 },
+        14: { q2: 4.9, q4: 8.6, q8: 15.0 },
+        27: { q2: 7.37, q4: 16.5, q8: 29.0 },
+        70: { q2: 24.5, q4: 42.0, q8: 75.0 },
+      };
+
+      const KV_OVERHEAD_GIB = { 7: 1.1, 14: 1.4, 27: 1.8, 70: 3.4 };
+
+      // 16GB M4 27B Q2_0 のみ実測 16.21 tok/s、他は帯域比例ベースの推定目安
+      const EST_SPEED = {
+        7: { q2: 48.0, q4: 34.0, q8: 20.0 },
+        14: { q2: 28.0, q4: 20.0, q8: 11.5 },
+        27: { q2: 16.21, q4: 9.8, q8: 5.2 },
+        70: { q2: 5.5, q4: 3.8, q8: 1.9 },
+      };
+
+      function fmtYen(v) {
+        return Math.round(v).toLocaleString('ja-JP') + ' 円';
+      }
+
+      function update() {
+        const ram = Number(elRam.value);
+        const params = Number(elParams.value);
+        const quant = elQuant.value;
+        const monthlyM = Math.max(1, Number(elTokens.value) || 20);
+        const yenPerKwh = Math.max(1, Number(elKwh.value) || 31);
+        const apiRatePerM = Math.max(1, Number(elApiRate.value) || 900);
+
+        const metal = METAL_LIMITS[ram];
+        const weight = WEIGHT_GIB[params][quant];
+        const isMeasuredWeight = params === 27 && quant === 'q2';
+        const kv = KV_OVERHEAD_GIB[params];
+        const needed = weight + kv;
+
+        const isMeasuredSpeed = params === 27 && quant === 'q2' && ram === 16;
+        // 32GB/64GB上位帯域への簡易補正（Pro/Max想定）は推定値として少し加算、基本はM4帯域基準
+        const baseSpeed = EST_SPEED[params][quant];
+        const speed = needed <= metal.limit ? baseSpeed : Math.max(0.8, baseSpeed * 0.18);
+
+        const genHours = (monthlyM * 1_000_000) / (speed * 3600);
+        const totalHours = 720;
+        const activeHours = Math.min(totalHours, genHours);
+        const idleHours = Math.max(0, totalHours - activeHours);
+        // 消費電力目安: アイドル 6W、推論高負荷 26W（27B推論時の参考想定）
+        const kwhMonth = (idleHours * 0.006) + (activeHours * 0.026);
+        const powerCost = kwhMonth * yenPerKwh;
+        const apiCost = monthlyM * apiRatePerM;
+        const diff = apiCost - powerCost;
+
+        const statusBanner = document.getElementById('calc-status-banner');
+        const verdictTitle = document.getElementById('calc-verdict-title');
+        const verdictDetail = document.getElementById('calc-verdict-detail');
+
+        if (needed <= metal.limit * 0.85) {
+          statusBanner.className = 'callout callout-success';
+          verdictTitle.textContent = '判定: 快適稼働圏内（Metal上限に十分な余裕あり）';
+          verdictDetail.textContent =
+            '必要推定メモリ ' + needed.toFixed(2) + ' GiB に対し Metal 上限は ' +
+            metal.limit.toFixed(2) + ' GiB です。定常バッチや常駐エージェントとの併用でも安定しやすい領域です。';
+        } else if (needed <= metal.limit) {
+          statusBanner.className = 'callout callout-warn';
+          verdictTitle.textContent = '判定: ギリギリ稼働圏内（--cache-ram 0 とバックグラウンド抑制必須）';
+          verdictDetail.textContent =
+            '必要推定メモリ ' + needed.toFixed(2) + ' GiB が Metal 上限 ' +
+            metal.limit.toFixed(2) + ' GiB に近接しています。コンテキスト長制限や他アプリ終了を推奨します。';
+        } else {
+          statusBanner.className = 'callout callout-danger';
+          verdictTitle.textContent = '判定: Metal 上限超過（実用困難・スワップ発生リスク大）';
+          verdictDetail.textContent =
+            '必要推定メモリ ' + needed.toFixed(2) + ' GiB が Metal 上限 ' +
+            metal.limit.toFixed(2) + ' GiB を超えています。量子化を下げるかメモリ容量を増やす、またはクラウドAPI分離を検討してください。';
+        }
+
+        document.getElementById('kpi-memory').textContent = needed.toFixed(1) + ' / ' + metal.limit.toFixed(1) + ' GiB';
+        document.getElementById('kpi-memory-note').textContent = metal.measured
+          ? '16GB Metal上限 12.42 GiB（実測値）'
+          : 'Metal上限（macOS 75%目安の推定値）';
+
+        document.getElementById('kpi-speed').textContent = speed.toFixed(isMeasuredSpeed ? 2 : 1) + ' tok/s';
+        document.getElementById('kpi-speed-note').textContent = isMeasuredSpeed
+          ? 'M4 16GB 実測値（MTP最適化済み）'
+          : (needed > metal.limit ? 'メモリ不足による失速推定' : 'メモリ帯域ベースの推定目安');
+
+        document.getElementById('kpi-power').textContent = fmtYen(powerCost) + '/月';
+        document.getElementById('kpi-power-note').textContent = '推定消費電力 ' + kwhMonth.toFixed(1) + ' kWh/月';
+
+        document.getElementById('kpi-savings').textContent = (diff >= 0 ? '-' : '+') + fmtYen(Math.abs(diff)) + '/月';
+        if (diff > 0) {
+          const hwEstimate = ram === 16 ? 94800 : ram === 24 ? 124800 : ram === 32 ? 154800 : 250000;
+          const paybackMonths = hwEstimate / diff;
+          document.getElementById('kpi-breakeven').textContent = '本体目安 ' + hwEstimate.toLocaleString('ja-JP') + '円の回収目安: 約' + paybackMonths.toFixed(1) + 'ヶ月';
+        } else {
+          document.getElementById('kpi-breakeven').textContent = 'この出力規模ではクラウドAPIの方が低コスト';
+        }
+
+        document.getElementById('row-weights').textContent = weight.toFixed(2) + ' GiB';
+        document.getElementById('row-weights-note').textContent = isMeasuredWeight
+          ? 'Ternary-Bonsai-2.5-27B-Q2_0-mtp 実ファイルサイズ実測値'
+          : 'パラメーター数と量子化ビット率からの標準推定サイズ';
+        document.getElementById('row-kv').textContent = kv.toFixed(1) + ' GiB';
+        document.getElementById('row-gen-hours').textContent = genHours.toFixed(1) + ' 時間 / 月';
+        document.getElementById('row-kwh-detail').textContent = kwhMonth.toFixed(2) + ' kWh（推論 ' + activeHours.toFixed(1) + 'h + 待機 ' + idleHours.toFixed(1) + 'h）';
+        document.getElementById('row-api-cost').textContent = fmtYen(apiCost) + '/月';
+      }
+
+      [elRam, elParams, elQuant, elTokens, elKwh, elApiRate].forEach(function (el) {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      update();
+    })();
+  </script>
+</BaseLayout>

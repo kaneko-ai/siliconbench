@@ -102,6 +102,11 @@ const jsonLd = [
   canonicalPath={canonicalPath}
   ogType="article"
   jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/' },
+    { lang: 'en', href: '/en/m4-mac-mini-24x7-always-on-power-launchd-guide/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/' },
+  ]}
 >
   <article>
     <div class="pr-banner">
@@ -364,5 +369,15 @@ const jsonLd = [
         <p>{item.a}</p>
       </details>
     ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">関連ガイド・試算ツール・English Edition</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター</a></li>
+        <li><a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ</a></li>
+        <li><a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">M4 Mac mini (16GB) 外付けNVMe SSD選びとストレージ設計ガイド</a></li>
+        <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">English Edition: 24/7 Always-On M4 Mac mini Server &amp; launchd Guide</a></li>
+      </ul>
+    </div>
   </article>
 </BaseLayout>

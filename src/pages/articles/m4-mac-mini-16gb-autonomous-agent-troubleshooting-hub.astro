@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ';
+const pageDesc = 'M4 Mac mini (16GB) でローカルLLMサーバー（127.0.0.1:8080）と launchd 定時バッチを無停止運用する際に起きる5大障害（ポート8080競合・Dirtyヒープ/Swap急増・caffeinate/FileVaultロック・外付けSSD切断・API 429/ログ肥大化）の診断フローと復旧手順を実測値ベースで集約。';
+const canonicalPath = '/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const diagSnippet = `# 1. ポート 8080 の競合と llama-server 生存確認
+lsof -nP -iTCP:8080 -sTCP:LISTEN
+ps -ef | grep -E "llama-server|caffeinate"
+
+# 2. Metal GPU 上限 (recommendedMaxWorkingSetSize) と物理フットプリント確認
+swift -e 'import Metal; if let d = MTLCreateSystemDefaultDevice() { print(d.name, String(format: "%.2f GiB", Double(d.recommendedMaxWorkingSetSize)/1073741824.0)) }'
+pmset -g | grep -E "sleep|assertions"
+
+# 3. launchd 登録状態と直近終了コード一覧
+launchctl list | grep -E "bayesbench|bonsai|kaneko"
+ls -lh ~/auto-income/reports/*.log ~/auto-income/*/state/*.log 2>/dev/null`;
+
+const recommendedFlags = `caffeinate -s llama-server \\
+  -m /path/to/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf \\
+  --offline --alias bonsai-2.5-27b --no-mmproj --jinja \\
+  -ngl 99 -fa on -c 12288 -np 1 -ctk q4_0 -ctv q4_0 \\
+  --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3 \\
+  --no-repack --no-host --no-webui --no-slots --cache-ram 0 -sm none \\
+  --host 127.0.0.1 --port 8080`;
+
+const faqItems = [
+  {
+    q: 'M4 Mac mini (16GB) で 12.42 GiB の Metal 上限を超えるとどうなりますか？',
+    a: 'Dirty Malloc Large ヒープや macOS Swap が急増し、生成速度が数 tok/s 以下まで失速したり OOM（強制終了）が起きたりします。7.37 GiB の Ternary-Bonsai-2.5-27B-Q2_0-mtp と最適フラグの組み合わせで 12.42 GiB 以内に収める運用が安全です。',
+  },
+  {
+    q: 'なぜローカル LLM サーバーの並列スロットを -np 1 に固定するのですか？',
+    a: '16GB 統合メモリで複数スロットを同時確保すると KV キャッシュとヒープが一気に膨らみ Swap を誘発します。-np 1 に固定して単一スロット化し、launchd ジョブ側の起動時刻をずらしてポート 8080 競合を避けるのが最も安定します。',
+  },
+  {
+    q: 'チューニング前後で Decode 性能とヒープ消費はどれくらい変わりますか？',
+    a: 'M4 Mac mini (16GB) の実測で、中長文 Decode は 10.30 → 16.21 tok/s（+57.4%）、Dirty Malloc Large ヒープは 2,374 MB → 236 MB（-90.1%）、物理フットプリントは 2.840 GB → 0.897 GB（-68.4%）、Swap 増減は +2,621.2 MB → -122.8 MB へ改善しました。',
+  },
+  {
+    q: '外付け SSD 上のモデルで mmap エラーが出た場合は何を確認すべきですか？',
+    a: '推論中のケーブル緩みや省電力スリープによる一時アンマウント、さらに USB 3.2 Gen 2x2 製品が Mac で 10Gbps へフォールバックしていないかを確認します。背面 Thunderbolt/USB4 ポート接続と APFS フォーマットへの統一が有効です。',
+  },
+  {
+    q: '外部クラウド API で HTTP 429 やタイムアウトが出たときはどう切り抜けますか？',
+    a: '外部 API 呼び出しに適切な User-Agent とタイムアウトを設定し、429 / 402 / 5xx 発生時は別モデルまたは 127.0.0.1:8080 のローカルモデルへ自動フォールバックさせつつ、ログ肥大化も同時に点検してください。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本ハブ記事は Apple M4 Mac mini (16GB) の実機実測および障害ログの検証結果をもとにまとめています。紹介するハードウェア・UPS・VPS 等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #8｜トラブルシューティングハブ</span>
+      <span>公開日: 2026-11-29</span>
+      <span>対象環境: M4 Mac mini (16GB) / llama-server / launchd</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">トラブルシューティングの前提基準値（実測ベース）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>Metal 作業上限:</strong> <code>12.42 GiB</code>（検証モデル <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code> = <code>7.37 GiB</code>）</li>
+        <li><strong>最適化ベンチマーク基準:</strong> Decode <code>10.30 → 16.21 tok/s（+57.4%）</code>、Dirty Malloc Large <code>2,374 → 236 MB（-90.1%）</code>、物理メモリ <code>2.840 → 0.897 GB（-68.4%）</code>、Swap 増減 <code>+2,621.2 → -122.8 MB</code></li>
+        <li><strong>基本方針:</strong> 個別障害の場当たり対応ではなく、ポート競合・メモリ上限・スリープ/電源・ストレージ・API フォールバックの 5 領域で切り分けます。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#diagnosis-matrix">5大障害領域の診断マトリクス</a></li>
+        <li><a href="#diagnostic-commands">30秒で原因を切り分ける実測診断コマンド</a></li>
+        <li><a href="#baseline-flags">ヒープ膨張・ポート競合を防ぐ基準起動フラグ</a></li>
+        <li><a href="#checklist">運用開始・復旧時チェックリスト</a></li>
+        <li><a href="#related-cluster">課題別の深掘りガイド＆計算ツール</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="diagnosis-matrix">1. 5大障害領域の診断マトリクス</h2>
+    <p>
+      16GB の M4 Mac mini でローカル LLM と自律バッチを無停止運用するときに発生する障害は、ほぼ次の 5 パターンに分類できます。まず症状から該当領域を特定してください。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>障害領域</th>
+            <th>主な症状</th>
+            <th>確認ポイント</th>
+            <th>対処の方向・参照先</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><strong>ポート競合</strong></td>
+            <td>起動失敗、ポート <code>8080</code> が使用中、タイムアウト連鎖</td>
+            <td><code>launchd</code> の直近終了コードとジョブ時刻の衝突</td>
+            <td>二重起動の解消と時刻ずらし（<code>-np 1</code> は維持）→ <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">24時間設計ガイド</a></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><strong>メモリ圧迫</strong></td>
+            <td>Dirty ヒープ・Swap 急増、推論速度の急低下</td>
+            <td>Dirty Malloc Large（目標 236 MB 帯）、Swap 増減、12.42 GiB 上限</td>
+            <td><code>--cache-ram 0 --no-webui --no-slots</code> の適用とサイズ見直し → <a href="/tools/apple-silicon-llm-calculator/">VRAM計算ツール</a></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><strong>スリープ・起動</strong></td>
+            <td>夜間にバッチが途中停止、OS 再起動後に復帰しない</td>
+            <td><code>caffeinate -s / -i</code> 漏れ、<code>pmset -g</code>、FileVault ロック</td>
+            <td>サーバーへ <code>-s</code>、バッチへ <code>-i</code> 付与。常時公開窓口は VPS へ分離 → <a href="/articles/selfhosted-git-low-latency-cli-iac-guide/">VPS分離ガイド</a></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><strong>ストレージ切断</strong></td>
+            <td>推論中の <code>mmap</code> I/O クラッシュ、読込の異常な遅さ</td>
+            <td>USB 3.2 Gen 2x2 の 10Gbps フォールバック、ケーブル/APFS、<code>HF_HOME</code></td>
+            <td>USB4 40Gbps 接続＋APFS 統一＋キャッシュ外出し → <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">外付けSSDガイド</a></td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><strong>外部API・ログ</strong></td>
+            <td>HTTP 429/403、タイムアウト、ディスク残量圧迫</td>
+            <td><code>User-Agent</code> 欠落、リクエスト頻度、ログファイルの肥大化</td>
+            <td>ローカル自動フォールバック＋ログ監視＋圧縮併用 → <a href="/articles/rtk-rust-token-killer-m4-benchmark-guide/">rtk実測ガイド</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="diagnostic-commands">2. 30秒で原因を切り分ける実測診断コマンド</h2>
+    <p>
+      トラブル発生時はコードを書き換える前に、ポート・Metal 作業上限・スリープ抑止・<code>launchd</code> 終了コードの 4 点を順番に事実確認します。
+    </p>
+    <pre><code set:text={diagSnippet} /></pre>
+
+    <h2 id="baseline-flags">3. ヒープ膨張・ポート競合を防ぐ基準起動フラグ</h2>
+    <p>
+      実測で中長文 Decode <code>16.21 tok/s</code>・Dirty Malloc ヒープ <code>236 MB</code> を維持できた基準コマンドです。未指定時の既定 RAM キャッシュ（8GB級確保）や WebUI/マルチスロットが原因で不安定になっている場合は、まずこの構成へ戻して再現確認してください。
+    </p>
+    <pre><code set:text={recommendedFlags} /></pre>
+
+    <h2 id="checklist">4. 運用開始・復旧時チェックリスト</h2>
+    <ul>
+      <li>起動フラグが基準セット（<code>--cache-ram 0 --no-webui --no-slots -sm none -np 1</code>）と一致している</li>
+      <li>ポート <code>8080</code> を別テストプロセスが占有していない（<code>lsof -iTCP:8080</code>）</li>
+      <li>モデルサイズ（例: <code>7.37 GiB</code>）＋ KV キャッシュが <code>12.42 GiB</code> 以内に収まっている</li>
+      <li><code>caffeinate -s</code>（サーバー）と <code>caffeinate -i</code>（バッチ）の使い分けが徹底されている</li>
+      <li>外付け NVMe SSD が USB4（40Gbps）または安定した背面ポートで APFS 接続されている</li>
+      <li><code>HF_HOME</code> と <code>logs/*.log</code> が内蔵 SSD の Swap 余白を圧迫していない</li>
+    </ul>
+
+    <h2 id="related-cluster">5. 課題別の深掘りガイド＆計算ツール（サイト内ナビゲーション）</h2>
+    <ul>
+      <li><a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター:</strong></a> 16GB〜64GB とモデルサイズから収容可否を事前確認</li>
+      <li><a href="/apple-silicon-llm-matrix/"><strong>Apple Silicon × 主要ローカルLLM 動作早見マトリクス:</strong></a> 8GB〜64GB 以上のモデル別動作境界</li>
+      <li><a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>ピラー #1（ハイブリッド最適化）:</strong></a> <code>10.30 → 16.21 tok/s</code> の詳細チューニングと失敗設定集</li>
+      <li><a href="/articles/ai-agent-cache-billing-sandbox-guide/"><strong>ピラー #2（課金防衛・隔離）:</strong></a> キャッシュ失効とプロンプトインジェクション対策</li>
+      <li><a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>ピラー #6（Cloudflare Radar実測）:</strong></a> AI ボット制御とエッジ無料枠防御</li>
+    </ul>
+
+    <h2>6. 障害対策・常時稼働を支える検証ハードウェア／VPS</h2>
+    <AffiliateBox
+      linkKey="rakuten-apc-ups"
+      categoryLabel="瞬断・FileVaultロック予防"
+      summary="停電や瞬断による外付けSSDのmmap破損や予期しない再起動を防ぎ、自宅Macの無停止率を底上げする無停電電源装置（UPS）。"
+      recommendedFor="深夜バッチや常駐ローカルサーバーを物理電源トラブルから守りたい方"
+    />
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="常駐ローカル推論母艦"
+      summary="待機電力が低く静音で、16GBモデルでも7.37 GiBの27B Q2_0を16.21 tok/sで回せる検証済み基準機。"
+      recommendedFor="追加API課金を抑えて手元環境で定型ワークフローを安定稼働させたい方"
+    />
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="FileVault影響を受けない外部窓口"
+      summary="Webhook受信や公開サイトを自宅Macから分離し、再起動や回線断の影響を受けない安定窓口を作る国内VPS。"
+      recommendedFor="自宅Macを純粋な計算ノードとして切り離したい方"
+    />
+
+    <h2 id="faq">7. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>

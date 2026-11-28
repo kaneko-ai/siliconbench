@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Running a Home M4 Mac mini 24/7 for Local LLMs and Scheduled Agents';
+const pageDesc = 'Practical architecture for operating an Apple M4 Mac mini (16GB) around the clock: caffeinate -s vs -i, pmset verification, non-overlapping launchd schedules for single-slot (-np 1) servers, Dirty heap hygiene, FileVault tradeoffs, and VPS isolation.';
+const canonicalPath = '/en/m4-mac-mini-24x7-always-on-power-launchd-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const caffeinateCmd = `# Inspect current power settings and active sleep assertions
+pmset -g
+
+# Keep system awake while serving local LLM over AC power
+caffeinate -s llama-server -m ./model.gguf --host 127.0.0.1 --port 8080 -np 1 --no-webui --no-slots --cache-ram 0
+
+# Prevent idle sleep only during scheduled batch execution
+caffeinate -i /path/to/.venv/bin/python -m my_worker.cli`;
+
+const plistSnippet = `<!-- ~/Library/LaunchAgents/com.example.localbatch.plist -->
+<dict>
+  <key>Label</key><string>com.example.localbatch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-i</string>
+    <string>/path/to/.venv/bin/python</string>
+    <string>-m</string>
+    <string>my_worker.cli</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>6</integer>
+    <key>Minute</key><integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key><string>/path/to/logs/daily.out.log</string>
+  <key>StandardErrorPath</key><string>/path/to/logs/daily.err.log</string>
+</dict>`;
+
+const faqItems = [
+  {
+    q: 'Why use caffeinate instead of disabling sleep globally in Energy settings?',
+    a: 'caffeinate scopes power assertions to the specific processes you wrap—caffeinate -s for always-on servers on AC power and caffeinate -i for finite batch jobs—so the Mac can still sleep when critical work is absent. You can confirm active assertions with pmset -g.',
+  },
+  {
+    q: 'Why choose launchd StartCalendarInterval over cron on macOS?',
+    a: 'Traditional cron skips jobs scheduled while the machine was asleep. Apple launchd StartCalendarInterval runs missed jobs after wake and keeps PATH, working directory, and StandardOutPath/StandardErrorPath cleanly explicit inside a plist.',
+  },
+  {
+    q: 'Why stagger batch schedules when sharing one 16GB M4 Mac mini?',
+    a: 'Running llama-server with -np 1 exposes a single parallel inference slot on 127.0.0.1:8080 to prevent memory blowups. Spacing jobs (e.g., 06:30, 08:10, 12:10, 20:10) avoids port 8080 contention and cascade timeouts.',
+  },
+  {
+    q: 'Does disabling --no-webui, --no-slots, and --cache-ram 0 change output quality?',
+    a: 'No. In our M4 Mac mini (16GB) verification, removing web UI/slot buffers and disabling the default RAM cache cut Dirty Malloc Large heap from 2,374 MB to 236 MB (-90.1%) while keeping deterministic structured JSON parity at 1.0.',
+  },
+  {
+    q: 'What happens after a power outage or macOS update reboot?',
+    a: 'If FileVault disk encryption is enabled, macOS pauses at the unlock screen and user LaunchAgents will not start until someone logs in. Plan around that reality by isolating public webhooks and mirrors onto a lightweight VPS.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/' },
+    { lang: 'en', href: '/en/m4-mac-mini-24x7-always-on-power-launchd-guide/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> This operations guide documents verified macOS <code>launchd</code>, <code>caffeinate</code>, and M4 Mac mini (16GB) resource patterns. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for details.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Guide #3｜24/7 Operations</span>
+      <span>Published: 2026-11-29</span>
+      <span>Target: macOS launchd / Always-On Home Node</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Key Takeaways</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Idle sleep is the #1 silent killer of overnight home-server runs: wrap always-on inference with <code>caffeinate -s</code> and scheduled batches with <code>caffeinate -i</code>.</li>
+        <li>On a 16GB machine serving a single slot (<code>-np 1</code> on <code>127.0.0.1:8080</code>), stagger <code>launchd</code> schedules (for instance <code>06:30</code>, <code>08:10</code>, <code>12:10</code>, <code>20:10</code>) so jobs never contend for the same memory window.</li>
+        <li>Add <code>--no-webui --no-slots --cache-ram 0</code> to hold Dirty Malloc heap at <strong>236 MB (-90.1%)</strong>, monitor logs/SQLite WAL growth, and keep public webhooks on a lightweight VPS due to FileVault reboot locks.</li>
+      </ul>
+    </div>
+
+    <h2>1. Keeping macOS Awake Safely</h2>
+    <p>
+      A consumer Mac mini is quiet and low-power, but left at defaults it sleeps aggressively when no display session is active. Scoped assertions via <code>caffeinate</code> prevent unexpected midnight stalls without turning off power management globally:
+    </p>
+    <pre><code set:text={caffeinateCmd} /></pre>
+
+    <h2>2. Supervising &amp; Scheduling with launchd</h2>
+    <p>
+      Because <code>cron</code> skips jobs missed during sleep, macOS automation belongs in <code>~/Library/LaunchAgents/*.plist</code>. Use <code>KeepAlive</code> for the local LLM server bound strictly to <code>127.0.0.1:8080</code> with <code>-np 1</code>, and use <code>StartCalendarInterval</code> for daily agents:
+    </p>
+    <pre><code set:text={plistSnippet} /></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Example Slot (Local Time)</th>
+            <th>Role</th>
+            <th>Why Non-Overlapping Matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>06:30</code></td>
+            <td>Morning collection &amp; local extraction</td>
+            <td>Completes local <code>127.0.0.1:8080</code> inference well before 08:00 workflows</td>
+          </tr>
+          <tr>
+            <td><code>08:10</code> / <code>12:10</code></td>
+            <td>Separated drafting / digest runs</td>
+            <td>Eliminates <code>-np 1</code> queue contention and socket timeouts</td>
+          </tr>
+          <tr>
+            <td><code>20:10</code></td>
+            <td>Evening summary &amp; cleanup</td>
+            <td>Keeps residential hardware ready for overnight long-running jobs</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Long-Run Memory &amp; Log Hygiene</h2>
+    <p>
+      Over weeks of uptime, small leaks compound. Disabling default RAM buffers via <code>--no-webui --no-slots --cache-ram 0</code> reduced Dirty Malloc Large heap from <strong>2,374 MB to 236 MB (-90.1%)</strong> on our 16GB M4 Mac mini. Equally important, rotate <code>StandardOutPath</code> / <code>StandardErrorPath</code> log files regularly and checkpoint SQLite WAL journals so uncollected logs never crowd out macOS swap headroom.
+    </p>
+
+    <h2>4. Physical &amp; Reboot Tradeoffs (FileVault, Power &amp; VPS Split)</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">Three Homelab Realities to Accept Upfront</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>FileVault reboot locks:</strong> After an OS update or power cut, FileVault waits at the pre-login unlock prompt; user <code>LaunchAgents</code> stay paused until manual sign-in.</li>
+        <li><strong>Keep public surfaces off your home IP:</strong> Host public mirrors, webhooks, and always-reachable APIs on a lightweight datacenter VPS and keep the Mac mini as a private processing engine.</li>
+        <li><strong>Surge protection, watt meter &amp; UPS:</strong> Power disturbances trigger the very reboots that trigger FileVault locks. Protect external APFS drives and active writes with surge protection or a compact UPS.</li>
+      </ul>
+    </div>
+
+    <h2>5. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides &amp; Interactive Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
+        <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">Setting Up External NVMe Storage for Local LLMs on M4 Mac mini</a></li>
+        <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon LLM Memory &amp; Electricity Cost Calculator (JP)</a></li>
+        <li><a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">Original Japanese Article（自宅 M4 Mac mini 24時間365日無停止運用ガイド）</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

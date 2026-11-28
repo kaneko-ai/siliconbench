@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siliconbench.kanekiti1125.workers.dev/sitemap-index.xml

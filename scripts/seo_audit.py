@@ -81,6 +81,10 @@ class PageAuditParser(HTMLParser):
         self.current_jsonld_parts: list[str] = []
         self.jsonld_blocks: list[str] = []
 
+        self.in_main = False
+        self.main_links: list[str] = []
+        self.alternates: list[dict[str, str]] = []
+
         self.links: list[dict[str, str]] = []
         self.img_srcs: list[str] = []
 
@@ -90,6 +94,8 @@ class PageAuditParser(HTMLParser):
 
         if tag_lower == "head":
             self.in_head = True
+        elif tag_lower == "main":
+            self.in_main = True
         elif tag_lower == "svg":
             self.svg_depth += 1
         elif tag_lower == "title" and self.in_head and self.svg_depth == 0:
@@ -103,6 +109,13 @@ class PageAuditParser(HTMLParser):
             rel_tokens = attr_map.get("rel", "").lower().split()
             if "canonical" in rel_tokens:
                 self.canonicals.append(attr_map.get("href", "").strip())
+            if "alternate" in rel_tokens and attr_map.get("hreflang"):
+                self.alternates.append(
+                    {
+                        "hreflang": attr_map.get("hreflang", "").strip(),
+                        "href": attr_map.get("href", "").strip(),
+                    }
+                )
         elif tag_lower == "h1":
             self.h1_count += 1
             self.in_h1 = True
@@ -112,12 +125,15 @@ class PageAuditParser(HTMLParser):
                 self.in_jsonld = True
                 self.current_jsonld_parts = []
         elif tag_lower == "a":
+            href = attr_map.get("href", "").strip()
             self.links.append(
                 {
-                    "href": attr_map.get("href", "").strip(),
+                    "href": href,
                     "rel": attr_map.get("rel", "").strip(),
                 }
             )
+            if self.in_main and href:
+                self.main_links.append(href)
         elif tag_lower == "img":
             src = attr_map.get("src", "").strip()
             if src:
@@ -128,6 +144,8 @@ class PageAuditParser(HTMLParser):
 
         if tag_lower == "head":
             self.in_head = False
+        elif tag_lower == "main":
+            self.in_main = False
         elif tag_lower == "svg":
             if self.svg_depth > 0:
                 self.svg_depth -= 1
@@ -224,20 +242,203 @@ def audit_sitemaps(dist_dir: Path) -> tuple[dict[str, Any], list[str]]:
     return facts, violations
 
 
-def collect_expected_affiliate_pages(articles_dir: Path) -> dict[str, list[str]]:
-    """src/pages/articles/*.astro から各 linkKey が使われている記事 HTML パスを収集する。"""
+def collect_expected_affiliate_pages(pages_dir: Path) -> dict[str, list[str]]:
+    """src/pages/**/*.astro から各 linkKey が使われている HTML パスを収集する。"""
     key_to_pages: dict[str, list[str]] = {}
-    if not articles_dir.exists():
+    if not pages_dir.exists():
         return key_to_pages
 
-    for astro_path in sorted(articles_dir.glob("*.astro")):
+    for astro_path in sorted(pages_dir.rglob("*.astro")):
+        rel_astro = astro_path.relative_to(pages_dir)
+        if rel_astro.as_posix() == "index.astro":
+            target_rel = "index.html"
+        elif rel_astro.stem == "index":
+            target_rel = (rel_astro.parent / "index.html").as_posix()
+        else:
+            target_rel = (rel_astro.with_suffix("") / "index.html").as_posix()
+
         content = astro_path.read_text(encoding="utf-8")
-        target_rel = f"articles/{astro_path.stem}/index.html"
         for key in LINK_KEY_PATTERN.findall(content):
             pages = key_to_pages.setdefault(key, [])
             if target_rel not in pages:
                 pages.append(target_rel)
     return key_to_pages
+
+
+def rel_path_to_url_path(rel_path: str) -> str:
+    """dist 相対 HTML パスを正規パス (/articles/.../) へ変換する。"""
+    norm = rel_path.replace("\\", "/")
+    if norm == "index.html":
+        return "/"
+    if norm.endswith("/index.html"):
+        return "/" + norm[: -len("index.html")]
+    return "/" + norm
+
+
+def extract_unique_internal_paths(rel_path: str, main_links: list[str]) -> list[str]:
+    """<main> 内の内部リンクから自己リンク・アンカーを除外したユニーク一覧を返す。"""
+    self_path = rel_path_to_url_path(rel_path)
+    origin_base = EXPECTED_ORIGIN.rstrip("/")
+    found: set[str] = set()
+    for raw_href in main_links:
+        href = raw_href.strip()
+        if not href or href.startswith("#") or href.startswith(("mailto:", "tel:", "javascript:")):
+            continue
+        if href.startswith(origin_base):
+            href = href[len(origin_base) :] or "/"
+        elif href.startswith("http://") or href.startswith("https://"):
+            continue
+        if not href.startswith("/"):
+            continue
+        path_only = href.split("#", 1)[0].split("?", 1)[0]
+        if not path_only:
+            path_only = "/"
+        if path_only != "/" and not path_only.endswith("/"):
+            if "." not in Path(path_only).name:
+                path_only += "/"
+        if path_only == self_path:
+            continue
+        found.add(path_only)
+    return sorted(found)
+
+
+def validate_jsonld_blocks(rel_path: str, blocks: list[str]) -> list[str]:
+    """JSON-LD の構文と期待スキーマ型（Article / WebApplication / sameAs）を検証する。"""
+    errors: list[str] = []
+    parsed_items: list[dict[str, Any]] = []
+
+    for idx, block in enumerate(blocks):
+        try:
+            obj = json.loads(block)
+        except json.JSONDecodeError as exc:
+            errors.append(f"block[{idx}]: {exc}")
+            continue
+        items = obj if isinstance(obj, list) else [obj]
+        for item in items:
+            if not isinstance(item, dict):
+                errors.append(f"block[{idx}]: JSON-LD オブジェクトが dict ではありません")
+                continue
+            if not item.get("@context") or not item.get("@type"):
+                errors.append(f"block[{idx}]: @context または @type が欠落しています")
+            if "sameAs" in item:
+                same_as = item["sameAs"]
+                vals = same_as if isinstance(same_as, list) else [same_as]
+                if not vals or not all(isinstance(v, str) and v.startswith("https://") for v in vals):
+                    errors.append(f"block[{idx}]: sameAs の形式が不正です")
+            parsed_items.append(item)
+
+    types = {str(item.get("@type")) for item in parsed_items}
+    if rel_path.startswith("articles/") or rel_path.startswith("en/"):
+        articles = [item for item in parsed_items if item.get("@type") == "Article"]
+        if not articles:
+            errors.append("Article スキーマの JSON-LD がありません")
+        elif not all(str(a.get("headline") or "").strip() for a in articles):
+            errors.append("Article.headline が空です")
+    elif rel_path.startswith("tools/"):
+        webapps = [item for item in parsed_items if item.get("@type") == "WebApplication"]
+        if not webapps:
+            errors.append("WebApplication スキーマの JSON-LD がありません")
+        elif not all(
+            str(w.get("name") or "").strip() and str(w.get("applicationCategory") or "").strip()
+            for w in webapps
+        ):
+            errors.append("WebApplication の name または applicationCategory が空です")
+    elif "Article" in types:
+        for a in parsed_items:
+            if a.get("@type") == "Article" and not str(a.get("headline") or "").strip():
+                errors.append("Article.headline が空です")
+
+    return errors
+
+
+def audit_robots_txt(dist_dir: Path) -> tuple[dict[str, Any], list[str]]:
+    """dist/robots.txt と sitemap-index.xml の整合性を検証する。"""
+    robots_path = dist_dir / "robots.txt"
+    expected_sitemap = f"{EXPECTED_ORIGIN}sitemap-index.xml"
+    violations: list[str] = []
+    facts: dict[str, Any] = {
+        "exists": robots_path.exists(),
+        "sitemap_match": False,
+        "old_url_hit": False,
+        "brand_hits": [],
+    }
+    if not robots_path.exists():
+        violations.append("dist/robots.txt が存在しません。")
+        return facts, violations
+
+    text = robots_path.read_text(encoding="utf-8")
+    has_sitemap = any(
+        line.strip().lower().startswith("sitemap:")
+        and expected_sitemap in line
+        for line in text.splitlines()
+    )
+    facts["sitemap_match"] = has_sitemap
+    if not has_sitemap:
+        violations.append(f"robots.txt に正規 Sitemap ({expected_sitemap}) の記載がありません。")
+    if OLD_URL_SUBSTRING in text.lower():
+        facts["old_url_hit"] = True
+        violations.append(f"robots.txt に旧 URL ({OLD_URL_SUBSTRING}) が含まれています。")
+    brand_hits = find_forbidden_terms(text)
+    if brand_hits:
+        facts["brand_hits"] = brand_hits
+        violations.append(f"robots.txt に禁止ワードが含まれています: {', '.join(brand_hits)}")
+    return facts, violations
+
+
+_TITLE_STOPWORDS = frozenset({"siliconbench", "the", "and", "for", "with", "guide", "mac", "mini", "m4", "llm"})
+
+
+def _title_tokens(title: str) -> set[str]:
+    clean = title.split("｜", 1)[0].split("|", 1)[0]
+    tokens: set[str] = set()
+    for m in re.findall(r"[a-z0-9]{2,}", clean.lower()):
+        if m not in _TITLE_STOPWORDS:
+            tokens.add(m)
+    for span in re.findall(r"[\u30a0-\u30ff\u4e00-\u9fff]{2,}", clean):
+        if len(span) <= 3:
+            tokens.add(span)
+        else:
+            for i in range(len(span) - 1):
+                tokens.add(span[i : i + 2])
+    return tokens
+
+
+def check_title_duplicates_and_cannibalization(
+    page_facts: list[dict[str, Any]],
+) -> tuple[list[str], list[str]]:
+    """タイトル重複（FAIL）および同一言語間の高類似カニバリ警告を検査する。"""
+    violations: list[str] = []
+    warnings: list[str] = []
+
+    by_title: dict[str, list[str]] = {}
+    for p in page_facts:
+        by_title.setdefault(p["title"], []).append(p["path"])
+    for t, paths in sorted(by_title.items()):
+        if t and len(paths) > 1:
+            violations.append(f"タイトルが複数ページで重複しています: {t!r} -> {', '.join(paths)}")
+
+    content_pages = [
+        p
+        for p in page_facts
+        if p["path"] not in ("index.html", "about/index.html", "privacy/index.html")
+    ]
+    for i in range(len(content_pages)):
+        for j in range(i + 1, len(content_pages)):
+            a, b = content_pages[i], content_pages[j]
+            lang_a = "en" if a["path"].startswith("en/") else "ja"
+            lang_b = "en" if b["path"].startswith("en/") else "ja"
+            if lang_a != lang_b:
+                continue
+            ta = _title_tokens(a["title"])
+            tb = _title_tokens(b["title"])
+            if not ta or not tb:
+                continue
+            sim = len(ta & tb) / len(ta | tb)
+            if sim >= 0.70:
+                warnings.append(
+                    f"[{lang_a}] タイトル類似度 {sim:.2f}: {a['path']} <-> {b['path']}"
+                )
+    return violations, warnings
 
 
 def audit_affiliates(
@@ -392,15 +593,22 @@ def print_summary(facts: dict[str, Any]) -> None:
                 f"  - {item['path']} (old_url={item['old_url_hit']}, brand_hits={len(item['brand_hits'])})"
             )
 
-    # 2. サイトマップチェック
+    # 2. サイトマップ & robots.txt チェック
     sm = facts["sitemap"]
-    print("\n[2] サイトマップ & 旧URLチェック")
+    rb = facts.get("robots", {})
+    print("\n[2] サイトマップ & robots.txt & 旧URLチェック")
     print(
         f"  - sitemap-index.xml 存在: {'YES' if sm['sitemap_index_exists'] else 'NO'} | "
         f"locs: {len(sm['sitemap_index_locs'])} | "
+        f"robots.txt: {'OK' if rb.get('exists') and rb.get('sitemap_match') else 'NG'} | "
         f"XML旧URLヒット: {len(sm['old_url_hits'])} | "
         f"XML禁止ワードヒット: {len(sm['brand_hits'])}"
     )
+
+    if facts.get("cannibalization_warnings"):
+        print("\n[カニバリゼーション注意（警告・非エラー）]")
+        for w in facts["cannibalization_warnings"]:
+            print(f"  - {w}")
 
     # 3. アフィリエイト規約チェック
     print("\n[3] アフィリエイト規約チェック（pstack 構造化ゲート）")
@@ -447,7 +655,7 @@ def main() -> int:
     parser.add_argument(
         "--articles-dir",
         type=Path,
-        default=repo_root / "src" / "pages" / "articles",
+        default=repo_root / "src" / "pages",
     )
     parser.add_argument(
         "--facts-out",
@@ -550,17 +758,21 @@ def main() -> int:
                 f"{rel_path}: <h1> が 1 個ではありません (count={page_parser.h1_count})"
             )
 
-        # JSON-LD パース検査
-        json_ld_errors: list[str] = []
-        for idx, block in enumerate(page_parser.jsonld_blocks):
-            try:
-                json.loads(block)
-            except json.JSONDecodeError as exc:
-                json_ld_errors.append(f"block[{idx}]: {exc}")
+        # JSON-LD パース＆型検証
+        json_ld_errors = validate_jsonld_blocks(rel_path, page_parser.jsonld_blocks)
         json_ld_ok = len(json_ld_errors) == 0
         if not json_ld_ok:
             all_violations.append(
-                f"{rel_path}: JSON-LD の JSON パースに失敗しました: {'; '.join(json_ld_errors)}"
+                f"{rel_path}: JSON-LD 検証に失敗しました: {'; '.join(json_ld_errors)}"
+            )
+
+        # コンテンツページの内部リンク検査（<main> 内にユニーク内部リンク 2 本以上）
+        unique_internal_links = extract_unique_internal_paths(rel_path, page_parser.main_links)
+        is_content_page = rel_path not in ("index.html", "about/index.html", "privacy/index.html")
+        internal_links_ok = (not is_content_page) or (len(unique_internal_links) >= 2)
+        if not internal_links_ok:
+            all_violations.append(
+                f"{rel_path}: <main> 内のユニーク内部リンクが 2 本未満です (count={len(unique_internal_links)})"
             )
 
         page_ok = (
@@ -569,6 +781,7 @@ def main() -> int:
             and canonical_ok
             and h1_ok
             and json_ld_ok
+            and internal_links_ok
             and not old_url_hit
             and not brand_hits
         )
@@ -589,14 +802,24 @@ def main() -> int:
                 "json_ld_count": len(page_parser.jsonld_blocks),
                 "json_ld_ok": json_ld_ok,
                 "json_ld_errors": json_ld_errors,
+                "internal_links": unique_internal_links,
+                "internal_link_count": len(unique_internal_links),
+                "internal_links_ok": internal_links_ok,
+                "alternates": page_parser.alternates,
                 "old_url_hit": old_url_hit,
                 "brand_hits": brand_hits,
                 "status": "PASS" if page_ok else "FAIL",
             }
         )
 
+    dup_violations, cannibalization_warnings = check_title_duplicates_and_cannibalization(page_facts)
+    all_violations.extend(dup_violations)
+
     sitemap_facts, sitemap_violations = audit_sitemaps(dist_dir)
     all_violations.extend(sitemap_violations)
+
+    robots_facts, robots_violations = audit_robots_txt(dist_dir)
+    all_violations.extend(robots_violations)
 
     affiliate_facts, affiliate_violations = audit_affiliates(
         args.affiliate_json.resolve(),
@@ -605,11 +828,22 @@ def main() -> int:
     )
     all_violations.extend(affiliate_violations)
 
+    content_link_counts = [
+        p["internal_link_count"]
+        for p in page_facts
+        if p["path"] not in ("index.html", "about/index.html", "privacy/index.html")
+    ]
     overall_status = "PASS" if not all_violations else "FAIL"
     facts_payload = {
         "summary": {
             "overall_status": overall_status,
             "audited_pages": len(page_facts),
+            "article_count": sum(1 for p in page_facts if p["path"].startswith("articles/")),
+            "en_count": sum(1 for p in page_facts if p["path"].startswith("en/")),
+            "tool_count": sum(1 for p in page_facts if p["path"].startswith("tools/")),
+            "min_internal_links": min(content_link_counts) if content_link_counts else 0,
+            "cannibalization_warning_count": len(cannibalization_warnings),
+            "robots_txt_ok": robots_facts["exists"] and robots_facts["sitemap_match"],
             "skipped_verification_files": len(skipped_files),
             "audited_affiliates": len(affiliate_facts),
             "violation_count": len(all_violations),
@@ -618,6 +852,8 @@ def main() -> int:
         "pages": page_facts,
         "skipped_verification_files": skipped_files,
         "sitemap": sitemap_facts,
+        "robots": robots_facts,
+        "cannibalization_warnings": cannibalization_warnings,
         "affiliates": affiliate_facts,
         "violations": all_violations,
     }

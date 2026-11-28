@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Setting Up External NVMe Storage for Local LLMs on M4 Mac mini (16GB)';
+const pageDesc = 'How to choose an external NVMe SSD that prevents 256GB or 512GB Mac mini drives from filling up with GGUF models and Hugging Face caches. Covers the USB 3.2 Gen 2x2 10Gbps fallback on Apple Silicon, USB4 40Gbps enclosures, APFS formatting, and mmap safety.';
+const canonicalPath = '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const envSnippet = `# Redirect Hugging Face downloads to your external APFS volume
+export HF_HOME="/Volumes/YourNVMe/hf-cache"
+mkdir -p /Volumes/YourNVMe/models /Volumes/YourNVMe/hf-cache
+
+# Serve a model stored on the external NVMe drive
+llama-server \\
+  -m /Volumes/YourNVMe/models/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf \\
+  --alias bonsai-2.5-27b -ngl 99 -fa on -c 12288 --cache-ram 0 \\
+  --host 127.0.0.1 --port 8080`;
+
+const faqItems = [
+  {
+    q: 'Can I use a USB 3.2 Gen 2x2 (20Gbps) enclosure at full speed on an Apple Silicon Mac mini?',
+    a: 'No. Apple Silicon Macs (M1 through M4) do not support USB 3.2 Gen 2x2, so a 20Gbps-rated enclosure silently falls back to USB 3.2 Gen 2 (10Gbps). For fast multi-gigabyte model switching, choose a USB4 or Thunderbolt 4 enclosure rated at 40Gbps.',
+  },
+  {
+    q: 'Why format the external SSD as APFS instead of exFAT?',
+    a: 'APFS is native to macOS and handles metadata, journaling, and active workloads cleanly. exFAT lacks journaling and is far more fragile if an external drive disconnects or loses power while hosting models or logs.',
+  },
+  {
+    q: 'Where should Python, Node, and SQLite databases live?',
+    a: 'Keep macOS, swap, SQLite WAL files, and Python/Node virtual environments on the internal SSD. They are small, sensitive to random I/O latency, and must not disappear if an external enclosure is disconnected.',
+  },
+  {
+    q: 'What happens if the external drive disconnects or the Mac sleeps mid-inference?',
+    a: 'Many local LLM servers memory-map (mmap) model files directly from disk. Unplugging the cable or letting the drive sleep during active inference causes an immediate I/O crash. Stop the server and eject cleanly in Finder first.',
+  },
+  {
+    q: 'How do I stop Hugging Face downloads from filling my internal SSD again?',
+    a: 'Export HF_HOME to a folder on your external NVMe drive (for example /Volumes/YourNVMe/hf-cache) in your shell profile so new weights bypass ~/.cache/huggingface.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
+    { lang: 'en', href: '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> This engineering guide reflects SiliconBench hardware testing on Apple M4 Mac mini (16GB). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for editorial standards.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Guide #2｜NVMe Storage</span>
+      <span>Published: 2026-11-29</span>
+      <span>Target: Apple Silicon Mac mini (256GB / 512GB)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Key Takeaways</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>On a 256GB or 512GB Mac mini, 7–15 GB quantized weights and <code>~/.cache/huggingface</code> duplicates quickly starve the free internal space macOS needs for swap.</li>
+        <li>Apple Silicon does <strong>not</strong> support USB 3.2 Gen 2x2 (20Gbps); 20Gbps enclosures silently fall back to <strong>10Gbps</strong>. Buy USB4 / Thunderbolt 4 (40Gbps) if you switch models often.</li>
+        <li>Keep macOS, swap, SQLite WAL files, and Python/Node toolchains on the internal SSD; offload GGUF/MLX weights, <code>HF_HOME</code>, and archived logs onto an APFS-formatted external NVMe drive.</li>
+      </ul>
+    </div>
+
+    <h2>1. Why the Internal SSD Fills Up First</h2>
+    <p>
+      If you run local language models on an Apple Silicon Mac mini, you will hit storage limits before compute limits. Even a compact 27B Q2 model such as <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code> takes <strong>7.37 GiB</strong> on disk. Testing a handful of 8B–14B variants alongside MLX conversions easily consumes 50–100 GB, while Hugging Face clients quietly duplicate weights inside <code>~/.cache/huggingface</code>.
+    </p>
+    <p>
+      This hits 16GB machines especially hard. Because macOS caps Metal GPU working memory at <strong>12.42 GiB</strong> on a 16GB M4 Mac mini, running a large model alongside normal tools leaves tight headroom and relies on internal SSD swap when memory pressure spikes. Keeping at least 50 GB free on the internal volume protects overall system responsiveness.
+    </p>
+
+    <h2>2. The Recommended Storage Split</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data Category</th>
+            <th>Recommended Volume</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>macOS, Swap, SQLite WAL, Python/Node virtualenvs</td>
+            <td>Internal SSD</td>
+            <td>Low random-I/O latency and immune to accidental USB disconnects</td>
+          </tr>
+          <tr>
+            <td>GGUF / MLX weights &amp; <code>HF_HOME</code> cache</td>
+            <td>External APFS NVMe SSD</td>
+            <td>Sequential multi-gigabyte reads; easily relocated with one environment variable</td>
+          </tr>
+          <tr>
+            <td>Rotated agent logs &amp; benchmark archives</td>
+            <td>External APFS NVMe SSD</td>
+            <td>Prevents multi-month background jobs from exhausting system disk space</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code set:text={envSnippet} /></pre>
+
+    <h2>3. Avoiding the USB 3.2 Gen 2x2 (10Gbps) Trap</h2>
+    <p>
+      Many portable SSDs advertise "up to 2,000 MB/s" over USB 3.2 Gen 2x2 (20Gbps). However, Apple Silicon Macs (M1 through M4) do not support the dual-lane Gen 2x2 specification and silently negotiate down to <strong>USB 3.2 Gen 2 (10Gbps)</strong>.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Enclosure / Interface Spec</th>
+            <th>Real Link Ceiling on Mac</th>
+            <th>Best Fit for Local LLMs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>USB 3.2 Gen 2 (10Gbps)</td>
+            <td>10 Gbps</td>
+            <td>Budget archival storage and occasional single-model use</td>
+          </tr>
+          <tr>
+            <td>USB 3.2 Gen 2x2 (20Gbps)</td>
+            <td><strong>10 Gbps (Fallback)</strong></td>
+            <td>Avoid for Mac-only workflows; you pay for unused 20Gbps lanes</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>USB4 / Thunderbolt 4 (40Gbps)</strong></td>
+            <td><strong>40 Gbps</strong></td>
+            <td>Recommended when swapping 7–15 GB models frequently</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      After connecting any drive, check <strong>System Information</strong> under USB / Thunderbolt to verify the negotiated link speed rather than trusting box marketing.
+    </p>
+
+    <h2>4. Formatting &amp; Operational Safety (APFS &amp; mmap)</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">Three External-Drive Pitfalls to Prevent</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>Format as APFS, not exFAT:</strong> Factory exFAT lacks journaling and risks corruption during sudden disconnects. Use Disk Utility to format Mac-dedicated LLM drives as APFS.</li>
+        <li><strong>Never unplug or sleep mid-inference:</strong> Runtimes like <code>llama-server</code> memory-map (<code>mmap</code>) weight files directly from disk. A disconnect crashes the process immediately; use rear ports and stop inference before ejecting.</li>
+        <li><strong>Watch enclosure thermals:</strong> Sustained 40Gbps transfers during model downloads or conversions heat compact enclosures rapidly. Favor finned aluminum USB4 cases with thermal pads and decent airflow.</li>
+      </ul>
+    </div>
+
+    <h2>5. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides &amp; Interactive Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
+        <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">Running a Home M4 Mac mini 24/7: Power, Sleep &amp; launchd Design</a></li>
+        <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon LLM Memory &amp; Electricity Cost Calculator (JP)</a></li>
+        <li><a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">Original Japanese Article（外付けNVMe SSD選びとストレージ設計）</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

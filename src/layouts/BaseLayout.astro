@@ -1,6 +1,11 @@
 ---
 import '../styles/global.css';
 
+interface AlternateLink {
+  lang: string;
+  href: string;
+}
+
 interface Props {
   title: string;
   description: string;
@@ -8,6 +13,7 @@ interface Props {
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown>[];
   lang?: 'ja' | 'en';
+  alternates?: AlternateLink[];
 }
 
 const {
@@ -17,9 +23,11 @@ const {
   ogType = 'website',
   jsonLd = [],
   lang = 'ja',
+  alternates = [],
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev').toString();
+const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
 ---
 
@@ -31,6 +39,9 @@ const isEn = lang === 'en';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={new URL(alt.href, siteOrigin).toString()} />
+    ))}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -52,14 +63,17 @@ const isEn = lang === 'en';
         <nav class="nav-links" aria-label={isEn ? 'Main navigation' : 'メインナビゲーション'}>
           {isEn ? (
             <>
-              <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">English Guide</a>
-              <a href="/apple-silicon-llm-matrix/">LLM Matrix (JP)</a>
+              <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid LLM</a>
+              <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">NVMe Storage</a>
+              <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 launchd</a>
+              <a href="/tools/apple-silicon-llm-calculator/">Calculator (JP)</a>
               <a href="/">日本語トップ</a>
             </>
           ) : (
             <>
               <a href="/">記事一覧</a>
               <a href="/apple-silicon-llm-matrix/">LLM動作マトリクス</a>
+              <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a>
               <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">English</a>
               <a href="/about/">検証ポリシー</a>
               <a href="/privacy/">広告・プライバシー方針</a>

@@ -73,6 +73,11 @@ const jsonLd = [
   ogType="article"
   jsonLd={jsonLd}
   lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-16gb-hybrid-llm-guide/' },
+    { lang: 'en', href: '/en/m4-mac-mini-16gb-hybrid-llm-guide/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-16gb-hybrid-llm-guide/' },
+  ]}
 >
   <article>
     <div class="pr-banner">
@@ -271,5 +276,15 @@ const jsonLd = [
         <p>{item.a}</p>
       </details>
     ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides &amp; Interactive Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">External NVMe SSD Storage Guide for M4 Mac mini Local LLMs</a></li>
+        <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Always-On M4 Mac mini Server: Power, Sleep &amp; launchd Design</a></li>
+        <li><a href="/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; Electricity Cost Calculator (JP)</a></li>
+        <li><a href="/apple-silicon-llm-matrix/">Apple Silicon (8GB–64GB+) Local LLM Compatibility Matrix (JP)</a></li>
+      </ul>
+    </div>
   </article>
 </BaseLayout>
