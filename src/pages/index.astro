@@ -4,52 +4,92 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="SiliconBench｜ローカルAI・Apple Silicon・開発基盤の実測検証メディア"
-  description="クラウドAI課金の高騰を抑え、手元のマシンと低コストVPSで安定した開発・自動化基盤を運用するための実測ベンチマーク特化メディア。"
+  description="クラウドAI課金の高騰を抑え、手元のマシンと低コストVPSで安定した開発・自動化基盤を運用するための実測ベンチマーク・設計検証メディア。"
   canonicalPath="/"
 >
   <section class="card" style="margin-bottom: 1.75rem;">
-    <span class="pill">実測データ重視の技術検証メディア</span>
-    <h1 style="margin-top: 0.6rem;">クラウドAIの課金高騰を、実測データとローカル併用設計で止める。</h1>
+    <span class="pill">実測データ・一次証拠重視の技術検証メディア</span>
+    <h1 style="margin-top: 0.6rem;">クラウドAIの課金高騰と開発基盤の停止リスクを、実測と設計で抑える。</h1>
     <p style="color: var(--text-muted); margin-bottom: 0;">
-      SiliconBench は、Apple Silicon Mac・ローカルLLM・VPS・開発インフラの「実機での実測値（速度・メモリ・消費電力・損益分岐）」だけをもとに、本当にコスパの良い構成を検証・記録する独立メディアです。
+      SiliconBench は、Apple Silicon Mac・ローカルLLM・セキュアなサンドボックス・セルフホスト開発基盤の「実測値と一次仕様」だけをもとに、本当に再現可能でコスパの良い運用構成を検証・記録する独立技術メディアです。
     </p>
   </section>
 
-  <h2 style="margin-top: 0;">注目の検証レポート</h2>
+  <h2 style="margin-top: 0;">検証ピラー記事一覧（全3本）</h2>
 
-  <article class="card">
-    <div class="article-meta">
-      <span class="pill">ピラー記事 #1</span>
-      <span>公開日: 2026-11-28</span>
-      <span>実測機: M4 Mac mini (16GB)</span>
-    </div>
-    <h3 style="margin-top: 0.25rem; font-size: 1.32rem;">
-      <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">
-        AIエージェントの課金高騰・割り当て枯渇を防ぐ！M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド
-      </a>
-    </h3>
-    <p style="color: var(--text-muted);">
-      27Bモデルを M4 Mac mini (16GB) でチューニングし、生成速度 <strong>10.30 → 16.21 tok/s（+57.4%）</strong>、常駐ヒープ <strong>2,374 → 236 MB（-90.1%）</strong> を達成した実測記録をもとに、追加費用0円の常時稼働パイプライン設計と16GB機の明確な限界（StrataやMagnitude上位モデルが乗らない理由）までを徹底解説します。
-    </p>
-    <div class="kpi-grid" style="margin-bottom: 0.5rem;">
-      <div class="kpi-card">
-        <div class="kpi-label">Decode 生成速度</div>
-        <div class="kpi-value">16.21 tok/s</div>
-        <div class="kpi-delta">+57.4%（10.30 → 16.21）</div>
+  <div style="display: grid; gap: 1.35rem;">
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #1｜ローカルLLM最適化</span>
+        <span>公開日: 2026-11-28</span>
+        <span>実測機: M4 Mac mini (16GB)</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Dirty ヒープ占有</div>
-        <div class="kpi-value">236 MB</div>
-        <div class="kpi-delta">-90.1%（2,374 → 236 MB）</div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">
+          AIエージェントの課金高騰・割り当て枯渇を防ぐ！M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        27Bモデルを M4 Mac mini (16GB) でチューニングし、生成速度 <strong>10.30 → 16.21 tok/s（+57.4%）</strong>、常駐ヒープ <strong>2,374 → 236 MB（-90.1%）</strong> を達成した実測記録をもとに、追加費用0円の常時稼働パイプライン設計と16GB機の明確な限界（StrataやMagnitude上位モデルが乗らない理由）までを徹底解説します。
+      </p>
+      <div class="kpi-grid" style="margin-bottom: 0.5rem;">
+        <div class="kpi-card">
+          <div class="kpi-label">Decode 生成速度</div>
+          <div class="kpi-value">16.21 tok/s</div>
+          <div class="kpi-delta">+57.4%（10.30 → 16.21）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Dirty ヒープ占有</div>
+          <div class="kpi-value">236 MB</div>
+          <div class="kpi-delta">-90.1%（2,374 → 236 MB）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">物理フットプリント</div>
+          <div class="kpi-value">0.897 GB</div>
+          <div class="kpi-delta">-68.4%（2.840 → 0.897 GB）</div>
+        </div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">物理フットプリント</div>
-        <div class="kpi-value">0.897 GB</div>
-        <div class="kpi-delta">-68.4%（2.840 → 0.897 GB）</div>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>記事を読む →</strong></a>
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #2｜API課金防衛 × セキュリティ</span>
+        <span>公開日: 2026-11-28</span>
+        <span>テーマ: キャッシュ失効対策・サンドボックス設計</span>
       </div>
-    </div>
-    <p style="margin: 0.85rem 0 0;">
-      <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>検証記事の全文を読む →</strong></a>
-    </p>
-  </article>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/ai-agent-cache-billing-sandbox-guide/">
+          AIコーディングエージェントのキャッシュ失効課金とDocker隔離リスクを防ぐ！低予算・安全サンドボックス運用ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        プロンプトキャッシュの TTL 失効や履歴改変による再課金ループの仕組みと、ホストカーネルを共有する標準 Docker だけでは防ぎきれない間接プロンプトインジェクション対策を整理。月20ドル枠・暗号化AIチャット・使い捨て隔離VPSの現実的な使い分けを解説します。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/ai-agent-cache-billing-sandbox-guide/"><strong>記事を読む →</strong></a>
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #3｜耐障害インフラ × IaC</span>
+        <span>公開日: 2026-11-28</span>
+        <span>テーマ: セルフホストGit・低遅延CLI・AWS CDK</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/selfhosted-git-low-latency-cli-iac-guide/">
+          GitHub障害で開発を止めない！軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        GitHub の大規模障害でも手を止めない二重 Push・VPS ミラー構成、ポーリング処理に起因する TUI 入力遅延や tmux/SSH 迷子を解消するセッション管理、さらに AWS コンソール手作業から迷わず抜け出す CDK 2層スタック設計をまとめて解説します。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/selfhosted-git-low-latency-cli-iac-guide/"><strong>記事を読む →</strong></a>
+      </p>
+    </article>
+  </div>
 </BaseLayout>

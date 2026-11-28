@@ -28,5 +28,23 @@
     "url": "https://www.runpod.io/",
     "buttonText": "RunPod 公式サイトでGPU料金を見る",
     "isAffiliate": false
+  },
+  "proton-privacy": {
+    "name": "Proton（暗号化AIチャット Proton Lumo / セキュリティ製品）",
+    "url": "https://proton.me/",
+    "buttonText": "Proton 公式サイトで暗号化AI・セキュリティ製品を見る",
+    "isAffiliate": false
+  },
+  "sakura-vps": {
+    "name": "さくらのVPS（国内データセンター・常時稼働基盤）",
+    "url": "https://vps.sakura.ad.jp/",
+    "buttonText": "さくらのVPS 公式サイトでプランを見る",
+    "isAffiliate": false
+  },
+  "muumuu-domain": {
+    "name": "ムームードメイン（セルフホスト用独自ドメイン）",
+    "url": "https://muumuu-domain.com/",
+    "buttonText": "ムームードメイン公式で独自ドメインを確認する",
+    "isAffiliate": false
   }
 }

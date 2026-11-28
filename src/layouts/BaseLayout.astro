@@ -17,7 +17,7 @@ const {
   jsonLd = [],
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.pages.dev').toString();
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev').toString();
 ---
 
 <!doctype html>
@@ -48,7 +48,6 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://siliconbench.
         </a>
         <nav class="nav-links" aria-label="メインナビゲーション">
           <a href="/">記事一覧</a>
-          <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4ハイブリッド運用ガイド</a>
           <a href="/about/">検証ポリシー</a>
           <a href="/privacy/">広告・プライバシー方針</a>
         </nav>

@@ -1,0 +1,372 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'GitHub障害で開発を止めない！軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用ガイド';
+const pageDesc = '頻繁なGitHub障害による開発停止リスク、tmux/SSHやポーリング型TUIの1秒入力遅延問題、AWSコンソール手作業からのCDK移行停滞をまとめて解消する、軽量VPS×ローカルMacの独立開発基盤設計を解説。';
+const canonicalPath = '/articles/selfhosted-git-low-latency-cli-iac-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const dualRemoteSnippet = `# 既存GitHubを主系に残したまま、VPS上のセルフホストGitへ同時Pushする設定
+git remote set-url --add --push origin git@github.com:your-org/your-repo.git
+git remote set-url --add --push origin ssh://git@git.yourdomain.example:2222/your-org/your-repo.git
+
+# 設定確認（push先が2つ表示されればOK）
+git remote -v`;
+
+const cdkSplitSnippet = `# AWS CDK 移行時の最小スタック分離例（ステートフル基盤とステートレスアプリを分離）
+# 1. FoundationStack（VPC / RDS / S3 / IAM など変更頻度が低く削除厳禁のリソース）
+# 2. AppStack（ECS / Lambda / API Gateway など頻繁にデプロイ・差し替えするリソース）
+
+npx cdk diff FoundationStack --profile dev
+npx cdk diff AppStack --profile dev
+# 本番反映前は必ず差分確認し、AppStack のみ独立してデプロイする
+npx cdk deploy AppStack --profile prod --require-approval broadening`;
+
+const faqItems = [
+  {
+    q: 'GitHub を完全にやめてセルフホスト Git だけに移行すべきですか？',
+    a: 'いいえ、個人・小規模チームほど「GitHub を主系に残しつつ、軽量VPSへ自動ミラー（または二重Push）を持つハイブリッド構成」が現実的です。GitHub のエコシステムや Issue/PR 連携の恩恵を維持したまま、大規模障害時にもローカルや VPS ミラーへ即時切り替えて作業を止めない耐障害性を確保できます。',
+  },
+  {
+    q: 'フルスクリーン TUI アプリ（Vim や Claude Code 等）でキー入力が 1 秒前後遅れる原因は何ですか？',
+    a: 'SSH・tmux の通信品質だけでなく、ターミナルラッパーや監視ツールが数秒おき（例：4秒ごとの read ポーリング）で画面バッファを再取得する設計になっていると、入力と再描画の間に体感できる遅延が発生します。イベント駆動型・低オーバーヘッドのセッション管理を選ぶことが重要です。',
+  },
+  {
+    q: 'AWS コンソール手作業を CDK へ移行する際、スタックを何個に分けるのが正解ですか？',
+    a: '最初からマイクロサービスごとに細かく分けすぎると、スタック間のクロスリファレンス（CloudFormation Export ロック）でデプロイが詰まりやすくなります。まずは「削除・変更が危険なステートフル基盤（VPC/DB/S3）」と「頻繁に更新するステートレスアプリ（Compute/API）」の 2 層分割から始めるのが最も失敗しにくい標準形です。',
+  },
+  {
+    q: 'セルフホスト Git やリモート CLI 環境を自宅の Mac mini と VPS のどちらに置くべきですか？',
+    a: '外出先からの安定アクセスや独自ドメインでの HTTPS 公開を重視するなら、固定IPと常時稼働が保証される軽量 VPS（さくらのVPS や ConoHa VPS 等）が管理しやすいです。自宅の M4 Mac mini は大容量ビルドやローカル LLM 処理の母艦にし、Tailscale 等の閉域VPNや VPS リバースプロキシ経由で役割分担させる構成が安定します。',
+  },
+  {
+    q: 'セルフホスト基盤を持つとメンテナンス負担が重くなりませんか？',
+    a: 'OS のセキュリティアップデート・TLS証明書更新・スナップショットバックアップの責任は自分で負うことになります。そのため、最初は複雑なフルスイートではなく「SSHベースの裸リポジトリミラー」または「単一バイナリの軽量 Git サーバー（Forgejo / Gitea 等）」に絞って運用負荷を最小限に抑えるのがコツです。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は公開されている開発者議論・Issue・公式仕様をもとに整理した設計ガイドです。紹介するVPS・ドメイン・電源保護機器等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #3</span>
+      <span>公開日: 2026-11-28</span>
+      <span>テーマ: セルフホストGit × 低遅延CLI × AWS CDK標準化</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>GitHub 障害対策は「完全脱出」ではなく、<strong>GitHub を主系に残しつつ軽量 VPS へ自動ミラー（二重 Push）を張るハイブリッド構成</strong>が、移行コストと耐障害性のバランスに最も優れます。</li>
+        <li>リモート開発の体感ストレスは回線速度だけでなく、<strong>ポーリング型の出力監視（例：4秒周期の read で TUI 入力が約1秒遅延）や複雑な tmux/SSH 設定</strong>が原因になるため、低遅延セッション管理への整理が効きます。</li>
+        <li>AWS コンソール手作業からの CDK 移行で手が止まる場合は、<strong>「ステートフル基盤」と「ステートレスアプリ」の 2 層スタック分割</strong>を基準にすれば、デプロイロックを避けつつ安全に CI/CD 化できます。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#evidence">一次証拠から見える開発基盤の3つのボトルネック</a></li>
+        <li><a href="#git-resilience">GitHub 障害でも止まらない二重 Push・セルフホスト Git 設計（図解＆比較表）</a></li>
+        <li><a href="#low-latency-cli">tmux / SSH 迷子と TUI 1秒遅延をなくすリモート CLI 選び</a></li>
+        <li><a href="#iac-cdk">AWS 手作業から抜け出す CDK 2層スタック＆リリース設計</a></li>
+        <li><a href="#tradeoffs">正直なデメリット：セルフホスト運用と自宅稼働の注意点</a></li>
+        <li><a href="#recommendations">独立開発基盤におすすめの VPS・ドメイン・周辺機器</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="evidence">1. 一次証拠から見える開発基盤の3つのボトルネック</h2>
+    <p>
+      開発者の一次情報源（Hacker News・GitHub Issues・Qiita）を追うと、規模を問わず共通して浮かび上がるのが「外部SaaS障害」「CLI操作遅延」「IaC設計の迷い」の 3 点です。
+    </p>
+    <ul>
+      <li>
+        <strong>繰り返される GitHub 大規模障害とセルフホスト回帰</strong>：有料プランを契約していても大規模障害のたびにデプロイやチーム開発が止まるため、自己ホスト型 Git プラットフォームへの分散を検討する声が増えています（参考：<a href="https://news.ycombinator.com/item?id=50429551" target="_blank" rel="noopener noreferrer">Tell HN: GitHub 大規模障害に関する議論</a>）。
+      </li>
+      <li>
+        <strong>tmux ＋ SSH の煩雑さからの脱却ニーズ</strong>：複数のリモートセッションやエージェント端末を管理する際、tmux と SSH の手動設定が複雑になりすぎ、よりクリーンでセルフホスト可能な管理基盤を求める動きが出ています（参考：<a href="https://news.ycombinator.com/item?id=50657965" target="_blank" rel="noopener noreferrer">Ask HN: セルフホスト端末管理ツールに関する議論</a>）。
+      </li>
+      <li>
+        <strong>ポーリング実装によるフルスクリーン TUI の約 1 秒遅延</strong>：実在の GitHub Issue では、4 秒ごとに履歴を再読み込み（<code>hc read --lines 200</code>）するポーリング処理が原因で、フルスクリーン TUI アプリのキー入力と描画に約 1 秒のラグが生じることが具体的に報告されています（参考：<a href="https://github.com/herunan/herdr-over9k/issues/14" target="_blank" rel="noopener noreferrer">GitHub Issue: ポーリングによる TUI 入力遅延のバグ報告</a>）。
+      </li>
+      <li>
+        <strong>AWS コンソール手作業から CDK 移行時の設計迷子</strong>：手作業インフラを CDK でコード化しようとしたものの、「スタックとコンストラクトをどう分割し、マルチ環境をどうリリースすべきか」の判断基準がなく停滞する現場課題が共有されています（参考：<a href="https://qiita.com/yasu1109/items/d2069ceeb1b8192dc7f3" target="_blank" rel="noopener noreferrer">Qiita: AWS CDK のスタック分割・リリース戦略の悩み</a>）。
+      </li>
+    </ul>
+
+    <h2 id="git-resilience">2. GitHub 障害でも止まらない二重 Push・セルフホスト Git 設計</h2>
+    <p>
+      GitHub が落ちた瞬間に「手元の変更をリモートへ退避できない」「別マシンや本番サーバーから pull できない」状態になるのが最大のリスクです。しかし、最初から GitHub を完全廃止すると外部コントリビュータ連携やエコシステムを失います。そこで有効なのが <strong>Dual-Push（二重リモート）構成</strong>です。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：GitHub 主系＋軽量VPS セルフホスト Git ミラーの耐障害トポロジー</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="ローカルMacからGitHubと軽量VPSセルフホストGitへ二重Pushする構成図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <!-- Local -->
+        <rect x="25" y="72" width="185" height="76" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+        <text x="117" y="104" font-size="13" font-weight="800" fill="#0369a1" text-anchor="middle">ローカル開発機 (Mac)</text>
+        <text x="117" y="126" font-size="11.5" fill="#0c4a6e" text-anchor="middle">git push origin main</text>
+
+        <!-- Arrows -->
+        <line x1="210" y1="95" x2="310" y2="55" stroke="#0284c7" stroke-width="2.5" />
+        <line x1="210" y1="125" x2="310" y2="165" stroke="#059669" stroke-width="2.5" />
+
+        <!-- Primary GitHub -->
+        <rect x="315" y="22" width="215" height="68" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+        <text x="422" y="49" font-size="13" font-weight="800" fill="#0f172a" text-anchor="middle">主系：GitHub</text>
+        <text x="422" y="70" font-size="11" fill="#475569" text-anchor="middle">PR / 外部連携 / Pages連携</text>
+
+        <!-- Secondary VPS Git -->
+        <rect x="315" y="130" width="215" height="68" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+        <text x="422" y="157" font-size="13" font-weight="800" fill="#065f46" text-anchor="middle">副系：軽量VPS セルフホストGit</text>
+        <text x="422" y="178" font-size="11" fill="#064e3b" text-anchor="middle">Forgejo / Bare Git + SSH Mirror</text>
+
+        <!-- Failover -->
+        <line x1="530" y1="164" x2="585" y2="164" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" />
+        <rect x="590" y="122" width="145" height="84" rx="10" fill="#f0fdf4" stroke="#059669" />
+        <text x="662" y="152" font-size="12" font-weight="800" fill="#047857" text-anchor="middle">障害時フェイルオーバー</text>
+        <text x="662" y="172" font-size="11" fill="#065f46" text-anchor="middle">別端末 clone / 本番</text>
+        <text x="662" y="188" font-size="11" fill="#065f46" text-anchor="middle">デプロイを即時継続</text>
+      </svg>
+    </div>
+
+    <p>既存の Git 設定を壊さず、1つの <code>git push</code> で主系と副系の両方に送るコマンドは次の通りです（主系・副系のどちらかが一時停止しても、個別リモートを指定して継続できます）。</p>
+    <pre><code set:text={dualRemoteSnippet} /></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Git 運用パターン</th>
+            <th>GitHub 障害時の継続性</th>
+            <th>保守・設定コスト</th>
+            <th>向いている規模</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GitHub 単独運用</td>
+            <td>障害中は Push / CI / 引き継ぎが停止</td>
+            <td>ゼロ</td>
+            <td>停止を許容できる検証プロジェクト</td>
+          </tr>
+          <tr>
+            <td>GitHub 完全廃止（セルフホスト単体）</td>
+            <td>高い（自社VPS稼働率に依存）</td>
+            <td>高（バックアップ・認証・外部連携を自前管理）</td>
+            <td>閉域網・完全オンプレミス要件のチーム</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>GitHub 主系 ＋ VPS 二重ミラー</strong></td>
+            <td><strong>高い（副系へ切り替えて即継続）</strong></td>
+            <td><strong>低（SSH + Forgejo/裸リポジトリのみ）</strong></td>
+            <td><strong>個人開発〜小規模チームの本番開発</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="low-latency-cli">3. tmux / SSH 迷子と TUI 1秒遅延をなくすリモート CLI 選び</h2>
+    <p>
+      複数のローカル・リモート端末で開発を進めると、「SSH が切れて作業セッションが消える」「tmux のペイン操作や設定ファイルが肥大化する」「一部の監視ラッパー経由だと TUI の入力がもっさり遅れる」という問題に直面します。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>構成パターン</th>
+            <th>回線瞬断への耐性</th>
+            <th>TUI 入力レイテンシ特性</th>
+            <th>運用のポイント</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>素の SSH のみ</td>
+            <td>弱い（回線切替でセッション終了）</td>
+            <td>低い（ただし通信断でフリーズ）</td>
+            <td>長時間のビルド・エージェント実行には不向き</td>
+          </tr>
+          <tr>
+            <td>Mosh + 最小構成 tmux</td>
+            <td>強い（Wi-Fi/VPN 切替でも維持）</td>
+            <td>ローカルエコーにより体感が軽い</td>
+            <td>スクロールバック等のクセを理解して最小プラグインで使う</td>
+          </tr>
+          <tr>
+            <td>ポーリング型ラッパー経由の TUI</td>
+            <td>ツール次第</td>
+            <td><strong>悪化しやすい（定期 read が入力・描画を阻害）</strong></td>
+            <td>フルスクリーン TUI を使う場合は PTY 直接接続・イベント駆動型を選ぶ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="iac-cdk">4. AWS 手作業から抜け出す CDK 2層スタック＆リリース設計</h2>
+    <p>
+      AWS コンソールで手動作成したリソースを後から CDK（IaC）に置き換える際、最も手が止まりやすい原因は「どこまでを1つの Stack にまとめるか」の基準が曖昧な点です。迷ったら、次の <strong>2層分割ルール</strong> に固定するのが定石です。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：変更頻度と削除リスクで分ける AWS CDK 2層スタック設計</p>
+      <svg viewBox="0 0 760 190" role="img" aria-label="AWS CDKのFoundationStackとAppStackの2層分割図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="190" rx="10" fill="#f8fafc" />
+        <rect x="25" y="28" width="335" height="132" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+        <text x="192" y="58" font-size="13.5" font-weight="800" fill="#92400e" text-anchor="middle">1. FoundationStack（ステートフル基盤）</text>
+        <text x="192" y="84" font-size="12" fill="#78350f" text-anchor="middle">VPC / サブネット / RDS / S3 / IAM ロール</text>
+        <text x="192" y="108" font-size="11.5" fill="#78350f" text-anchor="middle">・変更頻度：低い（月数回以下）</text>
+        <text x="192" y="130" font-size="11.5" fill="#78350f" text-anchor="middle">・誤削除保護（RemovalPolicy.RETAIN）を必須設定</text>
+
+        <line x1="360" y1="94" x2="400" y2="94" stroke="#475569" stroke-width="2" />
+
+        <rect x="400" y="28" width="335" height="132" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
+        <text x="567" y="58" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">2. AppStack（ステートレスアプリ層）</text>
+        <text x="567" y="84" font-size="12" fill="#0c4a6e" text-anchor="middle">ECS / Lambda / API Gateway / CloudFront</text>
+        <text x="567" y="108" font-size="11.5" fill="#0c4a6e" text-anchor="middle">・変更頻度：高い（毎日の CI/CD 対象）</text>
+        <text x="567" y="130" font-size="11.5" fill="#0c4a6e" text-anchor="middle">・値は SSM Parameter 等で疎結合に参照</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>インフラ管理手法</th>
+            <th>環境再現性（dev / prod）</th>
+            <th>変更・ロールバック安全性</th>
+            <th>つまづきやすいポイント</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>AWS コンソール手作業</td>
+            <td>低い（設定漏れ・環境差異が蓄積）</td>
+            <td>低い（変更履歴が残らない）</td>
+            <td>別環境複製や障害復旧で再現不能になる</td>
+          </tr>
+          <tr>
+            <td>モノリシック単一 CDK Stack</td>
+            <td>高い</td>
+            <td>中（アプリ更新時に基盤変更を巻き込む恐れ）</td>
+            <td>デプロイ時間増大・データ層の誤置換リスク</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>2層分割 CDK（Foundation + App）</strong></td>
+            <td><strong>高い（同一コードで引数切替）</strong></td>
+            <td><strong>高い（<code>cdk diff</code> 後にアプリ層のみ更新）</strong></td>
+            <td>スタック間参照を Export ではなく SSM 等で疎結合にする</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code set:text={cdkSplitSnippet} /></pre>
+
+    <h2 id="tradeoffs">5. 正直なデメリット：セルフホスト運用と自宅稼働の注意点</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">自前基盤を持つ前に織り込むべき運用コスト</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>VPS の保守・バックアップ責任は自前になる</strong>：OS パッチ適用、SSH 鍵管理、ディスク容量監視、世代別バックアップを放置すると、GitHub 障害より先に自前サーバーの障害で止まる本末転倒が起きます。</li>
+        <li><strong>CloudFormation クロススタック参照の罠</strong>：CDK で複数スタックに分ける際、直接 props で別スタックのリソースを渡すと削除・リネーム時に Export ロックで詰まりやすくなります。境界値は SSM Parameter Store や明確な命名規則で疎結合に保つ配慮が必要です。</li>
+        <li><strong>自宅 Mac mini 単独の公開サーバー化は単一障害点になりやすい</strong>：自宅回線の瞬断や停電の影響を受けやすいため、外向き窓口や Git ミラーはデータセンターの軽量 VPS に置き、自宅 Mac はローカル計算・開発母艦に徹するのが堅実です。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">6. 独立開発基盤におすすめの VPS・ドメイン・周辺機器</h2>
+
+    <AffiliateBox
+      linkKey="sakura-vps"
+      categoryLabel="国内データセンター VPS"
+      summary="石狩・東京・大阪の国内リージョンで安定稼働し、セルフホスト Git ミラーや踏み台・開発監視サーバーの常設拠点として扱いやすい定番 VPS です。"
+      recommendedFor="国内からの低遅延 SSH 接続と安定したセルフホスト Git 副系を持ちたい開発者"
+    />
+
+    <AffiliateBox
+      linkKey="vps-hosting"
+      categoryLabel="時間課金対応の柔軟 VPS"
+      summary="検証用の一時サーバー立ち上げや、Git ミラー・テスト用ランナーの増設を管理画面から素早く試したい場合に柔軟に使い分けられます。"
+      recommendedFor="セルフホスト構成や IaC デプロイ先を手早く作って検証・スクラップしたい方"
+    />
+
+    <AffiliateBox
+      linkKey="muumuu-domain"
+      categoryLabel="セルフホスト用独自ドメイン"
+      summary="セルフホスト Git（git.example.com）や Webhook 受信窓口に固定ドメインを割り当てておくと、将来 VPS を引っ越しても手元の設定変更を最小限に抑えられます。"
+      recommendedFor="IP アドレス直打ちを卒業し、クリーンな TLS 証明書付きで自前基盤を運用したい方"
+    />
+
+    <AffiliateBox
+      linkKey="m4-mac-mini"
+      categoryLabel="ローカル開発・IaC 実行母艦"
+      summary="手元でコンテナビルド・CDK diff 検証・ローカル LLM バッチを静かに常時稼働させられる省電力デスクトップ。VPS との役割分担に最適です。"
+      recommendedFor="クラウド従量課金を抑えつつ、手元とVPSのハイブリッド開発環境を組みたい方"
+    />
+
+    <AffiliateBox
+      linkKey="watt-checker-power-strip"
+      categoryLabel="自宅常時稼働の電源保護"
+      summary="自宅側の開発母艦やネットワーク機器を連続稼働させる場合、雷サージ保護と負荷電力の見える化が思わぬ停止トラブルを防ぎます。"
+      recommendedFor="自宅 Mac mini や NAS・ルータを 24 時間安定稼働させたい方"
+    />
+
+    <h2 id="faq">7. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>

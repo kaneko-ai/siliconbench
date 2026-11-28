@@ -1,0 +1,357 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'AIコーディングエージェントのキャッシュ失効課金とDocker隔離リスクを防ぐ！低予算・安全サンドボックス運用ガイド';
+const pageDesc = 'Claude Code等のプロンプトキャッシュ失効によるAPI課金急増と、標準Dockerコンテナのカーネル共有リスク（間接プロンプトインジェクション対策）を整理し、低予算プランと強隔離サンドボックスを両立する設計パターンを解説。';
+const canonicalPath = '/articles/ai-agent-cache-billing-sandbox-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const hardenedSandboxCmd = `# 標準Dockerより攻撃面を絞る最低限のハードニング起動例（実運用はMicroVM/隔離VPS推奨）
+docker run --rm -it \\
+  --read-only \\
+  --tmpfs /tmp:rw,noexec,nosuid,size=512m \\
+  --cap-drop=ALL \\
+  --security-opt=no-new-privileges:true \\
+  --network=none \\
+  --pids-limit=256 \\
+  --memory=4g \\
+  -v "$PWD/workspace:/work:rw" \\
+  -w /work \\
+  agent-runner:latest`;
+
+const faqItems = [
+  {
+    q: 'なぜ出力トークンを減らす圧縮ツールを使うと、かえってAPI課金が増えることがあるのですか？',
+    a: 'プロンプトキャッシュは「会話の先頭（プレフィックス）が前回のリクエストと完全一致していること」を前提に割引が適用されます。過去のツール出力を途中から書き換えたり削除したりすると、それ以降のキャッシュヒットが無効化され、全コンテキストのトークンがキャッシュ未ヒット単価で再計算されるためです。',
+  },
+  {
+    q: 'Docker コンテナの中で AI コーディングエージェントを動かせば完全に安全ですか？',
+    a: 'いいえ、標準設定の Docker だけでは不十分です。Docker はホストOSのカーネルを共有しており、さらに開発時にホストのワークスペースや認証ディレクトリをマウントしていると、外部ファイルに埋め込まれた間接プロンプトインジェクションによって意図しないコマンド実行や機密読み出しが発生するリスクが残ります。',
+  },
+  {
+    q: '月20ドルクラスの定額プランと従量課金 API はどう使い分けるべきですか？',
+    a: '従量課金 API は長いビルド待ちでキャッシュ TTL が切れると一晩で想定外の金額に膨らむリスクがあります。予算上限を厳格に守りたい反復作業やライブラリ移植は月20ドル級の定額プラン（またはローカルLLM）に寄せ、従量課金 API は短時間のスポット実行かつ利用上限アラート必須で使うのが安全です。',
+  },
+  {
+    q: '暗号化AIチャット（Proton Lumo 等）は AI コーディングエージェントの代わりになりますか？',
+    a: '用途が異なります。Proton Lumo のようなソースコード公開型の暗号化チャットは、コード片のレビューや仕様相談におけるプライバシー保護に強みがありますが、無料プランにはメッセージ数や画像生成の上限があり、リポジトリ全体を自律操作する CLI エージェントをそのまま置き換えるものではありません。',
+  },
+  {
+    q: 'M4 Mac mini (16GB) 上で強隔離サンドボックス（軽量VM）を複数同時に動かせますか？',
+    a: '16GB 統合メモリ機では、ローカルLLM（7〜9GB級）と複数のVMを同時に常駐させるとメモリ圧迫が起きやすくなります。ローカルVM隔離を多用する場合はエージェント側のメモリ割り当てを絞るか、隔離実行専用の安価な外部VPS（使い捨て可能環境）へ逃がす構成が安定します。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    datePublished: '2026-11-28',
+    dateModified: '2026-11-28',
+    author: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は公開仕様および一次議論資料をもとに整理した設計ガイドです。紹介するプライバシー保護サービス・VPS・ハードウェア等のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #2</span>
+      <span>公開日: 2026-11-28</span>
+      <span>テーマ: キャッシュ課金防衛 × 安全サンドボックス設計</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>AIコーディングエージェントの API 課金が跳ね上がる最大要因は、<strong>プロンプトキャッシュの TTL 失効と会話プレフィックスの途中改変</strong>です。履歴の途中圧縮より「先頭固定＋短サイクル完結」がコスト防衛の基本になります。</li>
+        <li>自律エージェントにコマンド実行を任せる際、<strong>標準の Docker コンテナはカーネル共有とマウント経由の漏洩リスクがあるため完全なサンドボックスにはなりません</strong>。MicroVM や使い捨て可能な隔離 VPS との境界設計が必要です。</li>
+        <li>予算を固定化したい場合は<strong>月20ドル枠の定額プラン・暗号化AIチャット・安価な隔離VPS</strong>を組み合わせ、従量 API の無制限ループ実行を避けるのが最も堅実です。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#evidence">一次証拠から見える現場の2大ペイン（キャッシュ失効課金と隔離不安）</a></li>
+        <li><a href="#cache-mechanics">キャッシュが失効して課金が跳ねる仕組みと回避策（図解＆比較表）</a></li>
+        <li><a href="#sandbox-boundaries">なぜ Docker だけでは「安全」と言えないのか（隔離境界の比較）</a></li>
+        <li><a href="#low-budget-ops">低予算・プライバシー重視の現実的運用パターン</a></li>
+        <li><a href="#tradeoffs">正直なデメリットと導入時の注意点</a></li>
+        <li><a href="#recommendations">安全隔離・低予算運用に相性の良い環境</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="evidence">1. 一次証拠から見える現場の2大ペイン</h2>
+    <p>
+      開発者の現場レポートや技術コミュニティでは、「AIエージェントを自律稼働させるほど、コストとセキュリティの制御が難しくなる」という課題が繰り返し報告されています。
+    </p>
+    <ul>
+      <li>
+        <strong>キャッシュ失効頻度で API 請求額が一変する問題</strong>：Claude Code 等の API 課金はプロンプトキャッシュの維持率に大きく依存しており、長いビルドやテスト待ちでキャッシュ TTL が切れるとプレフィックス全体が再書き込み課金される点が議論されています（参考：<a href="https://news.ycombinator.com/item?id=50467233" target="_blank" rel="noopener noreferrer">Hacker News: Claude Code の API 課金とキャッシュ失効の議論</a>）。
+      </li>
+      <li>
+        <strong>一晩のトークン暴走への警戒と月20ドルプラン運用</strong>：API キーを繋いだエージェントが意図せず一晩で巨額トークンを消費するリスクを避けるため、あえて月20ドル定額枠の中で4つの C/C++ ライブラリを pure managed .NET へ移植した実例が共有されています（参考：<a href="https://news.ycombinator.com/item?id=50635452" target="_blank" rel="noopener noreferrer">Hacker News: $20プランでのライブラリ移植スレッド</a>）。
+      </li>
+      <li>
+        <strong>Docker コンテナの「安全神話」への警鐘</strong>：エージェントが外部リポジトリや Web ページを読む際、間接プロンプトインジェクションによってコンテナ内からホスト側・ネットワーク側の権限を悪用される懸念から、Docker より強い隔離（サンドボックス）設計の必要性が解説されています（参考：<a href="https://qiita.com/KanonNiwa/items/754d592c1b3fa8c66956" target="_blank" rel="noopener noreferrer">Qiita: Dockerコンテナは"安全"じゃない：AIエージェント時代のサンドボックス設計</a>）。
+      </li>
+      <li>
+        <strong>プライバシー保護型AIへの需要と無料枠の制約</strong>：会話を暗号化して保存するオープンソース公開型チャット（Proton Lumo）が注目される一方、無料プランではメッセージ数や画像生成回数の上限があり、課金設計の見極めが求められています（参考：<a href="https://qiita.com/kirancom1011/items/28800dd9d11a80c31e37" target="_blank" rel="noopener noreferrer">Qiita: Proton Lumo 解説と無料プランの制限</a>）。
+      </li>
+    </ul>
+
+    <h2 id="cache-mechanics">2. キャッシュが失効して課金が跳ねる仕組みと回避策</h2>
+    <p>
+      多くの LLM API では、システムプロンプトや会話履歴の先頭（プレフィックス）がキャッシュされている間は入力コストが大幅に下がります。しかし、エージェント運用では意図せずこの前提を壊す操作が頻発します。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：プロンプトキャッシュのヒット維持 vs 失効による全量再課金フロー</p>
+      <svg viewBox="0 0 760 230" role="img" aria-label="プロンプトキャッシュ維持と失効再課金の仕組み図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="230" rx="10" fill="#f8fafc" />
+        <!-- Top lane: Cache Hit -->
+        <text x="20" y="34" font-size="13" font-weight="800" fill="#047857">正常パターン（先頭プレフィックス固定・TTL内で追記）</text>
+        <rect x="20" y="48" width="230" height="44" rx="8" fill="#d1fae5" stroke="#059669" />
+        <text x="135" y="75" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">固定 System / CLAUDE.md（キャッシュ済）</text>
+        <rect x="260" y="48" width="230" height="44" rx="8" fill="#d1fae5" stroke="#059669" />
+        <text x="375" y="75" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">直前までの会話履歴（キャッシュ済）</text>
+        <rect x="500" y="48" width="240" height="44" rx="8" fill="#bae6fd" stroke="#0284c7" />
+        <text x="620" y="75" font-size="12" font-weight="700" fill="#0369a1" text-anchor="middle">新規差分のみ通常入力課金</text>
+
+        <!-- Bottom lane: Cache Miss -->
+        <text x="20" y="134" font-size="13" font-weight="800" fill="#b91c1c">課金急増パターン（TTL超過 or 途中履歴の書き換え・圧縮）</text>
+        <rect x="20" y="148" width="230" height="44" rx="8" fill="#fee2e2" stroke="#dc2626" />
+        <text x="135" y="175" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">先頭一致が崩れる / TTL切れ</text>
+        <rect x="260" y="148" width="480" height="44" rx="8" fill="#fecaca" stroke="#dc2626" />
+        <text x="500" y="175" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">履歴全体のキャッシュ無効化 → 全トークン再書き込み課金が発生</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>キャッシュ失効が起きる典型パターン</th>
+            <th>なぜコストが上がるのか</th>
+            <th>実務での回避策</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>長いビルド・テスト待ちによる TTL 切れ</td>
+            <td>待機中にキャッシュ有効期限が過ぎ、再開時の 1 ターン目で全履歴を再送信扱いになる</td>
+            <td>テスト・ビルドはエージェントの外または短縮コマンドで回し、待機時間を挟まない</td>
+          </tr>
+          <tr>
+            <td>過去ツール出力の自動圧縮・差し替え</td>
+            <td>プロキシ等で過去の出力を後から書き換えると、先頭プレフィックスのハッシュ一致が壊れる</td>
+            <td>「過去ログは触らず、次のセッションへ切り替える前に要約を引き継ぐ」運用にする</td>
+          </tr>
+          <tr>
+            <td>1セッションへの無関係タスク詰め込み</td>
+            <td>肥大化した文脈を毎回引きずる上に、ミス時のリトライ単価が雪だるま式に増える</td>
+            <td>1機能・1Issue ごとにセッションをリセットし、設計メモを Markdown に逃がす</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="sandbox-boundaries">3. なぜ Docker だけでは「安全」と言えないのか（隔離境界の比較）</h2>
+    <p>
+      自律型コーディングエージェントを動かす際、「とりあえず Docker コンテナに入れれば安心」と考えがちです。しかし、標準的な Docker には見落とされやすい 2 つの落とし穴があります。
+    </p>
+    <ol>
+      <li><strong>ホストOSとのカーネル共有</strong>：コンテナは仮想マシンではなく、ホスト側の OS カーネルを共有するプロセス隔離に過ぎません。</li>
+      <li><strong>開発作業用マウントと外部通信の抜け道</strong>：ローカルのリポジトリ・設定ファイル・API キーをそのままコンテナへ渡し、かつ外部インターネット通信が通っていれば、悪意ある依存パッケージや外部ドキュメント内の間接プロンプトインジェクションを契機に、環境変数や認証情報が外へ送信されるリスクがあります。</li>
+    </ol>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：実行環境の隔離境界レベル比較（共有カーネル vs 独立カーネル）</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="実行環境の隔離境界レベル比較図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <!-- Col 1 -->
+        <rect x="20" y="25" width="225" height="170" rx="10" fill="#fee2e2" stroke="#dc2626" />
+        <text x="132" y="52" font-size="13" font-weight="800" fill="#991b1b" text-anchor="middle">レベル1：ホスト直実行</text>
+        <text x="132" y="82" font-size="11.5" fill="#7f1d1d" text-anchor="middle">~/.ssh / ~/.aws / 鍵に直接到達</text>
+        <text x="132" y="106" font-size="11.5" fill="#7f1d1d" text-anchor="middle">誤操作・rm・情報持ち出しを</text>
+        <text x="132" y="126" font-size="11.5" fill="#7f1d1d" text-anchor="middle">OSレベルで止められない</text>
+        <text x="132" y="168" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">自立エージェント用途では非推奨</text>
+
+        <!-- Col 2 -->
+        <rect x="267" y="25" width="225" height="170" rx="10" fill="#fef3c7" stroke="#d97706" />
+        <text x="380" y="52" font-size="13" font-weight="800" fill="#92400e" text-anchor="middle">レベル2：標準Docker</text>
+        <text x="380" y="82" font-size="11.5" fill="#78350f" text-anchor="middle">ホストカーネルを共有</text>
+        <text x="380" y="106" font-size="11.5" fill="#78350f" text-anchor="middle">マウント穴・環境変数・外部通信を</text>
+        <text x="380" y="126" font-size="11.5" fill="#78350f" text-anchor="middle">絞らないと情報漏洩を防げない</text>
+        <text x="380" y="168" font-size="12" font-weight="700" fill="#b45309" text-anchor="middle">厳格ハードニングが必須</text>
+
+        <!-- Col 3 -->
+        <rect x="515" y="25" width="225" height="170" rx="10" fill="#d1fae5" stroke="#059669" />
+        <text x="627" y="52" font-size="13" font-weight="800" fill="#065f46" text-anchor="middle">レベル3：軽量VM / 隔離VPS</text>
+        <text x="627" y="82" font-size="11.5" fill="#064e3b" text-anchor="middle">独立カーネルで完全分離</text>
+        <text x="627" y="106" font-size="11.5" fill="#064e3b" text-anchor="middle">本番鍵や自宅LANから切り離し</text>
+        <text x="627" y="126" font-size="11.5" fill="#064e3b" text-anchor="middle">問題時はスナップショット破棄</text>
+        <text x="627" y="168" font-size="12" font-weight="700" fill="#047857" text-anchor="middle">最も堅牢な標準パターン</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>隔離方式</th>
+            <th>カーネル分離</th>
+            <th>本番認証情報の保護</th>
+            <th>導入・運用コスト</th>
+            <th>適した用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ホストOS直実行</td>
+            <td>なし</td>
+            <td>低い（ユーザー権限すべてに到達）</td>
+            <td>ゼロ</td>
+            <td>単発の読み取り専用分析まで</td>
+          </tr>
+          <tr>
+            <td>標準 Docker</td>
+            <td>なし（共有）</td>
+            <td>設定次第（<code>--network=none</code> や権限剥奪が必要）</td>
+            <td>低い</td>
+            <td>信頼済みコードの簡易テスト</td>
+          </tr>
+          <tr class="highlight-row">
+            <td>軽量VM / 使い捨て隔離VPS</td>
+            <td><strong>あり（完全分離）</strong></td>
+            <td><strong>高い（最小権限トークンのみ注入）</strong></td>
+            <td>中（VPSなら月額数百円〜）</td>
+            <td><strong>未検証リポジトリの自律エージェント作業</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>手元の環境でどうしても Docker を使う場合でも、最低限以下のようにネットワーク遮断・権限全剥奪・読み取り専用ルートを組み合わせることが重要です。</p>
+    <pre><code set:text={hardenedSandboxCmd} /></pre>
+
+    <h2 id="low-budget-ops">4. 低予算・プライバシー重視の現実的運用パターン</h2>
+    <p>
+      「キャッシュ失効で請求が跳ねる恐怖」と「認証情報を手元から漏らす恐怖」の両方を下げるには、作業の性質に応じてツールと実行環境を 3 つに割り切るのが効果的です。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>運用レイヤー</th>
+            <th>採用ツール・環境</th>
+            <th>コスト上限の管理</th>
+            <th>プライバシー・安全設計</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>設計相談・機密コードの壁打ち</td>
+            <td>暗号化AIチャット（Proton Lumo 等）またはローカルLLM</td>
+            <td>定額 / 無料枠の範囲で完結</td>
+            <td>暗号化保存・学習データ非利用・ローカル完結</td>
+          </tr>
+          <tr>
+            <td>リポジトリ単位の移植・反復実装</td>
+            <td>月20ドルクラスの定額コーディングプラン</td>
+            <td>レート制限で止まるため想定外の巨額請求が起きない</td>
+            <td>作業専用ブランチ＋使い捨てVPS/VM上で実行</td>
+          </tr>
+          <tr>
+            <td>大量ファイルの定型バッチ・分類</td>
+            <td>M4 Mac mini ローカル LLM（<code>127.0.0.1:8080</code>）</td>
+            <td><strong>限界費用 ¥0</strong></td>
+            <td>外部送信ゼロで社内・個人データも処理可能</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="tradeoffs">5. 正直なデメリットと導入時の注意点</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">コスト・安全対策に潜むトレードオフ</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>強隔離（VM / 隔離VPS）は準備とファイル同期の手間が増える</strong>：ホスト直実行のような手軽さはなくなり、Git 経由で差分をやり取りする運用手順が必須になります。</li>
+        <li><strong>定額20ドルプランは連続実行で制限（スロットリング）に当たりやすい</strong>：重いタスクを並列で投げ続けると待ち時間が発生するため、急ぎの納期がある単発タスクとは相性が悪いです。</li>
+        <li><strong>暗号化AIチャットは自律エージェントの代替にならない</strong>：Proton Lumo のようなエンドツーエンド暗号化チャットは安全性が高い反面、無料枠の回数制限や「ローカル端末のテストを自動実行する機能」の制約を理解して併用する必要があります。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">6. 安全隔離・低予算運用に相性の良い環境</h2>
+
+    <AffiliateBox
+      linkKey="proton-privacy"
+      categoryLabel="暗号化AI・プライバシー保護"
+      summary="チャット履歴の暗号化やオープンソース検証を重視する開発者向けのプライバシー保護エコシステム。コード片の相談や機密メモ整理を安全な前提で行えます。"
+      recommendedFor="学習利用や履歴保存に不安を感じず、プライバシー重視でAIチャットを併用したい開発者"
+    />
+
+    <AffiliateBox
+      linkKey="vps-hosting"
+      categoryLabel="使い捨て隔離サンドボックス"
+      summary="自宅PCの本番SSH鍵やAWS認証情報と物理的に切り離した「使い捨て可能な実験用Linuxサーバー」を月額数百円〜で用意でき、間接プロンプトインジェクション時の被害範囲を極小化できます。"
+      recommendedFor="自律コーディングエージェントに未検証OSSやテストコマンドを安全に実行させたい方"
+    />
+
+    <AffiliateBox
+      linkKey="m4-mac-mini"
+      categoryLabel="限界費用¥0のローカル基盤"
+      summary="大量のログ解析・構造化抽出・初期ドラフト生成を手元のローカルLLMへ逃がすことで、クラウドAPI側のトークン消費とキャッシュ失効リスクを根本から減らせます。"
+      recommendedFor="定型バッチのAPI課金をゼロに近づけ、クラウド枠を設計・レビューに温存したい方"
+    />
+
+    <h2 id="faq">7. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+</BaseLayout>

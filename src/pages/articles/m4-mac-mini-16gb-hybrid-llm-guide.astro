@@ -52,7 +52,7 @@ const jsonLd = [
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://siliconbench.pages.dev${canonicalPath}`,
+      '@id': new URL(canonicalPath, Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev').toString(),
     },
   },
   {
