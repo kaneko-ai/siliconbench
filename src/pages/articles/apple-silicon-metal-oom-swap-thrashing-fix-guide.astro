@@ -1,0 +1,316 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Apple Silicon Metal OOM・Swapスラッシング解消ガイド：メモリ圧縮とヒープ膨張の実測対策';
+const pageDesc = '16GB Mac mini でローカルLLMが急激に遅くなる Swap スラッシングと Metal OOM の因果関係を実測値（10.30→16.21 tok/s、physical footprint 2.840→0.897 GB -68.4%、Dirty Malloc Large 2,374→236 MB -90.1%、Swap +2,621.2→-122.8 MB）で解説し、30秒診断と NG 設定回避策を提示。';
+const canonicalPath = '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const diagCmdSnippet = `# 1. Metal 推奨作業上限 (recommendedMaxWorkingSetSize) の実値確認
+swift -e 'import Metal; if let d = MTLCreateSystemDefaultDevice() { print(d.name, String(format: "%.2f GiB", Double(d.recommendedMaxWorkingSetSize)/1073741824.0)) }'
+
+# 2. プロセスの実物理フットプリントと Swap 増減の観測
+PID=$(pgrep -f "llama-server")
+/usr/bin/footprint -p "$PID" | head -40
+sysctl vm.swapusage
+vm_stat 1 5 | grep -Ei "pageout|pagein|compress|decompress"`;
+
+const tunedLaunchSnippet = `# スラッシング・ヒープ膨張を抑止した検証済み起動フラグ
+caffeinate -s llama-server \\
+  -m /path/to/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf \\
+  --offline --alias bonsai-2.5-27b --no-mmproj --jinja \\
+  -ngl 99 -fa on -c 12288 -np 1 -ctk q4_0 -ctv q4_0 \\
+  --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3 \\
+  --no-repack --no-host --no-webui --no-slots --cache-ram 0 -sm none \\
+  --host 127.0.0.1 --port 8080`;
+
+const faqItems = [
+  {
+    q: '16GB の Mac なのに Metal 上限が「12.42 GiB」になるのはなぜですか？',
+    a: 'recommendedMaxWorkingSetSize は物理メモリ総量ではなく、OS・カーネル・圧縮管理領域などを差し引いた上で GPU が安定確保できる作業集合の上限値です。16GB 統合メモリ機では CPU と GPU が同じ物理メモリを奪い合うため、12.42 GiB を「空き容量」と誤解すると天井接触によるスラッシングが起きます。',
+  },
+  {
+    q: '「Metal OOM」と「Swap スラッシング」は診断コマンドでどう見分けますか？',
+    a: 'vm_stat 1 で推論中に Pageouts が継続増加して速度が落ちる場合は Swap スラッシング（ヒープ過多が主因）です。一方、Metal のアロケーション失敗ログが出て強制終了する場合は Metal OOM（モデル重み・KV キャッシュ・コンテキスト長が 12.42 GiB を物理超過）です。',
+  },
+  {
+    q: '--cache-ram 0 にするとプロンプトキャッシュが効かず逆効果になりませんか？',
+    a: '16GB 機では既定 RAM キャッシュ確保により Dirty Malloc Large ヒープが 2,374 MB まで膨らみ、Swap +2,621.2 MB のスラッシングで 10.30 tok/s まで失速する損失の方が遥かに大きくなりました。ヒープを 236 MB（-90.1%）へ削った結果、Swap は -122.8 MB へ反転し 16.21 tok/s まで回復しました。',
+  },
+  {
+    q: '--load-mode none（mmap無効化）で全量をメモリ先読みすれば速くなりますか？',
+    a: 'いいえ。当ラボの実測では --load-mode none を有効化すると physical footprint が 11.0 GB まで膨張し、16GB 機でのメモリ圧縮とスワップ余裕を奪うため不採用（リバート）としました。既定の mmap 運用が安全です。',
+  },
+  {
+    q: 'ポート8080競合や launchd 時刻設計など、メモリ以外の常時稼働トラブルはどこで確認できますか？',
+    a: '起動時のポート 8080 衝突、caffeinate 漏れ、FileVault 再起動ロック、外付け SSD 切断を含めた 5 大障害領域の全体診断は、姉妹ページである「M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ」に集約しています。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は Apple M4 Mac mini (16GB) / macOS 27.2.1 における <code>llama-server</code> の実機計測ログに基づき構成しています。紹介するハードウェア・VPS リンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #10｜トラブル深掘り解決</span>
+      <span>公開日: 2026-11-29</span>
+      <span>検証環境: M4 Mac mini (16GB) / Metal上限 12.42 GiB</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>16GB 機における急激な失速の主因は、モデル（<code>7.37 GiB</code>）の上に既定 RAM キャッシュ等の<strong>モデル外常駐ヒープ（<code>2,374 MB</code>）</strong>が積み上がり、Metal 上限 <code>12.42 GiB</code> に接触してメモリ圧縮→Swap 降格が連鎖することです。</li>
+        <li><code>--cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host</code> でヒープを <strong><code>2,374 → 236 MB（-90.1%）</code></strong>（Stock 最良で <code>213 MB / -91.0%</code>）へ削った結果、physical footprint は <strong><code>2.840 → 0.897 GB（-68.4%）</code></strong>、Swap 増減は <strong><code>+2,621.2 → -122.8 MB</code></strong> へ反転し、Decode 速度が <strong><code>10.30 → 16.21 tok/s（+57.4%）</code></strong> に回復しました。</li>
+        <li>一方で <code>--load-mode none</code>（footprint <code>11.0 GB</code> へ膨張）や <code>GGML_METAL_TENSOR_ENABLE=1</code>（Prefill <code>-17% / 46.32 tok/s</code>）、<code>q8_0/f16</code> KV キャッシュは実測で悪化を確認してリバートしています。</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Decode 速度回復</div>
+        <div class="kpi-value">16.21 tok/s</div>
+        <div class="kpi-delta">10.30 → 16.21 tok/s（+57.4%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Physical Footprint</div>
+        <div class="kpi-value">0.897 GB</div>
+        <div class="kpi-delta">2.840 → 0.897 GB（-68.4%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dirty Malloc Large</div>
+        <div class="kpi-value">236 MB</div>
+        <div class="kpi-delta">2,374 → 236 MB（-90.1%）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Swap 増減（推論中）</div>
+        <div class="kpi-value">-122.8 MB</div>
+        <div class="kpi-delta">+2,621.2 MB から解放へ反転</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#mechanism">なぜ「12.42 GiB 上限」とヒープ膨張でスラッシングが起きるのか</a></li>
+        <li><a href="#diagnostics">30秒で切り分ける診断コマンド（OOM vs スラッシング）</a></li>
+        <li><a href="#fixes">効果実測済みの対策フラグと起動構成</a></li>
+        <li><a href="#reverted">注意すべき罠：計測してリバートした NG 設定</a></li>
+        <li><a href="#recommendations">Swap 安全余裕を守るおすすめストレージ・VPS</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="mechanism">1. なぜ「12.42 GiB 上限」とヒープ膨張でスラッシングが起きるのか</h2>
+    <p>
+      Apple M4 10コア GPU（<code>MTLGPUFamilyApple9</code>）の <code>recommendedMaxWorkingSetSize</code> は <strong><code>12.42 GiB</code></strong> です。これは「余っているメモリ」ではなく、OS や他プロセスと統合メモリを共有しながら Metal が安全に確保できる作業集合の上限です。
+    </p>
+    <p>
+      ここで <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code>（<code>7.37 GiB</code>）に KV キャッシュや計算バッファを加えると 8〜9 GiB 帯になります。その上に <code>llama-server</code> 既定値の RAM キャッシュ（8,192 MiB 枠）・WebUI・マルチスロットバッファ由来の <strong>Dirty Malloc Large（<code>2,374 MB</code>）</strong> が上乗せされると 12.42 GiB の天井に接触し、macOS 内部で「メモリ圧縮発動 → Swap 書き出し → Decode 毎のページイン待ち」という往復スラッシング（<code>Swap +2,621.2 MB</code>）が発生します。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：Dirty Malloc Large と Physical Footprint の改善（16GB M4 実測）</p>
+      <svg viewBox="0 0 760 205" role="img" aria-label="Before vs After での Physical Footprint 2.840 から 0.897 GB 削減、Dirty Malloc Large 2374 から 236 MB 削減の比較図">
+        <rect x="0" y="0" width="760" height="205" rx="10" fill="#f8fafc" />
+        <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">Physical Footprint（実専有ダーティメモリ：低いほど安全）</text>
+        <text x="205" y="56" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before（既定設定）</text>
+        <rect x="215" y="40" width="284" height="22" rx="4" fill="#ef4444" />
+        <text x="507" y="56" font-size="12" font-weight="700" fill="#b91c1c">2.840 GB（Swap +2,621.2 MB）</text>
+
+        <text x="205" y="88" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After（最適化済）</text>
+        <rect x="215" y="72" width="89.7" height="22" rx="4" fill="#059669" />
+        <text x="313" y="88" font-size="12" font-weight="800" fill="#047857">0.897 GB (-68.4%)｜Swap -122.8 MB</text>
+
+        <line x1="20" y1="110" x2="740" y2="110" stroke="#e2e8f0" />
+        <text x="20" y="134" font-size="13" font-weight="800" fill="#0f172a">Dirty Malloc Large（モデル外常駐ヒープ：低いほど安全）</text>
+        <text x="205" y="162" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before（RAMキャッシュ有）</text>
+        <rect x="215" y="146" width="380" height="20" rx="4" fill="#ef4444" />
+        <text x="603" y="161" font-size="12" font-weight="700" fill="#b91c1c">2,374 MB</text>
+
+        <text x="205" y="190" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After（--cache-ram 0）</text>
+        <rect x="215" y="174" width="38" height="20" rx="4" fill="#059669" />
+        <text x="261" y="189" font-size="12" font-weight="800" fill="#047857">236 MB (-90.1%) / Stock最良 213 MB (-91.0%)</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>構成（4回反復中央値・決定論的条件）</th>
+            <th class="num">中長文 Decode</th>
+            <th class="num">Physical Footprint</th>
+            <th class="num">Dirty Malloc Large</th>
+            <th class="num">Swap 増減</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Before：標準構成</strong>（<code>final_baseline</code>）</td>
+            <td class="num">10.30 tok/s</td>
+            <td class="num">2.840 GB</td>
+            <td class="num">2,374 MB</td>
+            <td class="num">+2,621.2 MB</td>
+          </tr>
+          <tr>
+            <td><strong>After ①：標準バイナリ最良</strong>（<code>final_best_stock</code>）</td>
+            <td class="num">15.53 tok/s (+50.8%)</td>
+            <td class="num">1.437 GB (-49.4%)</td>
+            <td class="num"><strong>213 MB (-91.0%)</strong></td>
+            <td class="num">+115.3 MB</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>After ②：M4 専用カスタム最良</strong>（<code>final_best_m4_custom</code>）</td>
+            <td class="num"><strong>16.21 tok/s (+57.4%)</strong></td>
+            <td class="num"><strong>0.897 GB (-68.4%)</strong></td>
+            <td class="num"><strong>236 MB (-90.1%)</strong></td>
+            <td class="num"><strong>-122.8 MB</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="diagnostics">2. 30秒で切り分ける診断コマンド（OOM vs スラッシング）</h2>
+    <p>
+      対処を誤らないため、まずは自分の Mac で「Metal 天井の実値」「<code>footprint</code> 専有量」「推論中の <code>Pageouts</code> 発生有無」を確認します。推論中に <code>Pageouts</code> が増え続けるならヒープ過多（スラッシング）、即座に確保失敗ログが出るならモデル・KV 過多（Metal OOM）です。
+    </p>
+    <pre><code set:text={diagCmdSnippet} /></pre>
+
+    <h2 id="fixes">3. 効果実測済みの対策フラグと起動構成</h2>
+    <p>
+      内蔵ストレージの空き容量保護（最低 50 GB 確保）と合わせて、モデル以外のメモリ消費源を削る以下のフラグを適用します。事前見積もりには <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a> をご利用ください。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>フラグ</th>
+            <th>役割</th>
+            <th>実測インパクト</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--cache-ram 0</code></td>
+            <td>既定 8,192 MiB の RAM プロンプトキャッシュ停止</td>
+            <td>Dirty Malloc Large 2GB超の主因を排除</td>
+          </tr>
+          <tr>
+            <td><code>--no-webui --no-slots -sm none</code></td>
+            <td>WebUI・マルチスロット・マルチGPU管理の停止</td>
+            <td>不要バッファ常駐を除去し単一スロット（<code>-np 1</code>）化</td>
+          </tr>
+          <tr>
+            <td><code>--no-repack --no-host</code></td>
+            <td>CPU リパックとホスト側中継バッファの排除</td>
+            <td>起動時間 3.86s → 2.08〜2.33s へ短縮</td>
+          </tr>
+          <tr>
+            <td><code>-ctk q4_0 -ctv q4_0</code></td>
+            <td>KV キャッシュを 4-bit 化して長文余裕を確保</td>
+            <td><code>-c 12288</code> でも 12.42 GiB 内に収容</td>
+          </tr>
+          <tr>
+            <td><code>--spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3</code></td>
+            <td>モデル内蔵 MTP 層の投機的デコーディング有効化</td>
+            <td>採択率 65.0%、JSON品質 1.0 のまま Decode +57.4%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code set:text={tunedLaunchSnippet} /></pre>
+
+    <h2 id="reverted">4. 注意すべき罠：計測してリバートした NG 設定</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">「省メモリ・高速化」に見えて実は悪化した 3 つの設定</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong><code>--load-mode none</code>（mmap 無効化）:</strong> ページングを減らす狙いで試したところ、モデル全量が匿名メモリに常駐して <strong>physical footprint が <code>11.0 GB</code> へ膨張</strong>したためリバート。</li>
+        <li><strong><code>GGML_METAL_TENSOR_ENABLE=1</code>:</strong> M4 上で Prefill 速度が <strong>-17%（<code>46.32 tok/s</code>）悪化</strong>したため既定（無効）へ戻しました。</li>
+        <li><strong><code>q8_0</code> / <code>f16</code> KV キャッシュ:</strong> KV 自体の縮小効果よりもデ量子化バッファ増・容量増が上回り、<code>q4_0</code> より低速かつメモリ増となったため不採用。</li>
+      </ul>
+    </div>
+    <p>
+      その他、ポート 8080 競合・<code>launchd</code> 時刻ずらし・<code>caffeinate</code> 漏れ・FileVault 再起動ロックを含めた全体運用トラブルは <a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">自律LLMエージェント常時稼働トラブルシューティング完全ハブ</a> で一覧できます。また、外付けドライブへのモデル待避で内蔵 SSD の Swap 余白を確保する手順は <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">外付け NVMe SSD ストレージ設計ガイド</a> をご参照ください。
+    </p>
+
+    <h2 id="recommendations">5. Swap 安全余裕を守るおすすめストレージ・VPS</h2>
+    <AffiliateBox
+      linkKey="rakuten-usb4-nvme-case"
+      categoryLabel="40Gbps 外付けケース"
+      summary="USB 3.2 Gen 2x2 の 10Gbps 低下を避け、大型モデルや HF_HOME キャッシュを外付け SSD へ逃がして内蔵 SSD の Swap 余白を守る USB4 ケース。"
+      recommendedFor="内蔵 256GB/512GB の空き容量不足から Swap 詰まりを起こしたくない方"
+    />
+
+    <AffiliateBox
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="2TB モデル保管庫"
+      summary="複数モデルを物理的に内蔵 SSD から分離し、常にシステム側に 50GB 以上の Swap 安全余白を残すための 2TB NVMe SSD。"
+      recommendedFor="複数の量子化モデルを切り替えながら 16GB 機を安定稼働させたい方"
+    />
+
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="メモリ負荷を逃がす VPS"
+      summary="月額1,265円〜。Web サーバーや常時 Webhook 待機を自宅 Mac から切り離し、16GB メモリのほぼ全量を推論へ集中させます。"
+      recommendedFor="他アプリとのメモリ競合を減らして 12.42 GiB 上限内に余裕を作りたい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">関連ガイド・シミュレーター</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ</a></li>
+        <li><a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB ローカルLLM購入比較ガイド</a></li>
+        <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター</a></li>
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">English Edition: M4 Mac mini (16GB) Hybrid Local LLM Guide</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

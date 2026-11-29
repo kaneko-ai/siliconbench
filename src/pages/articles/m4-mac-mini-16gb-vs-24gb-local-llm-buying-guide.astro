@@ -1,0 +1,356 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'M4 Mac mini 16GB vs 24GB ローカルLLM購入比較：量子化別動作ラインとVPS併用分岐点';
+const pageDesc = 'M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s 実測）と 24GB を、1-bit/Q4/Q8 量子化別のモデル互換性・外付けNVMe＋VPS併用のコスト分岐点・未検証ポイントの切り分けから徹底比較します。';
+const canonicalPath = '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const breakEvenFormulaSnippet = `# 16GB + 外付けNVMe + 軽量VPS併用 (A) vs 24GB 単体購入 (B) のコスト分岐式
+総コスト A(nヶ月) = 16GB本体 + 外付けNVMe構成 + VPS月額 × n
+総コスト B(nヶ月) = 24GB本体
+
+分岐月数 n* = (24GB本体 − 16GB本体 − 外付けNVMe構成) ÷ VPS月額
+
+# 参考試算例（計算機基準目安: 16GB 94,800円 / 24GB 124,800円 / 差額 30,000円）
+# 例: 外付けNVMe投資 18,000円 + VPS月額 1,265円 と仮定した場合
+#   残差額 = 30,000 − 18,000 = 12,000円 -> n* ≒ 9.5ヶ月
+# ※ 本体・SSDの実売価格や利用VPSプランにより変動するため、最新価格を代入してください`;
+
+const faqItems = [
+  {
+    q: 'M4 Mac mini 16GB で実用速度が出るローカル LLM の上限サイズはどこまでですか？',
+    a: '当ラボの M4 Mac mini (16GB) 実測では、Metal 作業上限（recommendedMaxWorkingSetSize）が 12.42 GiB です。Ternary-Bonsai-2.5-27B-Q2_0-mtp（7.37 GiB）は最適化後に中長文 Decode 16.21 tok/s・Dirty Malloc ヒープ 236 MB で安定動作しました。Gemma 4 12B（7.1 GB）も含め、実用快適な上限はモデル単体 7〜9 GB 程度までです。',
+  },
+  {
+    q: '24GB モデルを選べば 27B の Q4_K_M や 30B 非MoE モデルも余裕で動きますか？',
+    a: '24GB 機の Metal 上限目安は約 18.0 GiB（75%目安）と推定され、Qwen3.6 35B-A3B（13.9 GB）の短文運用までは視野に入りますが、19.6 GB の Muse Glimmer 30B は KV キャッシュ余白が狭く窮屈です。なお SiliconBench では 24GB 機実機での実測は未実施であり、30B 帯の安定運用を狙うなら 32GB 以上を推奨します。',
+  },
+  {
+    q: '外付け NVMe SSD を増設すれば、16GB Mac でも大きなモデルをそのまま動かせますか？',
+    a: 'いいえ。外付け NVMe SSD は GGUF 重みや HF_HOME キャッシュの保管容量を増やすもので、推論時に使うユニファイドメモリ（RAM）は増えません。12.42 GiB を超えるモデルをスワップ前提で動かすと速度が急落するため、外付け SSD は複数モデルの切り替え保管用として活用してください。',
+  },
+  {
+    q: '16GB + 外付け NVMe + VPS 併用と 24GB 単体では、どんな人が 16GB 併用向きですか？',
+    a: '構造化抽出や日次分類などの大量バッチは 16GB Mac（7〜9 GB 級モデル、電気代のみ）で回し、公開サイト・Webhook 受信・隔離テスト環境を安価な VPS へ逃がし、難解な設計タスクだけクラウド API を使うハイブリッド派は 16GB 併用の投資効率が高くなります。',
+  },
+  {
+    q: 'M4 Mac mini の 16GB と 24GB 以外の選択肢（32GB やクラウド GPU）を検討すべきケースは？',
+    a: 'Qwen3.6 35B-A3B（13.9 GB）や Muse Glimmer 30B（19.6 GB）をローカル常駐で長く使いたい場合は 32GB 以上、Strata Q2_0（推奨 64GB）や 70GB 超モデルは 64GB〜大容量 Mac Studio またはスポットのクラウド GPU 利用が必要です。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は Apple M4 Mac mini (16GB) の実機実測および既存動作マトリクスの区分（実測と推定・未検証の分離）に基づき構成しています。紹介する製品・VPS リンクにはアフィリエイト広告（成果報酬型リンク）を含みます。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #9｜購入・構成比較</span>
+      <span>公開日: 2026-11-29</span>
+      <span>基準実測機: M4 Mac mini (16GB) / macOS 27.2.1</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">この記事の結論（3行サマリー）</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>M4 Mac mini 16GB（実測済）</strong>は Metal 上限 <strong><code>12.42 GiB</code></strong> により実用モデルが <strong>7〜9 GB 級</strong>に限られる一方、<code>Ternary-Bonsai-2.5-27B Q2_0</code>（<code>7.37 GiB</code>）は最適化後 <strong><code>16.21 tok/s</code></strong> で快適稼働します。</li>
+        <li><strong>24GB モデル（実機未検証・推定目安）</strong>は Metal 上限が約 18 GiB へ広がる見込みですが、30B 非 MoE（<code>19.6 GB</code>）や 27B Q8（約 27 GB 級）までは届きません。手元だけで中〜大型を常用したい場合の現実的な安全ラインは 32GB 以上です。</li>
+        <li>定型バッチを 16GB 機（7〜9 GB 級）へ逃がし、外付け NVMe に複数モデルを保管して公開窓口を軽量 VPS へ分ける構成なら、<strong>初期投資を抑えつつ 24GB 機以上の運用自由度</strong>を確保できます。</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">16GB Metal 上限（実測）</div>
+        <div class="kpi-value">12.42 GiB</div>
+        <div class="kpi-delta">実測 recommendedMaxWorkingSetSize</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">27B Q2_0 速度（16GB 実測）</div>
+        <div class="kpi-value">16.21 tok/s</div>
+        <div class="kpi-delta">7.37 GiB / Dirty ヒープ 236 MB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">24GB Metal 上限（推定目安）</div>
+        <div class="kpi-value">約 18.0 GiB</div>
+        <div class="kpi-delta">macOS 75% 目安（24GB 実機は未検証）</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#evidence-boundary">実測データと推定・未検証の境界線</a></li>
+        <li><a href="#quant-matrix">量子化別（1-bit/Q2・Q4・Q8）に動くモデル早見表</a></li>
+        <li><a href="#cost-breakeven">16GB＋外付けNVMe＋VPS併用 vs 24GB単体のコスト分岐点</a></li>
+        <li><a href="#honest-tradeoffs">正直なデメリット：24GBでも足りない場面と16GBの注意点</a></li>
+        <li><a href="#recommendations">構成別おすすめハードウェア・VPS</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="evidence-boundary">1. 実測データと推定・未検証の境界線</h2>
+    <p>
+      購入比較記事で誤判断を招く最大の原因は「実測値」と「仕様からの推定値」を混ぜてしまうことです。本記事では <a href="/apple-silicon-llm-matrix/">Apple Silicon × LLM 動作マトリクス</a> と同様に、根拠を明確に切り分けています。
+    </p>
+    <ul>
+      <li><strong>実測値（M4 Mac mini 16GB）:</strong> Metal 推奨作業上限 <code>12.42 GiB</code>、<code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code>（ファイル実測 <code>7.37 GiB</code>）の最適化後中長文 Decode <code>16.21 tok/s</code>、Dirty Malloc Large <code>236 MB</code>、物理フットプリント <code>0.897 GB</code>。</li>
+      <li><strong>参考推定・未検証値（24GB / Q4 / Q8）:</strong> 24GB 実機での速度ベンチマークは未実施です。24GB の Metal 上限（約 18.0 GiB）および各量子化ビット率の理論容量は、パラメータ数・ビット幅・macOS の 75% 目安から算出した選定目安として記載しています。</li>
+    </ul>
+
+    <h2 id="quant-matrix">2. 量子化別（1-bit/Q2・Q4・Q8）に動くモデル早見表</h2>
+    <p>
+      同じ 27B クラスのモデルでも、量子化方式を 1-bit / Q2 系・Q4 系・Q8 系のどれにするかで必要メモリは数倍変わります。16GB 機と 24GB 機で「Metal 上限に収まるライン」を整理しました。詳細は <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a> でも手元の数値を入れて試算できます。
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：16GB（実測上限 12.42 GiB）vs 24GB（推定上限 約18.0 GiB）と量子化モデル容量</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="16GB Metal上限 12.42 GiB と 24GB推定上限 18.0 GiB に対する 27B Q2_0 7.37 GiB、Qwen3.6 35B-A3B 13.9 GB、Muse Glimmer 30B 19.6 GB の比較図">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <line x1="210" y1="22" x2="210" y2="185" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="330" y1="22" x2="330" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="450" y1="22" x2="450" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="570" y1="22" x2="570" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="690" y1="22" x2="690" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+        <!-- 16GB & 24GB vertical markers: scale 20px = 1 GiB (max 24 GiB = +480px) -->
+        <line x1="458.4" y1="18" x2="458.4" y2="185" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 3" />
+        <text x="458.4" y="14" font-size="11" font-weight="800" fill="#0369a1" text-anchor="middle">16GB 実測上限 12.42 GiB</text>
+
+        <line x1="570" y1="18" x2="570" y2="185" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" />
+        <text x="570" y="14" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">24GB 推定上限 ~18.0 GiB</text>
+
+        <text x="210" y="205" font-size="11" fill="#64748b" text-anchor="middle">0 GiB</text>
+        <text x="330" y="205" font-size="11" fill="#64748b" text-anchor="middle">6 GiB</text>
+        <text x="450" y="205" font-size="11" fill="#64748b" text-anchor="middle">12 GiB</text>
+        <text x="570" y="205" font-size="11" fill="#64748b" text-anchor="middle">18 GiB</text>
+        <text x="690" y="205" font-size="11" fill="#64748b" text-anchor="middle">24 GiB</text>
+
+        <!-- 27B Q2_0: 7.37 GiB -> 147.4px -->
+        <text x="198" y="54" font-size="12" font-weight="800" fill="#047857" text-anchor="end">27B Q2_0 (実測)</text>
+        <rect x="210" y="36" width="147.4" height="24" rx="5" fill="#059669" />
+        <text x="365" y="53" font-size="11.5" font-weight="800" fill="#047857">7.37 GiB（16GBで快適稼働）</text>
+
+        <!-- 35B-A3B: 13.9 GB -> 278px -->
+        <text x="198" y="96" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">Qwen3.6 35B-A3B</text>
+        <rect x="210" y="78" width="278" height="24" rx="5" fill="#f59e0b" />
+        <text x="496" y="95" font-size="11.5" font-weight="700" fill="#b45309">13.9 GB（16GB不可 / 24GB短文域）</text>
+
+        <!-- 27B Q4_K_M est: ~16.5 GiB -> 330px -->
+        <text x="198" y="136" font-size="12" font-weight="600" fill="#334155" text-anchor="end">27B Q4_K_M (推定)</text>
+        <rect x="210" y="118" width="330" height="24" rx="5" fill="#64748b" />
+        <text x="548" y="135" font-size="11.5" font-weight="600" fill="#334155">~16.5 GiB（24GB余裕少）</text>
+
+        <!-- 30B: 19.6 GB -> 392px -->
+        <text x="198" y="176" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Muse Glimmer 30B</text>
+        <rect x="210" y="158" width="392" height="24" rx="5" fill="#ef4444" />
+        <text x="610" y="175" font-size="11.5" font-weight="700" fill="#b91c1c">19.6 GB（32GB以上推奨）</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>量子化帯 / 代表モデル例</th>
+            <th class="num">モデル重み</th>
+            <th>16GB 機（上限 12.42 GiB）</th>
+            <th>24GB 機（上限 ~18.0 GiB 推定）</th>
+            <th>区分・注意点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>1-bit / Q2_0 帯</strong><br /><code>Ternary-Bonsai-2.5-27B Q2_0</code></td>
+            <td class="num"><strong>7.37 GiB</strong></td>
+            <td><strong>快適（実測 16.21 tok/s）</strong></td>
+            <td>快適見込み（未検証）</td>
+            <td>16GB 機で 27B 級が動く主戦場（KV <code>q4_0</code> 推奨）</td>
+          </tr>
+          <tr>
+            <td><strong>7B〜12B Q4 帯</strong><br /><code>Gemma 4 12B</code></td>
+            <td class="num">7.1 GB</td>
+            <td><strong>動作可</strong>（既存マトリクス）</td>
+            <td>快適見込み</td>
+            <td>16GB 機の余裕圏。定型バッチ・抽出に安定</td>
+          </tr>
+          <tr>
+            <td><strong>小型 MoE / 35B-A3B 帯</strong><br /><code>Qwen3.6 35B-A3B</code></td>
+            <td class="num">13.9 GB</td>
+            <td>不可（12.42 GiB 超過）</td>
+            <td>動作可（短文向き・未検証）</td>
+            <td>KV キャッシュを含めると 24GB でも他アプリ圧迫に注意</td>
+          </tr>
+          <tr>
+            <td><strong>27B Q4_K_M（標準 4-bit 推定）</strong></td>
+            <td class="num">約 16.5 GiB</td>
+            <td>不可（推定）</td>
+            <td>ギリギリ（KV 余白狭）</td>
+            <td><code>-c 12288</code> 運用時は 32GB 以上が安全</td>
+          </tr>
+          <tr>
+            <td><strong>30B 帯（<code>Muse Glimmer 30B</code>）</strong></td>
+            <td class="num">19.6 GB</td>
+            <td>不可</td>
+            <td>ギリギリ〜不足</td>
+            <td>32GB 以上を推奨（24GB ではスワップリスク大）</td>
+          </tr>
+          <tr>
+            <td><strong>27B Q8_0（高精度 8-bit 推定）</strong></td>
+            <td class="num">約 29.0 GiB</td>
+            <td>不可（推定）</td>
+            <td>不可（推定）</td>
+            <td>32GB 機でも不可。64GB 以上またはクラウド GPU 領域</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="cost-breakeven">3. 16GB＋外付けNVMe＋VPS併用 vs 24GB単体のコスト分岐点</h2>
+    <p>
+      24GB モデルへのメモリ増設予算を、あえて <strong>「16GB 機＋外付け NVMe SSD（モデル保管・キャッシュ外出し）＋月額軽量 VPS（公開窓口・Gitミラー分離）」</strong> に振り分ける設計と比較します。前提として、外付け SSD はストレージ拡張であり RAM 容量は増やしません（詳細：<a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">外付け NVMe SSD 設計ガイド</a>）。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>比較項目</th>
+            <th>構成A：16GB ＋ 外付けNVMe ＋ VPS併用</th>
+            <th>構成B：24GB 単体購入</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>手元で快適に回るモデル</td>
+            <td>7〜9 GB 級（<code>Gemma 4 12B</code>, <code>27B Q2_0</code>）</td>
+            <td>13〜16 GB 級まで視野（24GB 実機は未検証）</td>
+          </tr>
+          <tr>
+            <td>内蔵 SSD 256GB 圧迫耐性</td>
+            <td><strong>高い</strong>（<code>HF_HOME</code>・複数 GGUF を外付け分離）</td>
+            <td>内蔵だけで複数モデルを溜めるとすぐに枯渇</td>
+          </tr>
+          <tr>
+            <td>24時間外部公開・Webhook 耐性</td>
+            <td><strong>高い</strong>（FileVault 再起動や自宅回線断を VPS で吸収）</td>
+            <td>自宅 Mac 単体公開はセキュリティ・再起動リスクあり</td>
+          </tr>
+          <tr>
+            <td>重い 30B〜259B 推論の扱い</td>
+            <td>クラウド API / スポット GPU へ逃がすハイブリッド前提</td>
+            <td>30B 非MoE・70GB超は結局 32GB/64GB またはクラウド必要</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code set:text={breakEvenFormulaSnippet} /></pre>
+
+    <p>
+      上式の通り、手元のローカル推論を「7〜9 GB 級の構造化抽出・分類・下書き（<code>16.21 tok/s</code> 実測帯）」に割り切れる開発者であれば、16GB 機に外付け SSD と軽量 VPS を組み合わせる方が、システム全体の耐障害性と拡張性（複数モデル管理・外部窓口の独立）が高くなります。実際の月間出力トークン量・電気代（日本の 31円/kWh 前提）を含めた回収月数は <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a> でそのまま試算できます。
+    </p>
+
+    <h2 id="honest-tradeoffs">4. 正直なデメリット：24GBでも足りない場面と16GBの注意点</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">購入後に後悔しないための 4 つの割り切りポイント</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>24GB 機を買っても 30B 非MoE や Q8 量子化は余裕がない</strong>：13.9 GB の <code>35B-A3B</code> には効きますが、<code>Muse Glimmer 30B</code>（19.6 GB）や 27B Q8（約 29 GB 級）を狙うなら 24GB ではなく <strong>32GB〜64GB</strong> が必要です。</li>
+        <li><strong>16GB 機は「余計なヒープ」を消さないとすぐスワップする</strong>：<code>llama-server</code> の既定 RAM キャッシュをオンにしたままにすると Dirty ヒープが <code>2,374 MB</code> に膨らみ速度が <code>10.30 tok/s</code> まで落ちます。回避手順は <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM・Swap スラッシング解消ガイド</a> にまとめています。</li>
+        <li><strong>24GB 機のベンチマークは当ラボ未実測</strong>：本記事における 24GB の数値は仕様割合からの推定であり、実測は 16GB M4 Mac mini の <code>27B Q2_0</code> のみです。</li>
+        <li><strong>外付け SSD は RAM の代わりにならない</strong>：スワップ領域として使えば生成速度は数 tok/s 以下に失速します。</li>
+      </ul>
+    </div>
+
+    <h2 id="recommendations">5. 構成別おすすめハードウェア・VPS</h2>
+    <p>
+      16GB ハイブリッド母艦として運用を始める場合も、24GB 以上でローカル比重を高める場合も、ストレージ分離と電源保護・外部公開 VPS 分離を最初から揃えておくと後戻りコストが減ります。
+    </p>
+
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="本体ベース（16GB / 24GB / 32GB）"
+      summary="16GB は最適化済み 27B Q2_0（16.21 tok/s）のハイブリッド母艦として最小コスト。35B-A3B の短文運用まで手元へ寄せるなら 24GB、本格ローカル常用は 32GB 以上を検討します。"
+      recommendedFor="用途に見合うメモリ帯を選び、静かな常時稼働ノードを構築したい方"
+    />
+
+    <AffiliateBox
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="2TB モデル倉庫"
+      summary="内蔵 SSD 256GB / 512GB を圧迫せず、複数の量子化モデルや HF_HOME キャッシュを安全に保管する 2TB NVMe SSD。"
+      recommendedFor="16GB 構成を選んで浮いた予算でモデル検証環境を快適にしたい方"
+    />
+
+    <AffiliateBox
+      linkKey="rakuten-apc-ups"
+      categoryLabel="電源保護 UPS"
+      summary="24時間稼働時の瞬断による FileVault 再起動ロックや外付け SSD の mmap 破損リスクを抑える無停電電源装置。"
+      recommendedFor="自宅 Mac mini を夜間バッチ・ローカル推論サーバーとして止めたくない方"
+    />
+
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="公開窓口分離 VPS"
+      summary="月額1,265円〜（2GB/3コア・NVMe SSD）。公開サイトや Webhook 受信、セルフホスト Git ミラーを自宅 Mac から切り離せます。"
+      recommendedFor="自宅 Mac は計算専用にとどめ、外部公開面の安定性を確保したい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">関連ガイド・計算ツール</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（16GB〜64GB）</a></li>
+        <li><a href="/apple-silicon-llm-matrix/">Apple Silicon × 主要ローカルLLM 動作早見マトリクス</a></li>
+        <li><a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Apple Silicon Metal OOM・Swapスラッシング解消ガイド</a></li>
+        <li><a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド</a></li>
+        <li><a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">M4 Mac mini (16GB) 外付けNVMe SSD選びとストレージ設計ガイド</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

@@ -64,6 +64,11 @@ const jsonLd = [
   canonicalPath={canonicalPath}
   ogType="website"
   jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/tools/apple-silicon-llm-calculator/' },
+    { lang: 'en', href: '/en/tools/apple-silicon-llm-calculator/' },
+    { lang: 'x-default', href: '/tools/apple-silicon-llm-calculator/' },
+  ]}
 >
   <article>
     <div class="pr-banner">
@@ -84,10 +89,10 @@ const jsonLd = [
 
     <section class="card" style="margin: 1.5rem 0;">
       <h2 style="margin-top: 0;">1. 構成パラメーターを選択</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+      <div class="calc-grid">
+        <label class="calc-field">
           ユニファイドメモリ容量
-          <select id="calc-ram" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+          <select id="calc-ram" class="calc-input">
             <option value="16" selected>16 GB（M4 Mac mini 実測上限 12.42 GiB）</option>
             <option value="24">24 GB（推奨Metal上限 推定約 18.0 GiB）</option>
             <option value="32">32 GB（推奨Metal上限 推定約 24.0 GiB）</option>
@@ -95,9 +100,9 @@ const jsonLd = [
           </select>
         </label>
 
-        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+        <label class="calc-field">
           モデル規模（パラメーター数）
-          <select id="calc-params" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+          <select id="calc-params" class="calc-input">
             <option value="7">7B〜8B クラス</option>
             <option value="14">12B〜14B クラス</option>
             <option value="27" selected>27B クラス（Bonsai-2.5-27B 基準）</option>
@@ -105,28 +110,28 @@ const jsonLd = [
           </select>
         </label>
 
-        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+        <label class="calc-field">
           量子化フォーマット
-          <select id="calc-quant" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+          <select id="calc-quant" class="calc-input">
             <option value="q2" selected>Ternary / Q2_0（16GB+27B 実測 7.37 GiB）</option>
             <option value="q4">Q4_K_M（標準 4-bit 推定）</option>
             <option value="q8">Q8_0（高精度 8-bit 推定）</option>
           </select>
         </label>
 
-        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+        <label class="calc-field">
           月間出力トークン量（M tokens）
-          <input id="calc-tokens" type="number" min="1" max="500" step="1" value="20" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;" />
+          <input id="calc-tokens" class="calc-input" type="number" min="1" max="500" step="1" value="20" />
         </label>
 
-        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+        <label class="calc-field">
           電気代単価（円 / kWh）
-          <input id="calc-kwh" type="number" min="10" max="80" step="1" value="31" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;" />
+          <input id="calc-kwh" class="calc-input" type="number" min="10" max="80" step="1" value="31" />
         </label>
 
-        <label style="display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.92rem;">
+        <label class="calc-field">
           比較クラウドAPI 出力単価（円 / 1M tokens）
-          <select id="calc-api-rate" style="padding: 0.55rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;">
+          <select id="calc-api-rate" class="calc-input">
             <option value="300">軽量モデル目安（300円 / 1M tokens）</option>
             <option value="900" selected>中上位API目安（900円 / 1M tokens）</option>
             <option value="2250">最上位フラッグシップ目安（2,250円 / 1M tokens）</option>
@@ -166,50 +171,55 @@ const jsonLd = [
       </div>
 
       <h3>条件別コスト比較テーブル（24時間常駐＋月間推論）</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>項目</th>
-            <th>試算値</th>
-            <th>根拠区分・前提条件</th>
-          </tr>
-        </thead>
-        <tbody id="calc-breakdown-body">
-          <tr>
-            <td>モデル重みサイズ</td>
-            <td id="row-weights">--</td>
-            <td id="row-weights-note">--</td>
-          </tr>
-          <tr>
-            <td>KVキャッシュ・ランタイム余裕（c=12288, Q4_0想定）</td>
-            <td id="row-kv">--</td>
-            <td><code>-ctk q4_0 -ctv q4_0 --cache-ram 0</code> 適用時の推定目安</td>
-          </tr>
-          <tr>
-            <td>推論稼働時間（月間トークン生成所要時間）</td>
-            <td id="row-gen-hours">--</td>
-            <td>月間生成量 ÷ 該当モデルの Decode 速度で算出</td>
-          </tr>
-          <tr>
-            <td>推定消費電力内訳（アイドル約 6W / 推論時約 26W 目安）</td>
-            <td id="row-kwh-detail">--</td>
-            <td>自宅 M4 Mac mini 級の省電力目安による参考推定値</td>
-          </tr>
-          <tr>
-            <td>同トークン量のクラウドAPI出力換算コスト</td>
-            <td id="row-api-cost">--</td>
-            <td>選択単価 × 月間出力トークン数（入力トークン別）</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th class="num">試算値</th>
+              <th>根拠区分・前提条件</th>
+            </tr>
+          </thead>
+          <tbody id="calc-breakdown-body">
+            <tr>
+              <td>モデル重みサイズ</td>
+              <td class="num" id="row-weights">--</td>
+              <td id="row-weights-note">--</td>
+            </tr>
+            <tr>
+              <td>KVキャッシュ・ランタイム余裕（c=12288, Q4_0想定）</td>
+              <td class="num" id="row-kv">--</td>
+              <td><code>-ctk q4_0 -ctv q4_0 --cache-ram 0</code> 適用時の推定目安</td>
+            </tr>
+            <tr>
+              <td>推論稼働時間（月間トークン生成所要時間）</td>
+              <td class="num" id="row-gen-hours">--</td>
+              <td>月間生成量 ÷ 該当モデルの Decode 速度で算出</td>
+            </tr>
+            <tr>
+              <td>推定消費電力内訳（アイドル約 6W / 推論時約 26W 目安）</td>
+              <td class="num" id="row-kwh-detail">--</td>
+              <td>自宅 M4 Mac mini 級の省電力目安による参考推定値</td>
+            </tr>
+            <tr>
+              <td>同トークン量のクラウドAPI出力換算コスト</td>
+              <td class="num" id="row-api-cost">--</td>
+              <td>選択単価 × 月間出力トークン数（入力トークン別）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <h2>3. 試算結果を踏まえた次の確認リンク（内部ガイド）</h2>
     <ul>
+      <li><strong>16GB vs 24GB 購入比較:</strong> <a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB ローカルLLM購入比較：量子化別動作ラインとVPS併用分岐点</a></li>
+      <li><strong>Metal OOM・Swap 対策:</strong> <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Apple Silicon Metal OOM・Swapスラッシング解消ガイド</a></li>
       <li><strong>全モデル比較表を見る:</strong> <a href="/apple-silicon-llm-matrix/">Apple Silicon × 主要ローカルLLM 動作早見マトリクス（8GB〜64GB以上対応表）</a></li>
       <li><strong>16GB実測チューニング手順:</strong> <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド</a></li>
       <li><strong>外付けSSDへのモデル逃がし方:</strong> <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">M4 Mac mini (16GB) で複数ローカルLLMを扱うための外付けNVMe SSD選びとストレージ設計ガイド</a></li>
       <li><strong>24時間稼働とlaunchd設計:</strong> <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">自宅のM4 Mac miniでローカルLLM・自動Botを24時間365日無停止運用するための電源・スリープ・launchd設計ガイド</a></li>
+      <li><strong>English Edition (USD):</strong> <a href="/en/tools/apple-silicon-llm-calculator/">Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD / US &amp; EU Presets)</a></li>
     </ul>
 
     <h2>4. 推奨ハードウェア・VPS（必要な場合の構成候補）</h2>

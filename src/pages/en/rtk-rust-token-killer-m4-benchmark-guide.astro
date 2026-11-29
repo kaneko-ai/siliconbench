@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction';
+const pageDesc = 'Deterministic Apple M4 Mac mini benchmarks for rtk 1.2.1: pytest -87.3% (726 B to 92 B), git log -n 20 -39.3%, git status -6.5%, and npm run build -1.7%, plus why global rtk init hooks stay disabled.';
+const canonicalPath = '/en/rtk-rust-token-killer-m4-benchmark-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const rtkUsageSnippet = `# Install via Homebrew (global rtk init hooks kept disabled)
+brew install rtk
+rtk --version  # rtk 1.2.1
+
+# Call rtk explicitly where compression ROI is highest
+rtk test .venv/bin/pytest
+rtk git log -n 20
+rtk git status`;
+
+const faqItems = [
+  {
+    q: 'Does rtk (Rust Token Killer) reduce every CLI command output by 80% or more?',
+    a: 'No. In our M4 Mac mini (rtk 1.2.1) benchmark, pytest via rtk test dropped by 87.3% (726 B to 92 B) and git log -n 20 by 39.3% (5,704 B to 3,460 B), while git status with 30+ untracked files dropped 6.5% and Astro npm run build dropped only 1.7%.',
+  },
+  {
+    q: 'Can I invoke rtk pytest directly as a subcommand?',
+    a: 'No. rtk 1.2.1 has no standalone rtk pytest top-level subcommand; wrap pytest through rtk test .venv/bin/pytest and check rtk --help for supported wrappers.',
+  },
+  {
+    q: 'Should coding agents enable global rtk init hooks on day one?',
+    a: 'We advise against blanket global hooks during active debugging. Compaction can omit multi-line commit bodies, change stats, or subtle compiler/build warnings. Explicit calls for rtk test and rtk git log preserve safety while cutting recurring token bloat.',
+  },
+  {
+    q: 'Does rtk add noticeable latency to local tests or builds?',
+    a: 'As a native Rust binary, overhead is minimal: git status went 0.01s to 0.03s, git log -n 20 stayed 0.01s to 0.01s, pytest measured 0.28s to 0.17s, and npm run build measured 1.47s to 0.91s.',
+  },
+  {
+    q: 'How does rtk complement a local M4 Mac mini LLM pipeline?',
+    a: 'Compressing verbose test/git stdout via rtk cuts frontier prompt-cache consumption, while offloading repetitive extraction and classification to a local 27B Q2_0 node keeps daily marginal API spend near zero.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/rtk-rust-token-killer-m4-benchmark-guide/' },
+    { lang: 'en', href: '/en/rtk-rust-token-killer-m4-benchmark-guide/' },
+    { lang: 'x-default', href: '/articles/rtk-rust-token-killer-m4-benchmark-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> Measured directly on an Apple M4 Mac mini running <code>rtk 1.2.1</code> without global agent hooks enabled. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for methodology standards.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Guide #4｜CLI Token Reduction</span>
+      <span>Published: 2026-11-29</span>
+      <span>Environment: Apple M4 Mac mini / rtk 1.2.1 (Homebrew)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Executive Summary (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Measuring <code>rtk 1.2.1</code> on Apple M4 Mac mini showed <strong>-87.3%</strong> byte reduction on passing <code>pytest</code> runs (726 B → 92 B) and <strong>-39.3%</strong> on <code>git log -n 20</code> (5,704 B → 3,460 B).</li>
+        <li>Compression gains vary steeply by command: a working tree with 30+ untracked files saw only <strong>-6.5%</strong> on <code>git status</code>, and custom Astro formatter output on <code>npm run build</code> dropped just <strong>-1.7%</strong>.</li>
+        <li>Because compaction can strip long commit bodies or debugging clues, leave global <code>rtk init</code> hooks off initially and invoke <code>rtk test</code> / <code>rtk git log</code> explicitly where ROI is clear.</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">pytest (via rtk test)</div>
+        <div class="kpi-value">-87.3%</div>
+        <div class="kpi-delta">726 B → 92 B (182 → 23 tok)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">git log -n 20</div>
+        <div class="kpi-value">-39.3%</div>
+        <div class="kpi-delta">5,704 B → 3,460 B (1,400 → 839 tok)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">git status</div>
+        <div class="kpi-value">-6.5%</div>
+        <div class="kpi-delta">2,078 B → 1,943 B (520 → 486 tok)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">npm run build</div>
+        <div class="kpi-value">-1.7%</div>
+        <div class="kpi-delta">2,082 B → 2,046 B (504 → 495 tok)</div>
+      </div>
+    </div>
+
+    <h2>1. Why CLI Stdout Bloat Hurts Coding Agents</h2>
+    <p>
+      Autonomous coding agents feed command stdout straight back into the prompt window on every iteration. Test progress dots and verbose commit headers accumulate turn over turn, inflating prompt-cache footprints and eating through weekly cloud quotas. We benchmarked <code>rtk 1.2.1</code> (installed via Homebrew, global hooks disabled) across real repositories on an Apple M4 Mac mini to measure real savings versus information loss.
+    </p>
+
+    <h2>2. Raw vs Compressed Benchmark Results</h2>
+    <p>
+      Estimated tokens are calculated uniformly as <code>ceil(len(text) / 4)</code> across both raw and compressed outputs.
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">Figure 1: Measured Byte Reduction by Command (rtk 1.2.1 on M4 Mac mini)</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="Byte reduction by command: pytest 87.3%, git log -n 20 39.3%, git status 6.5%, npm run build 1.7%">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <line x1="230" y1="25" x2="230" y2="180" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="350" y1="25" x2="350" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="470" y1="25" x2="470" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="590" y1="25" x2="590" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="710" y1="25" x2="710" y2="180" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+        <text x="230" y="200" font-size="11" fill="#64748b" text-anchor="middle">0%</text>
+        <text x="350" y="200" font-size="11" fill="#64748b" text-anchor="middle">25%</text>
+        <text x="470" y="200" font-size="11" fill="#64748b" text-anchor="middle">50%</text>
+        <text x="590" y="200" font-size="11" fill="#64748b" text-anchor="middle">75%</text>
+        <text x="710" y="200" font-size="11" fill="#64748b" text-anchor="middle">100%</text>
+
+        <text x="218" y="54" font-size="12.5" font-weight="800" fill="#047857" text-anchor="end">rtk test .venv/bin/pytest</text>
+        <rect x="230" y="36" width="419" height="26" rx="5" fill="#059669" />
+        <text x="657" y="54" font-size="12" font-weight="800" fill="#047857">87.3%</text>
+
+        <text x="218" y="92" font-size="12.5" font-weight="700" fill="#0369a1" text-anchor="end">rtk git log -n 20</text>
+        <rect x="230" y="74" width="188.6" height="26" rx="5" fill="#0284c7" />
+        <text x="427" y="92" font-size="12" font-weight="700" fill="#0369a1">39.3%</text>
+
+        <text x="218" y="130" font-size="12.5" font-weight="600" fill="#334155" text-anchor="end">rtk git status</text>
+        <rect x="230" y="112" width="31.2" height="26" rx="5" fill="#64748b" />
+        <text x="269" y="130" font-size="12" font-weight="600" fill="#334155">6.5%</text>
+
+        <text x="218" y="168" font-size="12.5" font-weight="600" fill="#64748b" text-anchor="end">rtk npm run build</text>
+        <rect x="230" y="150" width="8.2" height="26" rx="5" fill="#94a3b8" />
+        <text x="246" y="168" font-size="12" font-weight="600" fill="#64748b">1.7%</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Raw Output (bytes / lines / est. tok)</th>
+            <th><code>rtk</code> Output (bytes / lines / est. tok)</th>
+            <th class="num">Byte Reduction</th>
+            <th class="num">Wall Time (Raw → rtk)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><code>rtk test .venv/bin/pytest</code></td>
+            <td>726 B / 13 lines / 182 tok</td>
+            <td>92 B / 2 lines / 23 tok</td>
+            <td class="num"><strong>-87.3%</strong></td>
+            <td class="num">0.28s → 0.17s</td>
+          </tr>
+          <tr>
+            <td><code>rtk git log -n 20</code></td>
+            <td>5,704 B / 154 lines / 1,400 tok</td>
+            <td>3,460 B / 37 lines / 839 tok</td>
+            <td class="num"><strong>-39.3%</strong></td>
+            <td class="num">0.01s → 0.01s</td>
+          </tr>
+          <tr>
+            <td><code>rtk git status</code></td>
+            <td>2,078 B / 40 lines / 520 tok</td>
+            <td>1,943 B / 34 lines / 486 tok</td>
+            <td class="num">-6.5%</td>
+            <td class="num">0.01s → 0.03s</td>
+          </tr>
+          <tr>
+            <td><code>rtk npm run build</code></td>
+            <td>2,082 B / 42 lines / 504 tok</td>
+            <td>2,046 B / 37 lines / 495 tok</td>
+            <td class="num">-1.7%</td>
+            <td class="num">1.47s → 0.91s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Compaction Behavior &amp; Information-Loss Audit</h2>
+    <ul>
+      <li><strong><code>rtk test .venv/bin/pytest</code> (-87.3%):</strong> Strips <code>platform darwin</code> banners and dot-progress lines, leaving only the 2-line summary (pass count and duration). Note that <code>rtk pytest</code> is not a valid top-level subcommand in <code>rtk 1.2.1</code>; use <code>rtk test ...</code>.</li>
+      <li><strong><code>rtk git log -n 20</code> (-39.3%):</strong> Collapses <code>Author:</code>, <code>Date:</code>, and blank lines into single-line summaries (<code>&lt;hash&gt; &lt;subject&gt; (&lt;relative time&gt;) &lt;author&gt;</code>). Great for quick scanning, though raw <code>git log --stat</code> is still needed when inspecting multi-line commit bodies.</li>
+      <li><strong><code>rtk git status</code> (-6.5%):</strong> Strips instructional hints while retaining porcelain-style branch and <code>??</code> untracked paths; savings were modest when >30 untracked files existed.</li>
+      <li><strong><code>rtk npm run build</code> (-1.7%):</strong> Removes npm wrapper banners, while custom Astro/Vite build lines pass straight through unchanged.</li>
+    </ul>
+
+    <pre><code set:text={rtkUsageSnippet} /></pre>
+
+    <h2>4. Honest Trade-offs: Why Global Hooks Stay Disabled</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">Two Practical Caveats Before Enabling Everywhere</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>Debugging context loss risk:</strong> Enabling global <code>rtk init</code> hooks rewrites outputs indiscriminately across tool calls, which can hide subtle build warnings or multi-line commit context during incident debugging.</li>
+        <li><strong>Wrapper ergonomics:</strong> Subcommands differ slightly from raw binaries (such as <code>rtk test</code> instead of <code>rtk pytest</code>), so explicit invocation in scripts or targeted agent calls is safer and more predictable.</li>
+      </ul>
+    </div>
+
+    <h2>5. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides, Tools &amp; Japanese Original</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
+        <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">Setting Up External NVMe Storage for Local LLMs on M4 Mac mini</a></li>
+        <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">Running a Home M4 Mac mini 24/7: Power, Sleep &amp; launchd Design</a></li>
+        <li><a href="/articles/rtk-rust-token-killer-m4-benchmark-guide/">Original Japanese Article（rtk M4 Mac mini 実測ベンチマーク）</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

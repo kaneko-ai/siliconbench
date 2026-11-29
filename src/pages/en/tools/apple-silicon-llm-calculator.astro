@@ -1,0 +1,404 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Apple Silicon Local LLM VRAM, Speed & Electricity Calculator (16GB–64GB)';
+const pageDesc = 'Estimate Metal GPU working-set fit, monthly USD electricity cost (US/EU presets), and cloud API break-even for local LLMs on Apple Silicon Macs (16GB–64GB).';
+const canonicalPath = '/en/tools/apple-silicon-llm-calculator/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+const pageUrl = new URL(canonicalPath, siteBase).toString();
+
+const faqItems = [
+  {
+    q: 'How are measured values and reference estimates distinguished in this calculator?',
+    a: 'The 16GB M4 Mac mini + Ternary-Bonsai-2.5-27B Q2_0 baseline is measured on real hardware: 12.42 GiB Metal working-set limit, 7.37 GiB weight file, 16.21 tok/s medium decode, and 236 MB dirty malloc heap. All 24GB/32GB/64GB limits (~18.0/24.0/48.0 GiB), Q4_K_M/Q8_0 weights, electricity costs, cloud API prices, and Mac mini USD hardware baselines ($599/$799/$1,399/$1,999) are reference estimates.',
+  },
+  {
+    q: 'Why does a 27B Q4_K_M or Q8_0 model exceed the Metal limit on a 16GB Mac mini?',
+    a: 'macOS reports a recommendedMaxWorkingSetSize of 12.42 GiB on a 16GB M4 Mac mini because macOS and foreground apps share unified memory. A 27B Q4_K_M weight file (~16.5 GiB estimated) plus KV cache exceeds 12.42 GiB and triggers swap thrashing, whereas Q2_0 (7.37 GiB measured) fits cleanly.',
+  },
+  {
+    q: 'What do the US and EU electricity presets assume?',
+    a: 'The calculator uses representative residential presets ($0.16/kWh for US and $0.32/kWh for EU) alongside an illustrative 6W idle / 26W inference wall-power profile for a compact Apple Silicon desktop. Enter your exact utility rate in USD/kWh for local accuracy.',
+  },
+  {
+    q: 'Does the cloud API break-even include input tokens and prompt caching?',
+    a: 'No. It compares output-token pricing ($0.60, $2.00, or $10.00 per 1M output tokens) against estimated monthly wall electricity to highlight when offloading high-volume structured batches to a local Mac pays off. Complex frontier reasoning should still remain on cloud APIs.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: pageTitle,
+    url: pageUrl,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'en',
+    description: pageDesc,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-11-29',
+    dateModified: '2026-11-29',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/tools/apple-silicon-llm-calculator/' },
+    { lang: 'en', href: '/en/tools/apple-silicon-llm-calculator/' },
+    { lang: 'x-default', href: '/tools/apple-silicon-llm-calculator/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure &amp; Scope:</strong> Calculations run 100% client-side with zero external dependencies. The 16GB + 27B Q2_0 baseline is measured on Apple M4 Mac mini; other capacities, quantizations, and USD pricing tiers are reference estimates. See our <a href="/privacy/">Privacy &amp; Disclosure Policy</a>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">Interactive Calculator · USD</span>
+      <span>Updated: 2026-11-29</span>
+      <span>Client-Side Only · No Telemetry</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <p style="color: var(--text-muted);">
+      Check whether a quantized local LLM fits inside Apple Silicon's Metal working-set limit and compare 24/7 local electricity spend in USD against cloud API output pricing. Anchored on our measured <strong>16GB M4 Mac mini + 27B Q2_0 baseline</strong> (<code>12.42 GiB</code> Metal cap, <code>7.37 GiB</code> model, <code>16.21 tok/s</code>, <code>236 MB</code> dirty heap).
+    </p>
+
+    <section class="card" style="margin: 1.5rem 0;">
+      <h2 style="margin-top: 0;">1. Configuration Parameters</h2>
+      <div class="calc-grid">
+        <label class="calc-field">
+          Unified Memory
+          <select id="en-calc-ram" class="calc-input">
+            <option value="16" selected>16 GB (Measured Metal cap 12.42 GiB)</option>
+            <option value="24">24 GB (Est. ~18.0 GiB Metal cap)</option>
+            <option value="32">32 GB (Est. ~24.0 GiB Metal cap)</option>
+            <option value="64">64 GB (Est. ~48.0 GiB Metal cap)</option>
+          </select>
+        </label>
+
+        <label class="calc-field">
+          Model Parameter Size
+          <select id="en-calc-params" class="calc-input">
+            <option value="7">7B–8B Class (Reference est.)</option>
+            <option value="14">12B–14B Class (Reference est.)</option>
+            <option value="27" selected>27B Class (Bonsai-2.5-27B baseline)</option>
+            <option value="70">70B Class (Reference est.)</option>
+          </select>
+        </label>
+
+        <label class="calc-field">
+          Quantization Format
+          <select id="en-calc-quant" class="calc-input">
+            <option value="q2" selected>Ternary / Q2_0 (27B = 7.37 GiB measured)</option>
+            <option value="q4">Q4_K_M (4-bit reference est.)</option>
+            <option value="q8">Q8_0 (8-bit reference est.)</option>
+          </select>
+        </label>
+
+        <label class="calc-field">
+          Monthly Output Tokens (M tokens)
+          <input id="en-calc-tokens" class="calc-input" type="number" min="1" max="500" step="1" value="20" />
+        </label>
+
+        <label class="calc-field">
+          Electricity Region Preset
+          <select id="en-calc-region" class="calc-input">
+            <option value="0.16" selected>US Average Preset ($0.16 / kWh)</option>
+            <option value="0.32">EU Average Preset ($0.32 / kWh)</option>
+            <option value="custom">Custom Rate (Edit USD / kWh)</option>
+          </select>
+        </label>
+
+        <label class="calc-field">
+          Electricity Rate (USD / kWh)
+          <input id="en-calc-kwh" class="calc-input" type="number" min="0.01" max="2.00" step="0.01" value="0.16" />
+        </label>
+
+        <label class="calc-field">
+          Cloud API Output Tier (USD / 1M tok)
+          <select id="en-calc-api-rate" class="calc-input">
+            <option value="0.60">Lightweight Tier ($0.60 / 1M output tok)</option>
+            <option value="2.00" selected>Mid-Tier Frontier ($2.00 / 1M output tok)</option>
+            <option value="10.00">Flagship Reasoning ($10.00 / 1M output tok)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" style="margin: 1.5rem 0;">
+      <h2 style="margin-top: 0;">2. Fit Verdict &amp; Monthly Cost Dashboard</h2>
+      <div id="en-calc-status-banner" class="callout callout-info" style="margin-top: 0.5rem;">
+        <span class="callout-title" id="en-calc-verdict-title">Calculating...</span>
+        <p id="en-calc-verdict-detail" style="margin: 0.25rem 0 0;"></p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Working Set / Metal Cap</div>
+          <div class="kpi-value" id="en-kpi-memory">--</div>
+          <div class="kpi-delta" id="en-kpi-memory-note">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Decode Throughput</div>
+          <div class="kpi-value" id="en-kpi-speed">--</div>
+          <div class="kpi-delta" id="en-kpi-speed-note">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Monthly Electricity (24/7 Est.)</div>
+          <div class="kpi-value" id="en-kpi-power">--</div>
+          <div class="kpi-delta" id="en-kpi-power-note">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cloud Output Delta / Month</div>
+          <div class="kpi-value" id="en-kpi-savings">--</div>
+          <div class="kpi-delta" id="en-kpi-breakeven">--</div>
+        </div>
+      </div>
+
+      <h3>Breakdown &amp; Assumptions (24/7 Idle + Monthly Generation)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">Estimate / Value</th>
+              <th>Basis &amp; Provenance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Model weight size</td>
+              <td class="num" id="en-row-weights">--</td>
+              <td id="en-row-weights-note">--</td>
+            </tr>
+            <tr>
+              <td>KV cache &amp; runtime headroom (c=12288, Q4_0)</td>
+              <td class="num" id="en-row-kv">--</td>
+              <td>Reference estimate with <code>-ctk q4_0 -ctv q4_0 --cache-ram 0</code></td>
+            </tr>
+            <tr>
+              <td>Active inference hours / month</td>
+              <td class="num" id="en-row-gen-hours">--</td>
+              <td>Monthly output tokens ÷ estimated decode speed</td>
+            </tr>
+            <tr>
+              <td>Estimated power draw (6W idle / 26W active)</td>
+              <td class="num" id="en-row-kwh-detail">--</td>
+              <td>Reference estimate for compact Apple Silicon desktop</td>
+            </tr>
+            <tr>
+              <td>Equivalent cloud API output spend</td>
+              <td class="num" id="en-row-api-cost">--</td>
+              <td>Selected USD tier × monthly output tokens (excludes input/caching)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2>3. Next Guides &amp; Benchmark Reports</h2>
+    <ul>
+      <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
+      <li><a href="/en/rtk-rust-token-killer-m4-benchmark-guide/">rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction</a></li>
+      <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">Setting Up External NVMe Storage for Local LLMs on M4 Mac mini</a></li>
+      <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">Running a Home M4 Mac mini 24/7: Power, Sleep &amp; launchd Design</a></li>
+      <li><a href="/tools/apple-silicon-llm-calculator/">Japanese Version（日本語 JPY 電気代計算シミュレーター）</a></li>
+      <li><a href="/apple-silicon-llm-matrix/">Apple Silicon (8GB–64GB+) Local LLM Compatibility Matrix (JP)</a></li>
+    </ul>
+
+    <h2 id="faq">4. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+
+  <script is:inline>
+    (function () {
+      const elRam = document.getElementById('en-calc-ram');
+      const elParams = document.getElementById('en-calc-params');
+      const elQuant = document.getElementById('en-calc-quant');
+      const elTokens = document.getElementById('en-calc-tokens');
+      const elRegion = document.getElementById('en-calc-region');
+      const elKwh = document.getElementById('en-calc-kwh');
+      const elApiRate = document.getElementById('en-calc-api-rate');
+
+      const METAL_LIMITS = {
+        16: { limit: 12.42, measured: true },
+        24: { limit: 18.0, measured: false },
+        32: { limit: 24.0, measured: false },
+        64: { limit: 48.0, measured: false },
+      };
+
+      const WEIGHT_GIB = {
+        7: { q2: 2.6, q4: 4.5, q8: 7.7 },
+        14: { q2: 4.9, q4: 8.6, q8: 15.0 },
+        27: { q2: 7.37, q4: 16.5, q8: 29.0 },
+        70: { q2: 24.5, q4: 42.0, q8: 75.0 },
+      };
+
+      const KV_OVERHEAD_GIB = { 7: 1.1, 14: 1.4, 27: 1.8, 70: 3.4 };
+
+      const EST_SPEED = {
+        7: { q2: 48.0, q4: 34.0, q8: 20.0 },
+        14: { q2: 28.0, q4: 20.0, q8: 11.5 },
+        27: { q2: 16.21, q4: 9.8, q8: 5.2 },
+        70: { q2: 5.5, q4: 3.8, q8: 1.9 },
+      };
+
+      const HW_BASELINE_USD = { 16: 599, 24: 799, 32: 1399, 64: 1999 };
+
+      function fmtUsd(v) {
+        return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      elRegion.addEventListener('change', function () {
+        if (elRegion.value !== 'custom') {
+          elKwh.value = elRegion.value;
+        }
+        update();
+      });
+
+      elKwh.addEventListener('input', function () {
+        if (elKwh.value !== '0.16' && elKwh.value !== '0.32') {
+          elRegion.value = 'custom';
+        }
+        update();
+      });
+
+      function update() {
+        const ram = Number(elRam.value);
+        const params = Number(elParams.value);
+        const quant = elQuant.value;
+        const monthlyM = Math.max(1, Number(elTokens.value) || 20);
+        const usdPerKwh = Math.max(0.01, Number(elKwh.value) || 0.16);
+        const apiRatePerM = Math.max(0.01, Number(elApiRate.value) || 2.0);
+
+        const metal = METAL_LIMITS[ram];
+        const weight = WEIGHT_GIB[params][quant];
+        const isMeasuredWeight = params === 27 && quant === 'q2';
+        const kv = KV_OVERHEAD_GIB[params];
+        const needed = weight + kv;
+
+        const isMeasuredSpeed = params === 27 && quant === 'q2' && ram === 16;
+        const baseSpeed = EST_SPEED[params][quant];
+        const speed = needed <= metal.limit ? baseSpeed : Math.max(0.8, baseSpeed * 0.18);
+
+        const genHours = (monthlyM * 1_000_000) / (speed * 3600);
+        const totalHours = 720;
+        const activeHours = Math.min(totalHours, genHours);
+        const idleHours = Math.max(0, totalHours - activeHours);
+        const kwhMonth = (idleHours * 0.006) + (activeHours * 0.026);
+        const powerCost = kwhMonth * usdPerKwh;
+        const apiCost = monthlyM * apiRatePerM;
+        const diff = apiCost - powerCost;
+
+        const statusBanner = document.getElementById('en-calc-status-banner');
+        const verdictTitle = document.getElementById('en-calc-verdict-title');
+        const verdictDetail = document.getElementById('en-calc-verdict-detail');
+
+        if (needed <= metal.limit * 0.85) {
+          statusBanner.className = 'callout callout-success';
+          verdictTitle.textContent = 'Verdict: Comfortable Fit (Solid Metal Headroom)';
+          verdictDetail.textContent =
+            'Estimated working set ' + needed.toFixed(2) + ' GiB sits comfortably below the ' +
+            metal.limit.toFixed(2) + ' GiB Metal limit for 24/7 scheduled batch runs.';
+        } else if (needed <= metal.limit) {
+          statusBanner.className = 'callout callout-warn';
+          verdictTitle.textContent = 'Verdict: Tight Fit (Requires --cache-ram 0 & Low Background Load)';
+          verdictDetail.textContent =
+            'Estimated working set ' + needed.toFixed(2) + ' GiB is close to the ' +
+            metal.limit.toFixed(2) + ' GiB limit. Cap context length and keep --cache-ram 0 --no-webui --no-slots active.';
+        } else {
+          statusBanner.className = 'callout callout-danger';
+          verdictTitle.textContent = 'Verdict: Exceeds Metal Cap (High Swap Thrashing Risk)';
+          verdictDetail.textContent =
+            'Estimated working set ' + needed.toFixed(2) + ' GiB exceeds the ' +
+            metal.limit.toFixed(2) + ' GiB cap. Drop quantization, step up memory, or route heavy prompts to cloud APIs.';
+        }
+
+        document.getElementById('en-kpi-memory').textContent = needed.toFixed(1) + ' / ' + metal.limit.toFixed(1) + ' GiB';
+        document.getElementById('en-kpi-memory-note').textContent = metal.measured
+          ? '16GB Metal cap 12.42 GiB (Measured)'
+          : 'Estimated Metal cap (~75% heuristic)';
+
+        document.getElementById('en-kpi-speed').textContent = speed.toFixed(isMeasuredSpeed ? 2 : 1) + ' tok/s';
+        document.getElementById('en-kpi-speed-note').textContent = isMeasuredSpeed
+          ? 'Measured M4 16GB (MTP tuned)'
+          : (needed > metal.limit ? 'Estimated swap slowdown' : 'Reference bandwidth estimate');
+
+        document.getElementById('en-kpi-power').textContent = fmtUsd(powerCost) + '/mo';
+        document.getElementById('en-kpi-power-note').textContent = kwhMonth.toFixed(1) + ' kWh/mo @ $' + usdPerKwh.toFixed(2) + '/kWh';
+
+        document.getElementById('en-kpi-savings').textContent = (diff >= 0 ? '-' : '+') + fmtUsd(Math.abs(diff)) + '/mo';
+        if (diff > 0) {
+          const hwEstimate = HW_BASELINE_USD[ram];
+          const paybackMonths = hwEstimate / diff;
+          document.getElementById('en-kpi-breakeven').textContent = 'Est. hardware payback (~$' + hwEstimate.toLocaleString('en-US') + ' ref): ' + paybackMonths.toFixed(1) + ' mo';
+        } else {
+          document.getElementById('en-kpi-breakeven').textContent = 'Cloud API output is cheaper at this token volume';
+        }
+
+        document.getElementById('en-row-weights').textContent = weight.toFixed(2) + ' GiB';
+        document.getElementById('en-row-weights-note').textContent = isMeasuredWeight
+          ? 'Measured Ternary-Bonsai-2.5-27B-Q2_0-mtp GGUF file size'
+          : 'Reference estimate from parameter count and bit width';
+        document.getElementById('en-row-kv').textContent = kv.toFixed(1) + ' GiB';
+        document.getElementById('en-row-gen-hours').textContent = genHours.toFixed(1) + ' hrs / mo';
+        document.getElementById('en-row-kwh-detail').textContent = kwhMonth.toFixed(2) + ' kWh (' + activeHours.toFixed(1) + 'h active + ' + idleHours.toFixed(1) + 'h idle)';
+        document.getElementById('en-row-api-cost').textContent = fmtUsd(apiCost) + '/mo';
+      }
+
+      [elRam, elParams, elQuant, elTokens, elApiRate].forEach(function (el) {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      update();
+    })();
+  </script>
+</BaseLayout>
