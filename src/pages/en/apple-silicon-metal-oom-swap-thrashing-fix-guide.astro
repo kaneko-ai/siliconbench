@@ -1,0 +1,289 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Fixing Apple Silicon Metal OOM & Swap Thrashing: Memory Compression & Heap Fixes';
+const pageDesc = 'Deterministic 16GB M4 Mac mini benchmark reversing llama-server swap thrashing (+2,621.2 to -122.8 MB), cutting Dirty Malloc Large from 2,374 to 236 MB (-90.1%), physical footprint -68.4%, and restoring decode speed from 10.30 to 16.21 tok/s (+57.4%).';
+const canonicalPath = '/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const diagCmdSnippet = `# 1. Check actual Metal working-set limit (recommendedMaxWorkingSetSize)
+swift -e 'import Metal; if let d = MTLCreateSystemDefaultDevice() { print(d.name, String(format: "%.2f GiB", Double(d.recommendedMaxWorkingSetSize)/1073741824.0)) }'
+
+# 2. Inspect process physical footprint and live Swap delta
+PID=$(pgrep -f "llama-server")
+/usr/bin/footprint -p "$PID" | head -40
+sysctl vm.swapusage
+vm_stat 1 5 | grep -Ei "pageout|pagein|compress|decompress"`;
+
+const tunedLaunchSnippet = `# Verified llama-server flags eliminating RAM cache bloat & swap thrashing
+caffeinate -s llama-server \\
+  -m /path/to/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf \\
+  --offline --alias bonsai-2.5-27b --no-mmproj --jinja \\
+  -ngl 99 -fa on -c 12288 -np 1 -ctk q4_0 -ctv q4_0 \\
+  --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3 \\
+  --no-repack --no-host --no-webui --no-slots --cache-ram 0 -sm none \\
+  --host 127.0.0.1 --port 8080`;
+
+const faqItems = [
+  {
+    q: 'Why does a 16GB Mac report a Metal limit of 12.42 GiB instead of 16 GB?',
+    a: 'Metal recommendedMaxWorkingSetSize measures the maximum GPU working set macOS can safely allocate after reserving space for the kernel, compressor, and unified-memory host processes. Treating 16 GB as free GPU headroom causes inference allocations to collide with the 12.42 GiB ceiling and trigger swap thrashing.',
+  },
+  {
+    q: 'How can I distinguish Metal OOM from Swap Thrashing in 30 seconds?',
+    a: 'If vm_stat 1 shows continuous Pageouts during token generation while throughput collapses, you have Swap Thrashing caused by excess host heap pressure. If Metal logs an immediate buffer allocation failure and exits, weights plus KV cache physically exceed the 12.42 GiB limit (Metal OOM).',
+  },
+  {
+    q: 'Does setting --cache-ram 0 hurt prompt caching more than it helps?',
+    a: 'On 16GB Apple Silicon, keeping the default 8,192 MiB RAM cache active inflated Dirty Malloc Large to 2,374 MB, triggered +2,621.2 MB of swap growth, and dragged decode down to 10.30 tok/s. Disabling it cut Dirty Malloc Large by 90.1% (to 236 MB), flipped swap delta to -122.8 MB, and restored 16.21 tok/s (+57.4%).',
+  },
+  {
+    q: 'Does --load-mode none (disabling mmap) prevent paging and improve throughput?',
+    a: 'No. In our 16GB verification run, --load-mode none pinned weights in anonymous memory and pushed physical footprint up to 11.0 GB, starving macOS of compression margin. We reverted it in favor of standard mmap.',
+  },
+  {
+    q: 'Where can I calculate safe context sizes for my own Mac tier (8GB to 64GB+)?',
+    a: 'Use our interactive Apple Silicon LLM Memory & Cost Calculator to model weight size, q4_0 vs f16 KV cache budgets, and 12.42 GiB Metal headroom before launching.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-01',
+    dateModified: '2026-12-01',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/' },
+    { lang: 'en', href: '/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/' },
+    { lang: 'x-default', href: '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> All measurements in this troubleshooting guide were captured deterministically on our own Apple M4 Mac mini (16GB) / macOS 27.2.1. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy Policy</a>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Edition · Troubleshooting Deep Dive</span>
+      <span>Published: 2026-12-01</span>
+      <span>Test Machine: M4 Mac mini (16GB) / Metal Cap 12.42 GiB</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Key Findings (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Sudden speed collapses on 16GB Macs happen when <code>llama-server</code>'s default RAM cache and multi-slot buffers add a <strong><code>2,374 MB</code> resident heap</strong> atop a <code>7.37 GiB</code> model, colliding with the <code>12.42 GiB</code> Metal cap.</li>
+        <li>Passing <code>--cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host</code> reduced Dirty Malloc Large by <strong><code>-90.1%</code> (<code>2,374 → 236 MB</code>; stock best <code>213 MB</code>)</strong>, dropped physical footprint by <strong><code>-68.4%</code> (<code>2.840 → 0.897 GB</code>)</strong>, flipped swap delta from <strong><code>+2,621.2</code> to <code>-122.8 MB</code></strong>, and lifted decode throughput from <strong><code>10.30</code> to <code>16.21 tok/s (+57.4%)</code></strong>.</li>
+        <li>Conversely, <code>--load-mode none</code> (footprint inflated to <code>11.0 GB</code>), <code>GGML_METAL_TENSOR_ENABLE=1</code> (prefill <code>-17%</code> / <code>46.32 tok/s</code>), and <code>q8_0/f16</code> KV caches degraded performance and were reverted.</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Decode Recovery</div>
+        <div class="kpi-value">16.21 tok/s</div>
+        <div class="kpi-delta">10.30 → 16.21 tok/s (+57.4%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Physical Footprint</div>
+        <div class="kpi-value">0.897 GB</div>
+        <div class="kpi-delta">2.840 → 0.897 GB (-68.4%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dirty Malloc Large</div>
+        <div class="kpi-value">236 MB</div>
+        <div class="kpi-delta">2,374 → 236 MB (-90.1%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Inference Swap Delta</div>
+        <div class="kpi-value">-122.8 MB</div>
+        <div class="kpi-delta">Reversed from +2,621.2 MB</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#mechanism">Why the 12.42 GiB Metal Cap + Heap Bloat Triggers Swap Thrashing</a></li>
+        <li><a href="#diagnostics">30-Second Diagnostics: Metal OOM vs. Swap Thrashing</a></li>
+        <li><a href="#fixes">Verified Flags &amp; Launch Configuration</a></li>
+        <li><a href="#reverted">Traps That Regressed in Benchmarks</a></li>
+        <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="mechanism">1. Why the 12.42 GiB Metal Cap + Heap Bloat Triggers Swap Thrashing</h2>
+    <p>
+      The Apple M4 10-core GPU (<code>MTLGPUFamilyApple9</code>) exposes a Metal <code>recommendedMaxWorkingSetSize</code> of <strong><code>12.42 GiB</code></strong>. Because CPU and GPU share one 16GB physical memory pool, loading a <code>7.37 GiB</code> checkpoint (<code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code>) plus KV cache already brings GPU working memory to ~8–9 GiB. Adding <code>llama-server</code>'s default <code>8,192 MiB</code> RAM prompt cache, WebUI assets, and multi-slot buffers pushes total pressure past 12.42 GiB—forcing continuous macOS compression and swap paging (<code>+2,621.2 MB</code>).
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">Figure 1: Dirty Malloc Large Heap &amp; Physical Footprint Reduction (16GB M4 Verified)</p>
+      <svg viewBox="0 0 760 205" role="img" aria-label="Before vs After comparison showing Physical Footprint falling from 2.840 GB to 0.897 GB (-68.4%) and Dirty Malloc Large falling from 2,374 MB to 236 MB (-90.1%)">
+        <rect x="0" y="0" width="760" height="205" rx="10" fill="#f8fafc" />
+        <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">Physical Footprint (Lower = Safer Unified Memory Margin)</text>
+        <text x="205" y="56" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before (Default Flags)</text>
+        <rect x="215" y="40" width="284" height="22" rx="4" fill="#ef4444" />
+        <text x="507" y="56" font-size="12" font-weight="700" fill="#b91c1c">2.840 GB (Swap +2,621.2 MB)</text>
+
+        <text x="205" y="88" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After (M4 Tuned)</text>
+        <rect x="215" y="72" width="89.7" height="22" rx="4" fill="#059669" />
+        <text x="313" y="88" font-size="12" font-weight="800" fill="#047857">0.897 GB (-68.4%) | Swap -122.8 MB</text>
+
+        <line x1="20" y1="110" x2="740" y2="110" stroke="#e2e8f0" />
+        <text x="20" y="134" font-size="13" font-weight="800" fill="#0f172a">Dirty Malloc Large Heap (Lower = Eliminates Cache Bloat)</text>
+        <text x="205" y="162" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before (RAM Cache On)</text>
+        <rect x="215" y="146" width="380" height="20" rx="4" fill="#ef4444" />
+        <text x="603" y="161" font-size="12" font-weight="700" fill="#b91c1c">2,374 MB</text>
+
+        <text x="205" y="190" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After (--cache-ram 0)</text>
+        <rect x="215" y="174" width="38" height="20" rx="4" fill="#059669" />
+        <text x="261" y="189" font-size="12" font-weight="800" fill="#047857">236 MB (-90.1%) / Stock Best 213 MB (-91.0%)</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration (Deterministic, 4-Run Median)</th>
+            <th class="num">Medium Decode</th>
+            <th class="num">Physical Footprint</th>
+            <th class="num">Dirty Malloc Large</th>
+            <th class="num">Swap Delta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Before: Default</strong> (<code>final_baseline</code>)</td>
+            <td class="num">10.30 tok/s</td>
+            <td class="num">2.840 GB</td>
+            <td class="num">2,374 MB</td>
+            <td class="num">+2,621.2 MB</td>
+          </tr>
+          <tr>
+            <td><strong>After 1: Stock Binary Best</strong> (<code>final_best_stock</code>)</td>
+            <td class="num">15.53 tok/s (+50.8%)</td>
+            <td class="num">1.437 GB (-49.4%)</td>
+            <td class="num"><strong>213 MB (-91.0%)</strong></td>
+            <td class="num">+115.3 MB</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>After 2: M4 Custom Best</strong> (<code>final_best_m4_custom</code>)</td>
+            <td class="num"><strong>16.21 tok/s (+57.4%)</strong></td>
+            <td class="num"><strong>0.897 GB (-68.4%)</strong></td>
+            <td class="num"><strong>236 MB (-90.1%)</strong></td>
+            <td class="num"><strong>-122.8 MB</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="diagnostics">2. 30-Second Diagnostics: Metal OOM vs. Swap Thrashing</h2>
+    <p>
+      Measure your actual Metal cap, process footprint, and live <code>vm_stat</code> pageout activity before changing flags. Check free internal SSD space too—keep at least 50 GB free or offload checkpoints using our <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">External NVMe Storage Guide</a>.
+    </p>
+    <pre><code set:text={diagCmdSnippet} /></pre>
+
+    <h2 id="fixes">3. Verified Flags &amp; Launch Configuration</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Flag</th>
+            <th>Role</th>
+            <th>Verified Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--cache-ram 0</code></td>
+            <td>Disables default 8,192 MiB RAM prompt cache</td>
+            <td>Eliminates &gt;2 GB Dirty Malloc Large bloat</td>
+          </tr>
+          <tr>
+            <td><code>--no-webui --no-slots -sm none</code></td>
+            <td>Removes WebUI, multi-slot, multi-GPU overhead</td>
+            <td>Locks clean single-slot runtime (<code>-np 1</code>)</td>
+          </tr>
+          <tr>
+            <td><code>--no-repack --no-host</code></td>
+            <td>Skips CPU weight repack &amp; host staging buffers</td>
+            <td>Startup time dropped from 3.86s to 2.08–2.33s</td>
+          </tr>
+          <tr>
+            <td><code>-ctk q4_0 -ctv q4_0</code></td>
+            <td>4-bit quantized KV cache</td>
+            <td>Fits <code>-c 12288</code> cleanly inside 12.42 GiB</td>
+          </tr>
+          <tr>
+            <td><code>--spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.3</code></td>
+            <td>Enables built-in MTP speculative decoding</td>
+            <td>65.0% acceptance rate, 1.0 JSON parity, +57.4% decode</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code set:text={tunedLaunchSnippet} /></pre>
+
+    <h2 id="reverted">4. Traps That Regressed in Benchmarks</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">Three Settings Tested and Reverted on 16GB M4</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong><code>--load-mode none</code> (mmap disabled):</strong> Pinned weights in anonymous memory, inflating physical footprint to <strong><code>11.0 GB</code></strong>.</li>
+        <li><strong><code>GGML_METAL_TENSOR_ENABLE=1</code>:</strong> Slowed prefill throughput by <strong>-17% (<code>46.32 tok/s</code>)</strong> on M4.</li>
+        <li><strong><code>q8_0</code> / <code>f16</code> KV cache:</strong> Higher memory pressure and slower generation than <code>q4_0</code>.</li>
+      </ul>
+    </div>
+
+    <h2 id="faq">5. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides &amp; Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
+        <li><a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB Buying Guide: Quantization Limits &amp; VPS Break-Even</a></li>
+        <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
+        <li><a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Japanese Original: Metal OOM・Swapスラッシング解消ガイド</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

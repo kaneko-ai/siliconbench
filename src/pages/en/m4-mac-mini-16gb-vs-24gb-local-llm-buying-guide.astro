@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'M4 Mac mini 16GB vs 24GB for Local LLMs: Quantization Limits & VPS Break-Even';
+const pageDesc = 'Deterministic comparison of M4 Mac mini 16GB (12.42 GiB Metal cap, 27B Q2_0 at 16.21 tok/s verified) vs 24GB (~18.0 GiB estimated), external NVMe storage, and lightweight VPS break-even.';
+const canonicalPath = '/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const breakEvenFormulaSnippet = `# Cost break-even: 16GB + External NVMe + Lightweight VPS (A) vs 24GB Standalone (B)
+Total_Cost_A(n months) = Cost_16GB + Cost_NVMe + Monthly_VPS * n
+Total_Cost_B(n months) = Cost_24GB
+
+Break_Even_Months n* = (Cost_24GB - Cost_16GB - Cost_NVMe) / Monthly_VPS
+
+# Illustrative baseline example (JP calculator reference gap: JPY 30,000 / ~USD 200 RAM tier delta):
+# If upgrade spread = $200, external NVMe allocation delta = $120, VPS = $8/mo:
+#   Remaining RAM budget = $200 - $120 = $80 -> n* = 10.0 months
+# Substitute your own local retail hardware, SSD, and VPS pricing.`;
+
+const faqItems = [
+  {
+    q: 'What is the practical model size limit on a 16GB M4 Mac mini?',
+    a: 'On our tested 16GB M4 Mac mini, Metal caps working memory (recommendedMaxWorkingSetSize) at 12.42 GiB. Ternary-Bonsai-2.5-27B-Q2_0-mtp (7.37 GiB) decoded at 16.21 tok/s with a 236 MB Dirty Malloc heap after tuning. Including KV cache and macOS overhead, the comfortable single-file ceiling is roughly 7–9 GB (including Gemma 4 12B at 7.1 GB).',
+  },
+  {
+    q: 'Does upgrading to 24GB allow smooth local execution of 27B Q4_K_M or 30B dense models?',
+    a: 'A 24GB unit has an estimated Metal cap around ~18.0 GiB (based on the ~75% macOS ratio; not hardware-benchmarked in our lab). That leaves room for short-context runs of Qwen3.6 35B-A3B (13.9 GB), whereas Muse Glimmer 30B (19.6 GB) and estimated 27B Q4_K_M (~16.5 GiB) with long KV cache remain tight. Choose 32GB+ for comfortable 30B-class local operation.',
+  },
+  {
+    q: 'Does adding an external NVMe SSD expand available memory for larger LLM weights?',
+    a: 'No. An external NVMe SSD expands storage capacity for multiple GGUF checkpoints and HF_HOME caches, not unified RAM. Running a model above the 12.42 GiB Metal limit via swap causes throughput to drop precipitously.',
+  },
+  {
+    q: 'Who gets better value from 16GB + External NVMe + VPS instead of 24GB standalone?',
+    a: 'Developers who run bulk structured extraction or classification locally on 7–9 GB models (0 marginal token cost) while isolating public web endpoints, webhooks, and self-hosted Git mirrors on a budget VPS—and routing complex coding to frontier APIs—get higher overall resilience from the hybrid 16GB setup.',
+  },
+  {
+    q: 'When should I skip both 16GB and 24GB and move directly to 32GB–64GB+ or cloud GPUs?',
+    a: 'Pick 32GB+ if you plan to keep Qwen3.6 35B-A3B (13.9 GB) or Muse Glimmer 30B (19.6 GB) resident continuously, and plan on 64GB+ Mac Studio hardware or cloud GPUs for Strata Q2_0 (64 GB recommended) or 70GB+ checkpoints.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-01',
+    dateModified: '2026-12-01',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/' },
+    { lang: 'en', href: '/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> This hardware comparison separates verified lab measurements on our own Apple M4 Mac mini (16GB) from unverified architectural estimates for 24GB configurations. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Edition · Hardware Buying Guide</span>
+      <span>Published: 2026-12-01</span>
+      <span>Verified Baseline: M4 Mac mini (16GB) / macOS 27.2.1</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Bottom Line (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>M4 Mac mini 16GB (Verified):</strong> Metal caps working memory at <strong><code>12.42 GiB</code></strong>, limiting comfortable models to <strong>7–9 GB</strong>, while tuned <code>Ternary-Bonsai-2.5-27B Q2_0</code> (<code>7.37 GiB</code>) hits <strong><code>16.21 tok/s</code></strong>.</li>
+        <li><strong>M4 Mac mini 24GB (Estimated / Unverified):</strong> Usable Metal capacity rises to roughly <strong><code>~18.0 GiB</code></strong>, enabling short-context <code>35B-A3B</code> (<code>13.9 GB</code>), but 30B non-MoE (<code>19.6 GB</code>) and 27B Q8 remain out of reach.</li>
+        <li><strong>Hybrid Split Strategy:</strong> Pairing a 16GB unit with external NVMe model storage and an isolated budget VPS captures stronger operational uptime than spending the same delta solely on 24GB standalone RAM.</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">16GB Metal Cap (Verified)</div>
+        <div class="kpi-value">12.42 GiB</div>
+        <div class="kpi-delta">Measured recommendedMaxWorkingSetSize</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">27B Q2_0 Speed (16GB)</div>
+        <div class="kpi-value">16.21 tok/s</div>
+        <div class="kpi-delta">7.37 GiB / Dirty heap 236 MB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">24GB Metal Cap (Estimate)</div>
+        <div class="kpi-value">~18.0 GiB</div>
+        <div class="kpi-delta">~75% macOS estimate (unverified in-lab)</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#evidence-boundary">Verified Data vs. Unverified Hardware Estimates</a></li>
+        <li><a href="#quant-matrix">Quantization Fit Matrix (1-bit/Q2, Q4, Q8)</a></li>
+        <li><a href="#cost-breakeven">Break-Even Formula: 16GB + NVMe + VPS vs. 24GB Standalone</a></li>
+        <li><a href="#honest-tradeoffs">Honest Limitations of Both 16GB and 24GB Tiers</a></li>
+        <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="evidence-boundary">1. Verified Data vs. Unverified Hardware Estimates</h2>
+    <p>
+      Mixing real measurements with theoretical projections leads to bad hardware purchases. Consistent with our <a href="/apple-silicon-llm-matrix/">Apple Silicon × LLM Compatibility Matrix</a> and the <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid Local LLM Guide</a>, we keep every 16GB lab measurement separate from 24GB planning estimates:
+    </p>
+    <ul>
+      <li><strong>Measured in-lab (M4 Mac mini 16GB):</strong> Metal <code>recommendedMaxWorkingSetSize</code> = <code>12.42 GiB</code>; <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code> (<code>7.37 GiB</code>) tuned medium decode = <code>16.21 tok/s</code>; Dirty Malloc Large = <code>236 MB</code>; Physical Footprint = <code>0.897 GB</code>.</li>
+      <li><strong>Unverified planning estimates (24GB / Q4 / Q8):</strong> We have not benchmarked a physical 24GB M4 Mac mini. The <code>~18.0 GiB</code> Metal figure and Q4/Q8 footprints below are size estimates intended solely for capacity screening.</li>
+    </ul>
+
+    <h2 id="quant-matrix">2. Quantization Fit Matrix (1-bit/Q2, Q4, Q8)</h2>
+    <p>
+      Even within the same 27B parameter class, weight size varies by 3x–4x across 1-bit/Q2, Q4, and Q8 quantizations. You can test custom context lengths and electricity costs interactively in the <a href="/en/tools/apple-silicon-llm-calculator/">EN Apple Silicon LLM Calculator</a>.
+    </p>
+
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">Figure 1: 16GB (12.42 GiB Verified Cap) vs. 24GB (~18.0 GiB Estimate) Against Model Weights</p>
+      <svg viewBox="0 0 760 220" role="img" aria-label="Comparison of 16GB 12.42 GiB Metal limit and 24GB ~18.0 GiB estimated limit against 27B Q2_0 7.37 GiB, Qwen3.6 35B-A3B 13.9 GB, 27B Q4_K_M ~16.5 GiB, and Muse Glimmer 30B 19.6 GB">
+        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+        <line x1="210" y1="22" x2="210" y2="185" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="330" y1="22" x2="330" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="450" y1="22" x2="450" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="570" y1="22" x2="570" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="690" y1="22" x2="690" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
+
+        <line x1="458.4" y1="18" x2="458.4" y2="185" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 3" />
+        <text x="458.4" y="14" font-size="11" font-weight="800" fill="#0369a1" text-anchor="middle">16GB Verified Cap 12.42 GiB</text>
+
+        <line x1="570" y1="18" x2="570" y2="185" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" />
+        <text x="570" y="14" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">24GB Est. Cap ~18.0 GiB</text>
+
+        <text x="210" y="205" font-size="11" fill="#64748b" text-anchor="middle">0 GiB</text>
+        <text x="330" y="205" font-size="11" fill="#64748b" text-anchor="middle">6 GiB</text>
+        <text x="450" y="205" font-size="11" fill="#64748b" text-anchor="middle">12 GiB</text>
+        <text x="570" y="205" font-size="11" fill="#64748b" text-anchor="middle">18 GiB</text>
+        <text x="690" y="205" font-size="11" fill="#64748b" text-anchor="middle">24 GiB</text>
+
+        <text x="198" y="54" font-size="12" font-weight="800" fill="#047857" text-anchor="end">27B Q2_0 (Verified)</text>
+        <rect x="210" y="36" width="147.4" height="24" rx="5" fill="#059669" />
+        <text x="365" y="53" font-size="11.5" font-weight="800" fill="#047857">7.37 GiB (Fits 16GB @ 16.21 tok/s)</text>
+
+        <text x="198" y="96" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">Qwen3.6 35B-A3B</text>
+        <rect x="210" y="78" width="278" height="24" rx="5" fill="#f59e0b" />
+        <text x="496" y="95" font-size="11.5" font-weight="700" fill="#b45309">13.9 GB (Fails 16GB / Short ctx 24GB)</text>
+
+        <text x="198" y="136" font-size="12" font-weight="600" fill="#334155" text-anchor="end">27B Q4_K_M (Est.)</text>
+        <rect x="210" y="118" width="330" height="24" rx="5" fill="#64748b" />
+        <text x="548" y="135" font-size="11.5" font-weight="600" fill="#334155">~16.5 GiB (Tight KV margin on 24GB)</text>
+
+        <text x="198" y="176" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Muse Glimmer 30B</text>
+        <rect x="210" y="158" width="392" height="24" rx="5" fill="#ef4444" />
+        <text x="610" y="175" font-size="11.5" font-weight="700" fill="#b91c1c">19.6 GB (Requires 32GB+)</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Quantization Tier / Model Example</th>
+            <th class="num">Weight Size</th>
+            <th>16GB (12.42 GiB Cap)</th>
+            <th>24GB (~18.0 GiB Est.)</th>
+            <th>Operational Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>1-bit / Q2_0</strong><br /><code>Ternary-Bonsai-2.5-27B Q2_0</code></td>
+            <td class="num"><strong>7.37 GiB</strong></td>
+            <td><strong>Verified (16.21 tok/s)</strong></td>
+            <td>Expected smooth (unverified)</td>
+            <td>Primary 16GB 27B tier with KV <code>q4_0</code></td>
+          </tr>
+          <tr>
+            <td><strong>7B–12B Q4</strong><br /><code>Gemma 4 12B</code></td>
+            <td class="num">7.1 GB</td>
+            <td><strong>Fits cleanly</strong></td>
+            <td>Ample KV headroom</td>
+            <td>Stable 16GB daily driver for extraction &amp; batch tasks</td>
+          </tr>
+          <tr>
+            <td><strong>MoE 35B-A3B</strong><br /><code>Qwen3.6 35B-A3B</code></td>
+            <td class="num">13.9 GB</td>
+            <td>Does not fit (&gt;12.42 GiB)</td>
+            <td>Tight fit (short context est.)</td>
+            <td>Leave minimal background apps running on 24GB</td>
+          </tr>
+          <tr>
+            <td><strong>27B Q4_K_M (Est.)</strong></td>
+            <td class="num">~16.5 GiB</td>
+            <td>Does not fit (est.)</td>
+            <td>Marginal (narrow KV room)</td>
+            <td>Choose 32GB+ for <code>-c 12288</code> reliability</td>
+          </tr>
+          <tr>
+            <td><strong>30B Dense</strong> (<code>Muse Glimmer 30B</code>)</td>
+            <td class="num">19.6 GB</td>
+            <td>Does not fit</td>
+            <td>Exceeds ~18 GiB est.</td>
+            <td>Recommend 32GB+ to avoid swap collapse</td>
+          </tr>
+          <tr>
+            <td><strong>27B Q8_0 (Est.)</strong></td>
+            <td class="num">~29.0 GiB</td>
+            <td>Does not fit (est.)</td>
+            <td>Does not fit (est.)</td>
+            <td>Requires 64GB+ unified RAM or cloud GPU</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="cost-breakeven">3. Break-Even Formula: 16GB + NVMe + VPS vs. 24GB Standalone</h2>
+    <p>
+      Instead of spending the RAM upgrade budget solely on 24GB internal memory, consider keeping the 16GB base unit for 7–9 GB batch inference, offloading multiple GGUF files and <code>HF_HOME</code> to external NVMe (see the <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">External NVMe Storage Guide</a>), and isolating webhooks/static origins on a budget VPS. Note that external SSDs add storage only and never expand unified RAM.
+    </p>
+    <pre><code set:text={breakEvenFormulaSnippet} /></pre>
+
+    <h2 id="honest-tradeoffs">4. Honest Limitations of Both 16GB and 24GB Tiers</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">Four Realistic Constraints to Weigh Before Ordering</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>24GB still cannot host 30B dense or 27B Q8 safely:</strong> It helps <code>35B-A3B</code> (13.9 GB), but <code>Muse Glimmer 30B</code> (19.6 GB) and Q8 weights demand <strong>32GB–64GB</strong>.</li>
+        <li><strong>16GB swaps immediately if default RAM caching stays on:</strong> Leaving default <code>llama-server</code> heaps intact bloated Dirty Malloc Large to <code>2,374 MB</code> and cut decode speed to <code>10.30 tok/s</code> (see the <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM &amp; Swap Thrashing Fix Guide</a>).</li>
+        <li><strong>24GB throughput is unmeasured here:</strong> Treat all 24GB rows above as architectural capacity estimates until independently benchmarked.</li>
+        <li><strong>External NVMe never replaces unified RAM:</strong> Swapping weights from SSD reduces token generation to single digits.</li>
+      </ul>
+    </div>
+
+    <h2 id="faq">5. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides &amp; Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
+        <li><a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Fixing Apple Silicon Metal OOM &amp; Swap Thrashing on 16GB Macs</a></li>
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
+        <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">External NVMe SSD Storage Guide for M4 Mac mini Local LLMs</a></li>
+        <li><a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">Japanese Original: M4 Mac mini 16GB vs 24GB 購入比較ガイド</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

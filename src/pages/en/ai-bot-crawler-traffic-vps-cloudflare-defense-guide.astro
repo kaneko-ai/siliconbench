@@ -1,0 +1,422 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import radarSnapshot from '../../data/radarSnapshot.json';
+
+const globalBotPct = radarSnapshot.botClass.global.bot;
+const globalHumanPct = radarSnapshot.botClass.global.human;
+const jpBotPct = radarSnapshot.botClass.jp.bot;
+const jpHumanPct = radarSnapshot.botClass.jp.human;
+
+const trainingAndMixedPct = Number(
+  (
+    (radarSnapshot.aiBotsCrawlPurpose.find((x) => x.name === 'Mixed Purpose')?.pct ?? 0) +
+    (radarSnapshot.aiBotsCrawlPurpose.find((x) => x.name === 'Training')?.pct ?? 0)
+  ).toFixed(2)
+);
+
+const aiCategorySumPct = Number(
+  (
+    (radarSnapshot.botCategory.find((x) => x.name === 'AI_CRAWLER')?.pct ?? 0) +
+    (radarSnapshot.botCategory.find((x) => x.name === 'AI_ASSISTANT')?.pct ?? 0)
+  ).toFixed(2)
+);
+
+const pageTitle = 'AI Bot Traffic on Small VPS (Cloudflare Radar Data): Free WAF & Static Edge Defense';
+const pageDesc = `Cloudflare Radar 28-day API measurements (${globalBotPct}% global automated bots, ${jpBotPct}% in Japan, ${trainingAndMixedPct}% AI training/mixed crawl purpose) and how to protect indie sites using static edge hosting, free Cloudflare WAF rules, and isolated VPS rate limits.`;
+const canonicalPath = '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const globalAiMap = Object.fromEntries(
+  radarSnapshot.aiBotsUserAgent.global.map((item) => [item.name, item.pct])
+);
+const jpAiMap = Object.fromEntries(
+  radarSnapshot.aiBotsUserAgent.jp.map((item) => [item.name, item.pct])
+);
+
+const mergedUaNames = Array.from(
+  new Set([
+    ...radarSnapshot.aiBotsUserAgent.global.map((x) => x.name),
+    ...radarSnapshot.aiBotsUserAgent.jp.map((x) => x.name),
+  ])
+).filter((name) => name !== 'other');
+
+const uaComparisonRows = [
+  ...mergedUaNames.map((name) => ({
+    name,
+    globalPct: globalAiMap[name] ?? null,
+    jpPct: jpAiMap[name] ?? null,
+  })),
+  {
+    name: 'other',
+    globalPct: globalAiMap['other'] ?? null,
+    jpPct: jpAiMap['other'] ?? null,
+  },
+];
+
+const topChartUas = ['Googlebot', 'ClaudeBot', 'Applebot', 'Bingbot', 'Meta-ExternalAgent', 'GPTBot'];
+
+const categoryLabelMap: Record<string, string> = {
+  SEARCH_ENGINE_CRAWLER: 'Search Engine Crawler',
+  AI_CRAWLER: 'AI Crawler (Training / Ingestion)',
+  AI_ASSISTANT: 'AI Assistant (Live Fetch)',
+  PAGE_PREVIEW: 'Link / Social Previews',
+  MONITORING_AND_ANALYTICS: 'Monitoring & Analytics',
+  SEARCH_ENGINE_OPTIMIZATION: 'SEO Tools',
+  ADVERTISING_AND_MARKETING: 'Ad & Marketing Bots',
+  SECURITY: 'Security Scanners',
+  ACADEMIC_RESEARCH: 'Academic Crawlers',
+  other: 'Other',
+};
+
+const purposeLabelMap: Record<string, string> = {
+  'Mixed Purpose': 'Mixed Purpose (Search + Training)',
+  Training: 'Training (Model Corpus)',
+  Search: 'Search (AI Search Index)',
+  'User Action': 'User Action (On-Demand Fetch)',
+  Undeclared: 'Undeclared Purpose',
+};
+
+const robotsSnippet = `# /robots.txt (Allow major search engines while blocking dedicated AI training crawlers)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: *
+Allow: /`;
+
+const cloudflareWafSnippet = `# Cloudflare Free Plan WAF Custom Rules (Dashboard > Security > WAF > Custom rules)
+# 1. Drop automated PHP/WordPress vulnerability probes cleanly at the edge
+(http.request.uri.path contains "/wp-login.php") or
+(http.request.uri.path contains "/xmlrpc.php") or
+(http.request.uri.path contains "/.env") or
+(http.request.uri.path contains "/.git")
+
+# 2. Challenge or block specific AI scrapers where desired
+(http.user_agent contains "ClaudeBot") or
+(http.user_agent contains "Bytespider") or
+(http.user_agent contains "GPTBot")`;
+
+const nginxRateLimitSnippet = `# Origin VPS Nginx rate limiting for dynamic /api/ endpoints (/etc/nginx/conf.d/rate_limit.conf)
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=5r/s;
+limit_conn_zone $binary_remote_addr zone=conn_limit:10m;
+
+server {
+    listen 443 ssl http2;
+    server_name api.yourdomain.example;
+
+    location /api/ {
+        limit_req zone=api_limit burst=10 nodelay;
+        limit_conn conn_limit 10;
+        proxy_pass http://127.0.0.1:8000;
+    }
+}`;
+
+const faqItems = [
+  {
+    q: 'Is robots.txt alone enough to stop AI crawlers and automated scrapers?',
+    a: `No. robots.txt is advisory only and relies on crawler compliance. In the 28-day Cloudflare Radar snapshot, automated traffic accounts for ${globalBotPct}% globally (${jpBotPct}% in Japan), so stopping non-compliant scrapers and probe traffic requires Cloudflare WAF rules and origin VPS rate limits.`,
+  },
+  {
+    q: 'Will blocking all bot traffic hurt organic Google/Bing search rankings?',
+    a: `Yes if you block indiscriminately. Googlebot alone makes up ${globalAiMap['Googlebot']}% of global AI/bot user-agent traffic (${jpAiMap['Googlebot']}% in Japan). Separate search indexers (Googlebot, Bingbot) from AI training crawlers rather than challenging all bots globally.`,
+  },
+  {
+    q: 'Why serve docs/blogs from static edge hosting instead of WordPress on a single small VPS?',
+    a: 'Dynamic PHP/database sites execute backend code on every uncached bot probe, making 1–2 GB VPS nodes vulnerable to CPU saturation or OOM. Serving static pages from Cloudflare Workers/Pages absorbs bursts at the edge at $0 extra cost, isolating the small VPS strictly for APIs, webhooks, or self-hosted Git.',
+  },
+  {
+    q: 'What protections come included in Cloudflare Free tier?',
+    a: 'Even without paid tiers, Cloudflare includes DNS proxying with baseline DDoS mitigation, up to 5 free WAF Custom Rules, static edge caching, and AI crawler controls—provided your origin VPS firewall restricts direct IP bypass.',
+  },
+  {
+    q: 'Where do all statistics and outage figures in this report come from?',
+    a: `Every metric is pulled directly from Cloudflare Radar API v4 over a verified 28-day window (${radarSnapshot.period.startTime} to ${radarSnapshot.period.endTime}, fetched ${radarSnapshot.fetchedAt}).`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-01',
+    dateModified: '2026-12-01',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/' },
+    { lang: 'en', href: '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/' },
+    { lang: 'x-default', href: '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> This infrastructure guide uses primary measurements from Cloudflare Radar API v4 ({radarSnapshot.period.startTime} to {radarSnapshot.period.endTime}). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Edition · Infrastructure &amp; Bot Defense</span>
+      <span>Published: 2026-12-01</span>
+      <span>Source: Cloudflare Radar API v4 (28-Day Window)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Key Takeaways (3 Points)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Over a 28-day Cloudflare Radar measurement window, <strong>{globalBotPct}%</strong> of global HTTP traffic (and <strong>{jpBotPct}%</strong> in Japan) came from automated bots, with <strong>{trainingAndMixedPct}%</strong> of AI bot requests tagged <code>Mixed Purpose</code> or <code>Training</code>.</li>
+        <li>In Japan, <strong>ClaudeBot ({jpAiMap['ClaudeBot']}%)</strong> exceeded <strong>Googlebot ({jpAiMap['Googlebot']}%)</strong> in AI bot share—meaning unguarded small VPS nodes waste memory and CPU serving non-human traffic.</li>
+        <li>The zero-extra-cost defense is separating concerns: keep static content on Cloudflare Workers/Pages + Free WAF (5 custom rules) and isolate dynamic APIs on a rate-limited budget VPS.</li>
+      </ul>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Global Bot Share</div>
+        <div class="kpi-value">{globalBotPct}%</div>
+        <div class="kpi-delta">Human: {globalHumanPct}% (28-day API)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Japan (JP) Bot Share</div>
+        <div class="kpi-value">{jpBotPct}%</div>
+        <div class="kpi-delta">Human: {jpHumanPct}% (28-day API)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Training + Mixed Purpose</div>
+        <div class="kpi-value">{trainingAndMixedPct}%</div>
+        <div class="kpi-delta">Mixed {radarSnapshot.aiBotsCrawlPurpose[0].pct}% + Training {radarSnapshot.aiBotsCrawlPurpose[1].pct}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verified Outages (28d)</div>
+        <div class="kpi-value">{radarSnapshot.outages.totalCount}</div>
+        <div class="kpi-delta">Power, technical, and fiber cuts</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#radar-data">Cloudflare Radar 28-Day API Evidence</a></li>
+        <li><a href="#outages-risk">Infrastructure Outages &amp; Single-Origin VPS Exposure</a></li>
+        <li><a href="#defense-architecture">3-Layer Zero-Cost Defense (robots.txt + Free WAF + Nginx Isolation)</a></li>
+        <li><a href="#tradeoffs">Honest Trade-Offs: False Positives &amp; Static Limits</a></li>
+        <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="radar-data">1. Cloudflare Radar 28-Day API Evidence</h2>
+    <p>
+      Data snapshot window: <code>{radarSnapshot.period.startTime}</code> to <code>{radarSnapshot.period.endTime}</code> (fetched <code>{radarSnapshot.fetchedAt}</code>). Together, <code>AI_CRAWLER</code> ({radarSnapshot.botCategory[1].pct}%) and <code>AI_ASSISTANT</code> ({radarSnapshot.botCategory[2].pct}%) represent <strong>{aiCategorySumPct}%</strong> of verified bot traffic globally.
+    </p>
+
+    <div class="chart-grid">
+      <figure class="chart-card">
+        <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
+          Figure 1: Human vs. Automated Bot Ratio &amp; Verified Bot Categories (28-Day Window)
+        </figcaption>
+        <svg viewBox="0 0 760 360" role="img" aria-label={`Global bot traffic ${globalBotPct}% vs human ${globalHumanPct}%; Japan bot ${jpBotPct}% vs human ${jpHumanPct}%. Verified bot categories led by search engines and AI bots.`}>
+          <rect x="0" y="0" width="760" height="360" rx="10" fill="#f8fafc" />
+          <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">A. HTTP Request Split: Human vs. Automated Bot</text>
+
+          <text x="160" y="60" font-size="12.5" font-weight="700" fill="#334155" text-anchor="end">Global</text>
+          <rect x="170" y="42" width={Number((globalHumanPct * 4.8).toFixed(1))} height="26" rx="4" fill="#0284c7" />
+          <rect x={170 + Number((globalHumanPct * 4.8).toFixed(1))} y="42" width={Number((globalBotPct * 4.8).toFixed(1))} height="26" rx="4" fill="#ea580c" />
+          <text x="662" y="60" font-size="12" font-weight="700" fill="#334155">Human {globalHumanPct}% / Bot {globalBotPct}%</text>
+
+          <text x="160" y="98" font-size="12.5" font-weight="700" fill="#334155" text-anchor="end">Japan (JP)</text>
+          <rect x="170" y="80" width={Number((jpHumanPct * 4.8).toFixed(1))} height="26" rx="4" fill="#0284c7" />
+          <rect x={170 + Number((jpHumanPct * 4.8).toFixed(1))} y="80" width={Number((jpBotPct * 4.8).toFixed(1))} height="26" rx="4" fill="#ea580c" />
+          <text x="662" y="98" font-size="12" font-weight="700" fill="#334155">Human {jpHumanPct}% / Bot {jpBotPct}%</text>
+
+          <rect x="170" y="116" width="12" height="12" rx="2" fill="#0284c7" />
+          <text x="188" y="126" font-size="11" fill="#475569">Human</text>
+          <rect x="245" y="116" width="12" height="12" rx="2" fill="#ea580c" />
+          <text x="263" y="126" font-size="11" fill="#475569">Automated Bot</text>
+
+          <line x1="20" y1="142" x2="740" y2="142" stroke="#e2e8f0" stroke-width="1" />
+          <text x="20" y="166" font-size="13" font-weight="800" fill="#0f172a">B. Top 7 Verified Bot Categories (Global Share)</text>
+
+          {radarSnapshot.botCategory.slice(0, 7).map((item, idx) => {
+            const yBase = 184 + idx * 24;
+            const barW = Number((item.pct * 10.5).toFixed(1));
+            const isAi = item.name === 'AI_CRAWLER' || item.name === 'AI_ASSISTANT';
+            const fillColor = isAi ? '#059669' : '#64748b';
+            const textColor = isAi ? '#065f46' : '#334155';
+            const label = categoryLabelMap[item.name] ?? item.name;
+            return (
+              <g>
+                <text x="235" y={yBase + 13} font-size="11.5" font-weight={isAi ? '800' : '600'} fill={textColor} text-anchor="end">{label}</text>
+                <rect x="245" y={yBase} width={barW} height="17" rx="4" fill={fillColor} />
+                <text x={253 + barW} y={yBase + 13} font-size="11.5" font-weight={isAi ? '800' : '600'} fill={textColor}>{item.pct}%</text>
+              </g>
+            );
+          })}
+        </svg>
+      </figure>
+
+      <figure class="chart-card">
+        <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
+          Figure 2: AI Bot User-Agent Distribution (Global vs. JP) &amp; Crawl Purpose
+        </figcaption>
+        <svg viewBox="0 0 760 390" role="img" aria-label={`Global AI bots led by Googlebot ${globalAiMap['Googlebot']}% while Japan leads with ClaudeBot ${jpAiMap['ClaudeBot']}%. Crawl purpose dominated by Mixed Purpose and Training.`}>
+          <rect x="0" y="0" width="760" height="390" rx="10" fill="#f8fafc" />
+          <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">A. AI Bot User-Agent Share (Blue: Global / Green: Japan)</text>
+          <rect x="460" y="16" width="11" height="11" rx="2" fill="#0284c7" />
+          <text x="476" y="26" font-size="11" fill="#334155">Global</text>
+          <rect x="530" y="16" width="11" height="11" rx="2" fill="#059669" />
+          <text x="546" y="26" font-size="11" fill="#334155">Japan (JP)</text>
+
+          {topChartUas.map((ua, idx) => {
+            const yTop = 44 + idx * 30;
+            const gVal = globalAiMap[ua] ?? 0;
+            const jVal = jpAiMap[ua] ?? 0;
+            const gW = Number((gVal * 15).toFixed(1));
+            const jW = Number((jVal * 15).toFixed(1));
+            return (
+              <g>
+                <text x="155" y={yTop + 15} font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">{ua}</text>
+                <rect x="165" y={yTop} width={gW} height="10" rx="3" fill="#0284c7" />
+                <text x={171 + gW} y={yTop + 9} font-size="10.5" font-weight="700" fill="#0369a1">{gVal}%</text>
+                <rect x="165" y={yTop + 12} width={jW} height="10" rx="3" fill="#059669" />
+                <text x={171 + jW} y={yTop + 21} font-size="10.5" font-weight="700" fill="#047857">{jVal}%</text>
+              </g>
+            );
+          })}
+
+          <line x1="20" y1="234" x2="740" y2="234" stroke="#e2e8f0" stroke-width="1" />
+          <text x="20" y="256" font-size="13" font-weight="800" fill="#0f172a">B. AI Bot Crawl Purpose Breakdown (Global)</text>
+
+          {radarSnapshot.aiBotsCrawlPurpose.map((item, idx) => {
+            const yBase = 272 + idx * 22;
+            const barW = Number((item.pct * 8.2).toFixed(1));
+            const highlight = item.name === 'Mixed Purpose' || item.name === 'Training';
+            return (
+              <g>
+                <text x="275" y={yBase + 12} font-size="11.5" font-weight={highlight ? '800' : '600'} fill={highlight ? '#92400e' : '#334155'} text-anchor="end">
+                  {purposeLabelMap[item.name] ?? item.name}
+                </text>
+                <rect x="285" y={yBase} width={barW} height="15" rx="4" fill={highlight ? '#d97706' : '#64748b'} />
+                <text x={293 + barW} y={yBase + 12} font-size="11.5" font-weight={highlight ? '800' : '600'} fill={highlight ? '#92400e' : '#334155'}>{item.pct}%</text>
+              </g>
+            );
+          })}
+        </svg>
+      </figure>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User-Agent</th>
+            <th class="num">Global Share</th>
+            <th class="num">Japan (JP) Share</th>
+            <th>Operational Classification</th>
+          </tr>
+        </thead>
+        <tbody>
+          {uaComparisonRows.map((row) => (
+            <tr class={row.name === 'ClaudeBot' ? 'highlight-row' : undefined}>
+              <td><code>{row.name}</code></td>
+              <td class="num">{row.globalPct !== null ? `${row.globalPct}%` : 'Grouped in other'}</td>
+              <td class="num">{row.jpPct !== null ? `${row.jpPct}%` : 'Grouped in other'}</td>
+              <td>
+                {row.name === 'Googlebot' && 'Google Search indexer (allow by default)'}
+                {row.name === 'Bingbot' && 'Microsoft Bing Search indexer (allow by default)'}
+                {row.name === 'ClaudeBot' && 'Anthropic training & fetch crawler (#1 in Japan at 13.39%)'}
+                {row.name === 'Applebot' && 'Apple Search & AI crawler'}
+                {row.name === 'Meta-ExternalAgent' && 'Meta AI training & fetch agent'}
+                {row.name === 'GPTBot' && 'OpenAI model training crawler'}
+                {row.name === 'OAI-SearchBot' && 'OpenAI search index crawler (separate from GPTBot)'}
+                {row.name === 'ChatGPT-User' && 'On-demand user-triggered fetch'}
+                {row.name === 'Bytespider' && 'ByteDance crawler (4.77% in JP top tier)'}
+                {row.name === 'ShapBot' && 'Global top-tier automated crawler (6.37%)'}
+                {row.name === 'Amazonbot' && 'Amazon search / Alexa crawler'}
+                {row.name === 'other' && `Long-tail AI & emerging crawlers (${jpAiMap['other']}% in JP)`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="outages-risk">2. Infrastructure Outages &amp; Single-Origin VPS Exposure</h2>
+    <p>
+      Cloudflare Radar logged <strong>{radarSnapshot.outages.totalCount} verified internet outage events</strong> during the same 28-day period (<code>POWER_OUTAGE</code>: 6, <code>TECHNICAL_PROBLEM</code>: 3, <code>CABLE_CUT</code>: 1, plus regional disruptions). Hosting static sites behind an edge CDN protects read availability while insulating a lightweight VPS—see our <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Home Node &amp; launchd Design Guide</a> for pairing edge reliability with home compute.
+    </p>
+
+    <h2 id="defense-architecture">3. 3-Layer Zero-Cost Defense (robots.txt + Free WAF + Nginx Isolation)</h2>
+    <p>
+      Combine advisory crawler separation, Cloudflare Free Plan edge filtering (5 free WAF custom rules), and origin Nginx rate limiting (<code>5r/s</code>, <code>burst=10</code>):
+    </p>
+    <pre><code set:text={robotsSnippet} /></pre>
+    <pre><code set:text={cloudflareWafSnippet} /></pre>
+    <pre><code set:text={nginxRateLimitSnippet} /></pre>
+
+    <h2 id="tradeoffs">4. Honest Trade-Offs: False Positives &amp; Static Limits</h2>
+    <div class="callout callout-warn">
+      <span class="callout-title">Three Caveats Before Tightening Rules</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>Spoofed and long-tail bots (<code>other</code>: {jpAiMap['other']}% in JP):</strong> Novel scrapers ignore <code>robots.txt</code>; protect sensitive endpoints with authentication and strict rate limits.</li>
+        <li><strong>Over-blocking breaks previews &amp; monitoring:</strong> Challenging <code>PAGE_PREVIEW</code> (10.25%) or <code>MONITORING_AND_ANALYTICS</code> (9.25%) breaks social cards and uptime probes.</li>
+        <li><strong>Static hosting cannot run webhooks or stateful APIs:</strong> Keep a small isolated VPS or local node for dynamic jobs, calculated cleanly in our <a href="/en/tools/apple-silicon-llm-calculator/">EN Cost Calculator</a>.</li>
+      </ul>
+    </div>
+
+    <h2 id="faq">5. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related English Guides &amp; Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Always-On M4 Mac mini Server: Power, Sleep &amp; launchd Design</a></li>
+        <li><a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB Buying Guide &amp; VPS Break-Even</a></li>
+        <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
+        <li><a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">Japanese Original: Cloudflare Radar AIボット対策＆個人VPS防衛ガイド</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>
