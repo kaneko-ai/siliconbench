@@ -38,6 +38,8 @@ FORBIDDEN_SUBSTRINGS = (
     "AutoTool Lab",
     "autotool-lab",
     "booth.pm",
+    "Gumroad",
+    "/Users/",
 )
 # ・単語境界一致（英字略語などの誤検知を防ぐため \b で区切る）
 FORBIDDEN_WORD_PATTERNS = (
@@ -87,10 +89,16 @@ class PageAuditParser(HTMLParser):
 
         self.links: list[dict[str, str]] = []
         self.img_srcs: list[str] = []
+        self.css_classes: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag_lower = tag.lower()
         attr_map = {k.lower(): (v or "") for k, v in attrs}
+        raw_cls = attr_map.get("class", "")
+        if raw_cls:
+            for cls_name in raw_cls.split():
+                if cls_name:
+                    self.css_classes.add(cls_name)
 
         if tag_lower == "head":
             self.in_head = True
@@ -553,6 +561,78 @@ def audit_affiliates(
     return results, violations
 
 
+def audit_hreflang(page_facts: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """alternates (hreflang) の重複・自己参照・リンク先実在・双方向性を検証する。"""
+    violations: list[str] = []
+    canonical_to_alts: dict[str, list[dict[str, str]]] = {}
+    all_canonicals: set[str] = set()
+    pages_with_alternates = 0
+
+    for p in page_facts:
+        canon = p.get("canonical") or ""
+        alts = p.get("alternates") or []
+        if canon:
+            all_canonicals.add(canon)
+            canonical_to_alts[canon] = alts
+        if alts:
+            pages_with_alternates += 1
+
+    for p in page_facts:
+        rel_path = p["path"]
+        canon = p.get("canonical") or ""
+        alts = p.get("alternates") or []
+        if not alts:
+            continue
+        langs = [a.get("hreflang", "") for a in alts]
+        if len(langs) != len(set(langs)):
+            violations.append(f"[hreflang] {rel_path}: 重複した hreflang があります: {langs}")
+        hrefs = [a.get("href", "") for a in alts]
+        if canon and canon not in hrefs:
+            violations.append(f"[hreflang] {rel_path}: 自己参照 alternate がありません ({canon})")
+        for alt in alts:
+            lang = alt.get("hreflang", "")
+            target = alt.get("href", "")
+            if not target.startswith(EXPECTED_ORIGIN):
+                violations.append(f"[hreflang] {rel_path} ({lang}): 正規オリジン始まりではありません ({target})")
+                continue
+            if target not in all_canonicals:
+                violations.append(f"[hreflang] {rel_path} ({lang}): リンク先が存在しません ({target})")
+                continue
+            if lang != "x-default" and canon:
+                target_hrefs = {a.get("href", "") for a in canonical_to_alts.get(target, [])}
+                if canon not in target_hrefs:
+                    violations.append(
+                        f"[hreflang] {rel_path} ({lang}) -> {target}: 双方向 alternate 参照が不足しています"
+                    )
+
+    return {"pages_with_alternates": pages_with_alternates, "violation_count": len(violations)}, violations
+
+
+def audit_css_classes(
+    page_parsers: dict[str, PageAuditParser],
+    css_path: Path,
+) -> tuple[dict[str, Any], list[str]]:
+    """ビルド済み HTML 内で使われる全 CSS クラスが global.css に定義されているか検証する。"""
+    violations: list[str] = []
+    if not css_path.exists():
+        return {"css_exists": False, "defined_count": 0, "undefined_hits": []}, [
+            f"[css] スタイルシートが見つかりません: {css_path}"
+        ]
+    css_text = css_path.read_text(encoding="utf-8")
+    defined_classes = set(re.findall(r"\.([a-zA-Z_][a-zA-Z0-9_-]*)", css_text))
+    undefined_hits: list[dict[str, Any]] = []
+    for rel_path, parser in sorted(page_parsers.items()):
+        undef = sorted(parser.css_classes - defined_classes)
+        if undef:
+            undefined_hits.append({"file": rel_path, "classes": undef})
+            violations.append(f"[css] {rel_path}: 未定義クラスが使用されています: {', '.join(undef)}")
+    return {
+        "css_exists": True,
+        "defined_count": len(defined_classes),
+        "undefined_hits": undefined_hits,
+    }, violations
+
+
 def print_summary(facts: dict[str, Any]) -> None:
     """監査結果を見やすいサマリー表として標準出力へ表示する。"""
     print("=" * 88)
@@ -656,6 +736,11 @@ def main() -> int:
         "--articles-dir",
         type=Path,
         default=repo_root / "src" / "pages",
+    )
+    parser.add_argument(
+        "--css-file",
+        type=Path,
+        default=repo_root / "src" / "styles" / "global.css",
     )
     parser.add_argument(
         "--facts-out",
@@ -828,6 +913,12 @@ def main() -> int:
     )
     all_violations.extend(affiliate_violations)
 
+    hreflang_facts, hreflang_violations = audit_hreflang(page_facts)
+    all_violations.extend(hreflang_violations)
+
+    css_facts, css_violations = audit_css_classes(page_parsers, args.css_file.resolve())
+    all_violations.extend(css_violations)
+
     content_link_counts = [
         p["internal_link_count"]
         for p in page_facts
@@ -844,6 +935,8 @@ def main() -> int:
             "min_internal_links": min(content_link_counts) if content_link_counts else 0,
             "cannibalization_warning_count": len(cannibalization_warnings),
             "robots_txt_ok": robots_facts["exists"] and robots_facts["sitemap_match"],
+            "hreflang_pages": hreflang_facts["pages_with_alternates"],
+            "undefined_css_pages": len(css_facts["undefined_hits"]),
             "skipped_verification_files": len(skipped_files),
             "audited_affiliates": len(affiliate_facts),
             "violation_count": len(all_violations),
@@ -853,6 +946,8 @@ def main() -> int:
         "skipped_verification_files": skipped_files,
         "sitemap": sitemap_facts,
         "robots": robots_facts,
+        "hreflang": hreflang_facts,
+        "css": css_facts,
         "cannibalization_warnings": cannibalization_warnings,
         "affiliates": affiliate_facts,
         "violations": all_violations,
