@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = "M4 Mac mini (16GB) 150ラウンド連続推論・熱スロットリング・Swap耐久実測レポート";
+const pageDesc = "Apple M4 Mac mini (16GB) 上の bonsai-2.5-27b Q2_0 で1K/4K/8K帯を計150ラウンド連続推論し、TTFT・Decode速度ドリフト・Swap増減(-2808.74 MB)・pmsetサーマル警告(0件)を実測。";
+const canonicalPath = '/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    "q": "150ラウンドでエラーはありましたか？",
+    "a": "150/150成功、エラー0でした。"
+  },
+  {
+    "q": "コンテキスト帯ごとのデコード速度ドリフトは？",
+    "a": "1Kは+0.70%、4Kは+1.65%、8Kは+1.12%です（序盤25%対終盤25%）。"
+  },
+  {
+    "q": "Swapとサーマル警告はどう推移しましたか？",
+    "a": "Swap使用量は20780.62 MBから17971.88 MBへ-2808.74 MB、Pageoutsは19504回増加し、pmsetサーマル警告は0件でした。"
+  }
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-01',
+    dateModified: '2026-12-01',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/' },
+    { lang: 'en', href: '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事は Apple M4 Mac mini (16GB) 実機における連続推論耐久ログ（計 150/150 ラウンド成功）の一次データに基づき構成しています。リンクの一部にはアフィリエイト広告を含みます。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">ピラー記事 #11｜長時間熱耐久・連続推論実測</span>
+      <span>公開日: 2026-12-01</span>
+      <span>計測機: M4 Mac mini (16GB) / bonsai-2.5-27b</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">耐久実測サマリー</span>
+      <p style="margin: 0.25rem 0 0;">M4 Mac mini（16GB）で150ラウンドの連続推論耐久を確認する計測で、全150ラウンドが成功しエラーは0でした。見出しとしては、1K/4K/8Kのデコード速度ドリフトが+0.70%/+1.65%/+1.12%に収まり、pmsetサーマル警告も0件だった点です。</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">完走ラウンド</div>
+        <div class="kpi-value">150 / 150</div>
+        <div class="kpi-delta">1K / 4K / 8K 各50回交互実行</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">1K 帯 Decode 平均</div>
+        <div class="kpi-value">17.67 tok/s</div>
+        <div class="kpi-delta">序盤→終盤: +0.70%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">8K 帯 Decode 平均</div>
+        <div class="kpi-value">15.11 tok/s</div>
+        <div class="kpi-delta">序盤→終盤: +1.12%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">pmset 熱警告 / Swap増減</div>
+        <div class="kpi-value">0 件</div>
+        <div class="kpi-delta">Swap変化: -2808.74 MB</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#setup">150ラウンド連続負荷の計測条件</a></li>
+        <li><a href="#results">コンテキスト帯別（1K / 4K / 8K）の耐久実測結果</a></li>
+        <li><a href="#thermal-swap">熱スロットリングと Swap 挙動の考察</a></li>
+        <li><a href="#recommendations">24時間常時稼働を支える周辺構成</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="setup">1. 150ラウンド連続負荷の計測条件</h2>
+    <p>
+      ローカル <code>llama-server</code>（<code>bonsai-2.5-27b</code>、<code>cache_prompt=False</code>、<code>-c 12288 -np 1 -ctk q4_0 -ctv q4_0</code>）に対し、1K・4K・8K トークン相当のコンテキストを交互に各 50 ラウンド（最大 256 生成トークン）投入し、毎ラウンド終了直後に <code>sysctl vm.swapusage</code>・<code>vm_stat</code>・<code>pmset -g therm</code> を取得しました。消費電力や電気代の比較は <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a> でも確認できます。
+    </p>
+
+    <h2 id="results">2. コンテキスト帯別（1K / 4K / 8K）の耐久実測結果</h2>
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：コンテキスト帯別 Decode 平均速度と序盤25%→終盤25%変化率</p>
+      <svg viewBox="0 0 760 165" role="img" aria-label="1K帯・4K帯・8K帯のDecode速度とドリフト比較図">
+        <rect x="0" y="0" width="760" height="165" rx="10" fill="#f8fafc" />
+        <text x="20" y="24" font-size="13" font-weight="800" fill="#0f172a">Decode Speed Stability (Early 25% vs Late 25%)</text>
+        <text x="145" y="56" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">1K 帯 (50回)</text>
+        <rect x="155" y="40" width="353.4" height="22" rx="4" fill="#059669" />
+        <text x="516.4" y="56" font-size="11.5" font-weight="700" fill="#0f172a">17.67 tok/s (17.4 → 17.52, +0.70%)</text>
+        <text x="145" y="96" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">4K 帯 (50回)</text>
+        <rect x="155" y="80" width="322.8" height="22" rx="4" fill="#0284c7" />
+        <text x="485.8" y="96" font-size="11.5" font-weight="700" fill="#0f172a">16.14 tok/s (15.95 → 16.21, +1.65%)</text>
+        <text x="145" y="136" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">8K 帯 (50回)</text>
+        <rect x="155" y="120" width="302.2" height="22" rx="4" fill="#d97706" />
+        <text x="465.2" y="136" font-size="11.5" font-weight="700" fill="#0f172a">15.11 tok/s (14.88 → 15.05, +1.12%)</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>コンテキスト帯</th>
+            <th class="num">完了数</th>
+            <th class="num">平均入力Tok</th>
+            <th class="num">平均 TTFT</th>
+            <th class="num">P95 TTFT</th>
+            <th class="num">平均 Decode</th>
+            <th class="num">序盤25% → 終盤25%（変化率）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>1K Context Tier</strong></td>
+            <td class="num">50</td>
+            <td class="num">1105.5</td>
+            <td class="num">19.213s</td>
+            <td class="num">20.231s</td>
+            <td class="num"><strong>17.67 tok/s</strong></td>
+            <td class="num">17.4 → 17.52 tok/s (+0.70%)</td>
+          </tr>
+          <tr>
+            <td><strong>4K Context Tier</strong></td>
+            <td class="num">50</td>
+            <td class="num">4753.4</td>
+            <td class="num">82.271s</td>
+            <td class="num">86.465s</td>
+            <td class="num"><strong>16.14 tok/s</strong></td>
+            <td class="num">15.95 → 16.21 tok/s (+1.65%)</td>
+          </tr>
+          <tr>
+            <td><strong>8K Context Tier</strong></td>
+            <td class="num">50</td>
+            <td class="num">9529.2</td>
+            <td class="num">168.857s</td>
+            <td class="num">177.21s</td>
+            <td class="num"><strong>15.11 tok/s</strong></td>
+            <td class="num">14.88 → 15.05 tok/s (+1.12%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="thermal-swap">3. 熱スロットリングと Swap 挙動の考察</h2>
+    <p>1K/4K/8Kの終盤25%は序盤25%比でデコードがそれぞれ+0.70%、+1.65%、+1.12%変化し、低下ではなく小幅な増加でした。Swap使用量は20780.62 MBから17971.88 MBへ-2808.74 MB変化し、Pageoutsは19504回増加しています。pmsetのサーマル警告回数は0件で、この150ラウンド中に熱スロットリング警告は記録されませんでした。</p>
+    <p>
+      常時稼働時の電源・スリープ制御・<code>launchd</code> 時刻分散は <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">24時間無停止運用ガイド</a>、ヒープ肥大によるスラッシング回避は <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM・Swap スラッシング解消ガイド</a> に詳細をまとめています。
+    </p>
+
+    <h2 id="recommendations">4. 24時間常時稼働を支える周辺構成</h2>
+    <AffiliateBox
+      linkKey="rakuten-apc-ups"
+      categoryLabel="電源保護 UPS"
+      summary="数時間の連続バッチ中に起きる瞬断からファイルシステムと推論プロセスを保護する無停電電源装置。"
+      recommendedFor="自宅 Mac mini を夜間バッチ・常時推論母艦として運用したい方"
+    />
+    <AffiliateBox
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="2TB モデル倉庫"
+      summary="内蔵 SSD に Swap 安全余白を残すため、GGUF チェックポイントやキャッシュを外付け分離する高速 NVMe SSD。"
+      recommendedFor="連続稼働中のストレージ圧迫・Swap 枯渇を防ぎたい方"
+    />
+
+    <h2 id="faq">5. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">関連ガイド・English Edition</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/">English Edition: 150-Round M4 Mac mini (16GB) Endurance &amp; Thermal Benchmark</a></li>
+        <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター</a></li>
+        <li><a href="/apple-silicon-llm-matrix/">Apple Silicon × 主要ローカルLLM 動作早見マトリクス</a></li>
+        <li><a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) ハイブリッド常時稼働ガイド</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

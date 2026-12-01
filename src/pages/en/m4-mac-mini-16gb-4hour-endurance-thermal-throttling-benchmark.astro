@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = "M4 Mac mini (16GB) 150-Round Endurance Test: Thermal Throttling & Swap Drift";
+const pageDesc = "Multi-hour continuous benchmark on M4 Mac mini (16GB) running bonsai-2.5-27b Q2_0 across 150 rounds (1K/4K/8K tiers): TTFT, decode drift, -2808.74 MB swap delta, and 0 pmset warnings.";
+const canonicalPath = '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    "q": "Did the 150-round run complete without errors?",
+    "a": "Yes: 150/150 succeeded with 0 errors."
+  },
+  {
+    "q": "What were the decode drift values by context tier?",
+    "a": "1K: +0.70%; 4K: +1.65%; 8K: +1.12% (early 25% vs late 25%)."
+  },
+  {
+    "q": "How did swap and thermal status change?",
+    "a": "Swap used went from 20780.62 MB to 17971.88 MB (delta -2808.74 MB), pageouts rose by 19504, and pmset thermal warning events were 0."
+  }
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-01',
+    dateModified: '2026-12-01',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/' },
+    { lang: 'en', href: '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/' },
+    { lang: 'x-default', href: '/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> All figures come from deterministic multi-hour endurance logs (150/150 completed rounds) on our own M4 Mac mini (16GB). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy Policy</a>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">English Edition · Multi-Hour Endurance</span>
+      <span>Published: 2026-12-01</span>
+      <span>Machine: Apple M4 Mac mini (16GB) / bonsai-2.5-27b</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Endurance Summary</span>
+      <p style="margin: 0.25rem 0 0;">The 150-round endurance run on the M4 Mac mini (16GB) aimed to check sustained local inference behavior; all 150 rounds succeeded with 0 errors. The headline takeaway is that decode drift stayed at +0.70%/+1.65%/+1.12% across 1K/4K/8K tiers, with 0 pmset thermal warnings.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Rounds Completed</div>
+        <div class="kpi-value">150 / 150</div>
+        <div class="kpi-delta">1K / 4K / 8K interleaved load</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">1K Mean Decode</div>
+        <div class="kpi-value">17.67 tok/s</div>
+        <div class="kpi-delta">Early→Late: +0.70%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">8K Mean Decode</div>
+        <div class="kpi-value">15.11 tok/s</div>
+        <div class="kpi-delta">Early→Late: +1.12%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Thermal Warnings / Swap</div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-delta">Swap delta: -2808.74 MB</div>
+      </div>
+    </div>
+
+    <h2 id="setup">1. Test Protocol &amp; Telemetry Setup</h2>
+    <p>
+      We cycled 1K, 4K, and 8K context prompts across 150 sequential rounds (<code>cache_prompt=False</code>, <code>max_tokens=256</code>) against local <code>llama-server</code>, sampling <code>sysctl vm.swapusage</code>, <code>vm_stat</code>, and <code>pmset -g therm</code> after every turn. Model your own RAM headroom and USD electricity cost in the <a href="/en/tools/apple-silicon-llm-calculator/">EN Apple Silicon LLM Calculator</a>.
+    </p>
+
+    <h2 id="results">2. Tier-by-Tier Sustained Throughput &amp; Drift</h2>
+    <div class="chart-card" style="margin: 1.5rem 0;">
+      <p style="font-weight: 800; margin: 0 0 0.75rem;">Figure 1: Mean Decode Speed &amp; Early-25% vs. Late-25% Drift</p>
+      <svg viewBox="0 0 760 165" role="img" aria-label="1K, 4K, and 8K sustained decode speed comparison">
+        <rect x="0" y="0" width="760" height="165" rx="10" fill="#f8fafc" />
+        <text x="20" y="24" font-size="13" font-weight="800" fill="#0f172a">Decode Speed Stability (Early 25% vs Late 25%)</text>
+        <text x="145" y="56" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">1K (50 runs)</text>
+        <rect x="155" y="40" width="353.4" height="22" rx="4" fill="#059669" />
+        <text x="516.4" y="56" font-size="11.5" font-weight="700" fill="#0f172a">17.67 tok/s (17.4 → 17.52, +0.70%)</text>
+        <text x="145" y="96" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">4K (50 runs)</text>
+        <rect x="155" y="80" width="322.8" height="22" rx="4" fill="#0284c7" />
+        <text x="485.8" y="96" font-size="11.5" font-weight="700" fill="#0f172a">16.14 tok/s (15.95 → 16.21, +1.65%)</text>
+        <text x="145" y="136" font-size="12" font-weight="700" fill="#1e293b" text-anchor="end">8K (50 runs)</text>
+        <rect x="155" y="120" width="302.2" height="22" rx="4" fill="#d97706" />
+        <text x="465.2" y="136" font-size="11.5" font-weight="700" fill="#0f172a">15.11 tok/s (14.88 → 15.05, +1.12%)</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Context Tier</th>
+            <th class="num">Rounds</th>
+            <th class="num">Avg Prompt Tokens</th>
+            <th class="num">Mean TTFT</th>
+            <th class="num">P95 TTFT</th>
+            <th class="num">Mean Decode</th>
+            <th class="num">Early 25% → Late 25% (Drift)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>1K Context Tier</strong></td>
+            <td class="num">50</td>
+            <td class="num">1105.5</td>
+            <td class="num">19.213s</td>
+            <td class="num">20.231s</td>
+            <td class="num"><strong>17.67 tok/s</strong></td>
+            <td class="num">17.4 → 17.52 tok/s (+0.70%)</td>
+          </tr>
+          <tr>
+            <td><strong>4K Context Tier</strong></td>
+            <td class="num">50</td>
+            <td class="num">4753.4</td>
+            <td class="num">82.271s</td>
+            <td class="num">86.465s</td>
+            <td class="num"><strong>16.14 tok/s</strong></td>
+            <td class="num">15.95 → 16.21 tok/s (+1.65%)</td>
+          </tr>
+          <tr>
+            <td><strong>8K Context Tier</strong></td>
+            <td class="num">50</td>
+            <td class="num">9529.2</td>
+            <td class="num">168.857s</td>
+            <td class="num">177.21s</td>
+            <td class="num"><strong>15.11 tok/s</strong></td>
+            <td class="num">14.88 → 15.05 tok/s (+1.12%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="thermal-swap">3. Thermal &amp; Swap Behavior Analysis</h2>
+    <p>From early 25% to late 25%, decode changed by +0.70% at 1K, +1.65% at 4K, and +1.12% at 8K. Swap used moved from 20780.62 MB to 17971.88 MB (delta -2808.74 MB), while pageouts increased by 19504. pmset thermal warning events were 0, so the run recorded no thermal-throttling warnings.</p>
+    <p>
+      For launchd scheduling and power stability, read our <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Always-On M4 Mac mini Guide</a>, and check our <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM &amp; Swap Thrashing Fix Guide</a> for eliminating heap bloat.
+    </p>
+
+    <h2 id="faq">4. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related Guides &amp; Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
+        <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide</a></li>
+        <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Always-On M4 Mac mini &amp; launchd Design</a></li>
+        <li><a href="/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/">Japanese Original: 150ラウンド連続耐久・熱スロットリング実測レポート</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

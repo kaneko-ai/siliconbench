@@ -17,13 +17,31 @@ import radarSnapshot from '../data/radarSnapshot.json';
     <p style="margin: 0; font-size: 0.94rem;">
       <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/"><strong>Apple Silicon（8GB〜64GB）× 主要ローカルLLM 動作早見マトリクス →</strong></a><br />
       <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a><br />
-      <strong>English Editions:</strong> <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a>
+      <strong>English Editions:</strong> <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>4h Thermal Endurance</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a>
     </p>
   </section>
 
-  <h2 style="margin-top: 0;">検証ピラー記事一覧（全10本）</h2>
+  <h2 style="margin-top: 0;">検証ピラー記事一覧（全11本）</h2>
 
   <div style="display: grid; gap: 1.35rem;">
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">ピラー記事 #11｜長時間熱耐久・連続推論実測</span>
+        <span>公開日: 2026-12-01</span>
+        <span>実測機: M4 Mac mini (16GB)</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/">
+          M4 Mac mini (16GB) 150ラウンド連続推論・熱スロットリング・Swap耐久実測レポート
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        1K / 4K / 8K コンテキスト帯を計 150 ラウンド連続実行し、1K帯 <strong>17.67 tok/s（ドリフト +0.70%）</strong>・8K帯 <strong>15.11 tok/s</strong>、pmset 熱警告 <strong>0件</strong> を検証しました。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>耐久レポートを読む →</strong></a>
+      </p>
+    </article>
     <article class="card">
       <div class="article-meta">
         <span class="pill">ピラー記事 #1｜ローカルLLM最適化</span>
@@ -250,7 +268,7 @@ import radarSnapshot from '../data/radarSnapshot.json';
   </div>
 
   <section class="card" style="margin-top: 2rem;">
-    <h2 style="margin-top: 0;">English Editions &amp; Interactive Tools（英語圏向け検証記事・計算機：全8ページ）</h2>
+    <h2 style="margin-top: 0;">English Editions &amp; Interactive Tools（英語圏向け検証記事・計算機：全9ページ）</h2>
     <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
       <li><a href="/en/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD / US &amp; EU Presets)</strong></a></li>
       <li><a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction</strong></a></li>
@@ -260,6 +278,7 @@ import radarSnapshot from '../data/radarSnapshot.json';
       <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>Setting Up External NVMe Storage for Local LLMs on M4 Mac mini (16GB)</strong></a></li>
       <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>Running a Home M4 Mac mini 24/7 for Local LLMs and Scheduled Agents</strong></a></li>
       <li><a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Traffic on Small VPS (Cloudflare Radar Data): Free WAF &amp; Static Edge Defense</strong></a></li>
+      <li><a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>M4 Mac mini (16GB) 150-Round Endurance Test: Thermal Throttling &amp; Swap Drift</strong></a></li>
     </ul>
   </section>
 </BaseLayout>
