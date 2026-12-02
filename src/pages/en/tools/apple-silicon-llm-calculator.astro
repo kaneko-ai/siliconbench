@@ -42,24 +42,14 @@ const jsonLd = [
       price: '0',
       priceCurrency: 'USD',
     },
+    featureList: [
+      'Metal working-set fit check across 16GB–64GB Unified Memory',
+      'US / EU residential power presets & monthly USD electricity cost',
+      'Cloud API break-even volume and shareable URL export',
+    ],
     publisher: {
       '@type': 'Organization',
       name: 'SiliconBench',
-    },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: pageTitle,
-    description: pageDesc,
-    inLanguage: 'en',
-    datePublished: '2026-11-29',
-    dateModified: '2026-11-29',
-    author: { '@type': 'Organization', name: 'SiliconBench' },
-    publisher: { '@type': 'Organization', name: 'SiliconBench' },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': pageUrl,
     },
   },
   {
@@ -262,6 +252,8 @@ const jsonLd = [
 
     <h2>3. Next Guides &amp; Benchmark Reports</h2>
     <ul>
+      <li><a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Apple Silicon Local LLM Speed (tok/s) &amp; KV Cache Calculator (M1–M2 Ultra, 4k–128k)</a></li>
+      <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs. Local Mac mini 3-Year TCO &amp; Break-Even Calculator (USD)</a></li>
       <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</a></li>
       <li><a href="/en/rtk-rust-token-killer-m4-benchmark-guide/">rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction</a></li>
       <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">Setting Up External NVMe Storage for Local LLMs on M4 Mac mini</a></li>

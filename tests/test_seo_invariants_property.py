@@ -356,3 +356,133 @@ def test_moshimo_amazon_products_go_redirect_and_pixels():
 
     en_calc_src = (ROOT / "src" / "pages" / "en" / "tools" / "apple-silicon-llm-calculator.astro").read_text(encoding="utf-8")
     assert "32: 999" in en_calc_src and "1399" not in en_calc_src and "$1,399" not in en_calc_src
+
+
+def test_speed_kv_calculator_pages_share_and_affiliate_links() -> None:
+    """日英 Speed & KV キャッシュ計算機の出力 HTML・共有 UI・/go/ リダイレクト・ピクセルを検証する。"""
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    pages = [
+        ("tools/apple-silicon-llm-speed-kv-calculator", "kv"),
+        ("en/tools/apple-silicon-llm-speed-kv-calculator", "en-kv"),
+    ]
+    expected_go_slugs = [
+        "rakuten-m4-mac-mini",
+        "mac-mini-m4-refurb",
+        "mac-mini-2026-m6",
+        "ugreen-mac-mini-dock",
+        "ugreen-usb4-nvme-case",
+        "ablenet-vps",
+        "xserver-vps",
+        "sakura-vps",
+        "kagoya-vps",
+    ]
+    for rel, prefix in pages:
+        html_path = ROOT / "dist" / rel / "index.html"
+        assert html_path.is_file(), f"ビルド結果が見つかりません: {html_path}"
+        html = html_path.read_text(encoding="utf-8")
+
+        assert 'hreflang="ja"' in html and 'hreflang="en"' in html
+        assert f'id="{prefix}-share-url"' in html
+        assert f'id="{prefix}-copy-url"' in html
+        assert f'id="{prefix}-share-md"' in html
+        assert f'id="{prefix}-copy-md"' in html
+        assert "16.21" in html and "12.42" in html
+
+        assert 'href="https://px.a8.net' not in html
+        assert 'href="https://af.moshimo.com' not in html
+        for slug in expected_go_slugs:
+            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が見つかりません"
+            pixel = affiliate_data[slug].get("trackingPixelUrl", "")
+            if pixel:
+                assert pixel.replace("&", "&amp;") in html or pixel in html, (
+                    f"{rel}: {slug} の計測ピクセルが欠落しています"
+                )
+
+
+def test_speed_kv_calculation_logic() -> None:
+    """llmSpeedKv.js の帯域幅 tok/s・KV キャッシュ増加・Metal 上限判定・電気代計算を検証する。"""
+    js_probe = """
+import { CHIPS, computeSpeedKv, compareChips, contextCurve } from './src/lib/llmSpeedKv.js';
+const m4 = computeSpeedKv({ chipId: 'm4', ramGb: 16, modelB: '14', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 4, rate: 31, currency: 'JPY' });
+const m4Max = computeSpeedKv({ chipId: 'm4-max', ramGb: 64, modelB: '14', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 4, rate: 0.17, currency: 'USD' });
+const curve = contextCurve({ chipId: 'm4', ramGb: 16, modelB: '14', quantId: 'q4_k_m', hoursPerDay: 4, rate: 31, currency: 'JPY' });
+const chips = compareChips({ chipId: 'm4', ramGb: 16, modelB: '14', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 4, rate: 31, currency: 'JPY' });
+console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, curve, chips }));
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", js_probe],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    data = json.loads(proc.stdout)
+    assert data["chipCount"] == 7
+    m4 = data["m4"]
+    m4_max = data["m4Max"]
+    assert m4["metalLimitGb"] == 12.42
+    assert m4["isMeasuredConfig"] is True
+    assert m4_max["isMeasuredConfig"] is False
+    assert m4_max["tokPerSec"] > m4["tokPerSec"] > 0
+    assert m4["dailyKwh"] > 0 and m4["dailyElectricityCost"] > 0
+    assert m4_max["currency"] == "USD" and m4_max["dailyElectricityCost"] > 0
+
+    curve = data["curve"]
+    assert [p["contextK"] for p in curve] == [4, 16, 32, 64, 128]
+    assert curve[-1]["kvCacheGb"] > curve[0]["kvCacheGb"]
+    assert curve[-1]["status"] in ("oom", "swap_risk")
+    assert len(data["chips"]) == 7
+
+
+def test_jsonld_structured_data_all_major_pages() -> None:
+    """全主要ページ（トップ・計算機6本・日英ガイド20本）の JSON-LD スキーマ整合性を検証する。"""
+    import re
+
+    dist_dir = ROOT / "dist"
+    ld_pattern = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.DOTALL)
+
+    def load_types(rel_file: str) -> list[dict]:
+        raw_html = (dist_dir / rel_file).read_text(encoding="utf-8")
+        items = []
+        for block in ld_pattern.findall(raw_html):
+            parsed = json.loads(block)
+            if isinstance(parsed, list):
+                items.extend(parsed)
+            elif isinstance(parsed, dict):
+                items.append(parsed)
+        return items
+
+    home_items = load_types("index.html")
+    assert any(x.get("@type") == "WebSite" and x.get("name") and x.get("url") for x in home_items)
+
+    tool_rels = [
+        "tools/apple-silicon-llm-calculator/index.html",
+        "tools/vps-vs-local-mac-cost-calculator/index.html",
+        "tools/apple-silicon-llm-speed-kv-calculator/index.html",
+        "en/tools/apple-silicon-llm-calculator/index.html",
+        "en/tools/vps-vs-local-mac-cost-calculator/index.html",
+        "en/tools/apple-silicon-llm-speed-kv-calculator/index.html",
+    ]
+    for rel in tool_rels:
+        items = load_types(rel)
+        types = [x.get("@type") for x in items]
+        assert "WebApplication" in types, f"{rel}: WebApplication がありません"
+        assert "FAQPage" in types, f"{rel}: FAQPage がありません"
+        assert "Article" not in types, f"{rel}: 不要な Article が残っています"
+        webapp = next(x for x in items if x.get("@type") == "WebApplication")
+        assert webapp.get("featureList"), f"{rel}: featureList が空です"
+
+    guide_paths = sorted(p.relative_to(dist_dir).as_posix() for p in (dist_dir / "articles").glob("*/index.html"))
+    guide_paths += sorted(
+        p.relative_to(dist_dir).as_posix()
+        for p in (dist_dir / "en").glob("*/index.html")
+        if p.parent.name != "tools"
+    )
+    guide_paths.append("apple-silicon-llm-matrix/index.html")
+    assert len(guide_paths) == 20, f"ガイドページ数不一致: {len(guide_paths)}"
+    for rel in guide_paths:
+        items = load_types(rel)
+        techs = [x for x in items if x.get("@type") == "TechArticle"]
+        faqs = [x for x in items if x.get("@type") == "FAQPage"]
+        assert len(techs) == 1 and techs[0].get("proficiencyLevel") == "Intermediate", f"{rel}: TechArticle 不備"
+        assert len(faqs) == 1 and len(faqs[0].get("mainEntity", [])) > 0, f"{rel}: FAQPage 不備"

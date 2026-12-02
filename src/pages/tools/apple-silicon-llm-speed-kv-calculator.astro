@@ -1,0 +1,496 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import affiliateLinks from '../../data/affiliateLinks.json';
+import {
+  CHIPS,
+  CONTEXTS,
+  MEASURED_M4_16GB_REFERENCE,
+  MODELS,
+  QUANTS,
+  compareChips,
+  computeSpeedKv,
+  contextCurve,
+} from '../../lib/llmSpeedKv.js';
+
+const PAGE_URL =
+  'https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-speed-kv-calculator/';
+const DEFAULT_INPUT = {
+  chipId: 'm4',
+  ramGb: 16,
+  modelB: '14',
+  quantId: 'q4_k_m',
+  contextK: 16,
+  hoursPerDay: 4,
+  rate: 31,
+  currency: 'JPY',
+};
+const initialRes = computeSpeedKv(DEFAULT_INPUT);
+const initialChipRows = compareChips(DEFAULT_INPUT);
+const initialCurveRows = contextCurve(DEFAULT_INPUT);
+const initialQuery = new URLSearchParams({
+  chip: initialRes.chipId,
+  ram: String(initialRes.ramGb),
+  model: initialRes.modelB,
+  quant: initialRes.quantId,
+  ctx: String(initialRes.contextK),
+  hours: String(initialRes.hoursPerDay),
+  rate: String(initialRes.rate),
+}).toString();
+const initialShareUrl = `${PAGE_URL}?${initialQuery}`;
+const initialShareMd = `Apple Silicon 推論試算（${initialRes.chipName} ${initialRes.ramGb}GB / ${initialRes.modelB}B ${initialRes.quantLabel} / ${initialRes.contextK}k ctx）：理論速度 **${initialRes.tokPerSec} tok/s**、KVキャッシュ込み必要メモリ **${initialRes.totalRequiredGb} GB**、1日電気代目安 **¥${Math.round(initialRes.dailyElectricityCost)}** — [SiliconBench 速度・KVシミュレーター](${initialShareUrl})`;
+
+const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const vpsCards = VPS_SLUGS.map((slug) => {
+  const entry = affiliateLinks[slug];
+  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  return {
+    slug,
+    name: entry.name,
+    buttonText: entry.buttonText,
+    href: viaGo ? `/go/${slug}` : entry.url,
+    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
+    viaGo,
+    isAffiliate: Boolean(entry.isAffiliate),
+    pixel: entry.trackingPixelUrl || '',
+  };
+});
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Apple Silicon ローカルLLM 推論速度（tok/s）・KVキャッシュシミュレーター',
+    url: PAGE_URL,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'macOS, Web',
+    inLanguage: 'ja',
+    description:
+      'M1/M2/M3/M4/M4 Pro/M4 Max/M2 Ultra のメモリ帯域幅・モデル規模（7B〜70B）・量子化・コンテキスト長（4k〜128k）から理論推論速度（tok/s）・KVキャッシュ込みメモリ・電気代を算出する無料シミュレーター。',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'JPY',
+    },
+    featureList: [
+      'M1〜M2 Ultra 7チップの帯域幅ベース理論 tok/s 比較グラフ',
+      '4k〜128k コンテキスト別の FP16 KV キャッシュ増加と Metal 上限判定',
+      'M4 Mac mini 16GB 実測値（27B Q2_0 = 16.21 tok/s）との対比注記',
+      '設定保存付きの共有 URL・Markdown 引用コピー機能',
+    ],
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+      url: 'https://siliconbench.kanekiti1125.workers.dev/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Apple Silicon のローカル LLM 速度がメモリ帯域幅でほぼ決まるのはなぜですか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'LLM のトークン生成（Decode フェーズ）は、1 トークン出力するたびにモデル重みと KV キャッシュ全体を GPU（Unified Memory）から読み出すメモリ律速処理です。そのため、各チップのユニファイドメモリ帯域幅（例：M4 は 120 GB/s、M4 Pro は 273 GB/s、M4 Max は 546 GB/s）が理論 tok/s の上限を決めます。',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'コンテキスト長を 16k から 128k に伸ばすと急に重くなるのはなぜですか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: '会話履歴やコードベースを保持する FP16 KV キャッシュはコンテキスト長に比例して数 GB〜数十 GB へ膨らみます。合計必要メモリが macOS の Metal 推奨上限（M4 16GB 実測では 12.42 GiB）を超えるとメモリ圧縮や SSD スワップが発生し、推論速度が急落します。',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'M4 Mac mini（16GB）以外のチップも実測値ですか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'いいえ。当ラボで実機ベンチマークを取得している基準点は M4 Mac mini（16GB・27B Q2_0 で 16.21 tok/s、Metal 上限 12.42 GiB）です。M1〜M2 Ultra や他の量子化・RAM 構成の数値は、公表メモリ帯域幅とアーキテクチャ係数から算出した理論推定値として表示しています。',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: '16GB Mac でメモリが足りない場合の現実的な逃げ道はありますか？',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Q4_K_M への量子化引き下げやコンテキスト長 4k〜16k 制限のほか、24GB/48GB モデルへの買い替え、またはローカルに軽量モデルを置きつつ重い推論や 24 時間ジョブを国内 VPS ＋外部 API へ逃がすハイブリッド構成が堅実です。',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Apple Silicon ローカルLLM 推論速度（tok/s）・KVキャッシュ計算機"
+  description="M1/M2/M3/M4/M4 Pro/M4 Max/M2 Ultra のメモリ帯域幅から理論推論速度（tok/s）・KVキャッシュ込み必要メモリ・実用快適度・1日の電気代をリアルタイム計算・グラフ比較します。"
+  canonicalPath="/tools/apple-silicon-llm-speed-kv-calculator/"
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: '/tools/apple-silicon-llm-speed-kv-calculator/' },
+    { lang: 'en', href: '/en/tools/apple-silicon-llm-speed-kv-calculator/' },
+    { lang: 'x-default', href: '/tools/apple-silicon-llm-speed-kv-calculator/' },
+  ]}
+>
+  <p class="pr-banner">
+    ※本ページにはプロモーションリンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。外部サイトへの計測リンクはすべてボット保護付きの専用リダイレクトを経由します。
+  </p>
+
+  <div class="article-meta">
+    <span class="pill">対話ツール #3</span>
+    <span class="pill">M1〜M2 Ultra 対応</span>
+    <span class="pill">EN 版 (USD): <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">English Simulator →</a></span>
+  </div>
+
+  <h1>Apple Silicon ローカルLLM 推論速度（tok/s）・KVキャッシュ計算機</h1>
+  <p class="tool-lede">
+    「手元の Mac で 14B や 32B モデルを 32k コンテキストまで伸ばしたら、何 tok/s 出てメモリは足りるのか？」を、購入前・モデル選定前に把握するための帯域幅＆KVキャッシュ計算機です。M4 Mac mini（16GB）実測基点と照らし合わせながら、快適度・メモリ余力・電気代を即時に試算します。
+  </p>
+
+  <div class="callout callout-info" style="margin-bottom: 1.5rem;">
+    <p class="callout-title">他の計算ツールとの使い分け</p>
+    <p class="callout-body">
+      モデルが入るかどうかの容量＆月額コスト確認は <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算機</a>、Mac mini 購入と VPS レンタルの 3 年損益分岐は <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac mini TCO 計算機</a> をご活用ください。
+    </p>
+  </div>
+
+  <section class="card tool-section" aria-labelledby="kv-controls-heading">
+    <h2 id="kv-controls-heading" class="section-heading">1. チップ・モデル・コンテキスト条件を選ぶ</h2>
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label for="kv-chip">Apple Silicon チップ（メモリ帯域幅）</label>
+        <select id="kv-chip" class="calc-input">
+          {CHIPS.map((c) => (
+            <option value={c.id} selected={c.id === DEFAULT_INPUT.chipId}>
+              {c.name}（{c.bandwidthGBs} GB/s{c.measured ? '・実測基点あり' : ''}）
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-ram">Unified Memory 容量</label>
+        <select id="kv-ram" class="calc-input">
+          {(CHIPS.find((c) => c.id === DEFAULT_INPUT.chipId)?.ramOptions || [16]).map((r) => (
+            <option value={r} selected={r === DEFAULT_INPUT.ramGb}>{r} GB</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-model">モデルサイズ（パラメータ規模）</label>
+        <select id="kv-model" class="calc-input">
+          {MODELS.map((m) => (
+            <option value={m.id} selected={m.id === DEFAULT_INPUT.modelB}>{m.labelJa}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-quant">量子化フォーマット</label>
+        <select id="kv-quant" class="calc-input">
+          {QUANTS.map((q) => (
+            <option value={q.id} selected={q.id === DEFAULT_INPUT.quantId}>{q.noteJa}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-context">コンテキスト長（FP16 KV キャッシュ想定）</label>
+        <select id="kv-context" class="calc-input">
+          {CONTEXTS.map((ctx) => (
+            <option value={ctx} selected={ctx === DEFAULT_INPUT.contextK}>{ctx}k トークン</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-rate">電力単価（円 / kWh）</label>
+        <input id="kv-rate" type="number" class="calc-input" min="0" max="100" step="1" value={DEFAULT_INPUT.rate} />
+      </div>
+    </div>
+
+    <div class="calc-field" style="margin-top: 1rem;">
+      <div class="range-head">
+        <label for="kv-hours">1 日あたりの推論稼働時間（残り時間はアイドル 6W 想定）</label>
+        <span id="kv-hours-val" class="range-value">{DEFAULT_INPUT.hoursPerDay} 時間/日</span>
+      </div>
+      <input id="kv-hours" type="range" class="calc-range" min="0" max="24" step="1" value={DEFAULT_INPUT.hoursPerDay} />
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="kv-result-heading">
+    <h2 id="kv-result-heading" class="section-heading">2. 理論推論速度・KVキャッシュ容量・電気代の結果</h2>
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">理論推論速度</span>
+        <span id="kv-kpi-tok" class="kpi-value">{initialRes.tokPerSec} tok/s</span>
+        <span id="kv-kpi-tok-sub" class="kpi-delta-muted">帯域 {initialRes.bandwidthGBs} GB/s（実測基点チップ）</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">KV込み必要メモリ</span>
+        <span id="kv-kpi-mem" class="kpi-value">{initialRes.totalRequiredGb.toFixed(1)} GB</span>
+        <span id="kv-kpi-mem-sub" class="kpi-delta-muted">
+          重み {initialRes.weightsGb}G + KV {initialRes.kvCacheGb}G + 基盤 {initialRes.runtimeOverheadGb}G（Metal上限 {initialRes.metalLimitGb} GiB）
+        </span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">実用快適度判定</span>
+        <span id="kv-kpi-verdict" class="kpi-value">実用（対話・自動化に安定）</span>
+        <span id="kv-kpi-verdict-sub" class="kpi-delta-muted">
+          Metal上限まで余裕: +{initialRes.memoryHeadroomGb.toFixed(1)} GiB
+        </span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">1日あたりの電気代目安</span>
+        <span id="kv-kpi-power" class="kpi-value">¥{Math.round(initialRes.dailyElectricityCost)} / 日</span>
+        <span id="kv-kpi-power-sub" class="kpi-delta-muted">
+          {initialRes.dailyKwh} kWh/日（負荷 {initialRes.loadWatts}W・月約 ¥{Math.round(initialRes.monthlyElectricityCost)}）
+        </span>
+      </div>
+    </div>
+
+    <div id="kv-verdict-box" class="callout callout-info">
+      <p id="kv-verdict-title" class="callout-title">
+        {initialRes.chipName} ({initialRes.ramGb}GB) × {initialRes.modelB}B {initialRes.quantLabel}（{initialRes.contextK}k）：実用（対話・自動化に安定）
+      </p>
+      <p id="kv-verdict-body" class="callout-body">
+        Metal 推奨上限内に収まり、推定 {initialRes.tokPerSec} tok/s で安定動作します（稼働 {initialRes.hoursPerDay} 時間・実効 35% 稼働で 1 日あたり約 {initialRes.estimatedDailyTokens.toLocaleString('ja-JP')} トークン処理可能）。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <p class="callout-title">実測値と理論推定値の区別（当ラボの誠実性ルール）</p>
+      <p id="kv-truth-note" class="callout-body">
+        M4 Mac mini（16GB）実測対比注記：実機ベンチ（Metal上限 {MEASURED_M4_16GB_REFERENCE.metalLimitGb} GiB）では {MEASURED_M4_16GB_REFERENCE.notes[0].labelJa} が平均 {MEASURED_M4_16GB_REFERENCE.notes[0].tokPerSec} tok/s（1K時 {MEASURED_M4_16GB_REFERENCE.notes[0].ctx1kTokPerSec} / 8K時 {MEASURED_M4_16GB_REFERENCE.notes[0].ctx8kTokPerSec} tok/s）を記録しています。選択条件の数値はメモリ帯域幅からの理論推定値です。
+      </p>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="kv-charts-heading">
+    <h2 id="kv-charts-heading" class="section-heading">3. チップ別 tok/s ＆ コンテキスト長別の負荷グラフ</h2>
+
+    <div class="card chart-card" style="margin-bottom: 1.25rem;">
+      <h3>Apple Silicon 7チップ 理論推論速度比較（選択モデル・量子化・コンテキスト固定）</h3>
+      <div id="kv-chip-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div class="kv-legend">
+        <span class="kv-key kv-key-sel">選択中のチップ</span>
+        <span class="kv-key">他チップ（帯域幅理論値）</span>
+        <span class="kv-key kv-key-oom">Metal上限 / RAM超過（減速・不可）</span>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <h3>コンテキスト長 4k → 128k による KV キャッシュ増大と速度変化</h3>
+      <div id="kv-ctx-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div class="kv-legend">
+        <span class="kv-key kv-key-mem">KV込み必要メモリ (GB)</span>
+        <span class="kv-key kv-key-tok">理論速度カーブ (tok/s)</span>
+        <span class="kv-key kv-key-limit">Metal 推奨上限 (GiB)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="kv-tables-heading">
+    <h2 id="kv-tables-heading" class="section-heading">4. 全チップ比較表 ＆ コンテキスト長別詳細</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>チップ</th>
+            <th class="num">帯域幅</th>
+            <th class="num">選定RAM (Metal上限)</th>
+            <th class="num">必要メモリ</th>
+            <th class="num">理論速度</th>
+            <th>判定</th>
+          </tr>
+        </thead>
+        <tbody id="kv-chip-table-body">
+          {initialChipRows.map((row) => (
+            <tr class={row.chipId === initialRes.chipId ? 'highlight-row' : undefined}>
+              <td>{row.chipName}{row.measured ? '（実測基点）' : ''}</td>
+              <td class="num">{row.bandwidthGBs} GB/s</td>
+              <td class="num">{row.ramGb} GB ({row.metalLimitGb} GiB)</td>
+              <td class="num">{row.totalRequiredGb.toFixed(1)} GB</td>
+              <td class="num">{row.tokPerSec} tok/s</td>
+              <td>
+                <span class={row.status === 'oom' ? 'kv-badge-err' : row.status === 'swap_risk' || row.status === 'slow' ? 'kv-badge-warn' : 'kv-badge-ok'}>
+                  {row.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>コンテキスト長</th>
+            <th class="num">FP16 KVキャッシュ</th>
+            <th class="num">合計必要メモリ</th>
+            <th class="num">理論速度</th>
+            <th>状態</th>
+          </tr>
+        </thead>
+        <tbody id="kv-ctx-table-body">
+          {initialCurveRows.map((row) => (
+            <tr class={row.contextK === initialRes.contextK ? 'highlight-row' : undefined}>
+              <td>{row.contextK}k</td>
+              <td class="num">{row.kvCacheGb.toFixed(2)} GB</td>
+              <td class="num">{row.totalRequiredGb.toFixed(2)} GB</td>
+              <td class="num">{row.tokPerSec} tok/s</td>
+              <td>
+                <span class={row.status === 'oom' ? 'kv-badge-err' : row.status === 'swap_risk' || row.status === 'slow' ? 'kv-badge-warn' : 'kv-badge-ok'}>
+                  {row.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-footnote">
+      ※KV キャッシュ量は一般的な GQA（8 KV heads / 128 head_dim / FP16）を前提とした概算値です。MLA や量子化 KV キャッシュ（Q8_0 KV）を有効化すると KV 占有量を約 35〜50% 圧縮できます。
+    </p>
+  </section>
+
+  <section class="share-panel" aria-labelledby="kv-share-heading">
+    <h2 id="kv-share-heading" class="share-heading">5. この試算条件を共有・記事引用する</h2>
+    <div class="share-grid">
+      <div>
+        <label class="share-label" for="kv-share-url">現在の設定を再現できる共有 URL</label>
+        <div class="share-row">
+          <input id="kv-share-url" class="share-input" type="text" readonly value={initialShareUrl} />
+          <button id="kv-copy-url" type="button" class="share-btn">共有 URL をコピー</button>
+        </div>
+      </div>
+      <div>
+        <label class="share-label" for="kv-share-md">Zenn・Qiita・ブログ向け Markdown 引用</label>
+        <textarea id="kv-share-md" class="share-textarea" rows="2" readonly>{initialShareMd}</textarea>
+        <div class="share-actions">
+          <button id="kv-copy-md" type="button" class="share-btn share-btn-secondary">Markdown 引用をコピー</button>
+          <span id="kv-copy-status" class="share-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="kv-cta-heading">
+    <h2 id="kv-cta-heading" class="section-heading">6. 判定に応じた機材選定・ハイブリッド逃がし先</h2>
+    <p>
+      16GB 環境で 14B 以上のモデルや長文コンテキスト（32k〜）を使う場合、本体のメモリ増設・ストレージ退避・VPS への処理分離がボトルネック解消の近道です。
+    </p>
+
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="ローカルAI母艦（新品）"
+      summary="16GB 基準モデルなら 7B〜14B（短〜中コンテキスト）が快適域。24GB/32GB 構成へ上げると 32k〜64k 長文時の Metal スワップを根本回避できます。"
+      recommendedFor="手元に静音 24時間推論ノードを置きたい開発者・研究個人"
+      buttonLabel="楽天市場で M4 Mac mini の在庫・価格を見る"
+    />
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="上位RAM狙い（中古/整備済）"
+      summary="24GB・32GB や M4 Pro モデルの出物を抑えると、同じモデルサイズでも KV キャッシュ余力とメモリ帯域（273 GB/s）を一気に引き上げられます。"
+      recommendedFor="初期費用を抑えつつ 24GB〜48GB 帯を狙いたい方"
+      buttonLabel="楽天で M4 Mac mini 整備済み・中古を探す"
+    />
+
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="次世代・大容量比較"
+      summary="現行 M4 世代と将来のメモリ帯域強化モデルを比較しながら導入時期を見極めたい方向けの最新在庫チェック窓口です。"
+      recommendedFor="M4 Pro / Max 以上の長期運用投資を検討中の方"
+      buttonLabel="楽天で Apple Silicon Mac mini 最新モデル一覧を見る"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="モデル退避・増設ストレージ"
+      summary="複数世代の量子化モデル（7B/14B/32B）を持ち替えると内蔵 SSD を圧迫します。USB4 外付け NVMe なら読み込み待ちを最小化できます。"
+      recommendedFor="用途別に複数モデル・複数量子化版を切り替えて検証する方"
+      buttonLabel="Amazon で UGREEN USB4 NVMe ケースを見る"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="拡張ドック"
+      summary="M4 Mac mini の背面ポート拡張と外付け SSD 収納を 1 台に集約し、常時稼働環境をすっきり保てます。"
+      recommendedFor="デスク周り・ラボ環境を省スペースにまとめたい方"
+      buttonLabel="Amazon で UGREEN M4 Mac mini 専用ドックを見る"
+    />
+
+    <h3>メモリ超過タスクや 24時間定期ジョブを逃がす VPS 候補</h3>
+    <div class="vps-card-grid">
+      {vpsCards.map((v) => (
+        <div class="vps-card">
+          <div class="vps-card-head">
+            <strong>{v.name}</strong>
+            <span class="affiliate-tag">{v.isAffiliate ? '国内VPS（計測対象）' : '比較枠'}</span>
+          </div>
+          <p class="vps-card-note">
+            ローカル Mac が重い推論やスリープに入る時間帯の自動化ジョブ・API プロキシを 24時間安定稼働させる受け皿として活用できます。
+          </p>
+          <a
+            class="affiliate-btn"
+            href={v.href}
+            target="_blank"
+            rel={v.rel}
+            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+          >
+            {v.buttonText} →
+          </a>
+          {v.pixel && (
+            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="kv-faq-heading">
+    <h2 id="kv-faq-heading" class="section-heading">よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>Q. なぜメモリ帯域幅が tok/s に直結するのですか？</h3>
+      <p>自己回帰型 LLM では 1 トークン生成するごとに重みパラメータと KV キャッシュを読み直すため、演算性能よりもメモリから GPU への転送速度（GB/s）がボトルネックになります。</p>
+    </div>
+    <div class="faq-item">
+      <h3>Q. M4 16GB の実測値 16.21 tok/s と理論値が少し違うのはなぜですか？</h3>
+      <p>Q2_0 と Q4_K_M の重みサイズ差や、Metal コンパイル済みカーネルの効率・コンテキスト長（1K=17.67 / 8K=15.11 tok/s）の違いによるものです。本計算機では各チップ間を公平に比較できるよう統一式で算出し、実測基点を並記しています。</p>
+    </div>
+    <div class="faq-item">
+      <h3>Q. KV キャッシュ量子化を使う場合はどう見積もればよいですか？</h3>
+      <p>Ollama（<code>OLLAMA_KV_CACHE_TYPE=q8_0</code>）や llama.cpp の <code>-ctk q8_0 -ctv q8_0</code> を使うと KV キャッシュ消費がおよそ半分になるため、ワンランク上のコンテキスト長まで Metal 上限内に収めやすくなります。</p>
+    </div>
+  </section>
+
+  <section class="guide-wrapup">
+    <h2>次に読むべき実測ガイド</h2>
+    <ol>
+      <li><a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini 16GB ハイブリッド LLM 実践構成ガイド</a></li>
+      <li><a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM・スワップスラッシング回避設定マニュアル</a></li>
+      <li><a href="/apple-silicon-llm-matrix/">Apple Silicon（8GB〜64GB）× LLM 動作早見マトリクス</a></li>
+    </ol>
+  </section>
+
+  <script>
+    import { initSpeedKvCalculator } from '../../lib/llmSpeedKvUi.js';
+
+    initSpeedKvCalculator({
+      prefix: 'kv',
+      lang: 'ja',
+      currency: 'JPY',
+      pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-speed-kv-calculator/',
+    });
+  </script>
+</BaseLayout>

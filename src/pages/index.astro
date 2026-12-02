@@ -1,12 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import radarSnapshot from '../data/radarSnapshot.json';
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'SiliconBench',
+    url: 'https://siliconbench.kanekiti1125.workers.dev/',
+    inLanguage: 'ja',
+    description:
+      'クラウドAI課金の高騰を抑え、手元の Apple Silicon Mac と低コスト VPS で安定した開発・自動化基盤を運用するための実測ベンチマーク・設計検証メディア。',
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+      url: 'https://siliconbench.kanekiti1125.workers.dev/',
+    },
+  },
+];
 ---
 
 <BaseLayout
   title="SiliconBench｜ローカルAI・Apple Silicon・開発基盤の実測検証メディア"
   description="クラウドAI課金の高騰を抑え、手元のマシンと低コストVPSで安定した開発・自動化基盤を運用するための実測ベンチマーク・設計検証メディア。"
   canonicalPath="/"
+  jsonLd={jsonLd}
 >
   <section class="card" style="margin-bottom: 1.75rem;">
     <span class="pill">実測データ・一次証拠重視の技術検証メディア</span>
@@ -58,8 +75,8 @@ import radarSnapshot from '../data/radarSnapshot.json';
     </div>
     <p style="margin: 0; font-size: 0.94rem;">
       <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/"><strong>Apple Silicon（8GB〜64GB）× 主要ローカルLLM 動作早見マトリクス →</strong></a><br />
-      <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a> ・ <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini 総保有コスト計算機（JPY / <span lang="en">USD</span>） →</strong></a><br />
-      <strong>English Editions:</strong> <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>4h Thermal Endurance</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a> ・ <a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac TCO (USD)</strong></a>
+      <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a> ・ <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini 総保有コスト計算機（JPY / <span lang="en">USD</span>） →</strong></a> ・ <a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度（tok/s）・KVキャッシュ計算機（JPY / <span lang="en">USD</span>） →</strong></a><br />
+      <strong>English Editions:</strong> <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>4h Thermal Endurance</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a> ・ <a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac TCO (USD)</strong></a> ・ <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/"><strong>Speed &amp; KV Simulator (USD)</strong></a>
     </p>
   </section>
 

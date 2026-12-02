@@ -39,6 +39,11 @@ const jsonLd = [
       price: '0',
       priceCurrency: 'JPY',
     },
+    featureList: [
+      'Apple Silicon 16GB/24GB/32GB/64GB の Metal GPU 作業メモリ上限判定',
+      '1日・月額の電気代とクラウド API トークン単価との損益分岐試算',
+      '共有 URL と Markdown 引用スニペットのワンクリック生成',
+    ],
     publisher: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -234,6 +239,8 @@ const jsonLd = [
 
     <h2>3. 試算結果を踏まえた次の確認リンク（内部ガイド）</h2>
     <ul>
+      <li><strong>推論速度・KVキャッシュ詳細計算:</strong> <a href="/tools/apple-silicon-llm-speed-kv-calculator/">Apple Silicon ローカルLLM 推論速度（tok/s）・KVキャッシュ計算機（M1〜M2 Ultra / 4k〜128k）</a></li>
+      <li><strong>VPS vs Mac コスト比較:</strong> <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト・損益分岐点計算機</a></li>
       <li><strong>16GB vs 24GB 購入比較:</strong> <a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB ローカルLLM購入比較：量子化別動作ラインとVPS併用分岐点</a></li>
       <li><strong>Metal OOM・Swap 対策:</strong> <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Apple Silicon Metal OOM・Swapスラッシング解消ガイド</a></li>
       <li><strong>全モデル比較表を見る:</strong> <a href="/apple-silicon-llm-matrix/">Apple Silicon × 主要ローカルLLM 動作早見マトリクス（8GB〜64GB以上対応表）</a></li>

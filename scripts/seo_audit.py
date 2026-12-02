@@ -340,25 +340,50 @@ def validate_jsonld_blocks(rel_path: str, blocks: list[str]) -> list[str]:
             parsed_items.append(item)
 
     types = {str(item.get("@type")) for item in parsed_items}
-    if rel_path.startswith("articles/") or rel_path.startswith("en/"):
-        articles = [item for item in parsed_items if item.get("@type") == "Article"]
-        if not articles:
-            errors.append("Article スキーマの JSON-LD がありません")
-        elif not all(str(a.get("headline") or "").strip() for a in articles):
-            errors.append("Article.headline が空です")
-    elif rel_path.startswith("tools/"):
+    is_tool = rel_path.startswith("tools/") or rel_path.startswith("en/tools/")
+    is_guide = (
+        rel_path.startswith("articles/")
+        or (rel_path.startswith("en/") and not is_tool)
+        or rel_path == "apple-silicon-llm-matrix/index.html"
+    )
+    is_home = rel_path == "index.html"
+
+    if is_tool:
         webapps = [item for item in parsed_items if item.get("@type") == "WebApplication"]
         if not webapps:
             errors.append("WebApplication スキーマの JSON-LD がありません")
         elif not all(
-            str(w.get("name") or "").strip() and str(w.get("applicationCategory") or "").strip()
+            str(w.get("name") or "").strip()
+            and str(w.get("applicationCategory") or "").strip()
+            and str(w.get("url") or "").strip()
             for w in webapps
         ):
-            errors.append("WebApplication の name または applicationCategory が空です")
-    elif "Article" in types:
+            errors.append("WebApplication の name / applicationCategory / url のいずれかが空です")
+        faqs = [item for item in parsed_items if item.get("@type") == "FAQPage"]
+        if not faqs or not all(isinstance(f.get("mainEntity"), list) and len(f["mainEntity"]) > 0 for f in faqs):
+            errors.append("ツールページに有効な FAQPage JSON-LD がありません")
+    elif is_guide:
+        articles = [item for item in parsed_items if item.get("@type") == "TechArticle"]
+        if not articles:
+            errors.append("TechArticle スキーマの JSON-LD がありません")
+        elif not all(
+            str(a.get("headline") or "").strip() and str(a.get("proficiencyLevel") or "").strip()
+            for a in articles
+        ):
+            errors.append("TechArticle.headline または proficiencyLevel が空です")
+        faqs = [item for item in parsed_items if item.get("@type") == "FAQPage"]
+        if not faqs or not all(isinstance(f.get("mainEntity"), list) and len(f["mainEntity"]) > 0 for f in faqs):
+            errors.append("ガイド記事に有効な FAQPage JSON-LD がありません")
+    elif is_home:
+        websites = [item for item in parsed_items if item.get("@type") == "WebSite"]
+        if not websites or not all(
+            str(w.get("name") or "").strip() and str(w.get("url") or "").strip() for w in websites
+        ):
+            errors.append("トップページに有効な WebSite JSON-LD がありません")
+    elif "Article" in types or "TechArticle" in types:
         for a in parsed_items:
-            if a.get("@type") == "Article" and not str(a.get("headline") or "").strip():
-                errors.append("Article.headline が空です")
+            if a.get("@type") in ("Article", "TechArticle") and not str(a.get("headline") or "").strip():
+                errors.append("Article/TechArticle.headline が空です")
 
     return errors
 
