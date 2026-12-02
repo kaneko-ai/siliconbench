@@ -1,0 +1,240 @@
+/**
+ * SiliconBench の GEO / GSC 構造化データ（Organization / Dataset / BreadcrumbList / @id グラフ）共通モジュール。
+ * 全ページ共通の BaseLayout から呼び出し、AI 検索・リッチリザルト向けの信頼性シグナルを統一する。
+ */
+
+export const SITE_ORIGIN = 'https://siliconbench.kanekiti1125.workers.dev';
+export const ORG_ID = `${SITE_ORIGIN}/#organization`;
+export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+export const DATASET_ID = `${SITE_ORIGIN}/#empirical-dataset`;
+export const DEFAULT_IMAGE_URL = `${SITE_ORIGIN}/og-siliconbench.png`;
+
+// sameAs は外部の権威ある公式エンティティリンクのみに限定する（自ドメイン /about/ は publishingPrinciples へ設定）
+export const ORG_SAME_AS = ['https://github.com/kaneko-ai/siliconbench'];
+
+export const EMPIRICAL_BASELINE_SUMMARY = {
+  ja: 'M4 Mac mini (16GB) 実測基準：Metal 上限 12.42 GiB、27B Q2_0（7.37 GiB）で 16.21 tok/s、Dirty ヒープ 236 MB（-90.1%）、150ラウンド連続推論で pmset 熱警告 0 件。未計測モデル・未計測世代（24GB/32GB/M6/他チップ・外部単価）は公開仕様ベースの参考推定値として区別公開。',
+  en: 'Measured M4 Mac mini (16GB) baseline: 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0 (7.37 GiB), 236 MB dirty malloc heap (-90.1%), and 0 pmset thermal warnings across 150 endurance rounds. Unmeasured RAM tiers, M6 hardware, and external API/VPS list prices are explicitly labeled as reference estimates.',
+};
+
+/**
+ * 全ページ共通の Organization スキーマを生成する。
+ */
+export function buildOrganizationSchema(lang = 'ja') {
+  const isEn = lang === 'en';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: 'SiliconBench',
+    url: `${SITE_ORIGIN}/`,
+    logo: DEFAULT_IMAGE_URL,
+    sameAs: ORG_SAME_AS,
+    publishingPrinciples: `${SITE_ORIGIN}/about/`,
+    description: isEn
+      ? `Independent hardware & local LLM measurement lab. ${EMPIRICAL_BASELINE_SUMMARY.en}`
+      : `ローカルAI・Apple Silicon・VPS基盤の独立実測メディア。${EMPIRICAL_BASELINE_SUMMARY.ja}`,
+    knowsAbout: [
+      'Apple Silicon Local LLM Benchmarks',
+      'M4 Mac mini Unified Memory & Metal Working Set',
+      'USB4 40Gbps External NVMe LLM Storage',
+      'Local vs Cloud LLM API TCO Analysis',
+      'Japan VPS Infrastructure & WAF Defense',
+    ],
+  };
+}
+
+/**
+ * 一次実測ベースラインを QuantitativeValue 付き Dataset として構造化する。
+ */
+export function buildEmpiricalDatasetSchema(lang = 'ja') {
+  const isEn = lang === 'en';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': DATASET_ID,
+    name: isEn
+      ? 'SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset'
+      : 'SiliconBench M4 Mac mini (16GB) ローカルLLM実測ベンチマークデータセット',
+    description: isEn ? EMPIRICAL_BASELINE_SUMMARY.en : EMPIRICAL_BASELINE_SUMMARY.ja,
+    url: `${SITE_ORIGIN}/about/`,
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    variableMeasured: [
+      {
+        '@type': 'PropertyValue',
+        name: 'macOS Metal recommendedMaxWorkingSetSize (M4 Mac mini 16GB)',
+        value: 12.42,
+        unitText: 'GiB',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: '27B Q2_0 (7.37 GiB) Decode Speed (M4 Mac mini 16GB)',
+        value: 16.21,
+        unitText: 'tok/s',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: 'Llama.cpp / Metal Dirty Malloc Heap (optimized)',
+        value: 236,
+        unitText: 'MB',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: '150-Round Endurance pmset Thermal Warnings (M4 16GB)',
+        value: 0,
+        unitText: 'count',
+      },
+    ],
+  };
+}
+
+/**
+ * ページパスに応じた BreadcrumbList を生成する。
+ */
+export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lang = 'ja' } = {}) {
+  const isEn = lang === 'en';
+  const cleanTitle = (pageTitle || '').split('｜')[0].trim() || canonicalPath;
+  const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
+  const items = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isEn ? 'SiliconBench Home' : 'SiliconBench トップ',
+      item: `${SITE_ORIGIN}/`,
+    },
+  ];
+  let section = null;
+  if (canonicalPath.startsWith('/en/tools/')) {
+    section = { name: 'English Calculators', item: `${SITE_ORIGIN}/en/tools/apple-silicon-llm-calculator/` };
+  } else if (canonicalPath.startsWith('/tools/')) {
+    section = { name: '対話計算機', item: `${SITE_ORIGIN}/tools/apple-silicon-llm-calculator/` };
+  } else if (canonicalPath.startsWith('/en/')) {
+    section = { name: 'English Guides', item: `${SITE_ORIGIN}/en/m4-mac-mini-16gb-hybrid-llm-guide/` };
+  }
+  if (section && section.item !== canonicalUrl) {
+    items.push({ '@type': 'ListItem', position: items.length + 1, name: section.name, item: section.item });
+  }
+  if (canonicalPath !== '/') {
+    items.push({
+      '@type': 'ListItem',
+      position: items.length + 1,
+      name: cleanTitle,
+      item: canonicalUrl,
+    });
+  }
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumb`,
+    itemListElement: items,
+  };
+}
+
+/**
+ * 各ページが渡す JSON-LD 配列へ Organization / Dataset / BreadcrumbList / @id / sameAs / image を補完する。
+ */
+export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '') {
+  const canonicalUrl = new URL(canonicalPath || '/', SITE_ORIGIN).toString();
+  const orgRef = {
+    '@type': 'Organization',
+    '@id': ORG_ID,
+    name: 'SiliconBench',
+    url: `${SITE_ORIGIN}/`,
+    sameAs: ORG_SAME_AS,
+  };
+
+  const normalized = [];
+  let hasOrganization = false;
+  let hasDataset = false;
+  let hasBreadcrumb = false;
+
+  for (const rawItem of Array.isArray(jsonLd) ? jsonLd : []) {
+    if (!rawItem || typeof rawItem !== 'object') continue;
+    const item = { ...rawItem };
+    const schemaType = String(item['@type'] || '');
+
+    if (schemaType === 'Organization') {
+      hasOrganization = true;
+      item['@id'] = item['@id'] || ORG_ID;
+      item.sameAs = ORG_SAME_AS;
+      item.publishingPrinciples = item.publishingPrinciples || `${SITE_ORIGIN}/about/`;
+      normalized.push(item);
+      continue;
+    }
+
+    if (schemaType === 'Dataset') {
+      hasDataset = true;
+      item['@id'] = item['@id'] || DATASET_ID;
+      normalized.push(item);
+      continue;
+    }
+
+    if (schemaType === 'BreadcrumbList') {
+      hasBreadcrumb = true;
+      normalized.push(item);
+      continue;
+    }
+
+    if (schemaType === 'WebSite') {
+      item['@id'] = item['@id'] || WEBSITE_ID;
+      item.inLanguage = item.inLanguage || lang;
+      item.sameAs = ORG_SAME_AS;
+    } else if (schemaType === 'WebApplication') {
+      item['@id'] = item['@id'] || `${canonicalUrl}#webapp`;
+      item.inLanguage = item.inLanguage || lang;
+      item.isBasedOn = item.isBasedOn || { '@id': DATASET_ID };
+    } else if (schemaType === 'TechArticle' || schemaType === 'Article') {
+      item['@id'] = item['@id'] || `${canonicalUrl}#article`;
+      item.inLanguage = item.inLanguage || lang;
+      item.image = item.image || DEFAULT_IMAGE_URL;
+      item.isBasedOn = item.isBasedOn || { '@id': DATASET_ID };
+    } else if (schemaType === 'FAQPage') {
+      item['@id'] = item['@id'] || `${canonicalUrl}#faq`;
+      item.inLanguage = item.inLanguage || lang;
+    } else if (schemaType === 'AboutPage' || schemaType === 'WebPage') {
+      item['@id'] = item['@id'] || `${canonicalUrl}#webpage`;
+      item.inLanguage = item.inLanguage || lang;
+    }
+
+    if (
+      schemaType === 'WebApplication' ||
+      schemaType === 'TechArticle' ||
+      schemaType === 'Article' ||
+      schemaType === 'WebSite' ||
+      schemaType === 'AboutPage' ||
+      schemaType === 'WebPage'
+    ) {
+      item.publisher = {
+        ...(typeof item.publisher === 'object' && item.publisher ? item.publisher : {}),
+        ...orgRef,
+      };
+    }
+
+    if ((schemaType === 'TechArticle' || schemaType === 'Article') && item.author && typeof item.author === 'object') {
+      if (item.author.name === 'SiliconBench' || item.author['@type'] === 'Organization') {
+        item.author = {
+          ...item.author,
+          ...orgRef,
+        };
+      }
+    }
+
+    if (schemaType === 'WebApplication' || schemaType === 'TechArticle' || schemaType === 'Article') {
+      item.isPartOf = item.isPartOf || { '@type': 'WebSite', '@id': WEBSITE_ID, url: `${SITE_ORIGIN}/` };
+    }
+
+    normalized.push(item);
+  }
+
+  if (!hasOrganization) {
+    normalized.unshift(buildOrganizationSchema(lang));
+  }
+  if (!hasDataset && (canonicalPath === '/' || canonicalPath === '/about/')) {
+    normalized.push(buildEmpiricalDatasetSchema(lang));
+  }
+  if (!hasBreadcrumb && canonicalPath !== '/') {
+    normalized.push(buildBreadcrumbSchema({ canonicalPath, pageTitle, lang }));
+  }
+
+  return normalized;
+}

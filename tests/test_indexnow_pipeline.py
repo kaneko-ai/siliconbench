@@ -16,7 +16,7 @@ import ping_indexnow  # noqa: E402
 
 
 def test_real_public_key_and_dist_sitemap_urls() -> None:
-    """実 public/ の IndexNow キーファイルとビルド済み dist/ の全 34 URL 抽出を検証する。"""
+    """実 public/ の IndexNow キーファイルとビルド済み dist/ の全 40 URL 抽出を検証する。"""
     key, key_path = ping_indexnow.discover_indexnow_key(ROOT / "public")
     assert len(key) == 32
     dist_key = ROOT / "dist" / key_path.name
@@ -24,9 +24,11 @@ def test_real_public_key_and_dist_sitemap_urls() -> None:
     assert dist_key.read_text(encoding="utf-8").strip() == key
 
     urls = ping_indexnow.extract_sitemap_urls(ROOT / "dist")
-    assert len(urls) == 34
+    assert len(urls) == 40
     assert "https://siliconbench.kanekiti1125.workers.dev/" in urls
     assert "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/" in urls
+    assert "https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/" in urls
+    assert "https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/" in urls
     assert not any("/go/" in u or "siliconbench.pages.dev" in u for u in urls)
 
 
@@ -40,7 +42,7 @@ def test_ping_indexnow_dry_run_cli(capsys: pytest.CaptureFixture[str]) -> None:
     payload = json.loads(payload_str)
     assert payload["host"] == "siliconbench.kanekiti1125.workers.dev"
     assert payload["keyLocation"].endswith(f"/{payload['key']}.txt")
-    assert len(payload["urlList"]) == 34
+    assert len(payload["urlList"]) == 40
 
 
 def test_extract_sitemap_urls_rejects_go_and_old_domain(tmp_path: Path) -> None:

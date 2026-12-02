@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import affiliateLinks from '../../../data/affiliateLinks.json';
+import { getLocalizedAffiliateMeta } from '../../../lib/affiliateI18n.js';
 import {
   CHIPS,
   CONTEXTS,
@@ -43,11 +44,12 @@ const initialShareMd = `Local LLM Estimate (${initialRes.chipName} ${initialRes.
 const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
+  const localized = getLocalizedAffiliateMeta(slug, entry, 'en');
   const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
   return {
     slug,
-    name: entry.name,
-    buttonText: entry.buttonText,
+    name: localized.name,
+    buttonText: localized.buttonText,
     href: viaGo ? `/go/${slug}` : entry.url,
     rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
     viaGo,

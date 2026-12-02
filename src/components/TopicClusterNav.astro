@@ -31,6 +31,26 @@ const jaLinks: ClusterLink[] = [
     note: '帯域幅ベースの理論速度と 4k〜128k のKV増加を確認',
   },
   {
+    href: '/tools/llm-api-vs-mac-mini-breakeven-calculator/',
+    label: 'API課金 vs Mac mini 損益分岐点計算機',
+    note: 'キャッシュ命中率と逃がし率から本体回収月を試算',
+  },
+  {
+    href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/',
+    label: '必要 SSD 容量＆USB4 転送時間計算機',
+    note: '内蔵SSD過不足とUSB 3.2(10Gbps落ち)比較を試算',
+  },
+  {
+    href: '/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/',
+    label: 'QuixiAI nvdriver vs Apple Silicon 比較',
+    note: 'Rust製GPUドライバ動向とM4 16GB実測の住み分け',
+  },
+  {
+    href: '/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/',
+    label: 'Laravel for Rust × 国内 VPS 5社ガイド',
+    note: '単一バイナリ化による2GB帯VPSコスト圧縮を検証',
+  },
+  {
     href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/',
     label: 'Mac mini 周辺機器完全ガイド（9選）',
     note: 'USB4 40Gbps SSD・電力計・正弦波UPSの選び方',
@@ -75,6 +95,16 @@ const enLinks: ClusterLink[] = [
     note: 'Estimate bandwidth tok/s and 4k–128k KV cache scaling',
   },
   {
+    href: '/en/tools/llm-api-vs-mac-mini-breakeven-calculator/',
+    label: 'Cloud API vs. Mac mini Break-Even Calculator',
+    note: 'Compute USD hardware payback month with prompt caching',
+  },
+  {
+    href: '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/',
+    label: 'SSD Capacity & USB4 Transfer Time Calculator',
+    note: 'Size model storage and compare USB4 vs 10Gbps fallback',
+  },
+  {
     href: '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/',
     label: 'Mac mini 24/7 Hardware & UPS Gear Guide',
     note: 'USB4 40Gbps NVMe storage, smart meter, sine-wave UPS',
@@ -88,6 +118,26 @@ const enLinks: ClusterLink[] = [
     href: '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/',
     label: '150-Round Thermal Endurance Benchmark',
     note: '0 thermal throttling alerts across 1K/4K/8K prompts',
+  },
+  {
+    href: '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/',
+    label: 'AI Bot Traffic & Small VPS Defense',
+    note: 'Cloudflare Radar findings and free WAF mitigation rules',
+  },
+  {
+    href: '/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/',
+    label: 'M4 Mac mini 16GB vs 24GB Buying Guide',
+    note: '12.42 GiB Metal boundary vs higher-RAM quantization fit',
+  },
+  {
+    href: '/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/',
+    label: 'Apple Silicon Metal OOM & Swap Fix',
+    note: 'Cutting dirty heap by 90.1% and stopping swap thrashing',
+  },
+  {
+    href: '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/',
+    label: 'External NVMe Storage Setup Guide',
+    note: 'Avoiding USB 3.2 Gen 2x2 10Gbps fallback on M4 Mac mini',
   },
 ];
 

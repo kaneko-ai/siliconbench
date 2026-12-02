@@ -1,0 +1,246 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
+
+const pageTitle = 'Laravel for Rust × 国内 VPS 5社比較';
+const pageDesc = '2026年12月1日公開の Laravel Rust 公開ベータ（Axum＋Tokio・単一バイナリ・公開発表参考値※未実測）を軸に、ABLENET・XServer・さくら・KAGOYA・ConoHa の 2GB帯参考月額（1,100〜2,033円）比較と Mac mini 併用構成を解説します。';
+const canonicalPath = '/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'Laravel Rust（公開ベータ）の「最大 18 倍スループット」は SiliconBench の実測値ですか？',
+    a: 'いいえ。2026年12月1日の公式発表および Laravel Cloud 上の社内ベンチマーク報告に基づく外部発表値（当ラボ未実測）です。実アプリケーションの DB クエリや外部 API 待ちによって倍率は変動するため、本番移行前は必ず対象ワークロードで負荷計測してください。',
+  },
+  {
+    q: 'PHP 版 Laravel から Rust 版へ切り替えると、なぜ安い 2GB VPS でも余裕が出るのですか？',
+    a: 'PHP-FPM ＋ Nginx ＋ OPcache で複数ワーカーを常駐させる構成に比べ、Axum + Tokio ベースの単一コンパイルバイナリはアイドル時の常駐 RAM を大幅に抑えやすいため、月額 1,100〜1,800 円台の 2GB 帯 VPS でも API ゲートウェイや Webhook・LLM フロントを同居させやすくなります。',
+  },
+  {
+    q: 'ローカル M4 Mac mini（16GB）と Laravel Rust 入り VPS を組み合わせるメリットは何ですか？',
+    a: 'Web 公開・認証・DB・キュー受信（Laravel Rust）は 2GB 帯の国内 VPS で 24 時間低コスト稼働させ、重たい LLM バッチ推論だけを自宅 M4 Mac mini（実測 27B Q2_0 16.21 tok/s）へ安全に逃がすことで、セキュリティとコストの両方を最適化できます。',
+  },
+  {
+    q: '紹介されている国内 VPS 5 社すべてが広告リンクですか？',
+    a: 'いいえ。ABLENET VPS・XServer VPS・さくらのVPS・KAGOYA CLOUD VPS の 4 枠が /go/ 経由の承認済みアフィリエイト広告リンクで、ConoHa VPS（vps-hosting）は広告対象外の公式サイト直リンクです。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const providerRustNotes: Record<string, { role: string; fit: string }> = {
+  'ablenet-vps': {
+    role: '常駐バイナリ・長期稼働（最大10日無料試用）',
+    fit: 'Rust 単一バイナリの systemd 常駐テストを無料試用で先行検証しやすい',
+  },
+  'xserver-vps': {
+    role: '高コスパ 3コア NVMe（Web/API＋SQLite/Postgres）',
+    fit: '2GB / 3コア NVMe で月額 1,265 円〜。Tokio マルチスレッドと相性良好',
+  },
+  'sakura-vps': {
+    role: 'パケットフィルタ標準・堅牢公開フロント',
+    fit: '石狩・東京・大阪 DC 選択＋管理パネル側の FW で安全に公開 API を維持',
+  },
+  'kagoya-vps': {
+    role: '初期費用無料・日額課金 CI / ビルド用スポット',
+    fit: 'Cargo release ビルド用一時環境や 2GB 本番を初期費用ゼロで立てやすい',
+  },
+  'vps-hosting': {
+    role: '比較対象（公式直リンク・時間課金枠）',
+    fit: '時間単位のテスト立ち上げ・ベンチ比較枠（広告リンク外）',
+  },
+};
+
+const price2gbBySlug: Record<string, string> = Object.fromEntries(
+  VPS_PROVIDERS.map((p) => [p.slug, `${p.monthlyJpy['2gb'].toLocaleString('ja-JP')}円/月目安`])
+);
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+>
+  <article>
+    <div class="pr-banner">
+      <strong>掲載リンク区分＆未計測注記:</strong> 国内 VPS 5 社のうち <strong>ABLENET・XServer・さくら・KAGOYA</strong> の 4 社は成果報酬型広告（<code>/go/</code> 経由）を含み、<strong>ConoHa VPS</strong> は公式直リンク（広告外）です。なお <strong>Laravel Rust（公開ベータ）の速度・メモリ報告値は公式発表の参考情報であり、当ラボ未実測</strong>です。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">12/2 トレンド速報 #2｜Laravel Rust × 国内VPS</span>
+      <span>公開日: 2026-12-02</span>
+      <span>対応ツール: VPS vs Mac TCO 計算機</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        2026年12月1日、Laravel チームが公式に <strong>Laravel Rust（公開ベータ）</strong> をリリースしました（<code>laravel new my-app --rust</code>）。単なる PHP の翻訳ラッパーではなく、Rust の <strong>Axum + Tokio</strong> を土台にルーティング・認証・DB モデル・キュー・耐久性ワークフローまでを単一コンパイルバイナリとして再構築したフルスタック基盤です。
+      </p>
+      <p>
+        「性能が高いのは分かったけれど、個人開発者や小規模チームの懐（VPS 月額料金）にとって何が一番嬉しいのか？」——その答えは<strong>「これまで PHP-FPM ワーカーやメモリ不足で 4GB〜8GB 帯が必要だった常時稼働 API が、月額 1,100〜1,800 円台の 2GB 帯 VPS へ綺麗に収まる余地が広がること」</strong>にあります。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">結論要約（TL;DR）：外部公式発表（未実測）と当ラボ基準データ</span>
+      <p class="callout-body">
+        <strong>Laravel Rust 公開発表値（当ラボ未実測）:</strong> Axum＋Tokio ベース単一バイナリ、コンパイル時 <code>db::query!</code> 型検査、Laravel Cloud 社内ベンチ報告で PHP 比 <strong>最大 18 倍スループット</strong>・CPU/RAM 消費大幅削減（実アプリでは負荷実測が必須）。<br />
+        <strong>当ラボ基準環境と最短ナビ:</strong> 自宅 <strong>M4 Mac mini (16GB)</strong>（Metal 上限 <code>12.42 GiB</code>、<code>27B Q2_0 = 16.21 tok/s</code>）で重い LLM 推論を捌き、Web/API は 2GB 帯 VPS（月額 <code>1,100〜2,033円</code> 目安）へ逃がす構成が有力です。<a href="#vps-rust-cta"><strong>VPS 5社比較・公式窓口へジャンプ ↓</strong></a>
+      </p>
+    </div>
+
+    <h2>1. PHP 構成から Laravel Rust へ移すと VPS スペックが軽くなる理由</h2>
+    <ul>
+      <li><strong>単一バイナリ常駐による省メモリ化:</strong> Nginx + PHP-FPM ワーカープールのようにワーカー数に応じて数十 MB/プロセスを消費し続ける構造から、Tokio 非同期ランタイム上の 1 プロセス完結型へ変わるため、2GB VPS でも余裕を残したまま PostgreSQL / SQLite / Redis 等と同居しやすくなります。</li>
+      <li><strong>型安全＆コンパイル時ガードレール:</strong> <code>db::query!</code> による SQL インジェクション抑止や、パスワード・シークレットのログ誤出力を防ぐ型設計、さらにコーディングエージェント向けのビルトイン「agent skills」まで同梱されているため、AI 支援開発＋小規模 VPS 自走との相性が非常に良好です。</li>
+      <li><strong>注意点（ベータ段階＆クロスビルド制約）:</strong> Cargo の初回リリースビルド自体はメモリと CPU を食うため、VPS 本番上でのコンパイルは避けるのが実務のコツです。なお <strong>M4 Mac のネイティブ <code>cargo build</code> は <code>arm64 macOS</code> バイナリになる</strong>ため、国内 <code>x86_64 Linux</code> VPS へ配布する場合は <code>docker buildx --platform linux/amd64</code> や <code>cargo-zigbuild</code> / GitHub Actions ビルド、さらに <code>db::query!</code> 検証用のオフライン <code>.sqlx</code> キャッシュ（<code>SQLX_OFFLINE=true</code>）併用が必要です。</li>
+    </ul>
+
+    <h2>2. Laravel Rust 単一バイナリ運用向け 国内 VPS 5社比較（2GB / 4GB / 16GB）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>サービス名</th>
+            <th>Laravel Rust 運用上の特徴</th>
+            <th class="num">2GB 目安</th>
+            <th class="num">4GB 目安</th>
+            <th class="num">16GB 目安</th>
+            <th>比較・申込</th>
+          </tr>
+        </thead>
+        <tbody>
+          {VPS_PROVIDERS.map((p) => (
+            <tr>
+              <td><strong>{p.name}</strong></td>
+              <td>{providerRustNotes[p.slug]?.fit}</td>
+              <td class="num">{p.monthlyJpy['2gb'].toLocaleString('ja-JP')}円/月</td>
+              <td class="num">{p.monthlyJpy['4gb'].toLocaleString('ja-JP')}円/月</td>
+              <td class="num">{p.monthlyJpy['16gb'].toLocaleString('ja-JP')}円/月</td>
+              <td><a href={`#vps-box-${p.slug}`}>詳細・窓口 ↓</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-footnote">
+      ※料金は <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac mini TCO 計算機</a> と共通の税込・月払い参考目安です。最新価格・キャンペーンは各社公式画面でご確認ください。
+    </p>
+
+    <h2>3. ローカル M4 Mac で開発・LLM推論、VPS で 24/7 Web 公開する構成</h2>
+    <p>
+      手元に Mac mini がある場合、<strong>「Docker クロスビルド（<code>linux/amd64</code>）や CI で作った単一 Linux バイナリと <code>.sqlx</code> 検証済みビルドを月額 1,100〜1,800 円台の 2GB VPS へデプロイして外部公開窓口にし、重い LLM バッチ推論は自宅 M4 Mac（実測 27B Q2_0 16.21 tok/s）へ逃がす」</strong>構成が最も安定かつ低コストです。
+    </p>
+
+    <div class="callout callout-success">
+      <span class="callout-title">VPS 月額 vs Mac 購入 vs API 課金を数字で比べる</span>
+      <p class="callout-body">
+        ・<a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini TCO 計算機</strong></a>（国内 VPS 5社との 6〜36 ヶ月損益分岐）<br />
+        ・<a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/"><strong>LLM API課金 vs Mac mini 月額損益分岐点計算機</strong></a>（ハイブリッド運用の元取り月数）
+      </p>
+    </div>
+
+    <h2 id="vps-rust-cta">4. Laravel Rust 単一バイナリに向く国内 VPS 5社の比較窓口</h2>
+    <div class="callout callout-info">
+      <span class="callout-title">5社の選び方（目的別トリアージ）</span>
+      <p class="callout-body">
+        ・<strong>まず無料試用で挙動を見たい</strong> → <code>ABLENET VPS</code>（最大10日間無料お試し） / <strong>2GB帯の月額安さと3コア重視</strong> → <code>XServer VPS</code>（1,265円〜）<br />
+        ・<strong>国内3リージョン＋標準FW重視</strong> → <code>さくらのVPS</code> / <strong>初期費用ゼロ＋スポット・日額柔軟性重視</strong> → <code>KAGOYA CLOUD VPS</code> / <strong>時間課金比較枠</strong> → <code>ConoHa VPS（公式直リンク）</code>
+      </p>
+    </div>
+
+    <div id="vps-box-ablenet-vps">
+      <AffiliateBox
+        linkKey="ablenet-vps"
+        categoryLabel={`長期稼働・10日無料試用（2GB ${price2gbBySlug['ablenet-vps']}）`}
+        summary={`2GB参考 ${price2gbBySlug['ablenet-vps']}。稼働実績 99.99% 以上・最大 10 日間無料お試しで、Laravel Rust 単一バイナリの常駐動作とメモリ推移をノーリスクでテストできます。`}
+        recommendedFor="まず無料試用で Rust 常駐サーバーの安定性を確かめたい方"
+      />
+    </div>
+
+    <div id="vps-box-xserver-vps">
+      <AffiliateBox
+        linkKey="xserver-vps"
+        categoryLabel={`3コア NVMe（2GB ${price2gbBySlug['xserver-vps']}）`}
+        summary={`2GB参考 ${price2gbBySlug['xserver-vps']}。2GB / 3コア NVMe SSD のバランスが良く、Tokio マルチスレッド＋SQLite/PostgreSQL の個人 API 基盤に最適です。`}
+        recommendedFor="月額 1,000 円台前半で Web/API とジョブ基盤をまとめたい方"
+      />
+    </div>
+
+    <div id="vps-box-sakura-vps">
+      <AffiliateBox
+        linkKey="sakura-vps"
+        categoryLabel={`堅牢FW・国内3拠点（2GB ${price2gbBySlug['sakura-vps']}）`}
+        summary={`2GB参考 ${price2gbBySlug['sakura-vps']}。石狩・東京・大阪のリージョン選択とパケットフィルタ標準装備。外部公開する Rust API の入り口として扱いやすい定番 VPS です。`}
+        recommendedFor="セキュリティ設定と国内インフラ実績を重視する対外公開 API 向け"
+      />
+    </div>
+
+    <div id="vps-box-kagoya-vps">
+      <AffiliateBox
+        linkKey="kagoya-vps"
+        categoryLabel={`初期費用無料・日額課金（2GB ${price2gbBySlug['kagoya-vps']}）`}
+        summary={`2GB参考 ${price2gbBySlug['kagoya-vps']}。初期費用無料＋日額課金（月額上限あり）のため、Laravel Rust 検証インスタンスや一時ビルドノードの構築に向いています。`}
+        recommendedFor="初期コストゼロで複数環境を柔軟に立てたい開発者"
+      />
+    </div>
+
+    <div id="vps-box-vps-hosting">
+      <AffiliateBox
+        linkKey="vps-hosting"
+        categoryLabel={`公式直接リンク・比較枠（2GB ${price2gbBySlug['vps-hosting']}）`}
+        summary={`2GB参考 ${price2gbBySlug['vps-hosting']}。時間課金対応で短期ベンチマーク検証を比較しやすい ConoHa VPS の公式サイト直リンクです（広告リンクではありません）。`}
+        recommendedFor="時間課金の管理画面を含めて 5 社横並びで比較したい方"
+      />
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>あわせて読むべき比較ガイド・計算機</h2>
+      <ol>
+        <li><a href="/articles/japan-vps-5-providers-comparison-bot-llm/">常駐Bot・ローカルLLM併用向け 国内VPS 5社徹底比較ガイド</a></li>
+        <li><a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト計算機</a></li>
+        <li><a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/">QuixiAI「nvdriver」（Rust製NVIDIAドライバ）vs Apple Silicon 比較</a></li>
+      </ol>
+    </section>
+  </article>
+</BaseLayout>

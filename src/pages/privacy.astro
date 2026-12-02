@@ -1,11 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_ORIGIN } from '../lib/geoSchema.js';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'プライバシーポリシー・広告開示（PR表記方針）',
+    url: `${SITE_ORIGIN}/privacy/`,
+    inLanguage: 'ja',
+    description:
+      'SiliconBenchにおけるアフィリエイト広告・ステルスマーケティング規制対応のPR表示方針、静的配信とCookieの取り扱い、および免責事項。',
+  },
+];
 ---
 
 <BaseLayout
   title="プライバシーポリシー・広告開示｜SiliconBench"
-  description="SiliconBenchにおけるアフィリエイト広告の表示方針およびプライバシーポリシー。"
+  description="SiliconBenchにおけるアフィリエイト広告・ステマ規制対応のPR表記方針、Cookie・静的配信の取り扱い、および掲載情報の免責事項を定めています。"
   canonicalPath="/privacy/"
+  jsonLd={jsonLd}
 >
   <article class="card">
     <h1>プライバシーポリシー・広告開示（PR表記方針）</h1>

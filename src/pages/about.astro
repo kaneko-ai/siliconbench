@@ -1,11 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_ORIGIN } from '../lib/geoSchema.js';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'SiliconBench 運営・検証ポリシー＆一次実測データセット基準',
+    url: `${SITE_ORIGIN}/about/`,
+    inLanguage: 'ja',
+    description:
+      'SiliconBench の決定論的計測ルール、不採用設定の公開基準、および M4 Mac mini (16GB) 一次実測値と未計測推定値の厳密区分方針。',
+    mainEntity: { '@id': `${SITE_ORIGIN}/#empirical-dataset` },
+  },
+];
 ---
 
 <BaseLayout
   title="運営・検証ポリシー｜SiliconBench"
-  description="SiliconBenchのベンチマーク計測ルール、独立編集方針、不採用結果も含めた公開基準について。"
+  description="SiliconBenchの決定論的ベンチマーク計測ルール、不採用設定の公開基準、M4 Mac mini 16GB一次実測値と未計測推定値の厳密区分方針を定めています。"
   canonicalPath="/about/"
+  jsonLd={jsonLd}
 >
   <article class="card">
     <h1>運営・検証ポリシー</h1>
@@ -20,7 +35,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <li><strong>16GB/低スペック機の限界を誇張しない</strong>: 16GB統合メモリで実用になる領域と、32GB〜48GB機やクラウドGPUへ任せるべき境界線を明確に線引きします。</li>
     </ul>
 
-    <h2>2. 編集の独立性</h2>
+    <h2>2. 一次実測ベースラインと未計測推定値の境界（引用用サマリー）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>区分</th>
+            <th>検証済み数値 / 基準仕様</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>M4 Mac mini (16GB) Metal 上限</strong></td>
+            <td>実機実測</td>
+            <td><code>recommendedMaxWorkingSetSize = 12.42 GiB</code></td>
+          </tr>
+          <tr>
+            <td><strong>27B Q2_0（7.37 GiB）Decode 速度</strong></td>
+            <td>実機実測</td>
+            <td><strong>16.21 tok/s</strong>（+57.4%）・Dirty ヒープ <strong>236 MB</strong>（-90.1%）</td>
+          </tr>
+          <tr>
+            <td><strong>150ラウンド連続推論熱耐久</strong></td>
+            <td>実機実測</td>
+            <td>1K帯 <strong>17.67 tok/s</strong>・8K帯 <strong>15.11 tok/s</strong>・pmset 熱警告 <strong>0件</strong></td>
+          </tr>
+          <tr>
+            <td><strong>24GB/32GB/M6・M4 Pro/Max・USB4/API/VPS単価</strong></td>
+            <td>未計測（公開仕様・計算機参考値）</td>
+            <td>各シミュレーター・記事内で「参考推定値・未計測」と明記して区別</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. 編集の独立性</h2>
     <p>
       特定のハードウェアメーカーやクラウド事業者から記事内容の事前検閲を受けることはありません。プロモーションやアフィリエイトプログラムを利用する場合も、実測データの数値やデメリットの記述を歪めないことを編集方針としています。
     </p>

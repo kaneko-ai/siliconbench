@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'QuixiAI「nvdriver」vs M4 Mac mini 比較';
+const pageDesc = 'M4 Mac mini (16GB) 一次実測（27B Q2_0 16.21 tok/s・Metal上限 12.42 GiB・150ラウンド熱警告 0件）と、Rust製オープンソース NVIDIA ドライバ QuixiAI nvdriver の公開仕様・未計測境界を比較整理します。';
+const canonicalPath = '/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'QuixiAI nvdriver を使えば手持ちの NVIDIA GPU がそのままローカル LLM 最強環境になりますか？',
+    a: '外部公開情報によると nvdriver は P2P・Resizable BAR・NVENC・CMP ロックを解除できる Rust (no_std) 製の実験的オープンソースドライバですが、NVIDIA 580.178.04 相当の逆解析ベースで急速に開発中のプロジェクトであり、独立レビューでは一部の V100 ベンチ（+23%〜+26% 報告）に HBM クロック条件変更の指摘もあります。当ラボでは nvdriver や NVIDIA GPU の実測を行っていないため、業務用途の安定性確認が必要です。',
+  },
+  {
+    q: 'nvdriver の登場で M4 Mac mini のローカル LLM 優位性は消えますか？',
+    a: 'いいえ。GPU を複数挿すワークステーションや CUDA エコシステムでは nvdriver（Linux）が面白い選択肢ですが、デスクトップ常時稼働の静音性・アイドル 6W / 高負荷 25W 前後という省電力性・Unified Memory 一体型の導入手軽さにおいては Apple Silicon Mac mini の立ち位置は揺らぎません。',
+  },
+  {
+    q: 'この記事に書かれている数値のうち、SiliconBench で実際に計測したものはどれですか？',
+    a: 'M4 Mac mini (16GB) の実機値（Metal 上限 12.42 GiB、27B Q2_0 16.21 tok/s、Dirty ヒープ 236 MB、150ラウンド連続推論で熱警告 0 件）が当ラボの一次実測値です。nvdriver の性能主張・M6 世代 Mac mini・他チップの速度数値はすべて未実測（外部発表または理論計算）として明確に区別しています。',
+  },
+  {
+    q: 'API 課金と自宅 Mac のどちらが安いか簡単に計算できますか？',
+    a: 'はい。当サイトの「LLM API課金 vs Mac mini 月額損益分岐点計算機」と「推論速度（tok/s）・KVキャッシュ計算機」を使えば、自分のトークン量と予算で何ヶ月目に回収できるかを即確認できます。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）＆検証境界:</strong> 本記事はアフィリエイト広告リンク（<code>/go/</code> 経由）を含みます。なお当ラボが物理計測しているハードウェアは <strong>M4 Mac mini (16GB)</strong> のみであり、<strong>QuixiAI <code>nvdriver</code>・NVIDIA GPU・2026 Mac mini (M6) は当ラボでは未実測</strong>です（公開情報と一次実測を厳密に区別して解説します）。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">12/2 トレンド速報 #1｜Linux GPU vs Apple Silicon</span>
+      <span>公開日: 2026-12-02</span>
+      <span>一次実測基点: M4 Mac mini (16GB)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        「QuixiAI の <code>nvdriver</code> が出たらしい。Rust で書かれたオープンソースの NVIDIA ドライバで P2P も制限解除されて V100 が速くなるなら、Linux GPU 機を組むべき？ それとも Mac mini の方が結局ラクでお得？」——そんな疑問が技術者の間で急浮上しています。
+      </p>
+      <p>
+        本記事では 2026年12月時点で公開されている <code>nvdriver</code> の事実・注意点と、当ラボで実際に 150 ラウンド連続稼働まで測り終えている <strong>M4 Mac mini (16GB)</strong> の一次データを同じ机の上に並べ、実務ベースでどちらを選ぶべきかを整理します。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">結論要約（TL;DR）と一次実測 / 未実測の検証境界</span>
+      <p class="callout-body">
+        <strong>M4 Mac mini 16GB（当ラボ一次実測）:</strong> Metal 作業メモリ上限 <code>12.42 GiB</code>、<code>27B Q2_0</code>（<code>7.37 GiB</code>）で <code>16.21 tok/s</code>、Dirty ヒープ <code>236 MB</code>、150ラウンド連続推論（1K <code>17.67 tok/s</code> / 8K <code>15.11 tok/s</code>）で <code>pmset</code> 熱警告 <code>0件</code>。<br />
+        <strong>QuixiAI nvdriver / NVIDIA GPU / M6（外部公開情報・未実測）:</strong> Rust <code>no_std</code> による V100 等 P2P 解除は CUDA 検証向けとして注目される一方、当ラボ未実測の参考情報です。静音・省電力の 24/7 常駐基盤が目的なら <a href="#nvdriver-cta">実証済み M4 Mac mini 構成と周辺機材（導入候補） ↓</a> を比較してください。
+      </p>
+    </div>
+
+    <h2>1. QuixiAI「nvdriver」とは何か（公開仕様と注意点）</h2>
+    <p>
+      <code>nvdriver</code> は Eric Hartford 氏率いる <strong>QuixiAI</strong> が AI 支援リバースエンジニアリングを用いて Rust（<code>no_std</code>）でスクラッチ実装したオープンソースのクリーンルーム型 Linux NVIDIA カーネルドライバです（公開報告では NVIDIA プロプライエタリ版 <code>580.178.04</code> 相当をターゲットとし、<code>nvidia-uvm.ko</code> / CUDA / PyTorch / NCCL 等との互換性を掲げています）。
+    </p>
+    <ul>
+      <li><strong>ソフトウェア制限の解除:</strong> コンシューマ GPU 間の PCIe / BAR1 P2P 通信、Resizable BAR、<code>dma-buf</code> / P2PDMA 経由の GPUDirect RDMA、NVENC 同時セッション制限解除、vGPU/CSP 許可リスト撤廃、CMP マイニングカード計算解放、非 root での CUPTI/ncu/nsys 計測を謳っています。</li>
+      <li><strong>対象世代:</strong> Maxwell（GTX 750/900 世代）〜Ada/Blackwell、データセンターでは Volta（Tesla V100）〜Rubin 世代までをカバー対象としています。</li>
+      <li><strong>技術コミュニティの冷静な指摘（要注意）:</strong> 初期公開ベンチマークでは Tesla V100 で約 23% 高速・帯域約 26% 向上といった話題性が注目された一方、技術レビューでは「HBM クロックや電力パラメータ設定変更の影響が含まれる点」「プロプライエタリと同等水準にとどまるケースや実験的プロジェクトゆえの不安定リスク」も指摘されています。本番サーバーへ即投入できる枯れたドライバとは見なさない方が安全です。</li>
+    </ul>
+
+    <h2>2. QuixiAI nvdriver（Linux GPU）vs M4 Mac mini 実測ベース比較</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>評価軸</th>
+            <th>QuixiAI nvdriver + NVIDIA GPU（Linux・当ラボ未実測）</th>
+            <th>M4 Mac mini 16GB（当ラボ実測基点）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ソフトウェア成熟度</strong></td>
+            <td>実験的オープンソース（Rust <code>no_std</code> / 急速更新中・カーネル相性注意）</td>
+            <td>macOS 27.2.1 + Metal / llama.cpp（150ラウンド熱警告 0 件・27B Q2_0 実測 ※MLX単体同条件は未計測）</td>
+          </tr>
+          <tr>
+            <td><strong>推論性能の位置づけ</strong></td>
+            <td>CUDA/GPU 演算は強力だが、複数 GPU や旧データセンター機の運用知識が必須</td>
+            <td>27B Q2_0 で <strong>16.21 tok/s</strong>・1K 17.67 / 8K 15.11 tok/s（実測）</td>
+          </tr>
+          <tr>
+            <td><strong>メモリ容量と境界</strong></td>
+            <td>中古 V100 (16/32GB) や CMP 等は P2P 制限解除が魅力だが騒音・電源大</td>
+            <td>16GB 機は Metal 上限 <strong>12.42 GiB</strong> まで（30B超は 24GB〜64GB推奨）</td>
+          </tr>
+          <tr>
+            <td><strong>24時間稼働の電気代・静音</strong></td>
+            <td>参考目安（当ラボ未実測）：GPU＋電源一式で概ね 150〜350W 帯（要防音・廃熱）</td>
+            <td>デスクトップ全体で極めて省電力（計算機参考 アイドル 6W / 推論 25W 帯）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. どっちを選ぶべきか：実務での棲み分け結論</h2>
+    <p>
+      結論はシンプルです。<strong>「中古・余剰 NVIDIA GPU や複数枚 V100 を使って Linux カーネル実験・CUDA 並列研究をしたい」なら <code>nvdriver</code> の動向を追う価値があります</strong>。一方、<strong>「静かな自室やオフィスで 24 時間ローカル AI エージェント・夜間バッチを安定稼働させたい」なら Apple Silicon（Mac mini）が圧倒的にストレスが少ない</strong>選択になります。
+    </p>
+
+    <div class="callout callout-success">
+      <span class="callout-title">導入前に 3 つの計算機で自分の環境を試算する</span>
+      <p class="callout-body">
+        ・<a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度（tok/s）・KVキャッシュ計算機</a> で M1〜M4 / M4 Pro・Max / M2 Ultra 理論速度を確認<br />
+        ・<a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">LLM API課金 vs Mac mini 月額損益分岐点計算機</a> で何ヶ月目で元が取れるか試算<br />
+        ・<a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">必要 SSD 容量＆USB 3.2 vs USB4 転送時間計算機</a> でストレージ構成を決定
+      </p>
+    </div>
+
+    <h2 id="nvdriver-cta">4. 目的別の導入候補：Mac mini 構成と周辺機材</h2>
+    <div class="callout callout-info">
+      <span class="callout-title">用途別トリアージ（迷ったらこの順番で確認）</span>
+      <p class="callout-body">
+        ① <strong>実測データと一致する静音ローカル機を最短導入したい</strong> → <code>M4 Mac mini (16GB / 整備済)</code>（最新 M6 は当ラボ未計測の参考枠）<br />
+        ② <strong>複数モデル保存・24/7 運用の安全性も固めたい</strong> → <code>USB4 外付け NVMe ケース</code> ＋ <code>Tapo P110M（消費電力実測）</code> ＋ <code>正弦波 UPS</code>
+      </p>
+    </div>
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="実測同世代（整備済）"
+      summary="当ラボ計測機と同世代の M4 Mac mini（16GB / 512GB 整備済み品）。GPU ファン騒音や Linux ドライバ互換に悩まされず安定稼働を始められます。"
+      recommendedFor="実証済み M4 世代で静音・省電力ローカル AI をすぐ始めたい方"
+    />
+
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="最新世代比較（未計測）"
+      summary="2026 年モデル Mac mini（M6 / 16GB / 256GB）。最新世代比較の参考候補です（※当ラボでは M6 実機未計測のため、実測確度を重視する場合は M4 をご検討ください）。"
+      recommendedFor="最新世代の長期保守期間を優先比較したい方"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="USB4 40Gbps 拡張"
+      summary="複数モデルを保管しても 10Gbps 落ちを起こさず、高速ロードを維持できる USB4 外付け NVMe ケースです。"
+      recommendedFor="256GB/512GB 本体の外部へ LLM ライブラリを逃がしたい方"
+    />
+
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="電気代実測"
+      summary="高負荷 GPU 環境と比べてどれだけ電気代が安く済んでいるかをコンセント W 数で即実測できるスマートプラグです。"
+      recommendedFor="24時間稼働の実際 kWh を手元で記録したい方"
+    />
+
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="正弦波 UPS 保護"
+      summary="Linux/macOS 常時稼働を停電・瞬断の SSD 破損から守る 550VA/330W 正弦波 UPS です。"
+      recommendedFor="無停止ローカル運用でデータ保全を重視する方"
+    />
+
+    <h2>よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>次にあわせて読みたい検証記事・比較</h2>
+      <ol>
+        <li><a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/">Mac mini（M4/M6）ローカルLLM＆24/7運用のおすすめ周辺機器完全ガイド</a></li>
+        <li><a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/">Laravel for Rust 登場でどう変わる？軽量バイナリ × 国内VPS 5社構成ガイド</a></li>
+        <li><a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト計算機</a></li>
+      </ol>
+    </section>
+  </article>
+</BaseLayout>

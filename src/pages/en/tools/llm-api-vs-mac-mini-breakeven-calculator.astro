@@ -1,0 +1,420 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
+import affiliateLinks from '../../../data/affiliateLinks.json';
+import { getLocalizedAffiliateMeta } from '../../../lib/affiliateI18n.js';
+import {
+  API_PRESETS,
+  API_TIERS,
+  MAC_CONFIGS,
+  computeApiVsMac,
+  defaultApiVsMacInput,
+  serializeApiVsMacParams,
+} from '../../../lib/apiVsMac.js';
+
+const PAGE_URL =
+  'https://siliconbench.kanekiti1125.workers.dev/en/tools/llm-api-vs-mac-mini-breakeven-calculator/';
+const DEFAULT_INPUT = defaultApiVsMacInput('USD');
+const initialRes = computeApiVsMac(DEFAULT_INPUT, 'USD');
+const initialQs = serializeApiVsMacParams(DEFAULT_INPUT, 'USD');
+const initialShareUrl = `${PAGE_URL}?${initialQs}`;
+const fmtUsd = (v: number) =>
+  (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const beLabelEn = initialRes.breakEvenMonth ? `Month ${initialRes.breakEvenMonth}` : 'No payback within horizon';
+const initialShareMd = `Cloud API vs Local Mac mini Hybrid Break-Even (${initialRes.mac.shortName}, ${initialRes.input.offloadPct}% local offload, ${initialRes.input.inputMPerMonth}M in / ${initialRes.input.outputMPerMonth}M out per mo): Cloud **${fmtUsd(initialRes.cloudMonthly)}/mo** vs Hybrid **${fmtUsd(initialRes.hybridMonthly)}/mo**, payback: **${beLabelEn}** — [SiliconBench API vs Mac Simulator](${initialShareUrl})`;
+
+const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const vpsCards = VPS_SLUGS.map((slug) => {
+  const entry = affiliateLinks[slug];
+  const localized = getLocalizedAffiliateMeta(slug, entry, 'en');
+  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  return {
+    slug,
+    name: localized.name,
+    buttonText: localized.buttonText,
+    href: viaGo ? `/go/${slug}` : entry.url,
+    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
+    viaGo,
+    isAffiliate: Boolean(entry.isAffiliate),
+    pixel: entry.trackingPixelUrl || '',
+  };
+});
+
+const faqItems = [
+  {
+    q: 'Which figures are physically measured vs. reference estimates?',
+    a: 'Only our M4 Mac mini (16GB) baseline is physically benchmarked (12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0, 236 MB dirty malloc heap, 0 pmset thermal warnings over 150 endurance rounds). Cloud API token rates, 75% cache discount assumptions, 6W idle ref power, and 24GB/32GB/48GB Mac pricing are transparent unmeasured reference estimates.',
+  },
+  {
+    q: 'Why model a hybrid offload ratio instead of 100% local?',
+    a: 'Keeping routine extraction, classification, and test generation on a local Mac saves recurring token fees for minimal wall power, while complex multi-step frontier reasoning still stays on cloud APIs for top accuracy.',
+  },
+  {
+    q: 'Can I share or bookmark my exact simulation?',
+    a: 'Yes. Every input syncs to the browser query string and populates both the Share URL box and the Markdown citation snippet below.',
+  },
+  {
+    q: 'Why do outbound hardware links point to Amazon Japan / Rakuten?',
+    a: 'SiliconBench benchmarks hardware bought in Japan; Amazon Japan / Rakuten cards reflect reference listings (shipping and voltage compatibility apply if ordering abroad), while ConoHa VPS is included purely as a direct non-affiliate benchmark reference.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Cloud LLM API vs. Mac mini Break-Even Calculator',
+    url: PAGE_URL,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'macOS, Web',
+    inLanguage: 'en',
+    description:
+      'Compare monthly Cloud LLM API spend (prompt caching included) vs. M4 Mac mini hybrid offload to calculate USD hardware payback month.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      '3-persona workload presets (Solo Dev Light, Daily AI Agents, Heavy Team Batch)',
+      'Monthly Cloud API vs. Hybrid Mac mini USD cost modeling with cache hit discount',
+      'Hardware payback month across M4 16GB (measured ref) to M4 Pro 48GB (unmeasured ref)',
+      'URL parameter round-trip restore and Markdown citation generator',
+    ],
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Cloud LLM API vs. Mac mini Break-Even Calculator (USD)"
+  description="Model Cloud LLM API costs vs. a local M4 Mac mini hybrid setup (75% prompt cache discount, 6W idle ref) to find your exact USD payback month."
+  canonicalPath="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/tools/llm-api-vs-mac-mini-breakeven-calculator/' },
+    { lang: 'en', href: '/en/tools/llm-api-vs-mac-mini-breakeven-calculator/' },
+    { lang: 'x-default', href: '/tools/llm-api-vs-mac-mini-breakeven-calculator/' },
+  ]}
+>
+  <p class="pr-banner">
+    Disclosure: Outbound hardware and VPS links include affiliate partners routed via bot-protected <code>/go/</code> redirects (<a href="/about/">Editorial &amp; Measurement Policy</a>). ConoHa VPS is a direct non-affiliate link.
+  </p>
+
+  <div class="article-meta">
+    <span class="pill">Interactive Tool #4｜API ROI</span>
+    <span class="pill">USD / Hybrid Payback</span>
+    <span class="pill">JP (JPY): <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">日本語版計算機 →</a></span>
+  </div>
+
+  <h1>Cloud LLM API vs. Mac mini Monthly Break-Even Calculator</h1>
+  <p class="tool-lede">
+    Seeing monthly AI API invoices climb across coding agents and nightly cron pipelines? Dial in your monthly input/output token volume, prompt-cache hit rate, and local offload percentage to calculate when buying a Mac mini pays for itself.
+  </p>
+
+  <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
+    <p class="callout-title">TL;DR: Empirical Baseline vs. Unmeasured Reference Prices</p>
+    <p class="callout-body">
+      <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>16.21 tok/s</code> on <code>27B Q2_0</code> (<code>7.37 GiB</code>), <code>236 MB</code> heap, <code>0</code> thermal alerts across 150 rounds.<br />
+      <strong>Unmeasured Ref Inputs:</strong> API token tiers ($3/$15 ref), 75% cache discount, <code>6W</code> idle ref, <code>$0.17/kWh</code>, and 24GB–48GB pricing. Default agent workload pays back a $599 M4 16GB in <strong>Month {initialRes.breakEvenMonth}</strong> ({fmtUsd(initialRes.cloudMonthly)}/mo vs {fmtUsd(initialRes.hybridMonthly)}/mo).
+    </p>
+  </section>
+
+  <section class="card tool-section" aria-labelledby="en-api-controls-heading">
+    <h2 id="en-api-controls-heading" class="section-heading">1. Pick a Workload Preset or Enter API Usage</h2>
+    <div style="margin-bottom: 1rem;">
+      <span class="share-label">Quick workload presets</span>
+      <div class="share-actions">
+        {Object.values(API_PRESETS).map((p) => (
+          <button
+            type="button"
+            class="share-btn share-btn-secondary"
+            data-en-api-preset={p.id}
+            aria-pressed={p.id === 'agent' ? 'true' : 'false'}
+          >
+            {p.labelEn}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label for="en-api-tier">Cloud API Pricing Tier Preset</label>
+        <select id="en-api-tier" class="calc-input">
+          {API_TIERS.map((t) => (
+            <option value={t.id} selected={t.id === DEFAULT_INPUT.tierId}>{t.labelEn}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-api-mac">Target Mac mini Configuration</label>
+        <select id="en-api-mac" class="calc-input">
+          {MAC_CONFIGS.map((m) => (
+            <option value={m.id} selected={m.id === DEFAULT_INPUT.macId}>{m.nameEn}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-api-in-price">Input Rate (USD / 1M tokens ref)</label>
+        <input id="en-api-in-price" type="number" class="calc-input" min="0" max="200" step="0.05" value={DEFAULT_INPUT.inputUsdPer1M} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-api-out-price">Output Rate (USD / 1M tokens ref)</label>
+        <input id="en-api-out-price" type="number" class="calc-input" min="0" max="500" step="0.05" value={DEFAULT_INPUT.outputUsdPer1M} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-api-in-m">Monthly Input Tokens (Millions)</label>
+        <input id="en-api-in-m" type="number" class="calc-input" min="0" max="2000" step="1" value={DEFAULT_INPUT.inputMPerMonth} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-api-out-m">Monthly Output Tokens (Millions)</label>
+        <input id="en-api-out-m" type="number" class="calc-input" min="0" max="500" step="0.5" value={DEFAULT_INPUT.outputMPerMonth} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-api-rate">Electricity Rate (USD / kWh ref)</label>
+        <input id="en-api-rate" type="number" class="calc-input" min="0" max="2" step="0.01" value={DEFAULT_INPUT.rate} />
+      </div>
+    </div>
+
+    <div class="calc-grid" style="margin-top: 0.9rem;">
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="en-api-offload">Share Offloaded to Local Mac</label>
+          <span id="en-api-offload-val" class="range-value">{DEFAULT_INPUT.offloadPct}%</span>
+        </div>
+        <input id="en-api-offload" type="range" class="calc-range" min="10" max="100" step="5" value={DEFAULT_INPUT.offloadPct} />
+      </div>
+
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="en-api-cache">Prompt Cache Hit Rate (75% input discount)</label>
+          <span id="en-api-cache-val" class="range-value">{DEFAULT_INPUT.cacheHitPct}%</span>
+        </div>
+        <input id="en-api-cache" type="range" class="calc-range" min="0" max="90" step="5" value={DEFAULT_INPUT.cacheHitPct} />
+      </div>
+
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="en-api-hours">Active Inference Hours / Day (6W idle ref)</label>
+          <span id="en-api-hours-val" class="range-value">{DEFAULT_INPUT.hoursPerDay} h/day</span>
+        </div>
+        <input id="en-api-hours" type="range" class="calc-range" min="1" max="24" step="1" value={DEFAULT_INPUT.hoursPerDay} />
+      </div>
+
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="en-api-months">Evaluation Horizon</label>
+          <span id="en-api-months-val" class="range-value">{DEFAULT_INPUT.months} mo</span>
+        </div>
+        <input id="en-api-months" type="range" class="calc-range" min="6" max="36" step="3" value={DEFAULT_INPUT.months} />
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-api-result-heading">
+    <h2 id="en-api-result-heading" class="section-heading">2. Monthly Spend &amp; Hardware Payback Verdict</h2>
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">Cloud API Only / mo</span>
+        <span id="en-api-kpi-cloud" class="kpi-value">{fmtUsd(initialRes.cloudMonthly)}/mo</span>
+        <span id="en-api-kpi-cloud-sub" class="kpi-delta-muted">{initialRes.input.inputMPerMonth}M in / {initialRes.input.outputMPerMonth}M out ({initialRes.input.cacheHitPct}% cache hit)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Hybrid Monthly Spend</span>
+        <span id="en-api-kpi-hybrid" class="kpi-value">{fmtUsd(initialRes.hybridMonthly)}/mo</span>
+        <span id="en-api-kpi-hybrid-sub" class="kpi-delta-muted">Residual API {fmtUsd(initialRes.residualApiMonthly)} + Power {fmtUsd(initialRes.macPowerMonthly)} ({initialRes.macMonthlyKwh} kWh)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Hardware Payback</span>
+        <span id="en-api-kpi-be" class="kpi-value">{initialRes.breakEvenMonth ? `Month ${initialRes.breakEvenMonth}` : 'No Payback'}</span>
+        <span id="en-api-kpi-be-sub" class="kpi-delta-muted">Mac baseline {fmtUsd(initialRes.macHardwareCost)} vs save {fmtUsd(initialRes.monthlySavings)}/mo</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">{initialRes.input.months}-Month Net Savings</span>
+        <span id="en-api-kpi-diff" class="kpi-value">{fmtUsd(initialRes.horizonNetSavings)}</span>
+        <span id="en-api-kpi-diff-sub" class="kpi-delta-muted">Cloud {fmtUsd(initialRes.horizonCloudTotal)} vs Hybrid {fmtUsd(initialRes.horizonHybridTotal)}</span>
+      </div>
+    </div>
+
+    <div id="en-api-verdict-box" class="callout callout-success">
+      <p id="en-api-verdict-title" class="callout-title">
+        Hybrid Local Mac wins in {initialRes.breakEvenMonth} months (+{fmtUsd(initialRes.horizonNetSavings)} net)
+      </p>
+      <p id="en-api-verdict-body" class="callout-body">
+        Offloading {initialRes.input.offloadPct}% of tokens to {initialRes.mac.shortName} saves {fmtUsd(initialRes.monthlySavings)}/month. On our measured 16GB M4 baseline (12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0), 7B–14B models (estimated fit) and 27B Q2_0 handle routine offload while hard tasks stay on Cloud API.
+      </p>
+      <p style="margin: 0.45rem 0 0;"><a href="#en-api-cta-heading"><strong>View matched hardware &amp; VPS options →</strong></a></p>
+    </div>
+
+    <figure class="card chart-card tco-figure">
+      <h3>Cumulative Cost: Cloud API Only vs. Mac mini Hybrid</h3>
+      <div id="en-api-chart" class="tco-chart" aria-live="polite"></div>
+      <div class="tco-legend">
+        <span class="tco-key tco-key-mac">Mac mini Hybrid (hardware + power + residual API)</span>
+        <span class="tco-key tco-key-vps">Cloud API Only (cumulative monthly spend)</span>
+        <span class="tco-key tco-key-be">Payback month</span>
+      </div>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>API Tier Comparison</th>
+            <th class="num">Cloud/mo</th>
+            <th class="num">Hybrid/mo</th>
+            <th class="num">Saved/mo</th>
+            <th class="num">Payback</th>
+            <th class="num">Horizon Net</th>
+          </tr>
+        </thead>
+        <tbody id="en-api-tier-table-body">
+          {initialRes.tierMatrix.map((row) => (
+            <tr class={row.tierId === initialRes.input.tierId ? 'highlight-row' : undefined}>
+              <td>{row.labelEn}</td>
+              <td class="num">{fmtUsd(row.cloudMonthly)}</td>
+              <td class="num">{fmtUsd(row.hybridMonthly)}</td>
+              <td class="num">{fmtUsd(row.monthlySavings)}</td>
+              <td class="num">{row.breakEvenMonth ? `Month ${row.breakEvenMonth}` : 'Never'}</td>
+              <td class="num">{fmtUsd(row.netHorizon)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-footnote">
+      Note: Reference conversion assumes 1 USD = 150 JPY where cross-compared with JP hardware listings; API token rates are illustrative presets—verify live provider pricing before budgeting.
+    </p>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-api-cta-heading">
+    <h2 id="en-api-cta-heading" class="section-heading">3. Recommended Hardware &amp; VPS Offload Links</h2>
+
+    <div id="en-api-cta-triage" class="callout callout-success">
+      <p id="en-api-cta-triage-title" class="callout-title">Recommended Next Step: Local M4 Mac mini 16GB Build</p>
+      <p id="en-api-cta-triage-body" class="callout-body">
+        Your workload pays back the hardware within the horizon. Start with the benchmarked M4 16GB generation and monitor real outlet draw.
+      </p>
+    </div>
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Benchmarked M4 Baseline"
+      summary="Apple-certified refurbished M4 Mac mini (16GB / 512GB). Matches the exact hardware family measured at 16.21 tok/s on 27B Q2_0."
+      recommendedFor="Recouping hardware cost rapidly on routine token offload"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="Check Stock on Rakuten"
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="New M4 Configurations"
+      summary="Compare 16GB base builds and higher-RAM tiers on Rakuten (24GB/32GB tiers are unmeasured reference estimates)."
+      recommendedFor="Comparing new-unit pricing across RAM tiers"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="tapo-p110m-plug"
+      categoryLabel="Outlet Watt Meter"
+      summary="Verify whether our 6W idle / ~25W inference calculator assumptions match your real wall-outlet kWh draw."
+      recommendedFor="Auditing 24/7 local AI electricity spend"
+    />
+
+    <h3>VPS Candidates for Public Endpoints &amp; 24/7 Crons</h3>
+    <div class="vps-card-grid">
+      {vpsCards.map((v) => (
+        <div class="vps-card">
+          <div class="vps-card-head">
+            <strong>{v.name}</strong>
+            <span class="affiliate-tag">{v.isAffiliate ? 'VPS Partner' : 'Official Link'}</span>
+          </div>
+          <p class="vps-card-note">
+            Run lightweight webhooks and uptime checks in a data center while keeping heavy batch LLM inference local.
+          </p>
+          <a
+            class="affiliate-btn"
+            href={v.href}
+            target="_blank"
+            rel={v.rel}
+            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+          >
+            {v.buttonText} →
+          </a>
+          {v.pixel && (
+            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="share-panel" aria-labelledby="en-api-share-heading">
+    <h2 id="en-api-share-heading" class="share-heading">4. Share or Cite This ROI Estimate</h2>
+    <div class="share-grid">
+      <div>
+        <label class="share-label" for="en-api-share-url">Shareable URL with parameters</label>
+        <div class="share-row">
+          <input id="en-api-share-url" class="share-input" type="text" readonly value={initialShareUrl} />
+          <button id="en-api-copy-url" type="button" class="share-btn">Copy Share URL</button>
+        </div>
+      </div>
+      <div>
+        <label class="share-label" for="en-api-share-md">Markdown citation snippet</label>
+        <textarea id="en-api-share-md" class="share-textarea" rows="2" readonly>{initialShareMd}</textarea>
+        <div class="share-actions">
+          <button id="en-api-copy-md" type="button" class="share-btn share-btn-secondary">Copy Markdown Citation</button>
+          <span id="en-api-copy-status" class="share-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-api-faq-heading">
+    <h2 id="en-api-faq-heading" class="section-heading">Frequently Asked Questions</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="guide-wrapup">
+    <h2>Next English Calculators &amp; Guides</h2>
+    <ol>
+      <li><a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD Capacity &amp; USB4 Transfer Time Calculator</a></li>
+      <li><a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Apple Silicon Speed (tok/s) &amp; KV Cache Simulator</a></li>
+      <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs. Local Mac mini 3-Year TCO Calculator</a></li>
+      <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) Hybrid Local LLM Production Guide</a></li>
+    </ol>
+  </section>
+
+  <script>
+    import { initApiVsMacCalculator } from '../../../lib/apiVsMacUi.js';
+
+    initApiVsMacCalculator({
+      prefix: 'en-api',
+      lang: 'en',
+      currency: 'USD',
+      pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/en/tools/llm-api-vs-mac-mini-breakeven-calculator/',
+    });
+  </script>
+</BaseLayout>

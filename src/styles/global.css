@@ -85,13 +85,16 @@ a:hover {
 
 .nav-links {
   display: flex;
-  gap: 1.25rem;
-  font-size: 0.92rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem 1rem;
+  font-size: 0.88rem;
 }
 
 .nav-links a {
   color: #cbd5e1;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav-links a:hover {
@@ -359,6 +362,14 @@ p code, li code, td code {
   background: #bae6fd;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.share-btn[aria-pressed='true'] {
+  background: var(--text);
+  color: #ffffff;
+  border-color: var(--text);
 }
 
 .affiliate-btn {
@@ -816,6 +827,7 @@ p code, li code, td code {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .vps-card-note {

@@ -1,5 +1,6 @@
 ---
 import affiliateLinks from '../data/affiliateLinks.json';
+import { getLocalizedAffiliateMeta } from '../lib/affiliateI18n.js';
 
 type LinkKey = keyof typeof affiliateLinks;
 
@@ -22,8 +23,10 @@ interface Props {
   buttonLabel?: string;
 }
 
-const { linkKey, categoryLabel, summary, recommendedFor, lang = 'ja', buttonLabel } = Astro.props;
+const { linkKey, categoryLabel, summary, recommendedFor, lang, buttonLabel } = Astro.props;
+const effectiveLang: 'ja' | 'en' = lang ?? (Astro.url.pathname.startsWith('/en/') ? 'en' : 'ja');
 const entry = affiliateLinks[linkKey] as AffiliateEntry;
+const localized = getLocalizedAffiliateMeta(String(linkKey), entry, effectiveLang);
 const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
 // アフィリエイトおよび待機スロットは Cloudflare Workers 側の /go/<slug> ボット防御リダイレクトを経由する
 const targetHref = viaGo ? `/go/${linkKey}` : entry.url;
@@ -32,12 +35,12 @@ const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
 
 <aside class="affiliate-box">
   <div class="affiliate-box-header">
-    <strong style="font-size: 1.05rem;">{entry.name}</strong>
+    <strong style="font-size: 1.05rem;">{localized.name}</strong>
     <span class="affiliate-tag">{categoryLabel}</span>
   </div>
   <p style="margin: 0.35rem 0; font-size: 0.94rem;">{summary}</p>
   <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: #475569;">
-    <strong>{lang === 'en' ? 'Best for:' : '向いている人:'}</strong> {recommendedFor}
+    <strong>{effectiveLang === 'en' ? 'Best for:' : '向いている人:'}</strong> {recommendedFor}
   </p>
   <a
     class="affiliate-btn"
@@ -46,7 +49,7 @@ const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
     rel={linkRel}
     referrerpolicy={viaGo ? 'no-referrer-when-downgrade' : undefined}
   >
-    {buttonLabel ?? entry.buttonText} →
+    {buttonLabel ?? localized.buttonText} →
   </a>
   {entry.trackingPixelUrl && (
     <img src={entry.trackingPixelUrl} width="1" height="1" style="border:none;" alt="" loading="lazy" />

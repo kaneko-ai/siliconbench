@@ -1,0 +1,356 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import {
+  INTERNAL_SSD_OPTIONS,
+  QUANT_OPTIONS,
+  SSD_PRESETS,
+  computeSsdTransfer,
+  defaultSsdTransferInput,
+  serializeSsdTransferParams,
+} from '../../lib/ssdTransfer.js';
+
+const PAGE_URL =
+  'https://siliconbench.kanekiti1125.workers.dev/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
+const DEFAULT_INPUT = defaultSsdTransferInput();
+const initialRes = computeSsdTransfer(DEFAULT_INPUT);
+const initialQs = serializeSsdTransferParams(DEFAULT_INPUT);
+const initialShareUrl = `${PAGE_URL}?${initialQs}`;
+const initialFitTextJa = initialRes.fitsInternal
+  ? `${initialRes.input.internalSsdGb}GB内蔵内に収納可`
+  : `内蔵${initialRes.internalShortfallGb}GB不足→外付け ${initialRes.recommendedExternalTb}TB USB4推奨`;
+const initialShareMd = `Mac mini ローカルLLM SSD容量・転送試算（計 ${initialRes.totalModelsCount} 本 / ${initialRes.quant.labelJa}）：必要 **${initialRes.totalRequiredGb} GB**（${initialFitTextJa}）、一括転送 USB4 **${initialRes.usb4Minutes}分** vs USB3.2落ち **${initialRes.usb32Minutes}分** — [SiliconBench SSD＆USB4計算機](${initialShareUrl})`;
+
+const faqItems = [
+  {
+    q: 'なぜ Apple Silicon Mac は USB 3.2 Gen 2x2（20Gbps）の SSD を買っても 10Gbps になるのですか？',
+    a: 'Apple Silicon 搭載 Mac の USB コントローラは USB 3.2 Gen 2x2（2レーン 20Gbps）に非対応のため、対応ケースや SSD を接続しても USB 3.2 Gen 2（10Gbps・参考実効約 920 MB/s）へ自動降格します。40Gbps 帯域を活かすには USB4 / Thunderbolt 4 対応機を選ぶ必要があります。',
+  },
+  {
+    q: '表示されている 920 MB/s や 3,100 MB/s は実測ベンチマークですか？',
+    a: 'いいえ、10進換算・規格上の参考目安値です。当ラボの実機ベンチマーク対象は M4 Mac mini (16GB)（Metal 上限 12.42 GiB / 27B Q2_0 16.21 tok/s）であり、各 USB4 ケース・SSD 製品の個別転送実測値は未計測です。製品の放熱設計やホスト空き状況で上下します。',
+  },
+  {
+    q: '外付け SSD に余裕を持って 25% の空き容量を見込むのはなぜですか？',
+    a: 'TLC NAND ベースの NVMe SSD は空き容量が減ると疑似 SLC キャッシュ領域が狭くなり、連続書き込み時に急激な速度低下を起こしやすいため、フォーマット後実効差も含め総容量の 25% 程度を余白として残す設計を推奨しています。',
+  },
+  {
+    q: '256GB 内蔵の Mac mini を買って外付け USB4 で補うのと、最初から 512GB 内蔵を買うのではどちらが良いですか？',
+    a: 'macOS 本体・Xcode・仮想メモリ Swap 領域（OS予約目安 120 GB）を考えると 256GB 内蔵はモデル 7 本程度でもすぐ不足するため、M4 整備済み 512GB を母艦にしつつ複数 LLM 重みと HF_HOME キャッシュを USB4 外付け 1TB〜2TB へ逃がす二段構えが最も詰まりにくい構成です。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Mac mini 必要 SSD 容量 ＆ USB 3.2 vs USB4 転送時間計算機',
+    url: PAGE_URL,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'macOS, Web',
+    inLanguage: 'ja',
+    description:
+      '保管したいローカル LLM 本数・量子化・キャッシュ容量から内蔵 SSD 過不足と推奨外付け NVMe 容量を算出し、Mac 特有の USB 3.2 (10Gbps落ち参考) vs USB4 (40Gbps参考) の転送時間を比較するツール。',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    featureList: [
+      '256GB入門・512GB実験・70Bアーカイブの 3 ペルソナプリセット',
+      '7B/14B/27B/70B モデル本数×量子化別の総必要容量・内蔵 SSD 超過試算',
+      'TLC/SLC キャッシュ余白 25%＋実効容量考慮の推奨外付け容量（1TB〜16TB）判定',
+      'USB 3.2 Gen 2x2 (10Gbps落ち参考 920 MB/s) vs USB4 (3,100 MB/s参考) 比較',
+    ],
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="必要 SSD 容量＆USB 3.2 vs USB4 転送時間計算機"
+  description="7B〜70B モデルの本数と内蔵 SSD 容量から不足 GB と推奨外付け NVMe 容量を算出し、Mac の USB 3.2 (10Gbps落ち) と USB4 の転送時間差を比較します。"
+  canonicalPath="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
+    { lang: 'en', href: '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
+    { lang: 'x-default', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
+  ]}
+>
+  <p class="pr-banner">
+    ※本ページにはアフィリエイト広告リンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。すべての紹介リンクは <code>/go/</code> 経由で配信されます。
+  </p>
+
+  <div class="article-meta">
+    <span class="pill">対話ツール #5｜ストレージ設計</span>
+    <span class="pill">USB4 40Gbps vs 10Gbps 比較</span>
+    <span class="pill">EN 版: <a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">English Simulator →</a></span>
+  </div>
+
+  <h1>必要 SSD 容量 ＆ USB 3.2 vs USB4 転送時間計算機</h1>
+  <p class="tool-lede">
+    「内蔵 256GB / 512GB で複数モデルが収まるのか？」「安い USB 3.2 Gen 2x2 SSD と USB4 ケースでどれだけ待ち時間が違うのか？」を数値で確認する計算機です。OS・Swap 確保域を差し引いた残容量と、Mac の 10Gbps 落ち規格罠を踏まえた一括転送時間を即座に算出します。
+  </p>
+
+  <section class="callout callout-info" aria-label="TL;DR 定量的サマリーと実測・参考値の境界">
+    <p class="callout-title">一次実測ベースラインと理論参考値の区分（TL;DR）</p>
+    <p class="callout-body">
+      <strong>実機実測（M4 Mac mini 16GB）:</strong> Metal 上限 <code>12.42 GiB</code>・<code>27B Q2_0 = 7.37 GiB / 16.21 tok/s</code>。<br />
+      <strong>未計測の規格参考値:</strong> 転送速度（USB 3.2 10Gbps 落ち参考 <code>920 MB/s</code> vs USB4 参考 <code>3,100 MB/s</code>）とモデル容量（10進 GB）は参考値です（初期例 256GB 入門：必要 <strong>{initialRes.totalRequiredGb} GB</strong> で内蔵 <strong>{initialRes.internalShortfallGb} GB 不足</strong> → <strong>{initialRes.recommendedExternalTb}TB USB4</strong> で転送約 <strong>{initialRes.speedupRatio}倍高速</strong>）。
+    </p>
+  </section>
+
+  <section class="card tool-section" aria-labelledby="ssd-controls-heading">
+    <h2 id="ssd-controls-heading" class="section-heading">1. 想定ライブラリを選択・または手動入力する</h2>
+    <div style="margin-bottom: 1rem;">
+      <span class="share-label">よくある運用構成プリセット（ワンクリック入力）</span>
+      <div class="share-actions">
+        {Object.values(SSD_PRESETS).map((p) => (
+          <button
+            type="button"
+            class="share-btn share-btn-secondary"
+            data-ssd-preset={p.id}
+            aria-pressed={p.id === 'entry256' ? 'true' : 'false'}
+          >
+            {p.labelJa}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label for="ssd-m7">7B / 8B モデル本数</label>
+        <input id="ssd-m7" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count7b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-m14">14B モデル本数</label>
+        <input id="ssd-m14" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count14b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-m27">27B / 32B モデル本数</label>
+        <input id="ssd-m27" type="number" class="calc-input" min="0" max="30" step="1" value={DEFAULT_INPUT.count27b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-m70">70B モデル本数</label>
+        <input id="ssd-m70" type="number" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-quant">主な量子化フォーマット</label>
+        <select id="ssd-quant" class="calc-input">
+          {QUANT_OPTIONS.map((q) => (
+            <option value={q.id} selected={q.id === DEFAULT_INPUT.quantId}>{q.labelJa}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-internal-ssd">Mac 内蔵 SSD 容量（OS・アプリ予約 120 GB）</label>
+        <select id="ssd-internal-ssd" class="calc-input">
+          {INTERNAL_SSD_OPTIONS.map((sz) => (
+            <option value={sz} selected={sz === DEFAULT_INPUT.internalSsdGb}>{sz} GB</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-cache">HF_HOME・Docker・RAGデータセット領域 (GB)</label>
+        <input id="ssd-cache" type="number" class="calc-input" min="0" max="2000" step="10" value={DEFAULT_INPUT.extraCacheGb} />
+      </div>
+
+      <div class="calc-field">
+        <label for="ssd-sync">月間の大規模モデル入替・バックアップ回数</label>
+        <input id="ssd-sync" type="number" class="calc-input" min="1" max="60" step="1" value={DEFAULT_INPUT.syncCountPerMonth} />
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="ssd-result-heading">
+    <h2 id="ssd-result-heading" class="section-heading">2. 必要ストレージ容量と USB4 転送短縮効果</h2>
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">合計必要容量</span>
+        <span id="ssd-kpi-cap" class="kpi-value">{initialRes.totalRequiredGb} GB</span>
+        <span id="ssd-kpi-cap-sub" class="kpi-delta-muted">モデル {initialRes.totalModelsCount}本 ({initialRes.modelsTotalGb} GB) + キャッシュ等 {initialRes.input.extraCacheGb} GB</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">内蔵 SSD 過不足</span>
+        <span id="ssd-kpi-shortfall" class="kpi-value">{initialRes.fitsInternal ? `+${initialRes.internalHeadroomGb} GB` : `-${initialRes.internalShortfallGb} GB`}</span>
+        <span id="ssd-kpi-shortfall-sub" class="kpi-delta-muted">{initialRes.input.internalSsdGb} GB内蔵からOS予約120GBを除いた {initialRes.usableInternalGb} GB比</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">一括転送時間（USB4 vs 3.2）</span>
+        <span id="ssd-kpi-time" class="kpi-value">{initialRes.usb4Minutes} min vs {initialRes.usb32Minutes} min</span>
+        <span id="ssd-kpi-time-sub" class="kpi-delta-muted">USB4 は USB 3.2 (10Gbps落ち) 比で約 {initialRes.speedupRatio} 倍高速（月間約 {initialRes.monthlySavedMinutes} 分節約）</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">推奨外付け NVMe 容量</span>
+        <span id="ssd-kpi-rec" class="kpi-value">{initialRes.fitsInternal ? '不要（内蔵で完結）' : `${initialRes.recommendedExternalTb} TB NVMe (USB4)`}</span>
+        <span id="ssd-kpi-rec-sub" class="kpi-delta-muted">{initialRes.fitsInternal ? '今後モデル数を増やす場合のみ外付けをご検討ください' : 'SLC キャッシュ維持用の 25% 空き余白込みの推奨外付け容量'}</span>
+      </div>
+    </div>
+
+    <div id="ssd-verdict-box" class={initialRes.fitsInternal ? 'callout callout-info' : 'callout callout-warn'}>
+      <p id="ssd-verdict-title" class="callout-title">
+        {initialRes.fitsInternal
+          ? (initialRes.internalHeadroomGb >= 50
+              ? `${initialRes.input.internalSsdGb} GB 内蔵 SSD に余裕で収まります（残余 +${initialRes.internalHeadroomGb} GB）`
+              : `${initialRes.input.internalSsdGb} GB 内蔵 SSD にギリギリ収まります（残余 +${initialRes.internalHeadroomGb} GB）`)
+          : `${initialRes.input.internalSsdGb} GB 内蔵 SSD を ${initialRes.internalShortfallGb} GB 超過 → USB4 ${initialRes.recommendedExternalTb}TB 外付け SSD 推奨`}
+      </p>
+      <p id="ssd-verdict-body" class="callout-body">
+        Apple Silicon Mac は USB 3.2 Gen 2x2（20Gbps）に非対応で 10Gbps へ速度低下するため、USB4（40Gbps）ケースを選ぶことで月 {initialRes.input.syncCountPerMonth} 回のモデル入替あたり約 {initialRes.monthlySavedMinutes} 分短縮でき、内蔵 SSD の Swap 空き領域も安全に保てます（速度は公称帯域ベースの参考目安です）。
+      </p>
+      <p style="margin: 0.45rem 0 0;"><a href="#ssd-cta-heading"><strong>推奨 USB4 構成・対応製品を見る →</strong></a></p>
+    </div>
+
+    <div class="card chart-card" style="margin-bottom: 1.25rem;">
+      <h3>ライブラリ一括転送時間の比較（USB 3.2 10Gbps 落ち vs USB4 40Gbps 参考値）</h3>
+      <div id="ssd-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div class="kv-legend">
+        <span class="kv-key kv-key-oom">USB 3.2 Gen 2x2（Mac では 10Gbps 落ち）</span>
+        <span class="kv-key kv-key-sel">USB4 / Thunderbolt 4（40Gbps 参考）</span>
+        <span class="kv-key">内蔵 Apple SSD 参考</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>接続規格（すべて参考目安値・個別未計測）</th>
+            <th class="num">実効スループット目安</th>
+            <th class="num">最大モデル1本ロード</th>
+            <th class="num">全ライブラリ一括転送</th>
+          </tr>
+        </thead>
+        <tbody id="ssd-speed-table-body">
+          {initialRes.speedComparisons.map((row) => (
+            <tr class={row.id === 'usb4_40gbps' ? 'highlight-row' : undefined}>
+              <td>{row.nameJa}</td>
+              <td class="num">{row.mbPerSec.toLocaleString('en-US')} MB/s</td>
+              <td class="num">{row.largestLoadSec}s</td>
+              <td class="num">{row.libraryTransferMin} min ({row.libraryTransferSec}s)</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="ssd-cta-heading">
+    <h2 id="ssd-cta-heading" class="section-heading">3. 10Gbps 落ちを回避する USB4 外付け構成候補</h2>
+
+    <div id="ssd-cta-triage" class={initialRes.fitsInternal ? 'callout callout-info' : 'callout callout-warn'}>
+      <p id="ssd-cta-triage-title" class="callout-title">1TB 推奨マッチ：すぐ使える Nextorage 1TB USB4 または UGREEN ドック</p>
+      <p id="ssd-cta-triage-body" class="callout-body">
+        1TB 帯なら組み立て不要の Nextorage NX-P4SE 1TB、または本体下にすっきり収まる UGREEN ドック＋1TB M.2 構成が最適です。
+      </p>
+    </div>
+
+    <AffiliateBox
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="完成品 USB4 1TB（最短）"
+      summary="組み立て不要ですぐ使える 1TB USB4 ポータブル SSD。7B〜27B モデルを数本〜十数本持ち運ぶ用途に便利です。"
+      recommendedFor="SSD 単体購入やヒートシンク貼付の手間を省きたい方"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="一体型拡張ドック"
+      summary="Mac mini 本体の下に重ねられる NVMe SSD スロット内蔵ドック。デスク上の配線を増やさずモデル保管場所を追加できます。"
+      recommendedFor="省スペースと拡張性を同時に満たしたい方"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="コスパ USB4 ケース"
+      summary="40Gbps USB4 対応の外付け NVMe ケース。任意の 2TB/4TB M.2 SSD と組み合わせて GB 単価を下げられます。"
+      recommendedFor="手持ちまたは単体購入の NVMe SSD を高速運用したい方"
+    />
+
+    <AffiliateBox
+      linkKey="owc-express-1m2"
+      categoryLabel="高放熱 USB4 筐体"
+      summary="筐体全体がヒートシンクとして機能する OWC 製 USB4 エンクロージャ。大量モデル連続コピー時の熱対策を重視する構成向け。"
+      recommendedFor="長時間のモデル入替・高信頼運用を求める方"
+    />
+
+    <AffiliateBox
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="内蔵用 2TB NVMe"
+      summary="上記 USB4 ケース（UGREEN / OWC）の中身として定番の PCIe Gen4 2TB M.2 SSD 比較窓口です。"
+      recommendedFor="複数モデル＋データセットを余裕ある 2TB へまとめたい方"
+    />
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="母艦候補（M4 512GB）"
+      summary="最初から内蔵 512GB を備える M4 整備済み品。256GB 機よりも OS/Swap 余白を確保しながら USB4 外付けを併用できます。"
+      recommendedFor="実測済みの M4 世代で堅実なストレージ基盤を作りたい方"
+    />
+  </section>
+
+  <section class="share-panel" aria-labelledby="ssd-share-heading">
+    <h2 id="ssd-share-heading" class="share-heading">4. ストレージ試算条件を共有・引用する</h2>
+    <div class="share-grid">
+      <div>
+        <label class="share-label" for="ssd-share-url">設定を再現できる共有 URL</label>
+        <div class="share-row">
+          <input id="ssd-share-url" class="share-input" type="text" readonly value={initialShareUrl} />
+          <button id="ssd-copy-url" type="button" class="share-btn">共有 URL をコピー</button>
+        </div>
+      </div>
+      <div>
+        <label class="share-label" for="ssd-share-md">Markdown 引用スニペット</label>
+        <textarea id="ssd-share-md" class="share-textarea" rows="2" readonly>{initialShareMd}</textarea>
+        <div class="share-actions">
+          <button id="ssd-copy-md" type="button" class="share-btn share-btn-secondary">Markdown 引用をコピー</button>
+          <span id="ssd-copy-status" class="share-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="ssd-faq-heading">
+    <h2 id="ssd-faq-heading" class="section-heading">よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="guide-wrapup">
+    <h2>ストレージとセットで読むべき実測ガイド・計算機</h2>
+    <ol>
+      <li><a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/">Mac mini 周辺機器完全ガイド（USB4 SSD・電力計・正弦波UPS 9選）</a></li>
+      <li><a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">M4 Mac mini (16GB) 外付け NVMe ストレージ配置ガイド</a></li>
+      <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度（tok/s）・KVキャッシュ計算機</a></li>
+      <li><a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">LLM API課金 vs Mac mini 月額損益分岐点計算機</a></li>
+    </ol>
+  </section>
+
+  <script>
+    import { initSsdTransferCalculator } from '../../lib/ssdTransferUi.js';
+
+    initSsdTransferCalculator({
+      prefix: 'ssd',
+      lang: 'ja',
+      pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/tools/mac-mini-llm-ssd-usb4-transfer-calculator/',
+    });
+  </script>
+</BaseLayout>

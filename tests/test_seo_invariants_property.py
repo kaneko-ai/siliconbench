@@ -39,7 +39,7 @@ def _make_html(
 
 
 def test_invariant_e_live_dist_zero_violations():
-    """Live built dist/ (25 pages) must pass seo_audit with 0 brand/old-url/hreflang/CSS/affiliate violations."""
+    """Live built dist/ (40 pages) must pass seo_audit with 0 brand/old-url/hreflang/CSS/affiliate violations."""
     rc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "seo_audit.py"), "--dist", str(ROOT / "dist")],
         cwd=str(ROOT),
@@ -435,7 +435,7 @@ console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, curve, chips })
 
 
 def test_jsonld_structured_data_all_major_pages() -> None:
-    """全主要ページ（トップ・計算機6本・日英ガイド20本）の JSON-LD スキーマ整合性を検証する。"""
+    """全主要ページ（トップ・計算機10本・日英ガイド27本）の JSON-LD スキーマ整合性を検証する。"""
     import re
 
     dist_dir = ROOT / "dist"
@@ -459,15 +459,20 @@ def test_jsonld_structured_data_all_major_pages() -> None:
         "tools/apple-silicon-llm-calculator/index.html",
         "tools/vps-vs-local-mac-cost-calculator/index.html",
         "tools/apple-silicon-llm-speed-kv-calculator/index.html",
+        "tools/llm-api-vs-mac-mini-breakeven-calculator/index.html",
+        "tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html",
         "en/tools/apple-silicon-llm-calculator/index.html",
         "en/tools/vps-vs-local-mac-cost-calculator/index.html",
         "en/tools/apple-silicon-llm-speed-kv-calculator/index.html",
+        "en/tools/llm-api-vs-mac-mini-breakeven-calculator/index.html",
+        "en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html",
     ]
     for rel in tool_rels:
         items = load_types(rel)
         types = [x.get("@type") for x in items]
         assert "WebApplication" in types, f"{rel}: WebApplication がありません"
         assert "FAQPage" in types, f"{rel}: FAQPage がありません"
+        assert "Organization" in types, f"{rel}: Organization JSON-LD がありません"
         assert "Article" not in types, f"{rel}: 不要な Article が残っています"
         webapp = next(x for x in items if x.get("@type") == "WebApplication")
         assert webapp.get("featureList"), f"{rel}: featureList が空です"
@@ -479,7 +484,7 @@ def test_jsonld_structured_data_all_major_pages() -> None:
         if p.parent.name != "tools"
     )
     guide_paths.append("apple-silicon-llm-matrix/index.html")
-    assert len(guide_paths) == 25, f"ガイドページ数不一致: {len(guide_paths)}"
+    assert len(guide_paths) == 27, f"ガイドページ数不一致: {len(guide_paths)}"
     for rel in guide_paths:
         items = load_types(rel)
         techs = [x for x in items if x.get("@type") == "TechArticle"]
@@ -580,7 +585,7 @@ def test_longtail_engine_and_kv_guides_invariants() -> None:
 
 
 def test_topic_cluster_internal_links_zero_orphans() -> None:
-    """全34ページに孤立ページがなく、日英それぞれの計算機3本・主要キラー記事への内部リンクが網羅されることを検証する。"""
+    """全40ページに孤立ページがなく、日英それぞれの計算機5本・主要キラー記事への内部リンクが網羅されることを検証する。"""
     import re
 
     dist_dir = ROOT / "dist"
@@ -594,7 +599,7 @@ def test_topic_cluster_internal_links_zero_orphans() -> None:
         body = m.group(1) if m else text
         pages[rel] = set(re.findall(r'href="(/[^"#?]*)"', body))
 
-    assert len(pages) == 34, f"ページ数不一致: {len(pages)}"
+    assert len(pages) == 40, f"ページ数不一致: {len(pages)}"
 
     in_deg = {p: 0 for p in pages}
     for src, links in pages.items():
@@ -609,13 +614,19 @@ def test_topic_cluster_internal_links_zero_orphans() -> None:
         "/tools/apple-silicon-llm-calculator/",
         "/tools/vps-vs-local-mac-cost-calculator/",
         "/tools/apple-silicon-llm-speed-kv-calculator/",
+        "/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+        "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
         "/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
         "/articles/japan-vps-5-providers-comparison-bot-llm/",
+        "/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/",
+        "/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/",
     ]
     en_required = [
         "/en/tools/apple-silicon-llm-calculator/",
         "/en/tools/vps-vs-local-mac-cost-calculator/",
         "/en/tools/apple-silicon-llm-speed-kv-calculator/",
+        "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+        "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
         "/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
     ]
 
@@ -623,3 +634,195 @@ def test_topic_cluster_internal_links_zero_orphans() -> None:
         req = en_required if page.startswith("/en/") else ja_required
         missing = [target for target in req if target != page and target not in links]
         assert missing == [], f"{page} に必須内部リンクが不足: {missing}"
+
+
+def test_api_vs_mac_calculator_logic_and_url_roundtrip() -> None:
+    """API課金 vs Mac mini 計算機のロジック・URLパラメータ往復復元・日英HTML・SSR表記整合を検証する。"""
+    probe = """
+import { API_PRESETS, computeApiVsMac, serializeApiVsMacParams, parseApiVsMacParams } from './src/lib/apiVsMac.js';
+const customIn = {
+  tierId: 'custom',
+  inputUsdPer1M: 4.5,
+  outputUsdPer1M: 18.0,
+  inputMPerMonth: 60,
+  outputMPerMonth: 12,
+  cacheHitPct: 50,
+  offloadPct: 75,
+  macId: 'm4-24',
+  hoursPerDay: 8,
+  months: 30,
+  rate: 33,
+  currency: 'JPY',
+};
+const qs = serializeApiVsMacParams(customIn, 'JPY');
+const restored = parseApiVsMacParams('?' + qs, 'JPY');
+const resJpy = computeApiVsMac(restored, 'JPY');
+const resUsd = computeApiVsMac({ ...customIn, rate: 0.2, currency: 'USD' }, 'USD');
+const zeroRes = computeApiVsMac({ ...customIn, inputMPerMonth: 0, outputMPerMonth: 0 }, 'JPY');
+const lightUsd = computeApiVsMac({ ...API_PRESETS.light, rate: 0.17, currency: 'USD' }, 'USD');
+console.log(JSON.stringify({ customIn, restored, resJpy, resUsd, zeroRes, lightUsd }));
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", probe],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    data = json.loads(proc.stdout)
+    assert data["restored"] == data["customIn"]
+    rj = data["resJpy"]
+    ru = data["resUsd"]
+    zr = data["zeroRes"]
+    lu = data["lightUsd"]
+    assert rj["cloudMonthly"] > rj["hybridMonthly"] > 0
+    assert rj["breakEvenMonth"] is not None and 1 <= rj["breakEvenMonth"] <= 12
+    assert rj["horizonNetSavings"] > 0
+    assert len(rj["series"]) == 31
+    assert len(rj["tierMatrix"]) == 3
+    assert ru["input"]["currency"] == "USD" and ru["cloudMonthly"] > ru["hybridMonthly"]
+    assert zr["breakEvenMonth"] is None and zr["monthlySavings"] <= 0
+    assert 20.0 <= lu["cloudMonthly"] <= 30.0, f"light プリセット実計算が $20-30 帯から乖離: {lu['cloudMonthly']}"
+
+    ja_html = (ROOT / "dist" / "tools" / "llm-api-vs-mac-mini-breakeven-calculator" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "¥-" not in ja_html and "-¥" in ja_html
+    assert "4ヶ月目回収試算" not in ja_html and "5ヶ月目回収試算" in ja_html
+
+    en_html = (ROOT / "dist" / "en" / "tools" / "llm-api-vs-mac-mini-breakeven-calculator" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "公式サイトで無料お試しを見る" not in en_html and "Start 10-Day Free Trial" in en_html
+
+    for rel, prefix in [
+        ("tools/llm-api-vs-mac-mini-breakeven-calculator", "api"),
+        ("en/tools/llm-api-vs-mac-mini-breakeven-calculator", "en-api"),
+    ]:
+        html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
+        assert 'hreflang="ja"' in html and 'hreflang="en"' in html
+        assert f'id="{prefix}-share-url"' in html and f'id="{prefix}-copy-md"' in html
+        assert "12.42" in html and "16.21" in html
+        assert 'href="https://px.a8.net' not in html and 'href="https://af.moshimo.com' not in html
+
+
+def test_ssd_transfer_calculator_logic_and_url_roundtrip() -> None:
+    """必要SSD容量＆USB3.2 vs USB4計算機のロジック・URL復元・日英HTMLを検証する。"""
+    probe = """
+import { SSD_PRESETS, computeSsdTransfer, serializeSsdTransferParams, parseSsdTransferParams } from './src/lib/ssdTransfer.js';
+const sampleIn = {
+  count7b: 4,
+  count14b: 3,
+  count27b: 2,
+  count70b: 3,
+  quantId: 'q6_k',
+  extraCacheGb: 150,
+  internalSsdGb: 512,
+  syncCountPerMonth: 6,
+};
+const qs = serializeSsdTransferParams(sampleIn);
+const restored = parseSsdTransferParams('?' + qs);
+const res = computeSsdTransfer(restored);
+const smallRes = computeSsdTransfer({ count7b: 2, count14b: 1, count27b: 0, count70b: 0, quantId: 'q4_k_m', extraCacheGb: 20, internalSsdGb: 512, syncCountPerMonth: 2 });
+const archiveRes = computeSsdTransfer(SSD_PRESETS.archive70b);
+const hugeRes = computeSsdTransfer({ count7b: 50, count14b: 50, count27b: 30, count70b: 20, quantId: 'fp16', extraCacheGb: 2000, internalSsdGb: 512, syncCountPerMonth: 2 });
+console.log(JSON.stringify({ sampleIn, restored, res, smallRes, archiveRes, hugeRes }));
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", probe],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    data = json.loads(proc.stdout)
+    assert data["restored"] == data["sampleIn"]
+    res = data["res"]
+    small = data["smallRes"]
+    archive = data["archiveRes"]
+    huge = data["hugeRes"]
+    assert res["fitsInternal"] is False and res["internalShortfallGb"] > 0
+    assert res["recommendedExternalTb"] in (1, 2, 4, 8, 12, 16)
+    assert archive["recommendedExternalTb"] == 2
+    assert huge["recommendedExternalTb"] in (12, 16)
+    assert res["usb32Minutes"] > res["usb4Minutes"] > 0
+    assert res["monthlySavedMinutes"] > 0 and res["speedupRatio"] > 3.0
+    assert small["fitsInternal"] is True and small["internalShortfallGb"] == 0 and small["recommendedExternalTb"] == 0
+
+    for rel, prefix in [
+        ("tools/mac-mini-llm-ssd-usb4-transfer-calculator", "ssd"),
+        ("en/tools/mac-mini-llm-ssd-usb4-transfer-calculator", "en-ssd"),
+    ]:
+        html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
+        assert 'hreflang="ja"' in html and 'hreflang="en"' in html
+        assert f'id="{prefix}-share-url"' in html and f'id="{prefix}-copy-md"' in html
+        for slug in ("ugreen-mac-mini-dock", "ugreen-usb4-nvme-case", "owc-express-1m2", "nextorage-nx-p4se-1tb"):
+            assert f'href="/go/{slug}"' in html
+
+
+def test_dec2_trend_articles_invariants() -> None:
+    """12/2トレンド速報2本（nvdriver vs Apple Silicon / Laravel Rust × VPS 5社）の不変条件を検証する。"""
+    import re
+
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+
+    nv_html = (
+        ROOT / "dist" / "articles" / "quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide" / "index.html"
+    ).read_text(encoding="utf-8")
+    assert "未実測" in nv_html and "12.42" in nv_html and "16.21" in nv_html
+    assert "QuixiAI" in nv_html and "nvdriver" in nv_html
+    for slug in ("mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups"):
+        assert f'href="/go/{slug}"' in nv_html
+
+    lr_html = (
+        ROOT / "dist" / "articles" / "laravel-for-rust-vs-php-japan-vps-5-providers-guide" / "index.html"
+    ).read_text(encoding="utf-8")
+    assert "Laravel" in lr_html and "未実測" in lr_html
+    assert 'href="https://px.a8.net' not in lr_html and "/go/vps-hosting" not in lr_html
+    for slug in ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps"):
+        assert f'href="/go/{slug}"' in lr_html
+        pixel = affiliate_data[slug]["trackingPixelUrl"]
+        assert pixel.replace("&", "&amp;") in lr_html or pixel in lr_html
+    conoha_match = re.search(r'<a\b[^>]*href="https://www\.conoha\.jp/vps/"[^>]*>', lr_html)
+    assert conoha_match is not None and "sponsored" not in conoha_match.group(0).lower()
+
+
+def test_geo_organization_sameas_and_schema_enrichment() -> None:
+    """全ページへ GEO 用 Organization JSON-LD（外部 sameAs・publishingPrinciples・Dataset・BreadcrumbList・@id 紐付け）が出力されることを検証する。"""
+    import re
+
+    dist_dir = ROOT / "dist"
+    ld_pattern = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.DOTALL)
+    expected_same_as = {
+        "https://github.com/kaneko-ai/siliconbench",
+    }
+    html_files = sorted(dist_dir.rglob("index.html"))
+    assert len(html_files) == 40
+    for html_path in html_files:
+        rel = html_path.relative_to(dist_dir).as_posix()
+        raw_html = html_path.read_text(encoding="utf-8")
+        assert "og-siliconbench.png" in raw_html, f"{rel}: og:image PNG が未設定です"
+        items = []
+        for block in ld_pattern.findall(raw_html):
+            parsed = json.loads(block)
+            items.extend(parsed if isinstance(parsed, list) else [parsed])
+        orgs = [x for x in items if x.get("@type") == "Organization"]
+        assert len(orgs) >= 1, f"{html_path}: Organization JSON-LD がありません"
+        assert expected_same_as.issubset(set(orgs[0].get("sameAs", []))), f"{html_path}: sameAs 不足"
+        assert "/about/" not in orgs[0].get("sameAs", []), f"{html_path}: sameAs に内部URL /about/ が残っています"
+        assert orgs[0].get("publishingPrinciples") == "https://siliconbench.kanekiti1125.workers.dev/about/"
+        assert "12.42 GiB" in orgs[0].get("description", "")
+        if rel in ("index.html", "about/index.html"):
+            assert any(x.get("@type") == "Dataset" for x in items), f"{rel}: Dataset JSON-LD がありません"
+        else:
+            bcs = [x for x in items if x.get("@type") == "BreadcrumbList"]
+            assert len(bcs) >= 1, f"{rel}: BreadcrumbList JSON-LD がありません"
+            bc_urls = [el.get("item") for el in bcs[0].get("itemListElement", [])]
+            assert len(bc_urls) == len(set(bc_urls)), f"{rel}: BreadcrumbList に重複 URL があります: {bc_urls}"
+        for x in items:
+            if x.get("@type") in ("WebApplication", "TechArticle", "WebSite", "AboutPage", "WebPage"):
+                assert x.get("inLanguage") in ("ja", "en"), f"{rel}: {x.get('@type')} に inLanguage がありません"
+            if x.get("@type") in ("WebApplication", "TechArticle", "WebSite"):
+                pub = x.get("publisher") or {}
+                assert expected_same_as.issubset(set(pub.get("sameAs", []))), f"{html_path}: publisher.sameAs 不足"
+

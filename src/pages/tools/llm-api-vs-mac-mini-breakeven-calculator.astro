@@ -1,0 +1,414 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import affiliateLinks from '../../data/affiliateLinks.json';
+import {
+  API_PRESETS,
+  API_TIERS,
+  MAC_CONFIGS,
+  computeApiVsMac,
+  defaultApiVsMacInput,
+  serializeApiVsMacParams,
+} from '../../lib/apiVsMac.js';
+
+const PAGE_URL =
+  'https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/';
+const DEFAULT_INPUT = defaultApiVsMacInput('JPY');
+const initialRes = computeApiVsMac(DEFAULT_INPUT, 'JPY');
+const initialQs = serializeApiVsMacParams(DEFAULT_INPUT, 'JPY');
+const initialShareUrl = `${PAGE_URL}?${initialQs}`;
+const beLabelJa = initialRes.breakEvenMonth ? `${initialRes.breakEvenMonth}ヶ月目` : '回収不可';
+const fmtJpy = (v: number) => {
+  const r = Math.round(v);
+  return r < 0 ? `-¥${Math.abs(r).toLocaleString('ja-JP')}` : `¥${r.toLocaleString('ja-JP')}`;
+};
+const initialShareMd = `LLM API課金 vs Mac mini ハイブリッド損益分岐試算（${initialRes.mac.shortName} / ローカル逃がし率 ${initialRes.input.offloadPct}% / 月間 In ${initialRes.input.inputMPerMonth}M・Out ${initialRes.input.outputMPerMonth}M）：API単体 **${fmtJpy(initialRes.cloudMonthly)}/月** vs ハイブリッド **${fmtJpy(initialRes.hybridMonthly)}/月**（回収目安 **${beLabelJa}**） — [SiliconBench API vs Mac 計算機](${initialShareUrl})`;
+
+const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const vpsCards = VPS_SLUGS.map((slug) => {
+  const entry = affiliateLinks[slug];
+  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  return {
+    slug,
+    name: entry.name,
+    buttonText: entry.buttonText,
+    href: viaGo ? `/go/${slug}` : entry.url,
+    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
+    viaGo,
+    isAffiliate: Boolean(entry.isAffiliate),
+    pixel: entry.trackingPixelUrl || '',
+  };
+});
+
+const faqItems = [
+  {
+    q: 'API 単価や 24GB/32GB/48GB Mac mini の価格は実測値ですか？',
+    a: 'いいえ。当ラボで物理計測している基準機は M4 Mac mini (16GB) のみ（Metal 上限 12.42 GiB、27B Q2_0 16.21 tok/s、Dirty ヒープ 236 MB、150ラウンド熱警告 0 件）です。クラウド API 単価・プロンプトキャッシュ割引率（75%想定）・アイドル 6W / 電力単価・24GB 以上の本体価格は公開仕様に基づく参考目安であり、未実測として区別しています。',
+  },
+  {
+    q: 'ローカル逃がし率 100% にせずハイブリッド運用を推奨するのはなぜですか？',
+    a: 'M4 Mac mini (16GB) は定型分類・抽出・下書き生成を電気代のみで 24時間回すのに優れる一方、複雑な多段階推論や 70B 超クラスはクラウド API の方が精度・速度ともに有利なため、定型バッチ 60〜80% をローカルへ逃がす構成が費用対効果と品質を両立しやすいためです。',
+  },
+  {
+    q: 'Mac mini だけで常時外部公開や Webhook 受信も完結できますか？',
+    a: '可能ですが自宅回線停電や IP 非公開化を考えると、重い LLM 推論は自宅 Mac、外部向け API 受付・軽量 Bot は月額 1,100〜1,800 円台の国内 VPS に分担させる構成が安定します。',
+  },
+  {
+    q: '入力したトークン量・単価設定をそのまま保存・引用できますか？',
+    a: 'はい。ページ下部の「共有 URL をコピー」で設定パラメータ入りの URL を取得でき、「Markdown 引用をコピー」で比較記事や技術メモへ即座に貼り付けられます。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'LLM API課金 vs Mac mini 月額損益分岐点計算機',
+    url: PAGE_URL,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'macOS, Web',
+    inLanguage: 'ja',
+    description:
+      `クラウド LLM API（Input/Output トークン単価・キャッシュ命中率）と M4 Mac mini ハイブリッド運用の月額節約・本体回収月（初期条件で ${initialRes.breakEvenMonth}ヶ月目回収試算）を算出する無料シミュレーター。`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    featureList: [
+      '個人開発・AIエージェント・夜間バッチの 3 ペルソナプリセット',
+      'クラウド API Input/Output・プロンプトキャッシュ命中率を加味した月額試算',
+      'M4 Mac mini 16GB（実測基準）〜M4 Pro 48GB（未実測参考）の回収月算出と SVG グラフ',
+      'URL クエリパラメータ復元＆ワンクリック Markdown 引用生成',
+    ],
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="LLM API課金 vs Mac mini 月額損益分岐点計算機"
+  description="クラウド LLM API の月間料金と M4 Mac mini（16GB実測基点）ハイブリッド運用の節約額を比較し、本体回収月（損益分岐点）を試算する無料シミュレーター。"
+  canonicalPath="/tools/llm-api-vs-mac-mini-breakeven-calculator/"
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: '/tools/llm-api-vs-mac-mini-breakeven-calculator/' },
+    { lang: 'en', href: '/en/tools/llm-api-vs-mac-mini-breakeven-calculator/' },
+    { lang: 'x-default', href: '/tools/llm-api-vs-mac-mini-breakeven-calculator/' },
+  ]}
+>
+  <p class="pr-banner">
+    ※本ページにはアフィリエイト広告リンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。すべての広告リンクはボット防御付きの <code>/go/</code> 経由で配信され、ConoHa VPS のみ公式サイト直リンクです。
+  </p>
+
+  <div class="article-meta">
+    <span class="pill">対話ツール #4｜API課金防衛</span>
+    <span class="pill">JPY / ハイブリッド試算</span>
+    <span class="pill">EN (USD): <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/">English Simulator →</a></span>
+  </div>
+
+  <h1>LLM API課金 vs Mac mini 月額損益分岐点計算機</h1>
+  <p class="tool-lede">
+    「AI エージェントやバッチ処理で毎月の API 請求が膨らんでいるが、Mac mini を買えば本当に元が取れるのか？」を見極めるための損益分岐シミュレーターです。プロンプトキャッシュ命中率とローカル処理へ逃がせる割合を入れると、<strong>本体代を何ヶ月目で回収できるか</strong>をグラフ付きで算出します。
+  </p>
+
+  <section class="callout callout-info" aria-label="TL;DR 定量的サマリーと実測・参考値の境界">
+    <p class="callout-title">一次実測ベースラインと未計測参考値の区別（TL;DR）</p>
+    <p class="callout-body">
+      <strong>実機実測（M4 Mac mini 16GB）:</strong> Metal 上限 <code>12.42 GiB</code>、<code>27B Q2_0</code>（<code>7.37 GiB</code>）<code>16.21 tok/s</code>、Dirty ヒープ <code>236 MB</code>、150ラウンド熱警告 <code>0件</code>。<br />
+      <strong>未計測の参考仮定:</strong> API 単価（$3/$15 級等）・キャッシュ 75% 割引・待機 <code>6W</code> / 電力 <code>31円/kWh</code>・24GB 以上価格は公開仕様目安です（初期例：月 In 45M / Out 8M・70% 逃がし時、API 単体 <strong>{fmtJpy(initialRes.cloudMonthly)}/月</strong> vs 併用 <strong>{fmtJpy(initialRes.hybridMonthly)}/月</strong> で <strong>{initialRes.breakEvenMonth}ヶ月目回収</strong>試算）。
+    </p>
+  </section>
+
+  <section class="card tool-section" aria-labelledby="api-controls-heading">
+    <h2 id="api-controls-heading" class="section-heading">1. 自分の利用規模をワンクリック選択・微調整する</h2>
+    <div style="margin-bottom: 1rem;">
+      <span class="share-label">よく使われる運用規模プリセット（タップで一括入力）</span>
+      <div class="share-actions">
+        {Object.values(API_PRESETS).map((p) => (
+          <button
+            type="button"
+            class="share-btn share-btn-secondary"
+            data-api-preset={p.id}
+            aria-pressed={p.id === 'agent' ? 'true' : 'false'}
+          >
+            {p.labelJa}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label for="api-tier">クラウド API 価格帯プリセット</label>
+        <select id="api-tier" class="calc-input">
+          {API_TIERS.map((t) => (
+            <option value={t.id} selected={t.id === DEFAULT_INPUT.tierId}>{t.labelJa}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="api-mac">購入候補の Mac mini 構成</label>
+        <select id="api-mac" class="calc-input">
+          {MAC_CONFIGS.map((m) => (
+            <option value={m.id} selected={m.id === DEFAULT_INPUT.macId}>{m.nameJa}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="api-in-price">Input 単価（USD / 1M トークン・参考値）</label>
+        <input id="api-in-price" type="number" class="calc-input" min="0" max="200" step="0.05" value={DEFAULT_INPUT.inputUsdPer1M} />
+      </div>
+
+      <div class="calc-field">
+        <label for="api-out-price">Output 単価（USD / 1M トークン・参考値）</label>
+        <input id="api-out-price" type="number" class="calc-input" min="0" max="500" step="0.05" value={DEFAULT_INPUT.outputUsdPer1M} />
+      </div>
+
+      <div class="calc-field">
+        <label for="api-in-m">月間 Input トークン数（百万 / M）</label>
+        <input id="api-in-m" type="number" class="calc-input" min="0" max="2000" step="1" value={DEFAULT_INPUT.inputMPerMonth} />
+      </div>
+
+      <div class="calc-field">
+        <label for="api-out-m">月間 Output トークン数（百万 / M）</label>
+        <input id="api-out-m" type="number" class="calc-input" min="0" max="500" step="0.5" value={DEFAULT_INPUT.outputMPerMonth} />
+      </div>
+
+      <div class="calc-field">
+        <label for="api-rate">電力単価（円 / kWh・参考入力）</label>
+        <input id="api-rate" type="number" class="calc-input" min="0" max="120" step="1" value={DEFAULT_INPUT.rate} />
+      </div>
+    </div>
+
+    <div class="calc-grid" style="margin-top: 0.9rem;">
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="api-offload">ローカル Mac へ逃がせる割合</label>
+          <span id="api-offload-val" class="range-value">{DEFAULT_INPUT.offloadPct}%</span>
+        </div>
+        <input id="api-offload" type="range" class="calc-range" min="10" max="100" step="5" value={DEFAULT_INPUT.offloadPct} />
+      </div>
+
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="api-cache">プロンプトキャッシュ命中率（入力 75% 割引想定）</label>
+          <span id="api-cache-val" class="range-value">{DEFAULT_INPUT.cacheHitPct}%</span>
+        </div>
+        <input id="api-cache" type="range" class="calc-range" min="0" max="90" step="5" value={DEFAULT_INPUT.cacheHitPct} />
+      </div>
+
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="api-hours">1日あたりの推論稼働時間（待機 6W 参考目安）</label>
+          <span id="api-hours-val" class="range-value">{DEFAULT_INPUT.hoursPerDay} 時間/日</span>
+        </div>
+        <input id="api-hours" type="range" class="calc-range" min="1" max="24" step="1" value={DEFAULT_INPUT.hoursPerDay} />
+      </div>
+
+      <div class="calc-field">
+        <div class="range-head">
+          <label for="api-months">比較・運用期間</label>
+          <span id="api-months-val" class="range-value">{DEFAULT_INPUT.months} ヶ月</span>
+        </div>
+        <input id="api-months" type="range" class="calc-range" min="6" max="36" step="3" value={DEFAULT_INPUT.months} />
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="api-result-heading">
+    <h2 id="api-result-heading" class="section-heading">2. 月額負担・本体回収月（損益分岐点）の結果</h2>
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">クラウド API 単独月額</span>
+        <span id="api-kpi-cloud" class="kpi-value">{fmtJpy(initialRes.cloudMonthly)}/月</span>
+        <span id="api-kpi-cloud-sub" class="kpi-delta-muted">月間 In {initialRes.input.inputMPerMonth}M / Out {initialRes.input.outputMPerMonth}M（キャッシュ {initialRes.input.cacheHitPct}%）</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">ハイブリッド月額（API+電気代）</span>
+        <span id="api-kpi-hybrid" class="kpi-value">{fmtJpy(initialRes.hybridMonthly)}/月</span>
+        <span id="api-kpi-hybrid-sub" class="kpi-delta-muted">残クラウドAPI {fmtJpy(initialRes.residualApiMonthly)} + 電気代 {fmtJpy(initialRes.macPowerMonthly)}（{initialRes.macMonthlyKwh} kWh）</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Mac 本体回収（損益分岐）</span>
+        <span id="api-kpi-be" class="kpi-value">{initialRes.breakEvenMonth ? `${initialRes.breakEvenMonth} ヶ月目` : '回収不可'}</span>
+        <span id="api-kpi-be-sub" class="kpi-delta-muted">本体参考 {fmtJpy(initialRes.macHardwareCost)} ÷ 月間節約 {fmtJpy(initialRes.monthlySavings)}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">{initialRes.input.months}ヶ月累計の純節約額</span>
+        <span id="api-kpi-diff" class="kpi-value">{fmtJpy(initialRes.horizonNetSavings)}</span>
+        <span id="api-kpi-diff-sub" class="kpi-delta-muted">Cloud {fmtJpy(initialRes.horizonCloudTotal)} vs Hybrid {fmtJpy(initialRes.horizonHybridTotal)}</span>
+      </div>
+    </div>
+
+    <div id="api-verdict-box" class="callout callout-success">
+      <p id="api-verdict-title" class="callout-title">
+        {initialRes.breakEvenMonth}ヶ月目で Mac mini 本体を回収（期間累計 {fmtJpy(initialRes.horizonNetSavings)} 得）
+      </p>
+      <p id="api-verdict-body" class="callout-body">
+        {initialRes.input.offloadPct}% の処理を {initialRes.mac.shortName} に逃がすことで毎月 {fmtJpy(initialRes.monthlySavings)} 削減できます。当ラボの M4 16GB 実測（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）を踏まえると、7B〜14B 帯（容量試算参考）も収まりやすい範囲です。難解タスクだけ残クラウド API に残すハイブリッド運用が堅実です。
+      </p>
+      <p style="margin: 0.45rem 0 0;"><a href="#api-cta-heading"><strong>この判定に合うおすすめ構成・VPS を見る →</strong></a></p>
+    </div>
+
+    <figure class="card chart-card tco-figure">
+      <h3>累積総コスト推移：クラウド API 単独 vs Mac mini ハイブリッド</h3>
+      <div id="api-chart" class="tco-chart" aria-live="polite"></div>
+      <div class="tco-legend">
+        <span class="tco-key tco-key-mac">Mac mini ハイブリッド累計（本体代＋電気代＋残API）</span>
+        <span class="tco-key tco-key-vps">クラウド API 単独累計（毎月従量課金）</span>
+        <span class="tco-key tco-key-be">損益分岐ライン</span>
+      </div>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>API 価格帯別の参考比較</th>
+            <th class="num">API単独/月</th>
+            <th class="num">併用後/月</th>
+            <th class="num">月額節約</th>
+            <th class="num">回収目安</th>
+            <th class="num">期間純節約</th>
+          </tr>
+        </thead>
+        <tbody id="api-tier-table-body">
+          {initialRes.tierMatrix.map((row) => (
+            <tr class={row.tierId === initialRes.input.tierId ? 'highlight-row' : undefined}>
+              <td>{row.labelJa}</td>
+              <td class="num">{fmtJpy(row.cloudMonthly)}</td>
+              <td class="num">{fmtJpy(row.hybridMonthly)}</td>
+              <td class="num">{fmtJpy(row.monthlySavings)}</td>
+              <td class="num">{row.breakEvenMonth ? `${row.breakEvenMonth}ヶ月目` : '回収不可'}</td>
+              <td class="num">{fmtJpy(row.netHorizon)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-footnote">
+      ※為替換算は 1 USD = 150 円（固定参考レート）、API 単価は比較モデル別の概算値です。実際の請求単価は利用プロバイダの最新価格表をご確認ください。
+    </p>
+  </section>
+
+  <section class="tool-section" aria-labelledby="api-cta-heading">
+    <h2 id="api-cta-heading" class="section-heading">3. 回収シミュレーションに応じた導入候補</h2>
+
+    <div id="api-cta-triage" class="callout callout-success">
+      <p id="api-cta-triage-title" class="callout-title">判定に合う推奨ルート：自宅 M4 Mac mini 16GB ハイブリッド構築</p>
+      <p id="api-cta-triage-body" class="callout-body">
+        選択期間内に本体代を回収できます。まず実測同世代 M4 (16GB) とワット計測プラグから始めるのが最小リスクです。
+      </p>
+    </div>
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="基準世代（整備済）"
+      summary="当ラボの実測機と同じ M4 世代（16GB / 512GB）。API 課金を抑える定型バッチ用の母艦として最も初期投資を抑えやすい構成です。"
+      recommendedFor="まず 27B Q2_0（16.21 tok/s 実測）や 7B〜14B 帯でローカル逃がしを始めたい方"
+    />
+
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="新品 M4 構成"
+      summary="16GB 基準構成のほか、より長いコンテキストを扱う 24GB/32GB 構成のポイント比較向けリンクです（24GB 以上は未実測）。"
+      recommendedFor="楽天ポイント還元込みで新品構成を比較したい方"
+    />
+
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="電気代実測"
+      summary="計算機参考目安（待機 6W / 推論 25W 帯想定）と自宅コンセント側の実際の電気代が合致しているか実測把握できるスマートプラグです。"
+      recommendedFor="ハイブリッド運用後の実コストを見える化したい方"
+    />
+
+    <h3>外部 Webhook・監視側を切り離す国内 VPS 5社比較</h3>
+    <div class="vps-card-grid">
+      {vpsCards.map((v) => (
+        <div class="vps-card">
+          <div class="vps-card-head">
+            <strong>{v.name}</strong>
+            <span class="affiliate-tag">{v.isAffiliate ? '国内VPS（広告リンク）' : '公式比較枠（直リンク）'}</span>
+          </div>
+          <p class="vps-card-note">
+            重たいトークン生成は自宅 Mac、外部受付と軽量ジョブは VPS へ分離する際におすすめの窓口です。
+          </p>
+          <a
+            class="affiliate-btn"
+            href={v.href}
+            target="_blank"
+            rel={v.rel}
+            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+          >
+            {v.buttonText} →
+          </a>
+          {v.pixel && (
+            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="share-panel" aria-labelledby="api-share-heading">
+    <h2 id="api-share-heading" class="share-heading">4. 試算条件を URL 保存・記事引用する</h2>
+    <div class="share-grid">
+      <div>
+        <label class="share-label" for="api-share-url">設定を復元できる共有 URL</label>
+        <div class="share-row">
+          <input id="api-share-url" class="share-input" type="text" readonly value={initialShareUrl} />
+          <button id="api-copy-url" type="button" class="share-btn">共有 URL をコピー</button>
+        </div>
+      </div>
+      <div>
+        <label class="share-label" for="api-share-md">Markdown 引用スニペット</label>
+        <textarea id="api-share-md" class="share-textarea" rows="2" readonly>{initialShareMd}</textarea>
+        <div class="share-actions">
+          <button id="api-copy-md" type="button" class="share-btn share-btn-secondary">Markdown 引用をコピー</button>
+          <span id="api-copy-status" class="share-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="api-faq-heading">
+    <h2 id="api-faq-heading" class="section-heading">よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="guide-wrapup">
+    <h2>あわせて使うと精度が上がる 4 つの内部ガイド・ツール</h2>
+    <ol>
+      <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度（tok/s）・KVキャッシュ計算機</a>（逃がすモデルが実測基準で間に合うか確認）</li>
+      <li><a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">必要 SSD 容量＆USB 3.2 vs USB4 転送時間計算機</a>（複数モデル保管時の容量計画）</li>
+      <li><a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini TCO 計算機</a>（VPS 単体との 3 年比較）</li>
+      <li><a href="/articles/ai-agent-cache-billing-sandbox-guide/">AI コーディングエージェントのキャッシュ失効課金対策ガイド</a></li>
+    </ol>
+  </section>
+
+  <script>
+    import { initApiVsMacCalculator } from '../../lib/apiVsMacUi.js';
+
+    initApiVsMacCalculator({
+      prefix: 'api',
+      lang: 'ja',
+      currency: 'JPY',
+      pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/',
+    });
+  </script>
+</BaseLayout>

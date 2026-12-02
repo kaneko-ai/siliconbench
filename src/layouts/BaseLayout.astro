@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import TopicClusterNav from '../components/TopicClusterNav.astro';
+import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
 
 interface AlternateLink {
   lang: string;
@@ -30,6 +31,7 @@ const {
 const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
+const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title);
 ---
 
 <!doctype html>
@@ -49,8 +51,10 @@ const isEn = lang === 'en';
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content="SiliconBench" />
+    <meta property="og:image" content={DEFAULT_IMAGE_URL} />
     <meta name="twitter:card" content="summary_large_image" />
-    {jsonLd.map((schema) => (
+    <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
+    {enrichedJsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
   </head>
@@ -65,22 +69,23 @@ const isEn = lang === 'en';
           {isEn ? (
             <>
               <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid LLM</a>
-              <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/">RTK Benchmark</a>
-              <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">NVMe Storage</a>
-              <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 launchd</a>
-              <a href="/en/tools/apple-silicon-llm-calculator/">Calculator</a>
+              <a href="/en/tools/apple-silicon-llm-calculator/">RAM &amp; Power</a>
               <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac</a>
               <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Speed &amp; KV</a>
+              <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/">API ROI</a>
+              <a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD &amp; USB4</a>
+              <a href="/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/">24/7 Gear</a>
               <a href="/">日本語トップ</a>
             </>
           ) : (
             <>
               <a href="/">記事一覧</a>
-              <a href="/apple-silicon-llm-matrix/">LLM動作マトリクス</a>
-              <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a>
-              <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac 計算</a>
-              <a href="/tools/apple-silicon-llm-speed-kv-calculator/">速度・KV計算</a>
-              <a href="/en/tools/apple-silicon-llm-calculator/">EN Calculator</a>
+              <a href="/apple-silicon-llm-matrix/">LLMマトリクス</a>
+              <a href="/tools/apple-silicon-llm-calculator/">VRAM計算</a>
+              <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac</a>
+              <a href="/tools/apple-silicon-llm-speed-kv-calculator/">速度・KV</a>
+              <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">API損益</a>
+              <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD・USB4</a>
               <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">English</a>
               <a href="/about/">検証ポリシー</a>
             </>

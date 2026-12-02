@@ -1,0 +1,368 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
+import {
+  INTERNAL_SSD_OPTIONS,
+  QUANT_OPTIONS,
+  SSD_PRESETS,
+  computeSsdTransfer,
+  defaultSsdTransferInput,
+  serializeSsdTransferParams,
+} from '../../../lib/ssdTransfer.js';
+
+const PAGE_URL =
+  'https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
+const DEFAULT_INPUT = defaultSsdTransferInput();
+const initialRes = computeSsdTransfer(DEFAULT_INPUT);
+const initialQs = serializeSsdTransferParams(DEFAULT_INPUT);
+const initialShareUrl = `${PAGE_URL}?${initialQs}`;
+const initialFitTextEn = initialRes.fitsInternal
+  ? `fits ${initialRes.input.internalSsdGb}GB internal`
+  : `-${initialRes.internalShortfallGb}GB overflow -> ${initialRes.recommendedExternalTb}TB USB4`;
+const initialShareMd = `Mac mini Local LLM Storage Estimate (${initialRes.totalModelsCount} models, ${initialRes.quant.labelEn}): **${initialRes.totalRequiredGb} GB** needed (${initialFitTextEn}); USB4 **${initialRes.usb4Minutes} min** vs USB 3.2 fallback **${initialRes.usb32Minutes} min** — [SiliconBench SSD & USB4 Calculator](${initialShareUrl})`;
+
+const faqItems = [
+  {
+    q: 'Why do USB 3.2 Gen 2x2 (20Gbps) SSDs drop to 10Gbps on Apple Silicon Macs?',
+    a: 'Apple Silicon Mac USB controllers do not support dual-lane USB 3.2 Gen 2x2 (20Gbps) mode and silently fall back to single-lane 10Gbps (~920 MB/s reference effective rate). Genuine USB4 (40Gbps) enclosures avoid this bottleneck.',
+  },
+  {
+    q: 'Are the throughput speeds (920 MB/s vs. 3,100 MB/s) lab-benchmarked per SSD model?',
+    a: 'No. SiliconBench physically measured the M4 Mac mini (16GB) compute baseline (12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0); interface throughputs and model weights below are decimal-GB theoretical/protocol reference estimates, not individual enclosure benchmarks.',
+  },
+  {
+    q: 'Why does the recommended external NVMe tier leave 25% extra headroom?',
+    a: 'TLC NVMe drives rely on free blocks for pseudo-SLC write caching. Leaving a ~25% margin (plus formatted decimal vs. binary gap) prevents sharp write throttling during multi-gigabyte model syncs.',
+  },
+  {
+    q: 'Why do hardware links go to Amazon Japan / Rakuten?',
+    a: 'SiliconBench tests hardware purchased in Japan. The cards below point to Amazon Japan and Rakuten listings via bot-protected /go/ redirects for specification and pricing reference.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Mac mini LLM SSD & USB4 Transfer Calculator',
+    url: PAGE_URL,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'macOS, Web',
+    inLanguage: 'en',
+    description:
+      'Size 7B–70B local LLM disk needs, detect internal SSD overflow after 120 GB macOS reserve, and compare USB 3.2 (10Gbps fallback) vs. USB4 speeds.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      '3-persona storage presets (256GB Base Mac, 512GB Multi-Model Lab, 70B Research Archive)',
+      'Multi-model 7B–70B disk capacity & 120 GB macOS reserve check',
+      '25% TLC/SLC cache margin external NVMe recommendation (1TB–16TB)',
+      'USB 3.2 10Gbps fallback vs. USB4 40Gbps time comparison SVG',
+    ],
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Mac mini LLM SSD & USB4 Transfer Calculator"
+  description="Calculate 7B–70B LLM disk needs, spot 256GB/512GB overflow after macOS reserve, and compare USB 3.2 (10Gbps fallback) vs. USB4 speeds."
+  canonicalPath="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
+    { lang: 'en', href: '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
+    { lang: 'x-default', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
+  ]}
+>
+  <p class="pr-banner">
+    Disclosure: Outbound hardware links go to Amazon Japan / Rakuten via bot-protected <code>/go/</code> redirects (<a href="/about/">Editorial Policy</a>).
+  </p>
+
+  <div class="article-meta">
+    <span class="pill">Interactive Tool #5｜Storage Planner</span>
+    <span class="pill">USB4 40Gbps vs. 10Gbps Fallback</span>
+    <span class="pill">JP Edition: <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">日本語版計算機 →</a></span>
+  </div>
+
+  <h1>Mac mini LLM SSD Capacity &amp; USB 3.2 vs. USB4 Transfer Calculator</h1>
+  <p class="tool-lede">
+    Wondering if multiple GGUF/MLX weights will choke a 256GB or 512GB Mac mini—and how much time you lose if a USB 3.2 Gen 2x2 drive drops to 10Gbps on Apple Silicon? Configure your model library below to check overflow and transfer times.
+  </p>
+
+  <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
+    <p class="callout-title">TL;DR: Empirical Baseline vs. Protocol Reference Figures</p>
+    <p class="callout-body">
+      <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>27B Q2_0 = 7.37 GiB / 16.21 tok/s</code>.<br />
+      <strong>Unmeasured Protocol Ref:</strong> Transfer rates (<code>920 MB/s</code> USB 3.2 10Gbps fallback vs. <code>3,100 MB/s</code> USB4) and decimal-GB sizes are reference estimates. Default 256GB starter library needs <strong>{initialRes.totalRequiredGb} GB</strong> (<strong>-{initialRes.internalShortfallGb} GB</strong> overflow → <strong>{initialRes.recommendedExternalTb}TB USB4</strong>, <strong>{initialRes.speedupRatio}x</strong> faster sync).
+    </p>
+  </section>
+
+  <section class="card tool-section" aria-labelledby="en-ssd-controls-heading">
+    <h2 id="en-ssd-controls-heading" class="section-heading">1. Pick a Preset or Configure Your Model Library</h2>
+    <div style="margin-bottom: 1rem;">
+      <span class="share-label">Quick library presets</span>
+      <div class="share-actions">
+        {Object.values(SSD_PRESETS).map((p) => (
+          <button
+            type="button"
+            class="share-btn share-btn-secondary"
+            data-en-ssd-preset={p.id}
+            aria-pressed={p.id === 'entry256' ? 'true' : 'false'}
+          >
+            {p.labelEn}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label for="en-ssd-m7">7B / 8B Models</label>
+        <input id="en-ssd-m7" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count7b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-m14">14B Models</label>
+        <input id="en-ssd-m14" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count14b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-m27">27B / 32B Models</label>
+        <input id="en-ssd-m27" type="number" class="calc-input" min="0" max="30" step="1" value={DEFAULT_INPUT.count27b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-m70">70B Models</label>
+        <input id="en-ssd-m70" type="number" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-quant">Primary Quantization</label>
+        <select id="en-ssd-quant" class="calc-input">
+          {QUANT_OPTIONS.map((q) => (
+            <option value={q.id} selected={q.id === DEFAULT_INPUT.quantId}>{q.labelEn}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-internal-ssd">Internal Mac SSD (120 GB OS reserve)</label>
+        <select id="en-ssd-internal-ssd" class="calc-input">
+          {INTERNAL_SSD_OPTIONS.map((sz) => (
+            <option value={sz} selected={sz === DEFAULT_INPUT.internalSsdGb}>{sz} GB</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-cache">HF_HOME / Docker / RAG Datasets (GB)</label>
+        <input id="en-ssd-cache" type="number" class="calc-input" min="0" max="2000" step="10" value={DEFAULT_INPUT.extraCacheGb} />
+      </div>
+
+      <div class="calc-field">
+        <label for="en-ssd-sync">Library Syncs / Backups per Month</label>
+        <input id="en-ssd-sync" type="number" class="calc-input" min="1" max="60" step="1" value={DEFAULT_INPUT.syncCountPerMonth} />
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-ssd-result-heading">
+    <h2 id="en-ssd-result-heading" class="section-heading">2. Capacity Verdict &amp; Transfer Time Savings</h2>
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Storage Needed</span>
+        <span id="en-ssd-kpi-cap" class="kpi-value">{initialRes.totalRequiredGb} GB</span>
+        <span id="en-ssd-kpi-cap-sub" class="kpi-delta-muted">{initialRes.totalModelsCount} models ({initialRes.modelsTotalGb} GB) + {initialRes.input.extraCacheGb} GB HF_HOME/cache</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Internal SSD Margin</span>
+        <span id="en-ssd-kpi-shortfall" class="kpi-value">{initialRes.fitsInternal ? `+${initialRes.internalHeadroomGb} GB` : `-${initialRes.internalShortfallGb} GB`}</span>
+        <span id="en-ssd-kpi-shortfall-sub" class="kpi-delta-muted">{initialRes.usableInternalGb} GB usable inside {initialRes.input.internalSsdGb} GB SSD (120 GB OS reserve)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Batch Sync (USB4 vs 3.2)</span>
+        <span id="en-ssd-kpi-time" class="kpi-value">{initialRes.usb4Minutes} min vs {initialRes.usb32Minutes} min</span>
+        <span id="en-ssd-kpi-time-sub" class="kpi-delta-muted">USB4 is ~{initialRes.speedupRatio}x faster than USB 3.2 10Gbps fallback ({initialRes.monthlySavedMinutes} min saved/mo)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Suggested External SSD</span>
+        <span id="en-ssd-kpi-rec" class="kpi-value">{initialRes.fitsInternal ? 'Optional (fits internal)' : `${initialRes.recommendedExternalTb} TB NVMe (USB4)`}</span>
+        <span id="en-ssd-kpi-rec-sub" class="kpi-delta-muted">{initialRes.fitsInternal ? 'External SSD optional unless library grows further' : 'Includes 25% free margin to protect TLC/SLC write cache'}</span>
+      </div>
+    </div>
+
+    <div id="en-ssd-verdict-box" class={initialRes.fitsInternal ? 'callout callout-info' : 'callout callout-warn'}>
+      <p id="en-ssd-verdict-title" class="callout-title">
+        {initialRes.fitsInternal
+          ? (initialRes.internalHeadroomGb >= 50
+              ? `Fits comfortably inside ${initialRes.input.internalSsdGb} GB internal SSD (+${initialRes.internalHeadroomGb} GB margin)`
+              : `Fits tightly inside ${initialRes.input.internalSsdGb} GB internal SSD (+${initialRes.internalHeadroomGb} GB margin)`)
+          : `Overflows ${initialRes.input.internalSsdGb} GB internal SSD by ${initialRes.internalShortfallGb} GB — use USB4 ${initialRes.recommendedExternalTb}TB NVMe`}
+      </p>
+      <p id="en-ssd-verdict-body" class="callout-body">
+        Because Apple Silicon Macs do not support USB 3.2 Gen 2x2 (20Gbps) and fall back to 10Gbps (~920 MB/s ref), picking a true USB4 (40Gbps, ~3,100 MB/s ref) enclosure saves {initialRes.monthlySavedMinutes} minutes/month across {initialRes.input.syncCountPerMonth} library syncs while preserving macOS swap headroom.
+      </p>
+      <p style="margin: 0.45rem 0 0;"><a href="#en-ssd-cta-heading"><strong>View matched USB4 external options →</strong></a></p>
+    </div>
+
+    <div class="card chart-card" style="margin-bottom: 1.25rem;">
+      <h3>Full Library Transfer Time: USB 3.2 (10Gbps Fallback) vs. USB4 (40Gbps Ref)</h3>
+      <div id="en-ssd-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div class="kv-legend">
+        <span class="kv-key kv-key-oom">USB 3.2 Gen 2x2 (10Gbps fallback on Mac)</span>
+        <span class="kv-key kv-key-sel">USB4 / Thunderbolt 4 (40Gbps ref)</span>
+        <span class="kv-key">Internal Apple SSD ref</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Interface (Unmeasured Protocol Ref)</th>
+            <th class="num">Effective Rate Ref</th>
+            <th class="num">Single Largest Model</th>
+            <th class="num">Full Library Sync</th>
+          </tr>
+        </thead>
+        <tbody id="en-ssd-speed-table-body">
+          {initialRes.speedComparisons.map((row) => (
+            <tr class={row.id === 'usb4_40gbps' ? 'highlight-row' : undefined}>
+              <td>{row.nameEn}</td>
+              <td class="num">{row.mbPerSec.toLocaleString('en-US')} MB/s</td>
+              <td class="num">{row.largestLoadSec}s</td>
+              <td class="num">{row.libraryTransferMin} min ({row.libraryTransferSec}s)</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-ssd-cta-heading">
+    <h2 id="en-ssd-cta-heading" class="section-heading">3. USB4 External NVMe Solutions (Avoiding 10Gbps Drops)</h2>
+
+    <div id="en-ssd-cta-triage" class={initialRes.fitsInternal ? 'callout callout-info' : 'callout callout-warn'}>
+      <p id="en-ssd-cta-triage-title" class="callout-title">Best Match for 1TB Overflow: Ready-to-Run 1TB USB4 SSD or Stackable Mac mini Dock</p>
+      <p id="en-ssd-cta-triage-body" class="callout-body">
+        At 1TB scale, Nextorage NX-P4SE 1TB avoids assembly entirely, while UGREEN Dock hides extra storage neatly under your Mac mini.
+      </p>
+    </div>
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="Ready USB4 1TB (Plug & Play)"
+      summary="Pre-assembled 1TB USB4 portable NVMe drive ready to hold weights immediately."
+      recommendedFor="Zero-assembly external model offload"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Stackable NVMe Dock"
+      summary="Under-chassis Mac mini dock with integrated M.2 NVMe expansion slot and clean cable routing."
+      recommendedFor="Single-footprint Mac mini desks needing extra model storage"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="Value USB4 Case"
+      summary="40Gbps USB4 enclosure to pair with your choice of 2TB/4TB M.2 NVMe drive."
+      recommendedFor="Builders optimizing cost per TB without Gen 2x2 speed drops"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="owc-express-1m2"
+      categoryLabel="Heatsink USB4"
+      summary="Passive aluminum finned USB4 (40Gbps) enclosure designed for sustained multi-gigabyte model transfers."
+      recommendedFor="Thermal-conscious labs doing heavy model swaps"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Rakuten"
+      linkKey="rakuten-nvme-ssd-2tb"
+      categoryLabel="2TB PCIe Gen4 Drive"
+      summary="2TB M.2 NVMe SSD options to drop inside USB4 enclosures for large multi-quantization libraries."
+      recommendedFor="Holding 20–40 models comfortably with SLC headroom"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="512GB M4 Host"
+      summary="Apple-certified refurbished M4 Mac mini (16GB / 512GB) to pair with external USB4 storage."
+      recommendedFor="Starting from a tested M4 architecture with 512GB internal OS space"
+    />
+  </section>
+
+  <section class="share-panel" aria-labelledby="en-ssd-share-heading">
+    <h2 id="en-ssd-share-heading" class="share-heading">4. Share or Cite Your Storage Plan</h2>
+    <div class="share-grid">
+      <div>
+        <label class="share-label" for="en-ssd-share-url">Shareable URL</label>
+        <div class="share-row">
+          <input id="en-ssd-share-url" class="share-input" type="text" readonly value={initialShareUrl} />
+          <button id="en-ssd-copy-url" type="button" class="share-btn">Copy Share URL</button>
+        </div>
+      </div>
+      <div>
+        <label class="share-label" for="en-ssd-share-md">Markdown citation snippet</label>
+        <textarea id="en-ssd-share-md" class="share-textarea" rows="2" readonly>{initialShareMd}</textarea>
+        <div class="share-actions">
+          <button id="en-ssd-copy-md" type="button" class="share-btn share-btn-secondary">Copy Markdown Citation</button>
+          <span id="en-ssd-copy-status" class="share-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-ssd-faq-heading">
+    <h2 id="en-ssd-faq-heading" class="section-heading">Frequently Asked Questions</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="guide-wrapup">
+    <h2>Related English Guides &amp; Calculators</h2>
+    <ol>
+      <li><a href="/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/">Mac mini 24/7 Hardware Gear Guide (USB4 SSDs, Watt Meter, UPS)</a></li>
+      <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">M4 Mac mini External NVMe Storage Architecture Guide</a></li>
+      <li><a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/">Cloud LLM API vs. Mac mini Monthly Break-Even Calculator</a></li>
+      <li><a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Speed (tok/s) &amp; KV Cache Calculator</a></li>
+    </ol>
+  </section>
+
+  <script>
+    import { initSsdTransferCalculator } from '../../../lib/ssdTransferUi.js';
+
+    initSsdTransferCalculator({
+      prefix: 'en-ssd',
+      lang: 'en',
+      pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/',
+    });
+  </script>
+</BaseLayout>
