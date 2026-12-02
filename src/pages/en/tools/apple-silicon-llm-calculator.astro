@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
 
 const pageTitle = 'Apple Silicon Local LLM VRAM, Speed & Electricity Calculator (16GB–64GB)';
 const pageDesc = 'Estimate Metal GPU working-set fit, monthly USD electricity cost (US/EU presets), and cloud API break-even for local LLMs on Apple Silicon Macs (16GB–64GB).';
@@ -10,7 +11,7 @@ const pageUrl = new URL(canonicalPath, siteBase).toString();
 const faqItems = [
   {
     q: 'How are measured values and reference estimates distinguished in this calculator?',
-    a: 'The 16GB M4 Mac mini + Ternary-Bonsai-2.5-27B Q2_0 baseline is measured on real hardware: 12.42 GiB Metal working-set limit, 7.37 GiB weight file, 16.21 tok/s medium decode, and 236 MB dirty malloc heap. All 24GB/32GB/64GB limits (~18.0/24.0/48.0 GiB), Q4_K_M/Q8_0 weights, electricity costs, cloud API prices, and Mac mini USD hardware baselines ($599/$799/$1,399/$1,999) are reference estimates.',
+    a: 'The 16GB M4 Mac mini + Ternary-Bonsai-2.5-27B Q2_0 baseline is measured on real hardware: 12.42 GiB Metal working-set limit, 7.37 GiB weight file, 16.21 tok/s medium decode, and 236 MB dirty malloc heap. All 24GB/32GB/64GB limits (~18.0/24.0/48.0 GiB), Q4_K_M/Q8_0 weights, electricity costs, cloud API prices, and Mac mini USD hardware baselines ($599/$799/$999/$1,999) are reference estimates.',
   },
   {
     q: 'Why does a 27B Q4_K_M or Q8_0 model exceed the Metal limit on a 16GB Mac mini?',
@@ -91,7 +92,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure &amp; Scope:</strong> Calculations run 100% client-side with zero external dependencies. The 16GB + 27B Q2_0 baseline is measured on Apple M4 Mac mini; other capacities, quantizations, and USD pricing tiers are reference estimates. See our <a href="/privacy/">Privacy &amp; Disclosure Policy</a>.
+      <strong>Disclosure &amp; Scope:</strong> Calculations run 100% client-side with zero external dependencies. The 16GB + 27B Q2_0 baseline is measured on Apple M4 Mac mini; other capacities, quantizations, and USD pricing tiers are reference estimates. See our <a href="/privacy/">Privacy &amp; Disclosure Policy</a>. Some product links on this page are affiliate links (Amazon Japan); we may earn a commission at no extra cost to you.
     </div>
 
     <div class="article-meta">
@@ -269,6 +270,35 @@ const jsonLd = [
       <li><a href="/apple-silicon-llm-matrix/">Apple Silicon (8GB–64GB+) Local LLM Compatibility Matrix (JP)</a></li>
     </ul>
 
+    <h3 id="local-build-gear">Recommended gear if you build locally</h3>
+    <p>
+      If the numbers point toward keeping a Mac at home, these three are a sensible starting point: a refurbished M4 to keep costs down, the latest generation for long-term use, and a dock to add storage later. Links go to Amazon Japan. All measured values on this site come from an M4 Mac mini (16GB); the M6 generation has not been benchmarked.
+    </p>
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Budget pick"
+      summary="Apple-certified refurbished M4 Mac mini (16GB / 512GB), the same generation used for this site's benchmarks, with extra internal storage headroom."
+      recommendedFor="Starting a local setup on the benchmarked M4 generation at the lowest cost"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="Latest generation"
+      summary="The 2026 Mac mini (M6 / 16GB / 256GB). A candidate if you plan to run it 24/7 for years and want the newest chip at purchase time (not benchmarked here)."
+      recommendedFor="Long-term owners who prefer the newest generation"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Storage dock"
+      summary="A stackable Mac mini dock with an NVMe SSD slot, so a 256GB or 512GB internal drive can still hold several model files."
+      recommendedFor="Adding model storage without extra cables on the desk"
+    />
+
     <h2 id="faq">4. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (
       <details class="faq-item">
@@ -311,7 +341,7 @@ const jsonLd = [
         70: { q2: 5.5, q4: 3.8, q8: 1.9 },
       };
 
-      const HW_BASELINE_USD = { 16: 599, 24: 799, 32: 1399, 64: 1999 };
+      const HW_BASELINE_USD = { 16: 599, 24: 799, 32: 999, 64: 1999 };
 
       function fmtUsd(v) {
         return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

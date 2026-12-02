@@ -11,4 +11,14 @@ export const REDIRECT_MAP = Object.freeze({
   // 承認済み A8.net VPS リンク
   'sakura-vps': 'https://px.a8.net/svt/ejp?a8mat=4BGVYA+66O50Y+D8Y+BWVTE',
   'kagoya-vps': 'https://px.a8.net/svt/ejp?a8mat=4BGVYA+F2DWVM+7YE+NXU8I',
+  // 承認済み もしもアフィリエイト（Amazon.co.jp）
+  'mac-mini-2026-m6': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0HGH1RV1L',
+  'mac-mini-m4-refurb': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0FKH188LN',
+  'ugreen-mac-mini-dock': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0DSJ5ZH8F',
+  'ugreen-usb4-nvme-case': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0F62NG7K3',
+  'owc-express-1m2': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0CPYQPCVP',
+  'nextorage-nx-p4se-1tb': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0FFT1DK44',
+  'tapo-p110m-plug': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0C9PYN7RN',
+  'apc-br550s-ups': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB06XHZ3K5T',
+  'cyberpower-cpj500-ups': 'https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB01BPNL7OS',
 });

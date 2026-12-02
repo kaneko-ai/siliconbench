@@ -17,9 +17,12 @@ interface Props {
   categoryLabel: string;
   summary: string;
   recommendedFor: string;
+  // 英語ページ向け表示（ラベルとボタン文言の上書き）
+  lang?: 'ja' | 'en';
+  buttonLabel?: string;
 }
 
-const { linkKey, categoryLabel, summary, recommendedFor } = Astro.props;
+const { linkKey, categoryLabel, summary, recommendedFor, lang = 'ja', buttonLabel } = Astro.props;
 const entry = affiliateLinks[linkKey] as AffiliateEntry;
 const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
 // アフィリエイトおよび待機スロットは Cloudflare Workers 側の /go/<slug> ボット防御リダイレクトを経由する
@@ -34,7 +37,7 @@ const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
   </div>
   <p style="margin: 0.35rem 0; font-size: 0.94rem;">{summary}</p>
   <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: #475569;">
-    <strong>向いている人:</strong> {recommendedFor}
+    <strong>{lang === 'en' ? 'Best for:' : '向いている人:'}</strong> {recommendedFor}
   </p>
   <a
     class="affiliate-btn"
@@ -43,7 +46,7 @@ const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
     rel={linkRel}
     referrerpolicy={viaGo ? 'no-referrer-when-downgrade' : undefined}
   >
-    {entry.buttonText} →
+    {buttonLabel ?? entry.buttonText} →
   </a>
   {entry.trackingPixelUrl && (
     <img src={entry.trackingPixelUrl} width="1" height="1" style="border:none;" alt="" loading="lazy" />

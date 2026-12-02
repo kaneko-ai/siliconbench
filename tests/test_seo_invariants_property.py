@@ -223,3 +223,136 @@ def test_wave5_ui_calculators_robots_and_vps_slots():
     ).read_text(encoding="utf-8")
     for slug in ("ablenet-vps", "xserver-vps-cloud", "xserver-vps", "sakura-vps", "kagoya-vps"):
         assert f"/go/{slug}" in vps_guide
+
+
+def test_vps_vs_mac_tco_calculator_pages_share_and_affiliate_cards():
+    """VPS vs Mac TCO 計算機（日英）が共有URL・Markdownコピー・5社カード・Pixel・相互 hreflang を出力していること。"""
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    go_slugs = ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps")
+    pages = {
+        "tco": ROOT / "dist" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
+        "en-tco": ROOT / "dist" / "en" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
+    }
+    for prefix, path in pages.items():
+        html = path.read_text(encoding="utf-8")
+        for suffix in ("share-url", "copy-url", "share-md", "copy-md", "chart", "verdict-title"):
+            assert f'id="{prefix}-{suffix}"' in html, f"{path}: {prefix}-{suffix} がありません"
+        for slug in go_slugs:
+            assert f'href="/go/{slug}"' in html, f"{path}: /go/{slug} がありません"
+            assert affiliate_data[slug]["trackingPixelUrl"].replace("&", "&amp;") in html or affiliate_data[slug][
+                "trackingPixelUrl"
+            ] in html, f"{path}: {slug} の trackingPixelUrl がありません"
+            assert f'id="{prefix}-card-{slug}"' in html
+        # ConoHa は非アフィリエイトのため公式 URL へ直接リンク（sponsored なし）
+        assert f'id="{prefix}-card-vps-hosting"' in html
+        assert affiliate_data["vps-hosting"]["url"] in html
+        # 生アフィリエイト URL がリンクとして露出していないこと
+        assert 'href="https://px.a8.net' not in html
+        assert 'href="https://af.moshimo.com' not in html
+        assert 'hreflang="ja" href="https://siliconbench.kanekiti1125.workers.dev/tools/vps-vs-local-mac-cost-calculator/"' in html
+        assert 'hreflang="en" href="https://siliconbench.kanekiti1125.workers.dev/en/tools/vps-vs-local-mac-cost-calculator/"' in html
+
+
+def test_vps_vs_mac_tco_calculation_logic():
+    """TCO 計算ロジック（電力量・損益分岐月・判定・USD 換算）の不変条件を node で検証する。"""
+    node_script = """
+    import assert from 'node:assert/strict';
+    import { computeTco, breakEvenMonth, macMonthlyKwh, cumulativeSeries, VPS_PROVIDERS, USE_CASES } from './src/lib/vpsTco.js';
+
+    // 電力量: 24h 常駐Bot (8W) = 8 * 24 / 1000 * 30.4 kWh
+    assert.ok(Math.abs(macMonthlyKwh('bot', 24) - 5.8368) < 1e-9);
+    // 稼働 8h の LLM: 26W * 8h + 6W * 16h
+    assert.ok(Math.abs(macMonthlyKwh('llm', 8) - (304 / 1000) * 30.4) < 1e-9);
+
+    // 損益分岐: ceil(price / (vps - power))、VPS が電気代以下なら null
+    assert.equal(breakEvenMonth(94800, 200, 9500), Math.ceil(94800 / 9300));
+    assert.equal(breakEvenMonth(94800, 500, 500), null);
+    assert.equal(breakEvenMonth(94800, 600, 500), null);
+
+    // 5社すべてが全メモリ帯の料金を持ち、slug が一意
+    const slugs = new Set(VPS_PROVIDERS.map((p) => p.slug));
+    assert.equal(slugs.size, 5);
+    for (const p of VPS_PROVIDERS) for (const uc of Object.values(USE_CASES)) assert.ok(p.monthlyJpy[uc.vpsTier] > 0);
+
+    // 判定の一貫性: 期間合計が Mac より安い ⇔ vpsCheaper ⇔ 損益分岐月が期間外（または null）
+    for (const useCase of Object.keys(USE_CASES)) {
+      for (const months of [6, 12, 24, 36]) {
+        for (const hours of [1, 8, 24]) {
+          for (const currency of ['JPY', 'USD']) {
+            const rate = currency === 'USD' ? 0.17 : 31;
+            const macPrice = currency === 'USD' ? 599 : 94800;
+            const r = computeTco({ months, hoursPerDay: hours, useCase, rate, macPrice, currency, vpsSlug: 'xserver-vps' });
+            assert.equal(r.selected.slug, 'xserver-vps');
+            for (const p of r.providers) {
+              assert.equal(p.vpsCheaper, p.total < r.macTotal);
+              if (!p.vpsCheaper) assert.ok(p.breakEven !== null && p.breakEven <= months, `${useCase}/${months}/${p.slug}`);
+            }
+            assert.equal(r.verdict, r.selected.vpsCheaper ? 'vps' : 'mac');
+            assert.ok(r.providers.every((p) => r.cheapest.total <= p.total));
+          }
+        }
+      }
+    }
+
+    // 代表シナリオ: 24h 常駐Bot・24ヶ月なら XServer VPS が安く、8h ローカルLLM なら Mac が 11ヶ月目で逆転
+    const bot = computeTco({ months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps' });
+    assert.equal(bot.verdict, 'vps');
+    const llm = computeTco({ months: 24, hoursPerDay: 8, useCase: 'llm', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps' });
+    assert.equal(llm.verdict, 'mac');
+    assert.equal(llm.selected.breakEven, 11);
+
+    // 累計系列: 0ヶ月目は Mac=本体価格・VPS=0
+    const s = cumulativeSeries(94800, 200, 1265, 12);
+    assert.equal(s.length, 13);
+    assert.equal(s[0].mac, 94800);
+    assert.equal(s[0].vps, 0);
+    console.log('TCO_LOGIC_TESTS_OK');
+    """
+    res = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stdout + "\n" + res.stderr
+    assert "TCO_LOGIC_TESTS_OK" in res.stdout
+
+
+def test_moshimo_amazon_products_go_redirect_and_pixels():
+    """もしも Amazon 9商品が /go/ 経由・共通 Pixel 付きで指定ページに出力され、英語版 32GB 価格が $999 に統一されていること。"""
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    pixel = "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062"
+    placements = {
+        ("mac-mini-2026-m6", "mac-mini-m4-refurb", "ugreen-mac-mini-dock"): [
+            "tools/vps-vs-local-mac-cost-calculator",
+            "en/tools/vps-vs-local-mac-cost-calculator",
+            "tools/apple-silicon-llm-calculator",
+            "en/tools/apple-silicon-llm-calculator",
+        ],
+        ("ugreen-usb4-nvme-case", "owc-express-1m2", "nextorage-nx-p4se-1tb"): [
+            "articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide",
+            "articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide",
+            "en/m4-mac-mini-external-nvme-ssd-llm-storage-guide",
+        ],
+        ("tapo-p110m-plug", "apc-br550s-ups", "cyberpower-cpj500-ups"): [
+            "articles/m4-mac-mini-24x7-always-on-power-launchd-guide",
+            "articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark",
+            "en/m4-mac-mini-24x7-always-on-power-launchd-guide",
+        ],
+    }
+    for slugs, pages in placements.items():
+        for slug in slugs:
+            entry = affiliate_data[slug]
+            assert entry["isAffiliate"] is True and entry["useGoRedirect"] is True
+            assert entry["trackingPixelUrl"] == pixel
+            assert entry["url"].startswith("https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=")
+        for page in pages:
+            html = (ROOT / "dist" / page / "index.html").read_text(encoding="utf-8")
+            assert pixel.replace("&", "&amp;") in html or pixel in html, f"{page}: 共通 Pixel がありません"
+            for slug in slugs:
+                assert f'href="/go/{slug}"' in html, f"{page}: /go/{slug} がありません"
+            assert 'href="https://af.moshimo.com' not in html
+
+    en_calc_src = (ROOT / "src" / "pages" / "en" / "tools" / "apple-silicon-llm-calculator.astro").read_text(encoding="utf-8")
+    assert "32: 999" in en_calc_src and "1399" not in en_calc_src and "$1,399" not in en_calc_src

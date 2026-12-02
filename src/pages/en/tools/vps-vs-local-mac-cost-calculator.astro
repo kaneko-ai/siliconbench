@@ -1,0 +1,397 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
+import affiliateLinks from '../../../data/affiliateLinks.json';
+import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, FX_JPY_PER_USD, computeTco } from '../../../lib/vpsTco.js';
+
+const pageTitle = 'VPS vs Local Mac mini (M4) TCO & Break-Even Calculator (USD)';
+const pageDesc = 'Compare the total cost of ownership of buying an M4 Mac mini versus renting one of five Japan-based VPS providers. Set the period (6–36 months), daily load hours, workload (bot, web app, local LLM) and your USD/kWh rate to see the break-even month instantly.';
+const canonicalPath = '/en/tools/vps-vs-local-mac-cost-calculator/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+const pageUrl = new URL(canonicalPath, siteBase).toString();
+
+type LinkKey = keyof typeof affiliateLinks;
+interface LinkEntry {
+  url: string;
+  isAffiliate: boolean;
+  trackingPixelUrl?: string;
+}
+const linkOf = (slug: string) => affiliateLinks[slug as LinkKey] as LinkEntry;
+
+// Static (no-JS / crawler) render uses the default scenario
+const defaults = { months: 24, hoursPerDay: 24, useCase: 'bot', rate: 0.17, mac: '16', macPrice: MAC_MODELS[16].usd, currency: 'USD' as const, vpsSlug: 'xserver-vps' };
+const initial = computeTco(defaults);
+const usd = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: v < 100 ? 2 : 0, maximumFractionDigits: v < 100 ? 2 : 0 });
+const initialRow = (slug: string) => initial.providers.find((p) => p.slug === slug)!;
+const displayName = (p: (typeof VPS_PROVIDERS)[number]) => ('nameEn' in p && p.nameEn) || p.name;
+
+const faqItems = [
+  {
+    q: 'Where do the Mac mini and VPS prices come from?',
+    a: `Mac mini (M4) prices use Apple's US list prices for the standard configurations ($599 / $799 / $999). VPS prices are tax-included, month-to-month public list prices in Japan as of December 2026, converted at a fixed reference rate of JPY ${FX_JPY_PER_USD} per USD. Long-term contracts and promotions are usually cheaper, so always confirm the latest pricing on each provider's official site. You can overwrite the hardware price field.`,
+  },
+  {
+    q: 'Is it fair to compare a 16GB VPS with a Mac mini for local LLMs?',
+    a: 'Most VPS plans have no GPU, so LLM inference runs on CPU and is far slower than Metal inference on Apple Silicon. This calculator compares money only; if generation speed matters, factor in the Mac mini advantage. Use the Apple Silicon Local LLM calculator to check memory fit and speed.',
+  },
+  {
+    q: 'What costs are not included?',
+    a: `Only the hardware price and electricity are included (workload-specific average draw during load hours, ${IDLE_W}W idle otherwise). Home internet, UPS or other accessories, repair risk, and resale value are excluded. If you need a public endpoint that survives home power or ISP outages, weigh the reliability of a data-center VPS as well.`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'VPS vs Local Mac mini (M4) TCO & Break-Even Calculator',
+    url: pageUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'en',
+    description: pageDesc,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/tools/vps-vs-local-mac-cost-calculator/' },
+    { lang: 'en', href: '/en/tools/vps-vs-local-mac-cost-calculator/' },
+    { lang: 'x-default', href: '/tools/vps-vs-local-mac-cost-calculator/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure:</strong> This tool models costs from public list prices and estimated M4 Mac mini power draw. Some VPS and hardware links are affiliate links; we may earn a commission at no extra cost to you.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">Interactive Tool #2</span>
+      <span>Updated: 2026-12-02</span>
+      <span>Runs entirely in your browser</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <p class="tool-lede">
+      Not sure whether to buy a Mac mini for your bot or side project, or just keep renting a VPS? This calculator puts both options side by side: <strong>hardware price + electricity</strong> for the Mac versus <strong>accumulated monthly fees</strong> for five Japan-based VPS providers, and shows the month the Mac pays for itself.
+    </p>
+
+    <section class="card tool-section" aria-labelledby="en-tco-input-heading">
+      <h2 id="en-tco-input-heading" class="section-heading">1. Choose your scenario</h2>
+
+      <fieldset class="seg-control">
+        <legend class="seg-legend">Workload (sets the VPS memory tier)</legend>
+        {Object.entries(USE_CASES).map(([key, uc]) => (
+          <label class="seg-option">
+            <input type="radio" name="en-tco-use" value={key} checked={key === defaults.useCase} />
+            <span>{uc.labelEn}<small class="seg-sub">VPS {uc.vpsTier.toUpperCase()} / Mac avg {uc.loadW}W</small></span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="calc-grid">
+        <label class="calc-field">
+          <span class="range-head">Period <output id="en-tco-months-out" class="range-value">{defaults.months} months</output></span>
+          <input id="en-tco-months" class="calc-range" type="range" min="6" max="36" step="1" value={defaults.months} />
+        </label>
+        <label class="calc-field">
+          <span class="range-head">Load hours per day <output id="en-tco-hours-out" class="range-value">{defaults.hoursPerDay} h</output></span>
+          <input id="en-tco-hours" class="calc-range" type="range" min="1" max="24" step="1" value={defaults.hoursPerDay} />
+        </label>
+        <label class="calc-field">
+          Electricity rate (USD / kWh)
+          <input id="en-tco-rate" class="calc-input" type="number" min="0.05" max="0.6" step="0.01" value={defaults.rate} />
+        </label>
+        <label class="calc-field">
+          Mac mini to buy
+          <select id="en-tco-mac" class="calc-input">
+            {Object.entries(MAC_MODELS).map(([gb, m]) => (
+              <option value={gb} selected={gb === defaults.mac}>{m.labelEn} (ref. ${m.usd})</option>
+            ))}
+          </select>
+        </label>
+        <label class="calc-field">
+          Hardware price (USD, editable)
+          <input id="en-tco-price" class="calc-input" type="number" min="1" step="1" value={defaults.macPrice} />
+        </label>
+        <label class="calc-field">
+          VPS shown in the chart
+          <select id="en-tco-vps" class="calc-input">
+            {VPS_PROVIDERS.map((p) => (
+              <option value={p.slug} selected={p.slug === defaults.vpsSlug}>{displayName(p)}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card tool-section" aria-labelledby="en-tco-result-heading">
+      <h2 id="en-tco-result-heading" class="section-heading">2. Results</h2>
+      <div id="en-tco-verdict-box" class="callout callout-info" role="status" aria-live="polite">
+        <span class="callout-title" id="en-tco-verdict-title">Verdict: over {defaults.months} months, XServer VPS saves {usd(-initial.selected.diff)}</span>
+        <p id="en-tco-verdict-detail" class="callout-body">Default scenario (always-on bot, 24 h/day, $0.17/kWh, 16GB). Adjust any input to recalculate.</p>
+      </div>
+
+      <div class="kpi-grid kpi-grid-quad">
+        <div class="kpi-card">
+          <div class="kpi-label">Mac mini total cost</div>
+          <div class="kpi-value" id="en-tco-kpi-mac-total">{usd(initial.macTotal)}</div>
+          <div class="kpi-delta kpi-delta-muted" id="en-tco-kpi-mac-note">Hardware {usd(defaults.macPrice)} + power {usd(initial.macPowerMonthly)}/mo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">VPS total cost</div>
+          <div class="kpi-value" id="en-tco-kpi-vps-total">{usd(initial.selected.total)}</div>
+          <div class="kpi-delta kpi-delta-muted" id="en-tco-kpi-vps-note">XServer VPS {usd(initial.selected.monthly)}/mo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Break-even month</div>
+          <div class="kpi-value" id="en-tco-kpi-breakeven">{initial.selected.breakEven === null ? 'Never' : `Month ${initial.selected.breakEven}`}</div>
+          <div class="kpi-delta kpi-delta-muted" id="en-tco-kpi-breakeven-note">Versus the selected VPS</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mac electricity</div>
+          <div class="kpi-value" id="en-tco-kpi-power">{usd(initial.macPowerMonthly)}/mo</div>
+          <div class="kpi-delta kpi-delta-muted" id="en-tco-kpi-power-note">{initial.kwh.toFixed(1)} kWh/mo</div>
+        </div>
+      </div>
+
+      <figure class="chart-card tco-figure">
+        <div id="en-tco-chart" class="tco-chart"></div>
+        <figcaption class="tco-legend">
+          <span class="tco-key tco-key-mac">Mac mini (hardware + cumulative power)</span>
+          <span class="tco-key tco-key-vps"><span id="en-tco-legend-vps">XServer VPS</span> (cumulative fees)</span>
+          <span class="tco-key tco-key-be">Break-even month</span>
+        </figcaption>
+      </figure>
+
+      <h3>All five VPS providers (selected memory tier)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>VPS</th>
+              <th class="num">Ref. monthly</th>
+              <th class="num">Period total</th>
+              <th class="num">Mac break-even</th>
+              <th>Cheaper option</th>
+            </tr>
+          </thead>
+          <tbody>
+            {VPS_PROVIDERS.map((p) => {
+              const row = initialRow(p.slug);
+              return (
+                <tr id={`en-tco-row-${p.slug}`} class={p.slug === defaults.vpsSlug ? 'highlight-row' : ''}>
+                  <td><strong>{displayName(p)}</strong></td>
+                  <td class="num" id={`en-tco-row-${p.slug}-monthly`}>{usd(row.monthly)}/mo</td>
+                  <td class="num" id={`en-tco-row-${p.slug}-total`}>{usd(row.total)}</td>
+                  <td class="num" id={`en-tco-row-${p.slug}-be`}>{row.breakEven === null ? 'Never' : `Month ${row.breakEven}`}</td>
+                  <td id={`en-tco-row-${p.slug}-verdict`}>{row.vpsCheaper ? 'VPS is cheaper' : 'Buying the Mac is cheaper'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="tool-footnote">
+        Assumptions: the Mac stays on 24/7, drawing the workload average during load hours and {IDLE_W}W idle otherwise. VPS prices are month-to-month, tax-included reference list prices in Japan (JPY {FX_JPY_PER_USD} = $1), no setup fee. All figures are estimates, not measurements.
+      </p>
+
+      <div class="share-panel" aria-label="Share and cite this scenario">
+        <h3 class="share-heading">Share or cite this scenario</h3>
+        <div class="share-grid">
+          <div class="share-row">
+            <input id="en-tco-share-url" class="share-input" type="text" readonly aria-label="Share URL for the current scenario" value={pageUrl} />
+            <button id="en-tco-copy-url" class="share-btn" type="button">Copy share URL</button>
+          </div>
+          <div>
+            <label for="en-tco-share-md" class="share-label">Markdown snippet for GitHub, blogs, or forums</label>
+            <textarea id="en-tco-share-md" class="share-textarea" readonly></textarea>
+          </div>
+          <div class="share-actions">
+            <button id="en-tco-copy-md" class="share-btn share-btn-secondary" type="button">Copy Markdown</button>
+            <span id="en-tco-copy-status" class="share-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 id="vps-cards">3. Your next step</h2>
+    <div class="callout callout-info">
+      <span class="callout-title" id="en-tco-guide-title">Some VPS plans beat buying a Mac in this scenario</span>
+      <p id="en-tco-guide-text" class="callout-body">Cards with a dark border cost less than the Mac mini over your selected period. Several providers offer free trials or daily billing, so starting small is low-risk.</p>
+    </div>
+
+    <div class="vps-card-grid">
+      {VPS_PROVIDERS.map((p) => {
+        const link = linkOf(p.slug);
+        const row = initialRow(p.slug);
+        const viaGo = link.isAffiliate;
+        return (
+          <div id={`en-tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
+            <div class="vps-card-head">
+              <strong>{displayName(p)}</strong>
+              <span class="affiliate-tag">{viaGo ? 'Affiliate' : 'Official'}</span>
+            </div>
+            <p class="vps-card-note">{p.noteEn}</p>
+            <p class="vps-card-price" id={`en-tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} ref. {usd(row.monthly)}/mo · {defaults.months}-month total {usd(row.total)}</p>
+            <a
+              class="affiliate-btn"
+              href={viaGo ? `/go/${p.slug}` : link.url}
+              target="_blank"
+              rel={viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
+            >
+              View plans (Japanese site) →
+            </a>
+            {link.trackingPixelUrl && (
+              <img src={link.trackingPixelUrl} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            )}
+          </div>
+        );
+      })}
+    </div>
+
+    <p>
+      If buying the Mac comes out ahead, check model memory fit and generation speed before you order so the hardware matches your workload.
+    </p>
+    <aside class="affiliate-box">
+      <div class="affiliate-box-header">
+        <strong>Apple M4 Mac mini (16GB / 24GB / 32GB)</strong>
+        <span class="affiliate-tag">Home server</span>
+      </div>
+      <p class="vps-card-note">Low idle power draw, and capable of always-on bots up to a measured 16.21 tok/s on a 27B Q2_0 local LLM (16GB).</p>
+      <a class="affiliate-btn" href="https://www.apple.com/mac-mini/" target="_blank" rel="noopener noreferrer">See Mac mini specs &amp; pricing on Apple.com →</a>
+    </aside>
+
+    <h3 id="local-build-gear">Recommended gear if you build locally</h3>
+    <p>
+      If the numbers point toward keeping a Mac at home, these three are a sensible starting point: a refurbished M4 to keep costs down, the latest generation for long-term use, and a dock to add storage later. Links go to Amazon Japan. All measured values on this site come from an M4 Mac mini (16GB); the M6 generation has not been benchmarked.
+    </p>
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Budget pick"
+      summary="Apple-certified refurbished M4 Mac mini (16GB / 512GB), the same generation used for this site's benchmarks, with extra internal storage headroom."
+      recommendedFor="Starting a local setup on the benchmarked M4 generation at the lowest cost"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="Latest generation"
+      summary="The 2026 Mac mini (M6 / 16GB / 256GB). A candidate if you plan to run it 24/7 for years and want the newest chip at purchase time (not benchmarked here)."
+      recommendedFor="Long-term owners who prefer the newest generation"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Storage dock"
+      summary="A stackable Mac mini dock with an NVMe SSD slot, so a 256GB or 512GB internal drive can still hold several model files."
+      recommendedFor="Adding model storage without extra cables on the desk"
+    />
+
+    <h2>4. Related guides</h2>
+    <ul>
+      <li><a href="/en/tools/apple-silicon-llm-calculator/">Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD)</a></li>
+      <li><a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">AI Bot Traffic on Small VPS: Free WAF &amp; Static Edge Defense</a></li>
+      <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">Running a Home M4 Mac mini 24/7 for Local LLMs and Scheduled Agents</a></li>
+      <li><a href="/tools/vps-vs-local-mac-cost-calculator/">日本語版（JPY）: VPS vs ローカル Mac mini 総保有コスト計算機</a></li>
+    </ul>
+
+    <h2 id="faq">5. FAQ</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+
+  <script>
+    import { initTcoCalculator } from '../../../lib/vpsTcoUi.js';
+
+    // English copy
+    initTcoCalculator({
+      prefix: 'en-tco',
+      currency: 'USD',
+      locale: 'en-US',
+      rateMin: 0.05,
+      rateMax: 0.6,
+      t: {
+        yen: '',
+        perMonth: '/mo',
+        never: 'Never',
+        chartAria: 'Cumulative cost of Mac mini versus VPS',
+        monthTick: (m: number) => `${m} mo`,
+        beTick: (m: number) => `Break-even: month ${m}`,
+        monthsOut: (m: number) => `${m} months`,
+        hoursOut: (h: number) => `${h} h`,
+        verdictVpsTitle: (name: string, m: number) => `Verdict: over ${m} months, ${name} is cheaper`,
+        verdictVpsDetail: (gap: string, be: number | null, cheapest: string, cheapestName: string) =>
+          `You save ${gap} versus buying the Mac mini. ` +
+          (be === null ? 'With these inputs the Mac never pays for itself because its power bill exceeds the VPS fee. ' : `The Mac would only break even in month ${be}. `) +
+          `The cheapest of the five is ${cheapestName} (${cheapest} total).`,
+        verdictMacTitle: (m: number) => `Verdict: over ${m} months, buying the Mac mini is cheaper`,
+        verdictMacDetail: (gap: string, be: number | null, name: string) =>
+          `You save ${gap} versus renting ${name}, and the hardware pays for itself in month ${be}. Consider keeping only a small VPS as the public endpoint.`,
+        macNote: (price: string, power: string) => `Hardware ${price} + power ${power}/mo`,
+        vpsNote: (name: string, monthly: string, tier: string) => `${name} ${tier} ${monthly}/mo`,
+        beValue: (m: number) => `Month ${m}`,
+        beNeverNote: 'The VPS fee is at or below the Mac power bill',
+        beInside: 'Pays off within your selected period',
+        beOutside: (m: number) => `Does not pay off within ${m} months`,
+        powerNote: (kwh: string, w: number) => `${kwh} kWh/mo (${w}W load, 6W idle)`,
+        rowVps: 'VPS is cheaper',
+        rowMac: 'Buying the Mac is cheaper',
+        cardPrice: (monthly: string, tier: string, total: string, m: number) => `${tier} ref. ${monthly}/mo · ${m}-month total ${total}`,
+        guideVpsTitle: (n: number) => `${n} VPS plan${n > 1 ? 's' : ''} beat buying a Mac in this scenario`,
+        guideVpsText: (m: number) =>
+          `Cards with a dark border cost less than the Mac mini over ${m} months. Several providers offer free trials or daily billing, so starting small is low-risk.`,
+        guideMacTitle: 'Buying a Mac mini wins over the long run here',
+        guideMacText: (mac: string) =>
+          `A ${mac} pays for itself faster than accumulating monthly fees. You can still put just the public endpoint on a VPS that survives home power or ISP outages.`,
+        copiedUrl: 'Share URL copied',
+        copiedMd: 'Markdown snippet copied',
+        markdown: (d: Record<string, string | number>) => [
+          '> **VPS vs Local Mac mini TCO estimate (SiliconBench)**',
+          `> - **Scenario**: ${d.use} / \`${d.hours}h\` per day / \`${d.months} months\` / ${d.macLabel}`,
+          `> - **Total cost**: Mac \`${d.macTotal}\` vs ${d.vpsName} \`${d.vpsTotal}\` (break-even: ${d.breakEven})`,
+          `> - **${d.verdict}**`,
+          `> - **Reproduce**: [Open this scenario](${d.url})`,
+        ],
+      },
+    });
+  </script>
+</BaseLayout>

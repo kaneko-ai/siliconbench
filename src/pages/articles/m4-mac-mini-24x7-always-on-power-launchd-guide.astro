@@ -362,6 +362,29 @@ const jsonLd = [
       recommendedFor="FileVault 再起動ロックや自宅回線断の影響を受けないハイブリッド基盤を作りたい方"
     />
 
+    <h3 id="power-gear">24時間稼働の電気代と停電に備える機材（Amazon）</h3>
+    <p>
+      常時稼働を始めると、「実際に電気代はいくらかかっているのか」「停電したらデータは大丈夫か」が気になってきます。まずはスマートプラグで消費電力を見える化し、止まると困る構成になってきたら UPS を足す、という順番が無理のない進め方です。
+    </p>
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="電力の見える化"
+      summary="消費電力をスマホアプリで記録できるスマートプラグ。Mac mini の実際の待機・高負荷時の電力を測れば、電気代の試算を自宅の実測値で確かめられます。"
+      recommendedFor="計算機の推定ではなく、自宅の実測値で電気代を把握したい方"
+    />
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="正弦波 UPS（550VA）"
+      summary="正弦波出力の APC 製 UPS（550VA / 330W）。瞬停や短い停電の間も Mac mini と外付け SSD を動かし続け、書き込み中のデータ破損を防ぎます。"
+      recommendedFor="定番メーカーの UPS で、常駐サーバーと外付けストレージを守りたい方"
+    />
+    <AffiliateBox
+      linkKey="cyberpower-cpj500-ups"
+      categoryLabel="正弦波 UPS（500VA）"
+      summary="正弦波出力の CyberPower 製 UPS（500VA / 300W）。Mac mini とルーター程度の小さな構成を、停電時に安全にシャットダウンするまで支えます。"
+      recommendedFor="Mac mini 1台＋ネットワーク機器の小規模構成を、コンパクトな UPS で守りたい方"
+    />
+
     <h2 id="faq">7. よくある質問（FAQ）</h2>
     {faqItems.map((item) => (
       <details class="faq-item">

@@ -102,6 +102,21 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
+    <div class="guide-intro">
+      <p>
+        GitHub が落ちてプッシュもデプロイもできない。リモートのターミナルが妙にもたつく。AWS の手作業をコードにしたいのに、どこから分ければいいのか決められない——どれも、一人や少人数で開発を回している人ほど、じわじわと疲れが溜まる悩みです。
+      </p>
+      <p style="color: var(--text-muted);">
+        こうした悩みは「自分の環境だけの問題」に見えがちですが、Hacker News や GitHub Issues、Qiita をたどると、同じ壁にぶつかっている開発者はたくさんいます。
+      </p>
+      <p style="color: var(--text-muted);">
+        そして、解決のために GitHub を捨てたり、大きなインフラを組んだりする必要はありません。主系はそのままに、月額千円台の軽量 VPS へ副系を一つ置き、手元の Mac と役割を分ける。それだけで「止まらない開発基盤」にぐっと近づけます。
+      </p>
+      <p>
+        この記事では、二重 Push・低遅延 CLI・CDK のスタック分割という3つのテーマを、小さく始められる順番で一緒に整理していきます。
+      </p>
+    </div>
+
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
@@ -121,6 +136,7 @@ const jsonLd = [
         <li><a href="#tradeoffs">正直なデメリット：セルフホスト運用と自宅稼働の注意点</a></li>
         <li><a href="#recommendations">独立開発基盤におすすめの VPS・ドメイン・周辺機器</a></li>
         <li><a href="#faq">よくある質問（FAQ）</a></li>
+        <li><a href="#wrapup">まとめ：小さく始める順番</a></li>
       </ol>
     </nav>
 
@@ -325,6 +341,9 @@ const jsonLd = [
     </div>
 
     <h2 id="recommendations">6. 独立開発基盤におすすめの VPS・ドメイン・周辺機器</h2>
+    <p>
+      「副系を置くといっても、どのサービスを選べばいいのか分からない」という方のために、用途別に候補を並べました。最初から完璧な構成を目指す必要はありません。Git ミラーだけなら最小プランで十分なことも多く、まず1台を借りて動かしてみるのがいちばんの近道です。VPS を借りるか、自宅の Mac mini に任せるかで迷っている場合は、<a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト計算機</a>で総額を比べてから選ぶと安心です。
+    </p>
 
     <AffiliateBox
       linkKey="xserver-vps"
@@ -390,12 +409,28 @@ const jsonLd = [
       </details>
     ))}
 
+    <section class="guide-wrapup" aria-labelledby="wrapup">
+      <h2 id="wrapup">まとめ：小さく始める順番</h2>
+      <p>
+        開発基盤の悩みは、一度に全部を解決しようとすると手が止まってしまいます。次の順番で一つずつ進めれば、途中でやめても、そこまでの対策はちゃんと効いてくれます。
+      </p>
+      <ol>
+        <li><strong>まずは二重 Push から</strong>：GitHub を主系に残したまま、軽量 VPS に Git ミラーを置く。障害の日でも手を止めずに済みます。</li>
+        <li><strong>次に CLI の待ち時間を減らす</strong>：ポーリング型の出力監視や複雑な tmux/SSH 設定を見直し、毎日の小さなストレスを取り除く。</li>
+        <li><strong>最後に IaC を整える</strong>：「ステートフル基盤」と「ステートレスアプリ」の 2 層に分けて CDK 化し、デプロイロックを避ける。</li>
+      </ol>
+      <p>
+        VPS 選びに迷ったら、XServer VPS（月額1,265円〜）のような軽量プランで副系を一つ作ってみるところからで十分です。自宅の Mac mini はローカル計算と開発の母艦に、外向きの窓口はデータセンターの VPS に——この役割分担さえ押さえておけば、大きく外すことはありません。
+      </p>
+    </section>
+
     <div class="callout callout-info" style="margin-top: 1.5rem;">
       <span class="callout-title">関連ガイド・運用ツール</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
         <li><a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">自宅 M4 Mac mini 24時間365日無停止運用（電源・launchd設計）ガイド</a></li>
         <li><a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ</a></li>
         <li><a href="/articles/rtk-rust-token-killer-m4-benchmark-guide/">rtk (Rust Token Killer) M4 実測ベンチマーク・安全併用ガイド</a></li>
+        <li><a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト・損益分岐点シミュレーター</a></li>
       </ul>
     </div>
   </article>
