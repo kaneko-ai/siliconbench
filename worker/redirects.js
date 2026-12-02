@@ -8,7 +8,7 @@ export const REDIRECT_MAP = Object.freeze({
   'rakuten-usb4-nvme-case': 'https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FUSB4%2BNVMe%2F',
   'rakuten-nvme-ssd-2tb': 'https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FNVMe%2BSSD%2B2TB%2F',
   'rakuten-apc-ups': 'https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FAPC%2BUPS%2F',
-  // A8提携承認後はここを公式A8リンクへ差し替える
-  'sakura-vps': 'https://vps.sakura.ad.jp/',
-  'kagoya-vps': 'https://www.kagoya.jp/cloud/vps/',
+  // 承認済み A8.net VPS リンク
+  'sakura-vps': 'https://px.a8.net/svt/ejp?a8mat=4BGVYA+66O50Y+D8Y+BWVTE',
+  'kagoya-vps': 'https://px.a8.net/svt/ejp?a8mat=4BGVYA+F2DWVM+7YE+NXU8I',
 });

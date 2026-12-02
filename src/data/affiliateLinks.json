@@ -37,21 +37,19 @@
   },
   "sakura-vps": {
     "name": "さくらのVPS（国内データセンター・常時稼働基盤）",
-    "url": "https://vps.sakura.ad.jp/",
+    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+66O50Y+D8Y+BWVTE",
+    "trackingPixelUrl": "https://www15.a8.net/0.gif?a8mat=4BGVYA+66O50Y+D8Y+BWVTE",
     "buttonText": "さくらのVPS 公式サイトでプランを見る",
-    "isAffiliate": false,
-    "useGoRedirect": true,
-    "a8Pending": true,
-    "note": "A8.net提携承認後に url と worker/redirects.js の sakura-vps を広告リンクへ差し替え、isAffiliate を true に変更"
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "kagoya-vps": {
     "name": "KAGOYA CLOUD VPS（日額課金・初期費用無料・国内データセンター）",
-    "url": "https://www.kagoya.jp/cloud/vps/",
+    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+F2DWVM+7YE+NXU8I",
+    "trackingPixelUrl": "https://www15.a8.net/0.gif?a8mat=4BGVYA+F2DWVM+7YE+NXU8I",
     "buttonText": "KAGOYA CLOUD VPS 公式サイトでプランを見る",
-    "isAffiliate": false,
-    "useGoRedirect": true,
-    "a8Pending": true,
-    "note": "A8.net提携承認後に url と worker/redirects.js の kagoya-vps を広告リンクへ差し替え、isAffiliate を true に変更"
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "muumuu-domain": {
     "name": "ムームードメイン（セルフホスト用独自ドメイン）",
