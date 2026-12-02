@@ -43,18 +43,6 @@ const faqItems = [
 const jsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: pageTitle,
-    description: pageDesc,
-    inLanguage: 'en',
-    datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
-    author: { '@type': 'Organization', name: 'SiliconBench' },
-    publisher: { '@type': 'Organization', name: 'SiliconBench' },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
-  },
-  {
-    '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'VPS vs Local Mac mini (M4) TCO & Break-Even Calculator',
     url: pageUrl,
@@ -63,6 +51,11 @@ const jsonLd = [
     inLanguage: 'en',
     description: pageDesc,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      'Mac mini purchase + wall power vs. 5 Japan VPS providers TCO curves',
+      'Automatic break-even month calculation and scenario presets',
+      'Shareable state URL & Markdown citation copy',
+    ],
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
   },
   {
@@ -324,6 +317,7 @@ const jsonLd = [
 
     <h2>4. Related guides</h2>
     <ul>
+      <li><a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Apple Silicon Local LLM Inference Speed (tok/s) &amp; KV Cache Calculator (USD)</a></li>
       <li><a href="/en/tools/apple-silicon-llm-calculator/">Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD)</a></li>
       <li><a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">AI Bot Traffic on Small VPS: Free WAF &amp; Static Edge Defense</a></li>
       <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">Running a Home M4 Mac mini 24/7 for Local LLMs and Scheduled Agents</a></li>

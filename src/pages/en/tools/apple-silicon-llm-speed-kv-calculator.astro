@@ -1,0 +1,501 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
+import affiliateLinks from '../../../data/affiliateLinks.json';
+import {
+  CHIPS,
+  CONTEXTS,
+  MEASURED_M4_16GB_REFERENCE,
+  MODELS,
+  QUANTS,
+  compareChips,
+  computeSpeedKv,
+  contextCurve,
+} from '../../../lib/llmSpeedKv.js';
+
+const PAGE_URL =
+  'https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-speed-kv-calculator/';
+const DEFAULT_INPUT = {
+  chipId: 'm4',
+  ramGb: 16,
+  modelB: '14',
+  quantId: 'q4_k_m',
+  contextK: 16,
+  hoursPerDay: 4,
+  rate: 0.17,
+  currency: 'USD',
+};
+const initialRes = computeSpeedKv(DEFAULT_INPUT);
+const initialChipRows = compareChips(DEFAULT_INPUT);
+const initialCurveRows = contextCurve(DEFAULT_INPUT);
+const initialQuery = new URLSearchParams({
+  chip: initialRes.chipId,
+  ram: String(initialRes.ramGb),
+  model: initialRes.modelB,
+  quant: initialRes.quantId,
+  ctx: String(initialRes.contextK),
+  hours: String(initialRes.hoursPerDay),
+  rate: String(initialRes.rate),
+}).toString();
+const initialShareUrl = `${PAGE_URL}?${initialQuery}`;
+const initialShareMd = `Local LLM Estimate (${initialRes.chipName} ${initialRes.ramGb}GB, ${initialRes.modelB}B ${initialRes.quantLabel}, ${initialRes.contextK}k ctx): **${initialRes.tokPerSec} tok/s**, **${initialRes.totalRequiredGb} GB** RAM incl. FP16 KV cache (${initialRes.dailyElectricityCost} USD/day) — [SiliconBench Speed & KV Simulator](${initialShareUrl})`;
+
+const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const vpsCards = VPS_SLUGS.map((slug) => {
+  const entry = affiliateLinks[slug];
+  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  return {
+    slug,
+    name: entry.name,
+    buttonText: entry.buttonText,
+    href: viaGo ? `/go/${slug}` : entry.url,
+    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
+    viaGo,
+    isAffiliate: Boolean(entry.isAffiliate),
+    pixel: entry.trackingPixelUrl || '',
+  };
+});
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Apple Silicon Local LLM Inference Speed (tok/s) & KV Cache Calculator',
+    url: PAGE_URL,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'macOS, Web',
+    inLanguage: 'en',
+    description:
+      'Estimate memory-bandwidth-bound LLM decode throughput (tok/s), FP16 KV cache memory footprint, Metal working-set headroom, and daily power cost across M1, M2, M3, M4, M4 Pro, M4 Max, and M2 Ultra.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    featureList: [
+      '7-chip Apple Silicon memory-bandwidth tok/s comparison chart',
+      '4k to 128k context FP16 KV cache & Metal limit check',
+      'Honest calibration note against measured M4 Mac mini 16GB benchmarks',
+      'Shareable state URL & one-click Markdown citation export',
+    ],
+    publisher: {
+      '@type': 'Organization',
+      name: 'SiliconBench',
+      url: 'https://siliconbench.kanekiti1125.workers.dev/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Why does Apple Silicon memory bandwidth dictate local LLM tok/s?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Autoregressive LLM token generation is memory-bandwidth-bound: every output token requires streaming model weights and KV cache tensors through unified memory. Chip bandwidth (e.g., 120 GB/s on M4 vs. 273 GB/s on M4 Pro and 546 GB/s on M4 Max) directly sets the theoretical tok/s ceiling.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How does expanding context length from 4k to 128k affect Apple Silicon RAM?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Unquantized FP16 KV cache grows linearly with context length, adding several to dozens of gigabytes. Once total footprint crosses macOS Metal recommended limits (12.42 GiB measured on M4 16GB), memory compression and SSD swap sharply degrade tok/s.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Which chips in this simulator use measured benchmarks vs. theoretical math?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Only our M4 Mac mini (16GB) baseline is physically measured on our bench (16.21 tok/s on 27B Q2_0; 17.67 tok/s at 1K, 15.11 tok/s at 8K; 12.42 GiB Metal limit). All other chips and configurations are transparent theoretical estimates derived from unified memory bandwidth.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What should I do when my context length exceeds Metal limits?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Either quantize weights/KV cache (e.g., Q4_K_M with q8_0 KV cache), keep contexts at 4k–16k, upgrade to 24GB–64GB unified memory, or keep light routing local while offloading heavy 24/7 workflows to a VPS.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Apple Silicon Local LLM Speed (tok/s) & KV Cache Calculator (EN / USD)"
+  description="Calculate theoretical tok/s from unified memory bandwidth, FP16 KV cache footprint across 4k–128k context, Metal limit safety, and daily USD power cost across M1–M2 Ultra."
+  canonicalPath="/en/tools/apple-silicon-llm-speed-kv-calculator/"
+  ogType="website"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/tools/apple-silicon-llm-speed-kv-calculator/' },
+    { lang: 'en', href: '/en/tools/apple-silicon-llm-speed-kv-calculator/' },
+    { lang: 'x-default', href: '/tools/apple-silicon-llm-speed-kv-calculator/' },
+  ]}
+>
+  <p class="pr-banner">
+    Disclosure: Some outbound hardware and infrastructure links are affiliate links routed through bot-protected /go/ redirects (<a href="/about/">Editorial & Measurement Policy</a>).
+  </p>
+
+  <div class="article-meta">
+    <span class="pill">Interactive Tool #3</span>
+    <span class="pill">M1 – M2 Ultra</span>
+    <span class="pill">JP Edition (JPY): <a href="/tools/apple-silicon-llm-speed-kv-calculator/">日本語版シミュレーター →</a></span>
+  </div>
+
+  <h1>Apple Silicon Local LLM Inference Speed (tok/s) &amp; KV Cache Calculator</h1>
+  <p class="tool-lede">
+    Wondering how fast a 14B or 32B model runs at 32k context on your Mac—and whether FP16 KV cache will push you into swap? Select your chip, memory size, model, quantization, and context window to compute theoretical throughput, RAM headroom, and daily USD electricity cost in real time.
+  </p>
+
+  <div class="callout callout-info" style="margin-bottom: 1.5rem;">
+    <p class="callout-title">Related SiliconBench Calculators</p>
+    <p class="callout-body">
+      Check static model fit &amp; API break-even in the <a href="/en/tools/apple-silicon-llm-calculator/">VRAM &amp; Power Calculator</a>, or model 3-year hardware vs. rental costs in the <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs. Mac mini TCO Calculator</a>.
+    </p>
+  </div>
+
+  <section class="card tool-section" aria-labelledby="en-kv-controls-heading">
+    <h2 id="en-kv-controls-heading" class="section-heading">1. Configure Hardware, Model &amp; Context</h2>
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label for="en-kv-chip">Apple Silicon Chip (Memory Bandwidth)</label>
+        <select id="en-kv-chip" class="calc-input">
+          {CHIPS.map((c) => (
+            <option value={c.id} selected={c.id === DEFAULT_INPUT.chipId}>
+              {c.name} ({c.bandwidthGBs} GB/s{c.measured ? ' · measured baseline' : ''})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-kv-ram">Unified Memory (RAM)</label>
+        <select id="en-kv-ram" class="calc-input">
+          {(CHIPS.find((c) => c.id === DEFAULT_INPUT.chipId)?.ramOptions || [16]).map((r) => (
+            <option value={r} selected={r === DEFAULT_INPUT.ramGb}>{r} GB</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-kv-model">Model Parameter Size</label>
+        <select id="en-kv-model" class="calc-input">
+          {MODELS.map((m) => (
+            <option value={m.id} selected={m.id === DEFAULT_INPUT.modelB}>{m.labelEn}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-kv-quant">Quantization Format</label>
+        <select id="en-kv-quant" class="calc-input">
+          {QUANTS.map((q) => (
+            <option value={q.id} selected={q.id === DEFAULT_INPUT.quantId}>{q.noteEn}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-kv-context">Context Window (FP16 KV Cache)</label>
+        <select id="en-kv-context" class="calc-input">
+          {CONTEXTS.map((ctx) => (
+            <option value={ctx} selected={ctx === DEFAULT_INPUT.contextK}>{ctx}k tokens</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="en-kv-rate">Electricity Rate (USD / kWh)</label>
+        <input id="en-kv-rate" type="number" class="calc-input" min="0" max="2" step="0.01" value={DEFAULT_INPUT.rate} />
+      </div>
+    </div>
+
+    <div class="calc-field" style="margin-top: 1rem;">
+      <div class="range-head">
+        <label for="en-kv-hours">Active Inference Hours per Day (idle 6W otherwise)</label>
+        <span id="en-kv-hours-val" class="range-value">{DEFAULT_INPUT.hoursPerDay} h/day</span>
+      </div>
+      <input id="en-kv-hours" type="range" class="calc-range" min="0" max="24" step="1" value={DEFAULT_INPUT.hoursPerDay} />
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-kv-result-heading">
+    <h2 id="en-kv-result-heading" class="section-heading">2. Speed, KV Cache Footprint &amp; Power Verdict</h2>
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">Theoretical Speed</span>
+        <span id="en-kv-kpi-tok" class="kpi-value">{initialRes.tokPerSec} tok/s</span>
+        <span id="en-kv-kpi-tok-sub" class="kpi-delta-muted">Bandwidth {initialRes.bandwidthGBs} GB/s (measured ref chip)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Memory incl. KV Cache</span>
+        <span id="en-kv-kpi-mem" class="kpi-value">{initialRes.totalRequiredGb.toFixed(1)} GB</span>
+        <span id="en-kv-kpi-mem-sub" class="kpi-delta-muted">
+          Weights {initialRes.weightsGb}G + KV {initialRes.kvCacheGb}G + Overhead {initialRes.runtimeOverheadGb}G (Metal limit {initialRes.metalLimitGb} GiB)
+        </span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Usability Tier</span>
+        <span id="en-kv-kpi-verdict" class="kpi-value">Usable (steady interactive)</span>
+        <span id="en-kv-kpi-verdict-sub" class="kpi-delta-muted">
+          Headroom before Metal limit: +{initialRes.memoryHeadroomGb.toFixed(1)} GiB
+        </span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Daily Electricity Cost</span>
+        <span id="en-kv-kpi-power" class="kpi-value">${initialRes.dailyElectricityCost.toFixed(2)} / day</span>
+        <span id="en-kv-kpi-power-sub" class="kpi-delta-muted">
+          {initialRes.dailyKwh} kWh/day ({initialRes.loadWatts}W load, ${initialRes.monthlyElectricityCost.toFixed(2)}/mo)
+        </span>
+      </div>
+    </div>
+
+    <div id="en-kv-verdict-box" class="callout callout-info">
+      <p id="en-kv-verdict-title" class="callout-title">
+        {initialRes.chipName} ({initialRes.ramGb}GB) + {initialRes.modelB}B {initialRes.quantLabel} @ {initialRes.contextK}k: Usable (steady interactive)
+      </p>
+      <p id="en-kv-verdict-body" class="callout-body">
+        Fits inside Metal working-set limit with {initialRes.tokPerSec} tok/s estimated speed (~{initialRes.estimatedDailyTokens.toLocaleString('en-US')} generated tokens/day at 35% duty cycle across {initialRes.hoursPerDay} active hours).
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <p class="callout-title">Measured Baseline vs. Bandwidth Estimate Notice</p>
+      <p id="en-kv-truth-note" class="callout-body">
+        Measured M4 Mac mini (16GB) reference note: On our physical testbench (Metal limit {MEASURED_M4_16GB_REFERENCE.metalLimitGb} GiB), {MEASURED_M4_16GB_REFERENCE.notes[0].labelEn} reached {MEASURED_M4_16GB_REFERENCE.notes[0].tokPerSec} tok/s ({MEASURED_M4_16GB_REFERENCE.notes[0].ctx1kTokPerSec} tok/s at 1K, {MEASURED_M4_16GB_REFERENCE.notes[0].ctx8kTokPerSec} tok/s at 8K). Figures for other models/quants are bandwidth-based estimates.
+      </p>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-kv-charts-heading">
+    <h2 id="en-kv-charts-heading" class="section-heading">3. Chip Speed &amp; Context Scaling Charts</h2>
+
+    <div class="card chart-card" style="margin-bottom: 1.25rem;">
+      <h3>All 7 Apple Silicon Chips: Theoretical tok/s Comparison</h3>
+      <div id="en-kv-chip-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div class="kv-legend">
+        <span class="kv-key kv-key-sel">Selected Chip</span>
+        <span class="kv-key">Other Chips (theoretical)</span>
+        <span class="kv-key kv-key-oom">Metal Limit / RAM Exceeded</span>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <h3>Context Window (4k to 128k): KV Cache Growth vs. Throughput</h3>
+      <div id="en-kv-ctx-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div class="kv-legend">
+        <span class="kv-key kv-key-mem">Total RAM incl. KV (GB)</span>
+        <span class="kv-key kv-key-tok">Theoretical tok/s</span>
+        <span class="kv-key kv-key-limit">Metal Limit (GiB)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-kv-tables-heading">
+    <h2 id="en-kv-tables-heading" class="section-heading">4. Full Chip Matrix &amp; Context Scaling Table</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Chip</th>
+            <th class="num">Bandwidth</th>
+            <th class="num">RAM (Metal Limit)</th>
+            <th class="num">Required RAM</th>
+            <th class="num">Speed</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="en-kv-chip-table-body">
+          {initialChipRows.map((row) => (
+            <tr class={row.chipId === initialRes.chipId ? 'highlight-row' : undefined}>
+              <td>{row.chipName}{row.measured ? ' (Measured ref)' : ''}</td>
+              <td class="num">{row.bandwidthGBs} GB/s</td>
+              <td class="num">{row.ramGb} GB ({row.metalLimitGb} GiB)</td>
+              <td class="num">{row.totalRequiredGb.toFixed(1)} GB</td>
+              <td class="num">{row.tokPerSec} tok/s</td>
+              <td>
+                <span class={row.status === 'oom' ? 'kv-badge-err' : row.status === 'swap_risk' || row.status === 'slow' ? 'kv-badge-warn' : 'kv-badge-ok'}>
+                  {row.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Context</th>
+            <th class="num">FP16 KV Cache</th>
+            <th class="num">Total Required RAM</th>
+            <th class="num">Theoretical tok/s</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="en-kv-ctx-table-body">
+          {initialCurveRows.map((row) => (
+            <tr class={row.contextK === initialRes.contextK ? 'highlight-row' : undefined}>
+              <td>{row.contextK}k</td>
+              <td class="num">{row.kvCacheGb.toFixed(2)} GB</td>
+              <td class="num">{row.totalRequiredGb.toFixed(2)} GB</td>
+              <td class="num">{row.tokPerSec} tok/s</td>
+              <td>
+                <span class={row.status === 'oom' ? 'kv-badge-err' : row.status === 'swap_risk' || row.status === 'slow' ? 'kv-badge-warn' : 'kv-badge-ok'}>
+                  {row.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-footnote">
+      Note: KV cache estimates assume standard GQA (8 KV heads, 128 head_dim, FP16). Enabling Q8_0 KV cache quantization typically cuts KV footprint by ~40–50%.
+    </p>
+  </section>
+
+  <section class="share-panel" aria-labelledby="en-kv-share-heading">
+    <h2 id="en-kv-share-heading" class="share-heading">5. Share or Cite This Configuration</h2>
+    <div class="share-grid">
+      <div>
+        <label class="share-label" for="en-kv-share-url">Shareable URL with active parameters</label>
+        <div class="share-row">
+          <input id="en-kv-share-url" class="share-input" type="text" readonly value={initialShareUrl} />
+          <button id="en-kv-copy-url" type="button" class="share-btn">Copy Share URL</button>
+        </div>
+      </div>
+      <div>
+        <label class="share-label" for="en-kv-share-md">Markdown citation snippet</label>
+        <textarea id="en-kv-share-md" class="share-textarea" rows="2" readonly>{initialShareMd}</textarea>
+        <div class="share-actions">
+          <button id="en-kv-copy-md" type="button" class="share-btn share-btn-secondary">Copy Markdown Citation</button>
+          <span id="en-kv-copy-status" class="share-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-kv-cta-heading">
+    <h2 id="en-kv-cta-heading" class="section-heading">6. Hardware Upgrade &amp; Hybrid Offload Options</h2>
+    <p>
+      If your desired context window crosses the Metal working-set limit, either step up to 24GB–64GB unified memory, offload model libraries to USB4 NVMe storage, or pair local inference with an always-on VPS.
+    </p>
+
+    <AffiliateBox
+      lang="en"
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="Local AI Host (New)"
+      summary="16GB handles 7B–14B models comfortably at short/medium contexts; stepping up to 24GB/32GB removes swap pressure for 32k+ coding contexts."
+      recommendedFor="Silent 24/7 local inference nodes and home labs"
+      buttonLabel="Check M4 Mac mini Stock on Rakuten"
+    />
+
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Higher RAM (Refurb / Used)"
+      summary="Refurbished or used 24GB/32GB and M4 Pro builds deliver a major jump in memory bandwidth (273 GB/s) and KV headroom."
+      recommendedFor="Builders targeting 24GB–48GB on a tighter budget"
+      buttonLabel="Browse M4 Mac mini Refurbished Offers"
+    />
+
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="High-Bandwidth Lineup"
+      summary="Compare current M4 pricing and higher-bandwidth studio tiers before committing to a multi-year local workstation."
+      recommendedFor="Heavy 32B–70B local workflows"
+      buttonLabel="View Apple Silicon Mac mini Lineup"
+    />
+
+    <AffiliateBox
+      lang="en"
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="Model Library SSD"
+      summary="Keep multiple 14B/32B quantizations off your internal Mac boot drive with fast USB4 NVMe storage."
+      recommendedFor="Switching models frequently without filling internal SSD"
+      buttonLabel="View UGREEN USB4 NVMe Enclosure on Amazon"
+    />
+
+    <AffiliateBox
+      lang="en"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Clean Desk Dock"
+      summary="Consolidates external NVMe storage and I/O under the M4 Mac mini footprint for clean 24/7 operation."
+      recommendedFor="Compact always-on Mac mini setups"
+      buttonLabel="View UGREEN Mac mini Dock on Amazon"
+    />
+
+    <h3>24/7 VPS Offload Candidates</h3>
+    <div class="vps-card-grid">
+      {vpsCards.map((v) => (
+        <div class="vps-card">
+          <div class="vps-card-head">
+            <strong>{v.name}</strong>
+            <span class="affiliate-tag">{v.isAffiliate ? 'VPS Partner' : 'Comparison'}</span>
+          </div>
+          <p class="vps-card-note">
+            Keep local Mac resources reserved for interactive inference while scheduled scrapers, webhook handlers, and API fallbacks run continuously on a VPS.
+          </p>
+          <a
+            class="affiliate-btn"
+            href={v.href}
+            target="_blank"
+            rel={v.rel}
+            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+          >
+            {v.buttonText} →
+          </a>
+          {v.pixel && (
+            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="tool-section" aria-labelledby="en-kv-faq-heading">
+    <h2 id="en-kv-faq-heading" class="section-heading">Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Q. Why does bandwidth dominate token generation throughput?</h3>
+      <p>During autoregressive decoding, generating each token loads weights and KV cache tensors once per step, making memory bandwidth (GB/s) the primary hardware ceiling.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Q. How does the M4 16GB measured result compare to the curve?</h3>
+      <p>Our physical M4 Mac mini 16GB logged 16.21 tok/s on 27B Q2_0 (17.67 tok/s at 1K context, 15.11 tok/s at 8K) within a 12.42 GiB Metal limit. Other chips are shown as clean bandwidth-based estimates.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Q. Does KV cache quantization change these numbers?</h3>
+      <p>Yes. Enabling q8_0 KV cache in Ollama or llama.cpp roughly halves KV RAM consumption compared to FP16, helping 16GB–24GB Macs hold 32k contexts cleanly.</p>
+    </div>
+  </section>
+
+  <section class="guide-wrapup">
+    <h2>Next English Benchmarks to Read</h2>
+    <ol>
+      <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini 16GB Hybrid LLM Production Guide</a></li>
+      <li><a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Fixing Metal OOM &amp; Swap Thrashing on Apple Silicon</a></li>
+      <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">USB4 NVMe External Storage Benchmark for LLM Weights</a></li>
+    </ol>
+  </section>
+
+  <script>
+    import { initSpeedKvCalculator } from '../../../lib/llmSpeedKvUi.js';
+
+    initSpeedKvCalculator({
+      prefix: 'en-kv',
+      lang: 'en',
+      currency: 'USD',
+      pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-speed-kv-calculator/',
+    });
+  </script>
+</BaseLayout>

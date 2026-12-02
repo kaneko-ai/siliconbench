@@ -876,6 +876,144 @@ p code, li code, td code {
   margin-bottom: 0;
 }
 
+/* ---- Speed & KV キャッシュシミュレーター用グラフ・状態バッジ ---- */
+.kv-chart-wrap {
+  min-height: 210px;
+}
+
+.kv-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.kv-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.kv-axis-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kv-bar {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.kv-bar-selected {
+  fill: var(--text);
+  opacity: 1;
+}
+
+.kv-bar-oom {
+  fill: var(--rose);
+  opacity: 0.72;
+}
+
+.kv-bar-label {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kv-line-mem {
+  fill: none;
+  stroke: var(--accent-dark);
+  stroke-width: 2.5;
+}
+
+.kv-line-tok {
+  fill: none;
+  stroke: var(--emerald);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.kv-limit-line {
+  stroke: var(--rose);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.kv-limit-label {
+  fill: var(--rose);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.kv-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kv-key::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2.5px solid var(--text);
+}
+
+.kv-key-mem::before {
+  border-top: 2.5px solid var(--accent-dark);
+}
+
+.kv-key-tok::before {
+  border-top: 2.5px dashed var(--emerald);
+}
+
+.kv-key-limit::before {
+  border-top: 1.5px dashed var(--rose);
+}
+
+.kv-key-sel::before {
+  border-top: 8px solid var(--text);
+}
+
+.kv-key-oom::before {
+  border-top: 8px solid var(--rose);
+}
+
+.kv-badge-ok,
+.kv-badge-warn,
+.kv-badge-err {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.kv-badge-ok {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.kv-badge-warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.kv-badge-err {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
 @media (max-width: 640px) {
   .header-inner {
     padding: 0.75rem 1rem;

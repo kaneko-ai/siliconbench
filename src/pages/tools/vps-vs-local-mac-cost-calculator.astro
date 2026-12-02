@@ -50,6 +50,11 @@ const jsonLd = [
     inLanguage: 'ja',
     description: pageDesc,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    featureList: [
+      'Mac mini 本体代＋電気代 vs 国内主要 VPS 5社の累積 TCO シミュレーション',
+      '損益分岐月（何ヶ月目で元が取れるか）の自動グラフ描画',
+      '設定再現用の共有 URL と Markdown 引用コピー機能',
+    ],
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
   },
   {
@@ -302,6 +307,7 @@ const jsonLd = [
 
     <h2>4. あわせて読みたいガイド</h2>
     <ul>
+      <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/">Apple Silicon ローカルLLM 推論速度（tok/s）・KVキャッシュ計算機</a>（M1〜M2 Ultra / コンテキスト 4k〜128k の速度試算）</li>
       <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・生成速度・電気代シミュレーター</a>（Mac で動かすモデルが決まっている方へ）</li>
       <li><a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">AIボット・自動トラフィック対策と VPS 5社比較ガイド</a></li>
       <li><a href="/articles/selfhosted-git-low-latency-cli-iac-guide/">軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用ガイド</a></li>
