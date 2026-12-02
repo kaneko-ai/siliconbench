@@ -24,8 +24,11 @@ def test_real_public_key_and_dist_sitemap_urls() -> None:
     assert dist_key.read_text(encoding="utf-8").strip() == key
 
     urls = ping_indexnow.extract_sitemap_urls(ROOT / "dist")
-    assert len(urls) == 40
+    assert len(urls) >= 140
+    assert len(urls) == 156
     assert "https://siliconbench.kanekiti1125.workers.dev/" in urls
+    assert "https://siliconbench.kanekiti1125.workers.dev/compatibility/" in urls
+    assert "https://siliconbench.kanekiti1125.workers.dev/data/" in urls
     assert "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/" in urls
     assert "https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/" in urls
     assert "https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/" in urls
@@ -42,7 +45,8 @@ def test_ping_indexnow_dry_run_cli(capsys: pytest.CaptureFixture[str]) -> None:
     payload = json.loads(payload_str)
     assert payload["host"] == "siliconbench.kanekiti1125.workers.dev"
     assert payload["keyLocation"].endswith(f"/{payload['key']}.txt")
-    assert len(payload["urlList"]) == 40
+    assert len(payload["urlList"]) >= 140
+    assert len(payload["urlList"]) == 156
 
 
 def test_extract_sitemap_urls_rejects_go_and_old_domain(tmp_path: Path) -> None:

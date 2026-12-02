@@ -1,0 +1,387 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
+import { buildAllCompatibilityEntries } from '../../../lib/compatibilityEngine.js';
+import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
+
+export function getStaticPaths() {
+  const entries = buildAllCompatibilityEntries();
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { hw, model } = entry;
+const canonicalPath = `/en/compatibility/${entry.slug}/`;
+const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
+const jaUrl = `/compatibility/${entry.slug}/`;
+
+const affiliateCopy = (key: string) => {
+  if (key === 'xserver-vps') {
+    return {
+      categoryLabel: 'Public API & Bot VPS',
+      summary: `Offload public webhooks, API gateways, and static mirrors from JPY 1,265/mo while keeping ${hw.shortLabel} focused on local inference.`,
+      recommendedFor:
+        entry.verdict === 'oom_vps'
+          ? `Developers routing oversized ${model.shortName} prompts externally while keeping local batches offline`
+          : 'Builders isolating public internet traffic from home hardware',
+    };
+  }
+  if (key === 'kagoya-vps') {
+    return {
+      categoryLabel: 'Daily-Billed Test VPS',
+      summary: 'No setup fee and daily billing make it easy to spin up temporary offload nodes for bursts.',
+      recommendedFor: 'Developers scaling burst workers by the day',
+    };
+  }
+  if (key === 'ablenet-vps') {
+    return {
+      categoryLabel: '10-Day Free Trial VPS',
+      summary: '99.99%+ uptime with a 10-day free trial to test relay bots paired with your Mac.',
+      recommendedFor: 'Teams validating uptime before long-term commitment',
+    };
+  }
+  if (key.includes('nvme') || key.includes('owc') || key.includes('dock')) {
+    return {
+      categoryLabel: 'USB4 40Gbps External NVMe',
+      summary: `Store large ${model.weightsGb} GiB GGUF weights externally without exhausting internal SSD swap headroom.`,
+      recommendedFor: `Users rotating multiple local models on ${hw.shortLabel}`,
+    };
+  }
+  if (key.includes('ups')) {
+    return {
+      categoryLabel: '24/7 Sine-Wave UPS',
+      summary: 'Protect unattended nightly inference queues against brief power brownouts.',
+      recommendedFor: `Unattended 24/7 ${hw.shortLabel} nodes`,
+    };
+  }
+  return {
+    categoryLabel: `${hw.shortLabel} Hardware Tier`,
+    summary:
+      entry.verdict === 'comfortable'
+        ? `Fits ${model.name} (${model.quantLabel}) cleanly inside unified memory (~$${hw.priceUsd} base ref.).`
+        : `Compact base node for 7B–27B Q2 local batches before upgrading or pairing with a VPS.`,
+    recommendedFor: `Engineers seeking $0 marginal-cost inference on ${hw.shortLabel}`,
+  };
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${canonicalUrl}#dataset`,
+    name: `${hw.nameEn} × ${model.name} (${model.quantLabel}) Compatibility & Speed Benchmark`,
+    description: entry.descEn,
+    url: canonicalUrl,
+    isBasedOn: `${SITE_ORIGIN}/en/data/`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    inLanguage: 'en',
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.json`,
+      },
+    ],
+    variableMeasured: [
+      {
+        '@type': 'PropertyValue',
+        name: entry.isMeasuredFull
+          ? 'Measured Mean Decode Throughput (tok/s)'
+          : 'Formula-Estimated 4K Decode Throughput (tok/s)',
+        value: entry.headlineTokPerSec,
+        unitText: 'tok/s',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: entry.isMeasuredMetal
+          ? 'Measured Metal Recommended Max Working Set (GiB)'
+          : 'Formula-Estimated Metal Working Set Ceiling (GiB)',
+        value: hw.metalLimitGb,
+        unitText: 'GiB',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: '4K Context Total Required Memory (GiB)',
+        value: entry.ctx4k.totalRequiredGb,
+        unitText: 'GiB',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: 'Estimated Monthly Electricity Cost (4h/day inference, USD)',
+        value: entry.monthlyElectricityUsd,
+        unitText: 'USD',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entry.faqs.en.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={entry.titleEn}
+  description={entry.descEn}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  lang="en"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: jaUrl },
+    { lang: 'en', href: canonicalPath },
+    { lang: 'x-default', href: canonicalPath },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure &amp; Data Policy:</strong> Affiliate links use our protected <code>/go/</code> router.
+      {entry.isMeasuredFull
+        ? 'Primary metrics on this page were empirically measured on a physical M4 Mac mini (16GB).'
+        : 'All speed, context, and electricity figures below are formula-based estimates clearly separated from our empirical M4 16GB baseline.'}
+    </div>
+
+    <div class="article-meta">
+      <span class={`verdict-banner ${entry.verdictBadgeClass}`}>{entry.verdictLabelEn}</span>
+      {entry.isMeasuredFull ? (
+        <span class="badge-measured">Empirically Measured (M4 16GB Physical Host)</span>
+      ) : entry.isMeasuredMetal ? (
+        <span class="badge-estimated">12.42 GiB Metal Limit Measured / Model Speed Estimated</span>
+      ) : (
+        <span class="badge-estimated">Unmeasured Tier — Formula Projection Only</span>
+      )}
+      <span>Updated: 2026-12-02</span>
+    </div>
+
+    <h1>{hw.nameEn} × {model.name} ({model.quantLabel}) Compatibility &amp; Speed</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">30-Second Decision Summary</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>
+          <strong>Memory Fit:</strong> <code>{model.weightsGb} GiB</code> weights + <code>{entry.ctx4k.kvCacheGb} GiB</code> 4K KV + <code>0.8 GiB</code> overhead = <strong>{entry.ctx4k.totalRequiredGb} GiB</strong>
+          ({entry.ctx4k.headroomGb >= 0 ? `+${entry.ctx4k.headroomGb}` : entry.ctx4k.headroomGb} GiB vs {hw.isMeasuredMetalLimit ? 'measured' : 'estimated'} {hw.metalLimitGb} GiB Metal limit).
+        </li>
+        <li>
+          <strong>Throughput:</strong>
+          {entry.isMeasuredFull ? (
+            <> Empirically measured <strong>{entry.headlineTokPerSec} tok/s</strong> (1K: 17.67 / 4K: 16.14 / 8K: 15.11 tok/s, 236 MB dirty heap).</>
+          ) : (
+            <> Formula-estimated <strong>~{entry.headlineTokPerSec} tok/s</strong> at 4K context from {hw.bandwidthGBs} GB/s unified memory bandwidth.</>
+          )}
+        </li>
+        <li>
+          <strong>Strategy:</strong> {entry.alternatives.strategyEn}
+        </li>
+      </ul>
+    </div>
+
+    {entry.verdict === 'oom_vps' && (
+      <div class="callout callout-danger">
+        <span class="callout-title">Memory Exceeded (&lt; 1 tok/s Swap Collapse Warning)</span>
+        <p style="margin: 0.25rem 0 0;">
+          Model weights + 4K overhead exceed {hw.shortLabel} capacity by {Math.abs(entry.ctx4k.headroomGb)} GiB.
+          {entry.alternatives.recommendedAltModelSlug && (
+            <> Switch to <a href={`/en/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}><strong>{entry.alternatives.recommendedAltModelLabel}</strong></a> on this Mac, or </>
+          )}
+          route always-on endpoints to the <a href="#infra-routes">VPS options below</a>.
+        </p>
+      </div>
+    )}
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">{entry.isMeasuredFull ? 'Measured Mean Decode' : 'Formula Est. 4K Speed'}</div>
+        <div class="kpi-value">{entry.headlineTokPerSec} tok/s</div>
+        <div class="kpi-delta">{entry.isMeasuredFull ? 'Primary empirical run' : `${hw.bandwidthGBs} GB/s bandwidth math`}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">4K Metal Headroom</div>
+        <div class="kpi-value">{entry.ctx4k.headroomGb >= 0 ? `+${entry.ctx4k.headroomGb}` : entry.ctx4k.headroomGb} GiB</div>
+        <div class="kpi-delta">Ceiling: {hw.metalLimitGb} GiB ({hw.isMeasuredMetalLimit ? 'measured' : '76% est.'})</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Safe Max Context</div>
+        <div class="kpi-value">{entry.maxSafeContextK > 0 ? `${entry.maxSafeContextK}K` : 'Exceeded (0K)'}</div>
+        <div class="kpi-delta">Workload: {model.workloadEn}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Monthly Power</div>
+        <div class="kpi-value">~${entry.monthlyElectricityUsd}</div>
+        <div class="kpi-delta">~${entry.annualElectricityUsd}/yr (4h/day load)</div>
+      </div>
+    </div>
+
+    <h2>1. Context Window Scaling (4K to 32K)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Context</th>
+            <th class="num">Weights</th>
+            <th class="num">KV Cache</th>
+            <th class="num">Total RAM</th>
+            <th class="num">Metal Headroom</th>
+            <th class="num">Throughput</th>
+            <th>Data Class</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entry.points.map((pt) => (
+            <tr class={pt.status === 'comfortable' ? 'highlight-row' : undefined}>
+              <td><strong>{pt.contextK}K tok</strong></td>
+              <td class="num">{pt.weightsGb} GiB</td>
+              <td class="num">{pt.kvCacheGb} GiB</td>
+              <td class="num">{pt.totalRequiredGb} GiB</td>
+              <td class="num">{pt.headroomGb >= 0 ? `+${pt.headroomGb}` : pt.headroomGb} GiB</td>
+              <td class="num">
+                <strong>{pt.measuredTokPerSec ?? pt.formulaTokPerSec} tok/s</strong>
+                {pt.measuredTokPerSec !== null && (
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">Formula {pt.formulaTokPerSec} tok/s</div>
+                )}
+              </td>
+              <td>
+                {pt.measuredTokPerSec !== null ? (
+                  <span class="badge-measured">Measured</span>
+                ) : (
+                  <span class="badge-estimated">Estimate</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Recommended Launch Flags &amp; Alternative Paths</h2>
+    <pre><code set:text={entry.cliCommand} /></pre>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">Actionable Upgrade or Offload Path</span>
+      <p style="margin: 0.25rem 0 0.5rem;">{entry.alternatives.strategyEn}</p>
+      <ul style="margin: 0; padding-left: 1.2rem;">
+        {entry.alternatives.recommendedAltModelSlug && (
+          <li>
+            <strong>Best fit on {hw.shortLabel}:</strong>{' '}
+            <a href={`/en/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}>
+              Inspect {entry.alternatives.recommendedAltModelLabel} →
+            </a>
+          </li>
+        )}
+        {entry.alternatives.recommendedUpgradeHwSlug && (
+          <li>
+            <strong>Hardware upgrade for {model.shortName}:</strong>{' '}
+            <a href={`/en/compatibility/${entry.alternatives.recommendedUpgradeHwSlug}/`}>
+              Inspect {entry.alternatives.recommendedUpgradeHwLabelEn} →
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <h2>3. 36-Month Power &amp; VPS Cost Reference (Estimates)</h2>
+    <p>
+      Comparing {hw.nameEn} (${hw.priceUsd} ref. + ${Math.round(entry.monthlyElectricityUsd * 36)} 36-mo power) against 16GB-tier Japanese VPS references.
+      {entry.vpsBest.breakEvenMonth
+        ? ` Against ${entry.vpsBest.nameEn} (~$${entry.vpsBest.monthlyUsd}/mo), local hardware breaks even around Month ${entry.vpsBest.breakEvenMonth} (formula estimate).`
+        : ''}
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th class="num">Capex / Monthly Ref</th>
+            <th class="num">Est. 36-Month Total</th>
+            <th class="num">Payback Month</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>{hw.nameEn}</strong> (4h inference + 20h idle)</td>
+            <td class="num">${hw.priceUsd} / ${entry.monthlyElectricityUsd}/mo</td>
+            <td class="num"><strong>~${Math.round(hw.priceUsd + entry.monthlyElectricityUsd * 36).toLocaleString()}</strong></td>
+            <td class="num">—</td>
+          </tr>
+          {entry.vpsComparisons.map((v) => (
+            <tr>
+              <td>{v.nameEn} (16GB Tier Ref)</td>
+              <td class="num">${v.monthlyUsd}/mo (JPY {v.monthlyJpy.toLocaleString()})</td>
+              <td class="num">~${Math.round(v.monthlyUsd * 36).toLocaleString()}</td>
+              <td class="num">{v.breakEvenMonth ? `Month ${v.breakEvenMonth}` : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="infra-routes">4. Recommended Infrastructure Paths</h2>
+    {entry.goKeys.map((gKey) => {
+      const box = affiliateCopy(gKey);
+      return (
+        <AffiliateBox
+          linkKey={gKey}
+          categoryLabel={box.categoryLabel}
+          summary={box.summary}
+          recommendedFor={box.recommendedFor}
+          lang="en"
+        />
+      );
+    })}
+
+    <h2>5. Frequently Asked Questions</h2>
+    {entry.faqs.en.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+
+    <h2>6. Cross-Matrix Links &amp; Primary Data</h2>
+    <div class="compat-nav-grid">
+      <div class="card">
+        <h3 style="margin-top: 0;">Other Models on {hw.shortLabel}</h3>
+        <ul>
+          {entry.sameHardwarePeers.map((peer) => (
+            <li>
+              <a href={`/en/compatibility/${peer.slug}/`}>
+                {peer.label} ({peer.verdictLabelEn} · {peer.tokPerSec} tok/s)
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top: 0;">Other Macs for {model.shortName}</h3>
+        <ul>
+          {entry.sameModelPeers.map((peer) => (
+            <li>
+              <a href={`/en/compatibility/${peer.slug}/`}>
+                {peer.label} ({peer.verdictLabelEn} · {peer.tokPerSec} tok/s)
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Navigate Matrix, Open Dataset &amp; Simulators</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Prev: <a href={`/en/compatibility/${entry.prevPeer.slug}/`}>{entry.prevPeer.label} →</a> | Next: <a href={`/en/compatibility/${entry.nextPeer.slug}/`}>{entry.nextPeer.label} →</a></li>
+        <li><a href="/en/compatibility/">All 56 Compatibility Matrix Configurations →</a></li>
+        <li><a href="/en/data/">Primary Empirical Dataset JSON/CSV (<code>/en/data/</code>) →</a> | <a href={jaUrl}>日本語ページ →</a></li>
+        <li><a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Interactive Speed &amp; KV Calculator →</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

@@ -57,8 +57,22 @@ export function buildEmpiricalDatasetSchema(lang = 'ja') {
       ? 'SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset'
       : 'SiliconBench M4 Mac mini (16GB) ローカルLLM実測ベンチマークデータセット',
     description: isEn ? EMPIRICAL_BASELINE_SUMMARY.en : EMPIRICAL_BASELINE_SUMMARY.ja,
-    url: `${SITE_ORIGIN}/about/`,
+    url: `${SITE_ORIGIN}${isEn ? '/en/data/' : '/data/'}`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
     creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.json`,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.csv`,
+      },
+    ],
     variableMeasured: [
       {
         '@type': 'PropertyValue',
@@ -104,7 +118,15 @@ export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lan
     },
   ];
   let section = null;
-  if (canonicalPath.startsWith('/en/tools/')) {
+  if (canonicalPath.startsWith('/en/compatibility/')) {
+    section = { name: 'Compatibility Matrix (EN)', item: `${SITE_ORIGIN}/en/compatibility/` };
+  } else if (canonicalPath.startsWith('/compatibility/')) {
+    section = { name: '互換性マトリクス', item: `${SITE_ORIGIN}/compatibility/` };
+  } else if (canonicalPath.startsWith('/en/data/')) {
+    section = { name: 'Measured Dataset (EN)', item: `${SITE_ORIGIN}/en/data/` };
+  } else if (canonicalPath.startsWith('/data/')) {
+    section = { name: '一次実測データセット', item: `${SITE_ORIGIN}/data/` };
+  } else if (canonicalPath.startsWith('/en/tools/')) {
     section = { name: 'English Calculators', item: `${SITE_ORIGIN}/en/tools/apple-silicon-llm-calculator/` };
   } else if (canonicalPath.startsWith('/tools/')) {
     section = { name: '対話計算機', item: `${SITE_ORIGIN}/tools/apple-silicon-llm-calculator/` };

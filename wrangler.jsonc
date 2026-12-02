@@ -7,4 +7,6 @@
     "binding": "ASSETS",
     "run_worker_first": ["/go/*"]
   }
+  // 無料枠 KV (CLICK_METRICS_KV) を有効化する場合は承認後に kv_namespaces を追加してください:
+  // ,"kv_namespaces": [{ "binding": "CLICK_METRICS_KV", "id": "<YOUR_KV_NAMESPACE_ID>" }]
 }

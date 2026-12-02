@@ -1026,6 +1026,119 @@ p code, li code, td code {
   color: var(--rose);
 }
 
+/* Programmatic Matrix & Empirical Dataset Styles */
+.badge-measured {
+  display: inline-block;
+  padding: 0.16rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  border: 1px solid #a7f3d0;
+  white-space: nowrap;
+}
+
+.badge-estimated {
+  display: inline-block;
+  padding: 0.16rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid #fde68a;
+  white-space: nowrap;
+}
+
+.verdict-banner {
+  display: inline-block;
+  padding: 0.18rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.verdict-comfortable {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.verdict-tight {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.verdict-swap {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.verdict-oom {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.compat-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.compat-chip-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compat-chip-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.compat-chip-btn.is-active {
+  background: var(--accent-dark);
+  color: #ffffff;
+  border-color: var(--accent-dark);
+}
+
+.compat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.compat-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.data-download-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.citation-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  margin: 1rem 0 1.5rem;
+}
+
 @media (max-width: 640px) {
   .header-inner {
     padding: 0.75rem 1rem;
