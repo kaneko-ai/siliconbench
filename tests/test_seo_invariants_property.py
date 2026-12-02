@@ -479,7 +479,7 @@ def test_jsonld_structured_data_all_major_pages() -> None:
         if p.parent.name != "tools"
     )
     guide_paths.append("apple-silicon-llm-matrix/index.html")
-    assert len(guide_paths) == 23, f"ガイドページ数不一致: {len(guide_paths)}"
+    assert len(guide_paths) == 25, f"ガイドページ数不一致: {len(guide_paths)}"
     for rel in guide_paths:
         items = load_types(rel)
         techs = [x for x in items if x.get("@type") == "TechArticle"]
@@ -541,3 +541,39 @@ def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
     tco_html = (ROOT / "dist" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html").read_text(encoding="utf-8")
     assert 'href="/articles/japan-vps-5-providers-comparison-bot-llm/"' in tco_html
     assert 'href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"' in tco_html
+
+
+def test_longtail_engine_and_kv_guides_invariants() -> None:
+    """高成約ロングテール記事2本（推論エンジン比較・KVキャッシュ量子化）の/go/導線・計測ピクセル・未計測明記を検証する。"""
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+
+    cases = [
+        (
+            "articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide",
+            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "owc-express-1m2", "xserver-vps", "sakura-vps"],
+        ),
+        (
+            "articles/apple-silicon-llm-kv-cache-quantization-context-guide",
+            [
+                "mac-mini-m4-refurb",
+                "mac-mini-2026-m6",
+                "ugreen-mac-mini-dock",
+                "tapo-p110m-plug",
+                "apc-br550s-ups",
+                "ablenet-vps",
+                "kagoya-vps",
+            ],
+        ),
+    ]
+
+    index_html = (ROOT / "dist" / "index.html").read_text(encoding="utf-8")
+    for rel, slugs in cases:
+        html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
+        assert 'href="https://px.a8.net' not in html
+        assert 'href="https://af.moshimo.com' not in html
+        assert "未計測" in html, f"{rel}: 未計測の明記が不足しています"
+        assert f'href="/{rel}/"' in index_html, f"index.html に /{rel}/ への導線がありません"
+        for slug in slugs:
+            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
+            pixel = affiliate_data[slug]["trackingPixelUrl"]
+            assert pixel.replace("&", "&amp;") in html or pixel in html, f"{rel}: {slug} pixel 欠落"

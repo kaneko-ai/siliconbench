@@ -80,9 +80,47 @@ const jsonLd = [
     </p>
   </section>
 
-  <h2 style="margin-top: 0;">検証ピラー記事一覧（全13本）</h2>
+  <h2 style="margin-top: 0;">検証ピラー記事一覧（全15本）</h2>
 
   <div style="display: grid; gap: 1.35rem;">
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">新着ガイド #14｜推論エンジン比較</span>
+        <span>公開日: 2026-12-02</span>
+        <span>実測基準機: M4 Mac mini (16GB)</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">
+          M4 Mac mini（16GB）ローカルLLM推論エンジン比較：Ollama・llama.cpp・MLXの選び方
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        <code>llama.cpp</code> 実測基準（<code>16.21 tok/s</code>・Metal 上限 <code>12.42 GiB</code>・常駐ヒープ <code>236 MB</code>）をもとに、Ollama・llama.cpp・MLX の構造差と使い分け、USB4 SSD 保管＆国内 VPS 併用まで整理しています。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/"><strong>エンジン比較ガイドを読む →</strong></a>
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="article-meta">
+        <span class="pill">新着ガイド #15｜KVキャッシュ量子化・長文対策</span>
+        <span>公開日: 2026-12-02</span>
+        <span>実測基準機: M4 Mac mini (16GB)</span>
+      </div>
+      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
+        <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">
+          ローカルLLMのKVキャッシュ量子化（q8_0/q4_0）とコンテキスト長最適化ガイド
+        </a>
+      </h3>
+      <p style="color: var(--text-muted);">
+        4k では速いのに 16k〜32k で急に重くなる FP16 KV キャッシュ膨張の仕組みと、M4 16GB 実測にもとづく <code>q8_0</code> / <code>q4_0</code> 設定・物理限界時の逃げ道を解説します。
+      </p>
+      <p style="margin: 0.85rem 0 0;">
+        <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/"><strong>KVキャッシュ最適化ガイドを読む →</strong></a>
+      </p>
+    </article>
+
     <article class="card">
       <div class="article-meta">
         <span class="pill">キラーガイド #1｜周辺機器・USB4 SSD・正弦波UPS</span>

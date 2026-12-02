@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'M4 Mac mini（16GB）ローカルLLM推論エンジン比較：Ollama・llama.cpp・MLXの選び方';
+const pageDesc =
+  'M4 Mac mini（16GB）の llama.cpp 実測基準（16.21 tok/s・Metal 12.42 GiB）を土台に、Ollama・llama.cpp・MLX の構造差と使い分け、モデル保管用 USB4 SSD・VPS 併用の判断基準を整理します。';
+const canonicalPath = '/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'M4 Mac mini（16GB）で最初に試すなら、どれが向いていますか？',
+    a: 'まず手早く動かして試したい段階なら、モデル管理が簡単な Ollama が入りやすいです。量子化や KV キャッシュ（q4_0 等）、Metal 上限を細かく制御したい場合や常時稼働の自動処理では llama.cpp が向いています。また Apple Silicon の Python 統合や mlx-lm の検証を重視する場合は、MLX が扱いやすい選択肢です。',
+  },
+  {
+    q: '3 つの推論エンジンはすべて SiliconBench の実機で同条件計測されていますか？',
+    a: 'いいえ。当ラボの M4 Mac mini（16GB）で物理実測値を取得している基準エンジンは、llama.cpp 系です（27B Q2_0 で 16.21 tok/s、Metal 上限 12.42 GiB、常駐ヒープ 236 MB、150 ラウンド熱警告 0 件）。Ollama や MLX の同条件単体ベンチおよび個別周辺機器は当ラボでは未計測のため、アーキテクチャ上の特徴と向き不向きを切り分けて解説しています。',
+  },
+  {
+    q: '同じモデルを複数のエンジンで試すと内蔵 SSD がすぐ埋まりませんか？',
+    a: 'はい。Ollama 用と GGUF / MLX 用で重みを別々に保存すると、数十 GB〜百数十 GB 単位で重複消費しやすくなります。モデル保管先を USB4（40Gbps）対応の外付け NVMe SSD へ逃がすと、Mac 特有の USB 3.2 Gen 2x2（10Gbps 落ち）を避けながら複数エンジンを並行検証できます。',
+  },
+  {
+    q: '16GB Mac mini で動かないサイズや 24時間公開 API はどう逃がすべきですか？',
+    a: 'Metal 上限 12.42 GiB を超えるモデルを無理にローカルで動かすと SSD スワップで極端に遅くなります。手元の M4 Mac mini には 7B〜27B 帯を任せ、外部 Webhook 受付や常時公開 API・24時間ジョブは国内 VPS へ分離するハイブリッド運用が現実的です。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）・計測範囲:</strong> 本記事には広告リンクが含まれます（すべての紹介リンクは <code>/go/</code> 経由です）。当ラボの物理実測値は、<strong>M4 Mac mini (16GB)</strong> 上の <code>llama.cpp</code> 基準です。Ollama・MLX 単体の同条件実測と個別周辺機器は未計測です。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">推論エンジン比較｜Ollama・llama.cpp・MLX</span>
+      <span>公開: 2026-12-02</span>
+      <span>基準: M4 16GB</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        Mac mini でローカル LLM を始めようとすると、最初に「Ollama と llama.cpp と MLX のどれを入れればいいのか」で手が止まってしまいませんか。
+      </p>
+      <p>
+        検索するとどれも「速い」「簡単」と書かれています。けれど、16GB 機のようにメモリ余裕が限られた環境では、使いやすさ・設定の細かさ・保存容量の増え方にけっこうはっきりした違いが出ます。
+      </p>
+      <p>
+        この記事では、当ラボの <strong>M4 Mac mini (16GB)</strong> で取得した実測基準データと、各エンジンの構造上の特徴を並べます。そのうえで、内蔵 SSD 圧迫を防ぐ外付けストレージや VPS との役割分担まで順番に整理します。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">実測基準データと未計測情報の切り分け</span>
+      <p class="callout-body">
+        当ラボの物理実測値は、<strong>M4 Mac mini (16GB)</strong> での <code>llama.cpp</code> 基準です。Metal 上限 <code>12.42 GiB</code>、<code>27B Q2_0</code> <code>16.21 tok/s</code>、ヒープ <code>236 MB</code>、150 ラウンド熱警告 <code>0件</code> を記録しています。Ollama・MLX 単体の同条件比較や個別周辺機器は未計測として区別しています。
+      </p>
+    </div>
+
+    <h2>1. Ollama・llama.cpp・MLX の構造的な違いを比較する</h2>
+    <p>
+      3 つの推論エンジンは、どれか 1 つが常に優れているわけではありません。導入の手軽さを取るか、メモリ制御や統合のしやすさを取るかで向き不向きが分かれます。
+    </p>
+    <p>
+      特に 16GB の Mac mini では、数百 MB〜数 GB の常駐メモリ差がそのまま Metal 上限（<code>12.42 GiB</code>）に収まるかどうかを左右します。まずは構造と形式の違いを表で押さえておきます。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>Ollama</th>
+            <th>llama.cpp（<code>llama-server</code>）</th>
+            <th>MLX（<code>mlx-lm</code>）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>主なモデル形式</strong></td>
+            <td>独自管理の GGUF レジストリ</td>
+            <td>標準 GGUF ファイル直接指定</td>
+            <td>MLX 変換済み Safetensors（4bit 等）</td>
+          </tr>
+          <tr>
+            <td><strong>導入と運用の手軽さ</strong></td>
+            <td>コマンド 1 行で取得〜起動まで完結</td>
+            <td>ビルドとフラグ設計が必要だが挙動が透明</td>
+            <td>Python 環境で扱いやすく実験向き</td>
+          </tr>
+          <tr>
+            <td><strong>メモリ・KV 制御の細かさ</strong></td>
+            <td>標準は簡易設定（環境変数で補助）</td>
+            <td><code>-c</code>・<code>-ctk</code>・並列数まで直接制御可</td>
+            <td>Apple Silicon 統合メモリ向けに最適化</td>
+          </tr>
+          <tr>
+            <td><strong>向いている用途</strong></td>
+            <td>初期検証・手元の対話チャット</td>
+            <td>24 時間常駐・自動処理・厳密なベンチ</td>
+            <td>Apple Silicon 特化検証・Python 連携</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-success">
+      <span class="callout-title">モデル別の理論速度・メモリ試算ツール</span>
+      <p class="callout-body">
+        M4・M4 Pro・M4 Max などの帯域幅差や、コンテキスト長（4k〜128k）による変化を事前に確かめられます。手元の条件は、<a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>Apple Silicon 推論速度・KVキャッシュ計算機</strong></a> と <a href="/tools/apple-silicon-llm-calculator/"><strong>メモリ容量・電気代計算機</strong></a> で試算できます。
+      </p>
+    </div>
+
+    <h2>2. 16GB Mac mini で失敗しにくい 3 段階の選び方</h2>
+    <p>
+      最初から 1 つに決め打ちするより、運用の段階に合わせて切り替える方が手戻りを抑えられます。次の 3 パターンを目安にしてみてください。
+    </p>
+
+    <h3>パターン A：まずは 5 分で対話や API を試したい → Ollama</h3>
+    <p>
+      ローカル LLM の使い勝手を手早く確かめたい場合は、Ollama から始めるのがスムーズです。OpenAI 互換のローカルエンドポイントもすぐ立ち上がるため、エディタ連携や簡単な要約の試用に向いています。
+    </p>
+
+    <h3>パターン B：24 時間常駐とメモリ上限管理を詰めたい → llama.cpp</h3>
+    <p>
+      バッチ要約や夜間ジョブを常時回す段階に入ると、コンテキスト長や並列スロット数を明示的に固定したくなります。当ラボでも <code>llama.cpp</code> 系の設定を詰めることで、常駐ヒープを <code>236 MB</code> まで抑えつつ 150 ラウンド連続稼働を安定させました。
+    </p>
+
+    <h3>パターン C：Python ワークフローや MLX 専用重みを試したい → MLX</h3>
+    <p>
+      Apple Silicon ネイティブの配列計算基盤を直接叩きたい場合や、Python スクリプト内からモデルを呼び出したい場合は MLX が自然な選択肢になります。ただし GGUF 用モデルと重みが別形式になるため、ストレージ容量の消費には注意が必要です。
+    </p>
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="実測基準と同世代"
+      summary="当ラボでベンチマークを取得した M4 Mac mini（16GB / 512GB 整備済み品）。内蔵 512GB があると複数エンジンの比較初期も動きやすくなります。"
+      recommendedFor="実測済みの M4 世代で堅実にローカル推論環境を組みたい方"
+    />
+
+    <h2>3. 複数エンジン併用で踏みやすい「SSD 枯渇・10Gbps 落ち」対策</h2>
+    <p>
+      Ollama と llama.cpp と MLX を並行して試すと、同じ 14B や 27B モデルでも形式ごとに 10GB〜20GB ずつ重みが溜まります。気づくと 256GB や 512GB の内蔵 SSD が圧迫され、macOS のスワップ領域まで狭めてしまいます。
+    </p>
+    <p>
+      モデルの保管先を <code>HF_HOME</code> ごと外付け NVMe SSD へ逃がすなら、機器の規格に注意が必要です。Apple Silicon で 10Gbps 落ちを起こす USB 3.2 Gen 2x2（20Gbps）ではなく、最初から <strong>USB4（40Gbps）対応ケース</strong> を選ぶのが定石です。
+    </p>
+
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="USB4 外付けケース"
+      summary="好きな M.2 NVMe SSD（2TB/4TB 等）を組み込める USB4 40Gbps 対応ケース。GGUF と MLX の両方の重みを内蔵 SSD から逃がす用途に向きます（※単体未計測）。"
+      recommendedFor="モデル形式ごとに容量が増える検証環境をコスパ良く拡張したい方"
+    />
+
+    <AffiliateBox
+      linkKey="owc-express-1m2"
+      categoryLabel="高放熱 USB4 ケース"
+      summary="大型アルミ筐体がヒートシンクとして働く USB4 40Gbps エンクロージャ。大容量モデルの頻繁な読み込み・差し替えを想定する開発環境向けです（※単体未計測）。"
+      recommendedFor="放熱性と長期的な安定運用を重視する方"
+    />
+
+    <h2>4. 16GB の限界を超えた処理は国内 VPS へ逃がす</h2>
+    <p>
+      どのエンジンを選んでも、16GB Mac mini の物理メモリ上限は変わりません。外部からの Webhook 受付や 24 時間監視 Bot まで 1 台に同居させると、重めの推論中に応答が詰まる原因になります。
+    </p>
+    <p>
+      対外公開の窓口と軽量 Bot は月額千数百円台の国内 VPS に任せ、手元の Mac mini はプライバシー性の高い推論バッチに専念させる構成なら無理なく長続きします。
+    </p>
+
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="Web/API・バランス型"
+      summary="2GB / 3コア NVMe で月額 1,265 円〜のバランス型 VPS。外部 Webhook 窓口や Docker 検証環境を自宅 Mac から切り離したいときに扱いやすい構成です。"
+      recommendedFor="公開窓口の安定性とコストのバランスを重視する方"
+    />
+
+    <AffiliateBox
+      linkKey="sakura-vps"
+      categoryLabel="対外公開・堅牢基盤"
+      summary="国内データセンターと標準パケットフィルタを備えた定番 VPS。自宅回線や FileVault 再起動待ちから公開 API を切り離す用途に向きます。"
+      recommendedFor="長期間の安定稼働とネットワーク防御を重視する方"
+    />
+
+    <h2>よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>次に進める 3 つのステップ</h2>
+      <ol>
+        <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度（tok/s）・KVキャッシュ計算機</strong></a> で、自分のモデル規模とコンテキスト長での目安を確かめる</li>
+        <li><a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini 周辺機器完全ガイド（9選）</strong></a> で、USB4 ストレージと正弦波 UPS の全体像を見る</li>
+        <li><a href="/articles/japan-vps-5-providers-comparison-bot-llm/"><strong>国内 VPS 5社徹底比較ガイド</strong></a> と <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac TCO 計算機</strong></a> で、自宅 Mac と VPS の役割分担を決める</li>
+      </ol>
+      <p>
+        手元の作業内容に合うエンジンを 1 つ決めてから足回りを整えれば、16GB の Mac mini でも迷わず安定した運用を続けられます。
+      </p>
+    </section>
+  </article>
+</BaseLayout>
