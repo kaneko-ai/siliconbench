@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'ローカルLLMのKVキャッシュ量子化（q8_0/q4_0）とコンテキスト長最適化ガイド';
+const pageDesc =
+  '4kでは速いのに16k〜32kで急に重くなる原因であるFP16 KVキャッシュ膨張の仕組みと、M4 Mac mini（16GB・Metal上限12.42 GiB）実測にもとづく q8_0/q4_0 設定・限界時の逃げ道を整理します。';
+const canonicalPath = '/articles/apple-silicon-llm-kv-cache-quantization-context-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'モデルの量子化（Q4_K_M 等）を下げるだけでは、なぜ長文時のメモリ不足を防げないのですか？',
+    a: 'モデルの重み量子化が削るのは固定のモデル本体サイズだけです。会話履歴やコードを保持する KV キャッシュは、初期設定では FP16（16bit）で確保されます。そのため 16k・32k・128k と広げるほど数 GB〜十数 GB 単位で膨らみ、16GB 機の Metal 上限（実測 12.42 GiB）を圧迫します。',
+  },
+  {
+    q: 'KV キャッシュを q8_0 や q4_0 に量子化すると回答品質は崩れませんか？',
+    a: '当ラボの M4 Mac mini（16GB）における 27B Q2_0 検証では、q4_0 の KV キャッシュ設定でも思考タグの分離と JSON 形式出力が正常に維持されることを確認しています。ただし極端な長文での正確な数値照合や厳密な推論では劣化リスクがあるため、まずは q8_0 や 4k〜8k 制限から試すのが安全です。',
+  },
+  {
+    q: '16GB Mac mini でどうしても 32k 以上のコンテキストを安定稼働させたい場合はどうすればいいですか？',
+    a: 'コンテキスト長とモデル規模の組み合わせが物理限界（Metal 上限 12.42 GiB）を超える場合、ソフトウェア設定だけではスワップ低下を完全には防げません。24GB/32GB 以上の本体構成へ引き上げるか、長文要約の前処理だけを外部 API や国内 VPS 側の分散ジョブへ逃がす設計が現実的です。',
+  },
+  {
+    q: 'この記事に載っている周辺機器や M6 モデルも SiliconBench で実測済みですか？',
+    a: 'いいえ。当ラボで実機ベンチマークを取得しているのは、M4 Mac mini（16GB）のみです。27B Q2_0 で 16.21 tok/s、Metal 上限 12.42 GiB、150 ラウンド熱警告 0 件を記録しています。2026 年の M6 世代本体およびドック・スマートプラグ・UPS 等の個別周辺機器は、当ラボ未計測として区別して掲載しています。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）・計測範囲:</strong> 本記事には広告リンクが含まれます（すべての紹介リンクは <code>/go/</code> 経由です）。当ラボの物理実測値は、<strong>M4 Mac mini (16GB)</strong> のみです。M6 世代や個別周辺機器は未計測の参考候補として区別しています。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">メモリ最適化｜KV量子化・長文対策</span>
+      <span>公開: 2026-12-02</span>
+      <span>基準: M4 16GB</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        「短い質問なら 16 tok/s でサクサク返ってくるのに、ログやソースコードを長めに貼った瞬間に急に止まりそうなくらい遅くなる」——そんな現象に心当たりはありませんか。
+      </p>
+      <p>
+        多くの場合、犯人はモデル本体のサイズではなく、会話履歴を保持する <strong>KV キャッシュの膨張</strong> です。モデルを Q4 や Q2 に縮めても、コンテキスト長を伸ばすと裏側で大量のメモリを食い始めます。
+      </p>
+      <p>
+        この記事では、M4 Mac mini（16GB）で実測した Metal 上限 <code>12.42 GiB</code> の境界をもとに、KV キャッシュの増え方を整理します。あわせて <code>q8_0</code> / <code>q4_0</code> 量子化の実践設定と、16GB で収まらないときの現実的な逃げ道もまとめました。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">M4 Mac mini (16GB) での実測根拠</span>
+      <p class="callout-body">
+        当ラボ実測では Metal 作業メモリ上限が <code>12.42 GiB</code> でした。1K・4K・8K の計 150 ラウンド連続推論では、<code>q4_0</code> KV キャッシュ併用でも思考分離が正常に動作しています。また 1K 帯 <code>17.67 tok/s</code>・8K 帯 <code>15.11 tok/s</code>、熱警告 <code>0件</code> を確認しました。
+      </p>
+    </div>
+
+    <h2>1. なぜコンテキスト長を伸ばすとメモリ上限に当たるのか</h2>
+    <p>
+      ローカル LLM のメモリ使用量は、「モデルの重み ＋ KV キャッシュ ＋ ランタイム作業領域」の合計で決まります。初期状態では KV キャッシュが FP16（16bit）で確保されるため、コンテキスト長を増やすと必要メモリが一気に跳ね上がります。
+    </p>
+    <p>
+      さらに見落とされやすいのが、推論サーバーの多くが起動時に指定した最大コンテキスト長ぶんの枠を先取りする点です。実際のプロンプトが短くても、<code>-c 32768</code> や <code>65536</code> で立ち上げた時点でメモリを占有してしまいます。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>設定の目安</th>
+            <th>FP16 KV キャッシュの挙動</th>
+            <th><code>q8_0</code> / <code>q4_0</code> 適用時の狙い</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>4k〜8k トークン</strong></td>
+            <td>16GB 機でも余裕を残しやすい安全帯</td>
+            <td><code>q8_0</code> で追加の余白を作り並列や裏作業を安定化</td>
+          </tr>
+          <tr>
+            <td><strong>16k トークン</strong></td>
+            <td>14B〜27B 帯と合わさると <code>12.42 GiB</code> に接近</td>
+            <td><code>q8_0</code>〜<code>q4_0</code> でスワップ発生ラインを回避</td>
+          </tr>
+          <tr>
+            <td><strong>32k〜128k トークン</strong></td>
+            <td>KV キャッシュだけで数 GB〜十数 GB を消費し急落しやすい</td>
+            <td>16GB 機の限界を超えやすいため上位 RAM または分散を推奨</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-success">
+      <span class="callout-title">KV キャッシュ込み容量の事前試算ツール</span>
+      <p class="callout-body">
+        使いたいモデル規模（7B〜70B）とコンテキスト長（4k〜128k）を入れたときの理論メモリと、Metal 上限判定を確かめられます。手元の条件は <a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度・KVキャッシュ計算機</strong></a> と <a href="/tools/apple-silicon-llm-calculator/"><strong>VRAM・電気代計算機</strong></a> で確認できます。
+      </p>
+    </div>
+
+    <h2>2. KV キャッシュ量子化（q8_0 / q4_0）とコンテキスト上限の実践設計</h2>
+    <p>
+      16GB Mac mini で安定稼働を優先するなら、ただ闇雲にコンテキストを広げるのではなく、次の 3 つの順番で設定を絞るのがおすすめです。
+    </p>
+    <ol>
+      <li><strong>コンテキスト上限を実用最小限に固定する：</strong>普段の要約やコード補助が 4k〜8k で足りるなら、起動引数の <code>-c</code> を <code>4096</code> や <code>8192</code> に固定します。</li>
+      <li><strong>まず <code>q8_0</code> KV キャッシュを試す：</strong>FP16 から半分近く KV メモリを節約しつつ、精度への影響を小さく抑えやすいバランスの良い中間設定です。</li>
+      <li><strong>長文や 27B 帯を押し込むときは <code>q4_0</code> を検証する：</strong>当ラボの 27B Q2_0 実測でも思考分離の正常動作を確認できていますが、数値の厳密な照合では出力チェックを併用します。</li>
+    </ol>
+    <p>
+      あわせて、常駐運用時にスワップが増えていないか <code>sysctl vm.swapusage</code> を確認しておくと、「実は裏で SSD に逃げて遅くなっていた」という見落としを防げます。
+    </p>
+
+    <h2>3. ハード・電源・VPS で作る 16GB 限界時の 3 つの逃げ道</h2>
+    <p>
+      どうしても 32k 以上のコンテキストを日常的に扱う段階になったら、設定変更だけで粘るより、構成そのものを切り分ける方が時間もストレスも減らせます。
+    </p>
+
+    <h3>逃げ道 A：実績ある M4 整備済み品 or 大容量構成・ドックで足回りを整える</h3>
+    <p>
+      まずは当ラボで実測済みの M4 世代（512GB 内蔵モデル）を母艦にし、頻繁に試す複数モデルはスタック型の拡張ドック側へ逃がして内蔵 SSD のスワップ余白を守ります。2026 年の M6 世代を検討する場合は、当ラボ未計測であることを踏まえて比較対象にしてみてください。
+    </p>
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="実測済みベースライン"
+      summary="当ラボ計測機と同世代の M4 Mac mini（16GB / 512GB 整備済み品）。内蔵 512GB により OS スワップ余白を確保しやすい実用機です。"
+      recommendedFor="実測データに裏付けられた M4 世代で堅実に始めたい方"
+    />
+
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="最新世代比較（未計測）"
+      summary="2026 年モデルの Mac mini（M6 / 16GB / 256GB）。長期運用前提で最新世代を比較したい方向けの候補です（※当ラボでは M6 実機は未計測です）。"
+      recommendedFor="最新世代の長期利用を候補として比較したい方"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="スタック型 NVMe 拡張"
+      summary="Mac mini 本体の下に重ねて NVMe SSD を増設できるドック。長文テスト用の複数モデルやキャッシュを内蔵 SSD から切り離せます（※単体未計測）。"
+      recommendedFor="配線を増やさず内蔵ストレージの圧迫を防ぎたい方"
+    />
+
+    <h3>逃げ道 B：長時間の連続バッチは電力計測＋正弦波 UPS で安全に回す</h3>
+    <p>
+      長文ジョブを夜間に少しずつ回す運用では、電力モニタリング付きスマートプラグで実電力を測りつつ、正弦波出力 UPS で瞬断時の SSD 破損を防ぐと安心です。
+    </p>
+
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="実電力モニタ"
+      summary="リアルタイム W 数と累計 kWh をアプリで確認できる Matter 対応プラグ。KV 長を変えたときの負荷電力の把握に役立ちます（※単体未計測）。"
+      recommendedFor="常時稼働の電気代を推測ではなく実測で把握したい方"
+    />
+
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="正弦波 UPS"
+      summary="550VA / 330W の正弦波出力 UPS。Mac mini と拡張ドックを繋いだ状態でも安全なシャットダウンまでの時間を確保しやすい定番機です（※単体未計測）。"
+      recommendedFor="停電や瞬断によるデータ破損リスクを減らしたい方"
+    />
+
+    <h3>逃げ道 C：16GB を超える長文・常駐処理を国内 VPS へ逃がす</h3>
+    <p>
+      コンテキスト長が大きい検索処理や常時待ち受けの API 窓口まで 16GB 機に抱え込ませると、スワップで全体が詰まります。軽量 Bot や中継処理だけを初期費用や無料お試しに優れた国内 VPS へ分離すると、ローカル側のメモリに余裕を取り戻せます。
+    </p>
+
+    <AffiliateBox
+      linkKey="ablenet-vps"
+      categoryLabel="常駐Bot・無料お試し"
+      summary="稼働実績 99.99% 以上・最大 10 日間無料お試しつきの国内 VPS。手元 Mac から外部公開 Bot や軽量リレーを切り離す検証に向きます。"
+      recommendedFor="まず無料お試しで常駐安定性を確かめてから導入したい方"
+    />
+
+    <AffiliateBox
+      linkKey="kagoya-vps"
+      categoryLabel="初期費用無料・日額課金"
+      summary="初期費用無料・日額課金（月額上限あり）で始められる国内 VPS。長文バッチの実験や一時的な隔離環境を低リスクで立てたい場面に好相性です。"
+      recommendedFor="短期検証やコストを抑えた分散環境を作りたい方"
+    />
+
+    <h2>よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>次に進める 3 つのステップ</h2>
+      <ol>
+        <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度（tok/s）・KVキャッシュ計算機</strong></a> で、自分のモデルが <code>12.42 GiB</code> 境界にどこで当たるかを試算します。</li>
+        <li><a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Metal OOM・Swap スラッシング対策ガイド</strong></a> と <a href="/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>150 ラウンド熱耐久実測レポート</strong></a> で安定設定を確認します。</li>
+        <li><a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini 周辺機器完全ガイド</strong></a> で、ストレージと電源防衛の全体構成を固めます。</li>
+      </ol>
+      <p>
+        KV キャッシュの増え方を数値で押さえておけば、16GB Mac mini でも無理のないコンテキスト長で安定したローカル運用を続けられます。
+      </p>
+    </section>
+  </article>
+</BaseLayout>
