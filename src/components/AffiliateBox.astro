@@ -8,6 +8,7 @@ interface AffiliateEntry {
   url: string;
   buttonText: string;
   isAffiliate: boolean;
+  useGoRedirect?: boolean;
   trackingPixelUrl?: string;
 }
 
@@ -20,7 +21,10 @@ interface Props {
 
 const { linkKey, categoryLabel, summary, recommendedFor } = Astro.props;
 const entry = affiliateLinks[linkKey] as AffiliateEntry;
-const linkRel = entry.isAffiliate ? 'nofollow sponsored noopener noreferrer' : 'noopener noreferrer';
+const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+// アフィリエイトおよび待機スロットは Cloudflare Workers 側の /go/<slug> ボット防御リダイレクトを経由する
+const targetHref = viaGo ? `/go/${linkKey}` : entry.url;
+const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
 ---
 
 <aside class="affiliate-box">
@@ -34,10 +38,10 @@ const linkRel = entry.isAffiliate ? 'nofollow sponsored noopener noreferrer' : '
   </p>
   <a
     class="affiliate-btn"
-    href={entry.url}
+    href={targetHref}
     target="_blank"
     rel={linkRel}
-    referrerpolicy={entry.isAffiliate ? 'no-referrer-when-downgrade' : undefined}
+    referrerpolicy={viaGo ? 'no-referrer-when-downgrade' : undefined}
   >
     {entry.buttonText} →
   </a>

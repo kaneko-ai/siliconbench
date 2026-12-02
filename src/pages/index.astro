@@ -14,6 +14,20 @@ import radarSnapshot from '../data/radarSnapshot.json';
     <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
       SiliconBench は、Apple Silicon Mac・ローカルLLM・外付け高速ストレージ・セキュアなサンドボックス・セルフホスト開発基盤の「実測値と一次仕様」だけをもとに、本当に再現可能でコスパの良い運用構成を検証・記録する独立技術メディアです。
     </p>
+    <div class="proof-strip" aria-label="サイト設計と実測基準">
+      <div class="proof-row">
+        <span class="proof-kicker">誰向け</span>
+        <span class="proof-text">API課金高騰や24時間稼働停止を抑えたい個人開発者・ローカルAI運用者向け</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-kicker">検証基準</span>
+        <span class="proof-text">実測値（Apple Silicon 実機計測＋決定論ベンチ）と未検証推定値を全記事で厳密分離</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-kicker">実績</span>
+        <span class="proof-text">27B Q2_0 <strong>16.21 tok/s (+57.4%)</strong>・ヒープ <strong>236 MB (-90.1%)</strong>・150ラウンド熱警告 <strong>0件</strong> を実機記録</span>
+      </div>
+    </div>
     <p style="margin: 0; font-size: 0.94rem;">
       <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/"><strong>Apple Silicon（8GB〜64GB）× 主要ローカルLLM 動作早見マトリクス →</strong></a><br />
       <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a><br />
@@ -269,6 +283,20 @@ import radarSnapshot from '../data/radarSnapshot.json';
 
   <section class="card" style="margin-top: 2rem;">
     <h2 style="margin-top: 0;">English Editions &amp; Interactive Tools（英語圏向け検証記事・計算機：全9ページ）</h2>
+    <div class="proof-strip" aria-label="Site audience, verification standard, and measured proof">
+      <div class="proof-row">
+        <span class="proof-kicker">Who It's For</span>
+        <span class="proof-text">Solo engineers &amp; local-AI builders cutting cloud API spend and 24/7 Mac + VPS downtime.</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-kicker">Standard</span>
+        <span class="proof-text">Every guide separates hardware-measured telemetry from modeled estimates and failure rollbacks.</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-kicker">Proof</span>
+        <span class="proof-text">M4 16GB 27B Q2_0 tuned to <strong>16.21 tok/s (+57.4%)</strong>, <strong>236 MB</strong> dirty heap, and <strong>150/150</strong> rounds with <strong>0</strong> thermal warnings.</span>
+      </div>
+    </div>
     <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
       <li><a href="/en/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD / US &amp; EU Presets)</strong></a></li>
       <li><a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction</strong></a></li>

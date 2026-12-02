@@ -40,6 +40,8 @@ FORBIDDEN_SUBSTRINGS = (
     "booth.pm",
     "Gumroad",
     "/Users/",
+    "DMM FX",
+    "セルフバック",
 )
 # ・単語境界一致（英字略語などの誤検知を防ぐため \b で区切る）
 FORBIDDEN_WORD_PATTERNS = (
@@ -298,6 +300,8 @@ def extract_unique_internal_paths(rel_path: str, main_links: list[str]) -> list[
             continue
         if not href.startswith("/"):
             continue
+        if href.startswith("/go/"):
+            continue
         path_only = href.split("#", 1)[0].split("?", 1)[0]
         if not path_only:
             path_only = "/"
@@ -380,9 +384,16 @@ def audit_robots_txt(dist_dir: Path) -> tuple[dict[str, Any], list[str]]:
         and expected_sitemap in line
         for line in text.splitlines()
     )
+    has_disallow_go = any(
+        line.strip().lower() == "disallow: /go/"
+        for line in text.splitlines()
+    )
     facts["sitemap_match"] = has_sitemap
+    facts["disallow_go"] = has_disallow_go
     if not has_sitemap:
         violations.append(f"robots.txt に正規 Sitemap ({expected_sitemap}) の記載がありません。")
+    if not has_disallow_go:
+        violations.append("robots.txt に Disallow: /go/ の記載がありません。")
     if OLD_URL_SUBSTRING in text.lower():
         facts["old_url_hit"] = True
         violations.append(f"robots.txt に旧 URL ({OLD_URL_SUBSTRING}) が含まれています。")
@@ -454,7 +465,7 @@ def audit_affiliates(
     articles_dir: Path,
     page_parsers: dict[str, PageAuditParser],
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """isAffiliate: true の全エントリについて URL・Pixel・rel 属性を検証する。"""
+    """isAffiliate / useGoRedirect エントリの /go/<slug> 経由URL・Pixel・rel 属性・生URL非露出を検証する。"""
     violations: list[str] = []
     results: list[dict[str, Any]] = []
 
@@ -464,15 +475,19 @@ def audit_affiliates(
 
     affiliate_data = json.loads(affiliate_json_path.read_text(encoding="utf-8"))
     expected_pages_map = collect_expected_affiliate_pages(articles_dir)
-    allowed_affiliate_urls: set[str] = set()
+    allowed_go_hrefs: set[str] = {
+        f"/go/{k}"
+        for k, v in affiliate_data.items()
+        if v.get("isAffiliate") or v.get("useGoRedirect")
+    }
 
     for key, entry in affiliate_data.items():
         if not entry.get("isAffiliate"):
             continue
 
         expected_url = entry.get("url", "").strip()
+        expected_go_href = f"/go/{key}" if entry.get("useGoRedirect", True) else expected_url
         expected_pixel = entry.get("trackingPixelUrl", "").strip()
-        allowed_affiliate_urls.add(expected_url)
 
         expected_pages = expected_pages_map.get(key, [])
         matched_pages: list[str] = []
@@ -483,25 +498,25 @@ def audit_affiliates(
         if not expected_url:
             entry_errors.append("url が空です")
 
-        # 実際の dist HTML から該当 URL が出現しているページを検索
+        # 実際の dist HTML から該当 /go/<slug> リンクが出現しているページを検索
         for rel_path, parser in sorted(page_parsers.items()):
             matching_links = [
-                link for link in parser.links if link["href"] == expected_url
+                link for link in parser.links if link["href"] == expected_go_href
             ]
             if not matching_links:
                 continue
 
             matched_pages.append(rel_path)
 
-            # rel 属性に nofollow と sponsored が両方含まれるか
+            # rel 属性に sponsored, noopener, noreferrer が含まれるか
             all_rel_valid = all(
-                {"nofollow", "sponsored"}.issubset(set(link["rel"].lower().split()))
+                {"sponsored", "noopener", "noreferrer"}.issubset(set(link["rel"].lower().split()))
                 for link in matching_links
             )
             if all_rel_valid:
                 rel_ok_pages.append(rel_path)
             else:
-                entry_errors.append(f"{rel_path}: rel 属性に nofollow/sponsored が不足")
+                entry_errors.append(f"{rel_path}: rel 属性に sponsored noopener noreferrer が不足")
 
             # trackingPixelUrl が定義されていれば <img> src の一致も確認
             if not expected_pixel or expected_pixel in parser.img_srcs:
@@ -515,7 +530,7 @@ def audit_affiliates(
                 entry_errors.append(f"期待される出力記事が見つかりません: {exp_page}")
             elif exp_page not in matched_pages:
                 entry_errors.append(
-                    f"{exp_page}: url が改変されたか出力されていません"
+                    f"{exp_page}: {expected_go_href} が出力されていません"
                 )
 
         if not matched_pages:
@@ -528,7 +543,7 @@ def audit_affiliates(
             {
                 "key": key,
                 "name": entry.get("name", ""),
-                "expected_url": expected_url,
+                "expected_url": expected_go_href,
                 "expected_pixel": expected_pixel,
                 "expected_pages": expected_pages,
                 "matched_pages": matched_pages,
@@ -543,22 +558,54 @@ def audit_affiliates(
             }
         )
 
-    # 追加防御: dist 内に存在するアフィリエイトドメインのリンクが未登録・改変URLでないか確認
+    # 追加防御: dist HTML に生のアフィリエイトドメイン (px.a8.net / af.moshimo.com) が直接リンクとして露出していないか、
+    # および /go/<slug> が許可リスト外の未登録スラッグや rel 漏れになっていないか検査する
     for rel_path, parser in sorted(page_parsers.items()):
         for link in parser.links:
             href = link["href"]
             if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
-                if href not in allowed_affiliate_urls:
+                violations.append(
+                    f"[affiliate:raw_leak] {rel_path} に /go/ 未経由の直接アフィリエイトURLが残っています: {href}"
+                )
+            if href.startswith("/go/"):
+                norm_go = href.rstrip("/")
+                if norm_go not in allowed_go_hrefs:
                     violations.append(
-                        f"[affiliate:unregistered] {rel_path} に定義と一致しないアフィリエイトURLがあります: {href}"
+                        f"[affiliate:unknown_go] {rel_path} に未登録の /go/ リンクがあります: {href}"
                     )
                 rel_tokens = set(link["rel"].lower().split())
-                if not {"nofollow", "sponsored"}.issubset(rel_tokens):
+                if not {"sponsored", "noopener", "noreferrer"}.issubset(rel_tokens):
                     violations.append(
-                        f"[affiliate:rel] {rel_path} のアフィリエイトリンクに nofollow/sponsored がありません: {href}"
+                        f"[affiliate:rel] {rel_path} の /go/ リンクに sponsored noopener noreferrer がありません: {href}"
                     )
 
     return results, violations
+
+
+def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Path) -> list[str]:
+    """worker/redirects.js の許可リストと affiliateLinks.json の整合性・禁止語不在を検証する。"""
+    violations: list[str] = []
+    if not worker_redirects_path.exists():
+        return [f"[worker] リダイレクト定義ファイルが見つかりません: {worker_redirects_path}"]
+    text = worker_redirects_path.read_text(encoding="utf-8")
+    brand_hits = find_forbidden_terms(text)
+    if brand_hits:
+        violations.append(f"[worker] redirects.js に禁止ワードが含まれています: {', '.join(brand_hits)}")
+    affiliate_data = json.loads(affiliate_json_path.read_text(encoding="utf-8"))
+    pairs = dict(re.findall(r"""['"]([a-z0-9-]+)['"]\s*:\s*['"](https?://[^'"]+)['"]""", text))
+    expected_keys = {
+        k: v["url"].strip()
+        for k, v in affiliate_data.items()
+        if v.get("isAffiliate") or v.get("useGoRedirect")
+    }
+    if set(pairs.keys()) != set(expected_keys.keys()):
+        missing = sorted(set(expected_keys) - set(pairs))
+        extra = sorted(set(pairs) - set(expected_keys))
+        violations.append(f"[worker] redirects.js の許可リストキーが不一致です (missing={missing}, extra={extra})")
+    for k, exp_url in expected_keys.items():
+        if pairs.get(k) != exp_url:
+            violations.append(f"[worker] redirects.js の遷移先URLが不一致です: {k}")
+    return violations
 
 
 def audit_hreflang(page_facts: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
@@ -912,6 +959,12 @@ def main() -> int:
         page_parsers,
     )
     all_violations.extend(affiliate_violations)
+
+    worker_violations = audit_worker_redirects(
+        repo_root / "worker" / "redirects.js",
+        args.affiliate_json.resolve(),
+    )
+    all_violations.extend(worker_violations)
 
     hreflang_facts, hreflang_violations = audit_hreflang(page_facts)
     all_violations.extend(hreflang_violations)

@@ -237,6 +237,26 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+
+      <div class="share-panel" aria-label="Share configuration and Markdown citation">
+        <h3 style="margin-top: 0;">Share This Configuration &amp; Copy Markdown Snippet</h3>
+        <div class="share-grid">
+          <div class="share-row">
+            <input id="en-calc-share-url" class="share-input" type="text" readonly aria-label="Share URL for current configuration" />
+            <button id="en-calc-copy-url" class="share-btn" type="button">Copy Share URL</button>
+          </div>
+          <div>
+            <label for="en-calc-share-md" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-muted);">
+              GitHub / Zenn / Blog Markdown Citation Snippet
+            </label>
+            <textarea id="en-calc-share-md" class="share-textarea" readonly></textarea>
+          </div>
+          <div class="share-actions">
+            <button id="en-calc-copy-md" class="share-btn share-btn-secondary" type="button">Copy Markdown Snippet</button>
+            <span id="en-calc-copy-status" class="share-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <h2>3. Next Guides &amp; Benchmark Reports</h2>
@@ -392,6 +412,95 @@ const jsonLd = [
         document.getElementById('en-row-gen-hours').textContent = genHours.toFixed(1) + ' hrs / mo';
         document.getElementById('en-row-kwh-detail').textContent = kwhMonth.toFixed(2) + ' kWh (' + activeHours.toFixed(1) + 'h active + ' + idleHours.toFixed(1) + 'h idle)';
         document.getElementById('en-row-api-cost').textContent = fmtUsd(apiCost) + '/mo';
+
+        // Update shareable URL and GitHub/Blog Markdown citation snippet
+        const shareUrlObj = new URL(window.location.pathname, 'https://siliconbench.kanekiti1125.workers.dev');
+        shareUrlObj.searchParams.set('ram', String(ram));
+        shareUrlObj.searchParams.set('params', String(params));
+        shareUrlObj.searchParams.set('quant', quant);
+        shareUrlObj.searchParams.set('tokens', String(monthlyM));
+        shareUrlObj.searchParams.set('kwh', usdPerKwh.toFixed(2));
+        shareUrlObj.searchParams.set('api', apiRatePerM.toFixed(2));
+        const shareUrl = shareUrlObj.toString();
+
+        const elShareUrl = document.getElementById('en-calc-share-url');
+        const elShareMd = document.getElementById('en-calc-share-md');
+        if (elShareUrl) elShareUrl.value = shareUrl;
+        if (elShareMd) {
+          const speedFmt = speed.toFixed(isMeasuredSpeed ? 2 : 1) + ' tok/s';
+          const deltaFmt = (diff >= 0 ? '-' : '+') + fmtUsd(Math.abs(diff)) + '/mo';
+          elShareMd.value = [
+            '> **Apple Silicon Local LLM Estimate (SiliconBench)**',
+            '> - **Config**: `' + ram + 'GB Unified Memory` / `' + params + 'B (' + quant.toUpperCase() + ')` / `' + monthlyM + 'M tokens/mo`',
+            '> - **Metal Fit**: ' + verdictTitle.textContent + ' (`' + needed.toFixed(2) + ' GiB` needed vs `' + metal.limit.toFixed(2) + ' GiB` cap)',
+            '> - **Throughput & Delta**: `' + speedFmt + '` / Power `' + fmtUsd(powerCost) + '/mo` (vs Cloud API `' + deltaFmt + '`)',
+            '> - **Interactive Link**: [Open & customize this estimate](' + shareUrl + ')',
+          ].join('\n');
+        }
+        try {
+          if (window.location.search !== '?' + shareUrlObj.searchParams.toString()) {
+            window.history.replaceState(null, '', window.location.pathname + '?' + shareUrlObj.searchParams.toString());
+          }
+        } catch (_) {}
+      }
+
+      // Restore parameters from query string when loaded via share URL
+      (function restoreFromQuery() {
+        const qp = new URLSearchParams(window.location.search);
+        const qRam = qp.get('ram');
+        if (qRam && ['16', '24', '32', '64'].includes(qRam)) elRam.value = qRam;
+        const qParams = qp.get('params');
+        if (qParams && ['7', '14', '27', '70'].includes(qParams)) elParams.value = qParams;
+        const qQuant = qp.get('quant');
+        if (qQuant && ['q2', 'q4', 'q8'].includes(qQuant)) elQuant.value = qQuant;
+        const qTokens = Number(qp.get('tokens'));
+        if (Number.isFinite(qTokens) && qTokens >= 1 && qTokens <= 500) elTokens.value = String(Math.round(qTokens));
+        const qKwh = Number(qp.get('kwh'));
+        if (Number.isFinite(qKwh) && qKwh >= 0.01 && qKwh <= 2.0) {
+          const fmtK = qKwh.toFixed(2);
+          elKwh.value = fmtK;
+          elRegion.value = (fmtK === '0.16' || fmtK === '0.32') ? fmtK : 'custom';
+        }
+        const qApi = qp.get('api');
+        if (qApi && ['0.60', '2.00', '10.00'].includes(Number(qApi).toFixed(2))) {
+          elApiRate.value = Number(qApi).toFixed(2);
+        }
+      })();
+
+      function copyValue(inputEl, msg) {
+        if (!inputEl) return;
+        const text = inputEl.value;
+        const statusEl = document.getElementById('en-calc-copy-status');
+        const showStatus = function (s) {
+          if (statusEl) statusEl.textContent = s;
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { showStatus(msg); },
+            function () {
+              inputEl.select();
+              document.execCommand('copy');
+              showStatus(msg);
+            }
+          );
+        } else {
+          inputEl.select();
+          document.execCommand('copy');
+          showStatus(msg);
+        }
+      }
+
+      const btnCopyUrl = document.getElementById('en-calc-copy-url');
+      const btnCopyMd = document.getElementById('en-calc-copy-md');
+      if (btnCopyUrl) {
+        btnCopyUrl.addEventListener('click', function () {
+          copyValue(document.getElementById('en-calc-share-url'), 'Share URL copied to clipboard.');
+        });
+      }
+      if (btnCopyMd) {
+        btnCopyMd.addEventListener('click', function () {
+          copyValue(document.getElementById('en-calc-share-md'), 'Markdown citation copied to clipboard.');
+        });
       }
 
       [elRam, elParams, elQuant, elTokens, elApiRate].forEach(function (el) {

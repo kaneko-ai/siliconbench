@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import affiliateLinks from '../../data/affiliateLinks.json';
 
 const pageTitle = 'Apple Silicon ローカルLLM メモリ容量・生成速度・電気代シミュレーター（16GB〜64GB対応）';
 const pageDesc = 'M4 Mac mini等のユニファイドメモリ容量（16GB/24GB/32GB/64GB）、モデル規模（7B/14B/27B/70B）、量子化（Q2_0/Q4_K_M/Q8_0）、月間トークン数と電気代単価から、Metal上限判定・月額電気代・クラウドAPI損益分岐点を即時試算する計算ツール。';
@@ -209,6 +210,26 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+
+      <div class="share-panel" aria-label="設定の共有と引用コピー">
+        <h3 style="margin-top: 0;">現在設定の共有URL ＆ Markdown 引用コピー</h3>
+        <div class="share-grid">
+          <div class="share-row">
+            <input id="calc-share-url" class="share-input" type="text" readonly aria-label="現在設定の共有URL" />
+            <button id="calc-copy-url" class="share-btn" type="button">共有URLをコピー</button>
+          </div>
+          <div>
+            <label for="calc-share-md" style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-muted);">
+              GitHub / Zenn / ブログ用 Markdown 引用スニペット
+            </label>
+            <textarea id="calc-share-md" class="share-textarea" readonly></textarea>
+          </div>
+          <div class="share-actions">
+            <button id="calc-copy-md" class="share-btn share-btn-secondary" type="button">Markdownをコピー</button>
+            <span id="calc-copy-status" class="share-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <h2>3. 試算結果を踏まえた次の確認リンク（内部ガイド）</h2>
@@ -247,6 +268,16 @@ const jsonLd = [
       summary="外部公開エンドポイントや常時Webhook受け口を自宅Macから切り離して運用するための国内軽量VPS。"
       recommendedFor="自宅Macはローカル推論に専念させ、外部窓口は安全なデータセンターへ分けたい方"
     />
+    <div class="callout callout-info" style="margin-top: 1rem;">
+      <span class="callout-title">外部公開・API分離向け 国内主要 VPS 5社ショートリンク（すべて /go/ 経由）</span>
+      <ul style="margin: 0.35rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/go/ablenet-vps" target="_blank" rel="sponsored noopener noreferrer"><strong>ABLENET VPS</strong></a>（稼働実績99.99%・最大10日間無料お試し）<img src={affiliateLinks['ablenet-vps'].trackingPixelUrl} width="1" height="1" style="border:none;" alt="" loading="lazy" /></li>
+        <li><a href="/go/xserver-vps-cloud" target="_blank" rel="sponsored noopener noreferrer"><strong>XServer VPS クラウド</strong></a>（4GB〜・日次自動バックアップ標準）<img src={affiliateLinks['xserver-vps-cloud'].trackingPixelUrl} width="1" height="1" style="border:none;" alt="" loading="lazy" /></li>
+        <li><a href="/go/xserver-vps" target="_blank" rel="sponsored noopener noreferrer"><strong>XServer VPS</strong></a>（月額1,265円〜・2GB / 3コア・NVMe SSD）</li>
+        <li><a href="/go/sakura-vps" target="_blank" rel="sponsored noopener noreferrer"><strong>さくらのVPS</strong></a>（石狩・東京・大阪DC・パケットフィルタ標準）</li>
+        <li><a href="/go/kagoya-vps" target="_blank" rel="sponsored noopener noreferrer"><strong>KAGOYA CLOUD VPS</strong></a>（初期費用無料・日額課金・柔軟構成）</li>
+      </ul>
+    </div>
 
     <h2 id="faq">5. よくある質問（FAQ）</h2>
     {faqItems.map((item) => (
@@ -378,6 +409,89 @@ const jsonLd = [
         document.getElementById('row-gen-hours').textContent = genHours.toFixed(1) + ' 時間 / 月';
         document.getElementById('row-kwh-detail').textContent = kwhMonth.toFixed(2) + ' kWh（推論 ' + activeHours.toFixed(1) + 'h + 待機 ' + idleHours.toFixed(1) + 'h）';
         document.getElementById('row-api-cost').textContent = fmtYen(apiCost) + '/月';
+
+        // 共有URLと GitHub/Zenn/ブログ向け Markdown 引用スニペットを更新
+        const shareUrlObj = new URL(window.location.pathname, 'https://siliconbench.kanekiti1125.workers.dev');
+        shareUrlObj.searchParams.set('ram', String(ram));
+        shareUrlObj.searchParams.set('params', String(params));
+        shareUrlObj.searchParams.set('quant', quant);
+        shareUrlObj.searchParams.set('tokens', String(monthlyM));
+        shareUrlObj.searchParams.set('kwh', String(yenPerKwh));
+        shareUrlObj.searchParams.set('api', String(apiRatePerM));
+        const shareUrl = shareUrlObj.toString();
+
+        const elShareUrl = document.getElementById('calc-share-url');
+        const elShareMd = document.getElementById('calc-share-md');
+        if (elShareUrl) elShareUrl.value = shareUrl;
+        if (elShareMd) {
+          const speedFmt = speed.toFixed(isMeasuredSpeed ? 2 : 1) + ' tok/s';
+          const deltaFmt = (diff >= 0 ? '-' : '+') + fmtYen(Math.abs(diff)) + '/月';
+          elShareMd.value = [
+            '> **Apple Silicon ローカルLLM 試算結果（SiliconBench）**',
+            '> - **構成**: `' + ram + 'GB Unified Memory` / `' + params + 'B (' + quant.toUpperCase() + ')` / 月間 `' + monthlyM + 'M tokens`',
+            '> - **Metal判定**: ' + verdictTitle.textContent + '（必要 `' + needed.toFixed(2) + ' GiB` / 上限 `' + metal.limit.toFixed(2) + ' GiB`）',
+            '> - **速度・月額差額**: `' + speedFmt + '` / 電気代 `' + fmtYen(powerCost) + '/月`（API比較 `' + deltaFmt + '`）',
+            '> - **再現リンク**: [設定を開いて再試算する](' + shareUrl + ')',
+          ].join('\n');
+        }
+        try {
+          if (window.location.search !== '?' + shareUrlObj.searchParams.toString()) {
+            window.history.replaceState(null, '', window.location.pathname + '?' + shareUrlObj.searchParams.toString());
+          }
+        } catch (_) {}
+      }
+
+      // クエリパラメータからの初期条件復元
+      (function restoreFromQuery() {
+        const qp = new URLSearchParams(window.location.search);
+        const qRam = qp.get('ram');
+        if (qRam && ['16', '24', '32', '64'].includes(qRam)) elRam.value = qRam;
+        const qParams = qp.get('params');
+        if (qParams && ['7', '14', '27', '70'].includes(qParams)) elParams.value = qParams;
+        const qQuant = qp.get('quant');
+        if (qQuant && ['q2', 'q4', 'q8'].includes(qQuant)) elQuant.value = qQuant;
+        const qTokens = Number(qp.get('tokens'));
+        if (Number.isFinite(qTokens) && qTokens >= 1 && qTokens <= 500) elTokens.value = String(Math.round(qTokens));
+        const qKwh = Number(qp.get('kwh'));
+        if (Number.isFinite(qKwh) && qKwh >= 10 && qKwh <= 80) elKwh.value = String(Math.round(qKwh));
+        const qApi = qp.get('api');
+        if (qApi && ['300', '900', '2250'].includes(qApi)) elApiRate.value = qApi;
+      })();
+
+      function copyValue(inputEl, msg) {
+        if (!inputEl) return;
+        const text = inputEl.value;
+        const statusEl = document.getElementById('calc-copy-status');
+        const showStatus = function (s) {
+          if (statusEl) statusEl.textContent = s;
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { showStatus(msg); },
+            function () {
+              inputEl.select();
+              document.execCommand('copy');
+              showStatus(msg);
+            }
+          );
+        } else {
+          inputEl.select();
+          document.execCommand('copy');
+          showStatus(msg);
+        }
+      }
+
+      const btnCopyUrl = document.getElementById('calc-copy-url');
+      const btnCopyMd = document.getElementById('calc-copy-md');
+      if (btnCopyUrl) {
+        btnCopyUrl.addEventListener('click', function () {
+          copyValue(document.getElementById('calc-share-url'), '共有URLをコピーしました');
+        });
+      }
+      if (btnCopyMd) {
+        btnCopyMd.addEventListener('click', function () {
+          copyValue(document.getElementById('calc-share-md'), 'Markdown引用スニペットをコピーしました');
+        });
       }
 
       [elRam, elParams, elQuant, elTokens, elKwh, elApiRate].forEach(function (el) {

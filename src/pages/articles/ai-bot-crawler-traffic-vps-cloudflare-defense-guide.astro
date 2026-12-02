@@ -515,10 +515,55 @@ const jsonLd = [
       </ul>
     </div>
 
-    <h2 id="recommendations">5. 防御とコストを両立するおすすめ VPS・ドメイン環境</h2>
+    <h2 id="recommendations">5. 防御とコストを両立するおすすめ VPS・ドメイン環境（主要5社比較）</h2>
     <p>
-      静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS と独自ドメインを選ぶなら、以下の構成が低予算で扱いやすい組み合わせです。
+      静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS と独自ドメインを選ぶなら、以下の国内5社を用途と課金形態で比較して選ぶのが堅実です（すべて <code>/go/</code> 経由・外部広告注記付きリンク）。
     </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>サービス名</th>
+            <th>主な特徴・強み</th>
+            <th>向いている用途</th>
+            <th>詳細</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ABLENET VPS</strong></td>
+            <td>稼働実績99.99%以上・最大10日間無料お試し</td>
+            <td>Nginx レート制限や WAF 連携の事前検証</td>
+            <td><a href="/go/ablenet-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+          </tr>
+          <tr>
+            <td><strong>XServer VPS クラウド</strong></td>
+            <td>4GB〜・日次自動バックアップ標準対応</td>
+            <td>本番API・複数台構成の安定運用</td>
+            <td><a href="/go/xserver-vps-cloud" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+          </tr>
+          <tr>
+            <td><strong>XServer VPS</strong></td>
+            <td>月額1,265円〜（2GB / 3コア・NVMe SSD）</td>
+            <td>軽量 API・Webhook・セルフホスト Git</td>
+            <td><a href="/go/xserver-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+          </tr>
+          <tr>
+            <td><strong>さくらのVPS</strong></td>
+            <td>石狩・東京・大阪の国内DC・パケットフィルタ標準</td>
+            <td>国内低遅延 SSH・踏み台・監視ノード</td>
+            <td><a href="/go/sakura-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+          </tr>
+          <tr>
+            <td><strong>KAGOYA CLOUD VPS</strong></td>
+            <td>初期費用無料・日額課金・柔軟なスペック調整</td>
+            <td>短期検証サンドボックス・段階的スケール</td>
+            <td><a href="/go/kagoya-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <AffiliateBox
       linkKey="xserver-vps"
@@ -528,10 +573,31 @@ const jsonLd = [
     />
 
     <AffiliateBox
+      linkKey="xserver-vps-cloud"
+      categoryLabel="自動バックアップ・本番API向け VPS"
+      summary="4GB〜の大容量メモリと日次自動バックアップに標準対応。Cloudflare WAF 経由の API サーバーや複数台構成を安定運用したい場合に適しています。"
+      recommendedFor="日次バックアップ標準・複数台構成の本番API基盤を組みたい方"
+    />
+
+    <AffiliateBox
       linkKey="ablenet-vps"
       categoryLabel="無料お試し・高稼働率 VPS"
       summary="稼働実績99.99%以上・最大10日間無料お試しに対応。ボット対策の Nginx レート制限やファイアウォール設定、常時稼働サービスの負荷耐性を初期コストを抑えて事前テストできます。"
       recommendedFor="本契約前に一定期間の安定稼働やボット遮断設定をじっくり検証したい方"
+    />
+
+    <AffiliateBox
+      linkKey="sakura-vps"
+      categoryLabel="国内データセンター定番 VPS"
+      summary="石狩・東京・大阪の複数リージョンと標準パケットフィルタにより、外部公開窓口やボット遮断後の監視・踏み台サーバーを国内低遅延で常時稼働させられます。"
+      recommendedFor="国内複数リージョン選択とパケットフィルタ重視で安定基盤を組みたい方"
+    />
+
+    <AffiliateBox
+      linkKey="kagoya-vps"
+      categoryLabel="日額課金・検証両立 VPS"
+      summary="初期費用無料・日額課金（月額上限あり）のため、WAF・Nginx 検証用インスタンスの短期立ち上げから常時 API 運用までムダなく切り替えられます。"
+      recommendedFor="初期費用を抑えつつ必要な期間だけ検証や本番バックエンドを回したい方"
     />
 
     <AffiliateBox

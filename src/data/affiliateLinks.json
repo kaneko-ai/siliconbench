@@ -39,62 +39,82 @@
     "name": "さくらのVPS（国内データセンター・常時稼働基盤）",
     "url": "https://vps.sakura.ad.jp/",
     "buttonText": "さくらのVPS 公式サイトでプランを見る",
-    "isAffiliate": false
+    "isAffiliate": false,
+    "useGoRedirect": true,
+    "a8Pending": true,
+    "note": "A8.net提携承認後に url と worker/redirects.js の sakura-vps を広告リンクへ差し替え、isAffiliate を true に変更"
+  },
+  "kagoya-vps": {
+    "name": "KAGOYA CLOUD VPS（日額課金・初期費用無料・国内データセンター）",
+    "url": "https://www.kagoya.jp/cloud/vps/",
+    "buttonText": "KAGOYA CLOUD VPS 公式サイトでプランを見る",
+    "isAffiliate": false,
+    "useGoRedirect": true,
+    "a8Pending": true,
+    "note": "A8.net提携承認後に url と worker/redirects.js の kagoya-vps を広告リンクへ差し替え、isAffiliate を true に変更"
   },
   "muumuu-domain": {
     "name": "ムームードメイン（セルフホスト用独自ドメイン）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+84BUSY+348+1C8R5E",
     "trackingPixelUrl": "https://www14.a8.net/0.gif?a8mat=4BGVYA+84BUSY+348+1C8R5E",
     "buttonText": "ムームードメイン公式で独自ドメインを確認する",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "xserver-vps": {
     "name": "XServer VPS（通常版：月額1,265円〜・2GB/3コア・NVMe SSD）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
     "trackingPixelUrl": "https://www11.a8.net/0.gif?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
     "buttonText": "XServer VPS 公式サイトでプランを見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "xserver-vps-cloud": {
     "name": "XServer VPS クラウド（4GB〜・日次自動バックアップ標準対応）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
     "trackingPixelUrl": "https://www16.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
     "buttonText": "XServer VPS クラウド公式で仕様・料金を見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "ablenet-vps": {
     "name": "ABLENET VPS（稼働実績99.99%以上・最大10日間無料お試し）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
     "trackingPixelUrl": "https://www19.a8.net/0.gif?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
     "buttonText": "ABLENET VPS 公式サイトで無料お試しを見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "rakuten-m4-mac-mini": {
     "name": "Apple M4 Mac mini (16GB / 24GB / 32GB)",
     "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FM4%2BMac%2Bmini%2F",
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "M4 Mac mini を楽天市場で見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "rakuten-usb4-nvme-case": {
     "name": "USB4対応 外付けNVMe SSDケース（40Gbps）",
     "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FUSB4%2BNVMe%2F",
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "USB4対応 NVMe SSDケースを楽天市場で見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "rakuten-nvme-ssd-2tb": {
     "name": "M.2 NVMe SSD 2TB（PCIe Gen4）",
     "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FNVMe%2BSSD%2B2TB%2F",
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "M.2 NVMe SSD 2TB を楽天市場で見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   },
   "rakuten-apc-ups": {
     "name": "APC 無停電電源装置（UPS）",
     "url": "https://af.moshimo.com/af/c/click?a_id=5931194&p_id=54&pc_id=54&pl_id=616&url=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2FAPC%2BUPS%2F",
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "APC 無停電電源装置（UPS）を楽天市場で見る",
-    "isAffiliate": true
+    "isAffiliate": true,
+    "useGoRedirect": true
   }
 }
