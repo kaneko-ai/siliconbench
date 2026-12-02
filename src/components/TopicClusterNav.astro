@@ -1,0 +1,112 @@
+---
+interface Props {
+  lang?: 'ja' | 'en';
+  currentPath: string;
+}
+
+const { lang = 'ja', currentPath } = Astro.props;
+const isEn = lang === 'en';
+
+interface ClusterLink {
+  href: string;
+  label: string;
+  note: string;
+}
+
+// 日本語トピッククラスター（計算機3本＋キラー記事2本＋主要ハブ）
+const jaLinks: ClusterLink[] = [
+  {
+    href: '/tools/apple-silicon-llm-calculator/',
+    label: 'ローカルLLM メモリ・電気代計算機',
+    note: 'RAM 8GB〜64GB ごとの積載可否と月間電気代を即試算',
+  },
+  {
+    href: '/tools/vps-vs-local-mac-cost-calculator/',
+    label: 'VPS vs ローカル Mac mini TCO 計算機',
+    note: '3年累計コストと国内VPS比較の損益分岐月を計算',
+  },
+  {
+    href: '/tools/apple-silicon-llm-speed-kv-calculator/',
+    label: '推論速度（tok/s）・KVキャッシュ計算機',
+    note: '帯域幅ベースの理論速度と 4k〜128k のKV増加を確認',
+  },
+  {
+    href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/',
+    label: 'Mac mini 周辺機器完全ガイド（9選）',
+    note: 'USB4 40Gbps SSD・電力計・正弦波UPSの選び方',
+  },
+  {
+    href: '/articles/japan-vps-5-providers-comparison-bot-llm/',
+    label: '国内 VPS 5社徹底比較ガイド',
+    note: '常駐Bot・Web/API公開・開発隔離向けの使い分け',
+  },
+  {
+    href: '/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/',
+    label: 'Ollama・llama.cpp・MLX 比較ガイド',
+    note: 'M4 16GB 基準での推論エンジン選定フロー',
+  },
+  {
+    href: '/articles/apple-silicon-llm-kv-cache-quantization-context-guide/',
+    label: 'KVキャッシュ量子化（q8_0/q4_0）ガイド',
+    note: '12.42 GiB 境界を守るコンテキスト長最適化',
+  },
+  {
+    href: '/apple-silicon-llm-matrix/',
+    label: 'Apple Silicon × LLM 動作早見マトリクス',
+    note: 'メモリ容量別の動作目安一覧',
+  },
+];
+
+// 英語トピッククラスター（英語計算機3本＋英語キラー＆主要ガイド）
+const enLinks: ClusterLink[] = [
+  {
+    href: '/en/tools/apple-silicon-llm-calculator/',
+    label: 'Apple Silicon LLM RAM & Power Calculator',
+    note: 'Check unified-memory headroom and USD power costs',
+  },
+  {
+    href: '/en/tools/vps-vs-local-mac-cost-calculator/',
+    label: 'VPS vs Local Mac mini TCO Calculator',
+    note: 'Compare 3-year break-even points in USD',
+  },
+  {
+    href: '/en/tools/apple-silicon-llm-speed-kv-calculator/',
+    label: 'Speed (tok/s) & KV Cache Simulator',
+    note: 'Estimate bandwidth tok/s and 4k–128k KV cache scaling',
+  },
+  {
+    href: '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/',
+    label: 'Mac mini 24/7 Hardware & UPS Gear Guide',
+    note: 'USB4 40Gbps NVMe storage, smart meter, sine-wave UPS',
+  },
+  {
+    href: '/en/m4-mac-mini-16gb-hybrid-llm-guide/',
+    label: 'M4 Mac mini 16GB Hybrid LLM Guide',
+    note: '16.21 tok/s on 27B Q2_0 and 236 MB heap baseline',
+  },
+  {
+    href: '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/',
+    label: '150-Round Thermal Endurance Benchmark',
+    note: '0 thermal throttling alerts across 1K/4K/8K prompts',
+  },
+];
+
+const links = (isEn ? enLinks : jaLinks).filter((item) => item.href !== currentPath);
+---
+
+<section class="card" aria-label={isEn ? 'Related tools and guides' : '関連ツール・ガイド導線'}>
+  <span class="pill">{isEn ? 'SiliconBench Topic Cluster' : '関連計算機・主要ガイド導線'}</span>
+  <h2 style="margin-top: 0.65rem;">
+    {isEn ? 'Explore Calculators & Core Benchmark Guides' : '目的別シミュレーター・関連キラーガイド'}
+  </h2>
+  <div class="vps-card-grid">
+    {links.map((item) => (
+      <div class="vps-card">
+        <a href={item.href}>
+          <strong>{item.label} →</strong>
+        </a>
+        <p class="vps-card-note">{item.note}</p>
+      </div>
+    ))}
+  </div>
+</section>

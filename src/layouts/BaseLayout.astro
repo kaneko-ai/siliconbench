@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import TopicClusterNav from '../components/TopicClusterNav.astro';
 
 interface AlternateLink {
   lang: string;
@@ -90,6 +91,7 @@ const isEn = lang === 'en';
 
     <main class="container">
       <slot />
+      {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
     </main>
 
     <footer class="site-footer">

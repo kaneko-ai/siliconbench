@@ -577,3 +577,49 @@ def test_longtail_engine_and_kv_guides_invariants() -> None:
             assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
             pixel = affiliate_data[slug]["trackingPixelUrl"]
             assert pixel.replace("&", "&amp;") in html or pixel in html, f"{rel}: {slug} pixel 欠落"
+
+
+def test_topic_cluster_internal_links_zero_orphans() -> None:
+    """全34ページに孤立ページがなく、日英それぞれの計算機3本・主要キラー記事への内部リンクが網羅されることを検証する。"""
+    import re
+
+    dist_dir = ROOT / "dist"
+    pages: dict[str, set[str]] = {}
+    for html_path in sorted(dist_dir.rglob("index.html")):
+        rel = "/" + html_path.relative_to(dist_dir).as_posix().replace("index.html", "")
+        if rel == "//":
+            rel = "/"
+        text = html_path.read_text(encoding="utf-8")
+        m = re.search(r"<main\b[^>]*>(.*?)</main>", text, re.S)
+        body = m.group(1) if m else text
+        pages[rel] = set(re.findall(r'href="(/[^"#?]*)"', body))
+
+    assert len(pages) == 34, f"ページ数不一致: {len(pages)}"
+
+    in_deg = {p: 0 for p in pages}
+    for src, links in pages.items():
+        for dst in links:
+            if dst in in_deg and dst != src:
+                in_deg[dst] += 1
+
+    orphans = [p for p, deg in in_deg.items() if p != "/" and deg == 0]
+    assert orphans == [], f"孤立ページを検出: {orphans}"
+
+    ja_required = [
+        "/tools/apple-silicon-llm-calculator/",
+        "/tools/vps-vs-local-mac-cost-calculator/",
+        "/tools/apple-silicon-llm-speed-kv-calculator/",
+        "/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+        "/articles/japan-vps-5-providers-comparison-bot-llm/",
+    ]
+    en_required = [
+        "/en/tools/apple-silicon-llm-calculator/",
+        "/en/tools/vps-vs-local-mac-cost-calculator/",
+        "/en/tools/apple-silicon-llm-speed-kv-calculator/",
+        "/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+    ]
+
+    for page, links in pages.items():
+        req = en_required if page.startswith("/en/") else ja_required
+        missing = [target for target in req if target != page and target not in links]
+        assert missing == [], f"{page} に必須内部リンクが不足: {missing}"
