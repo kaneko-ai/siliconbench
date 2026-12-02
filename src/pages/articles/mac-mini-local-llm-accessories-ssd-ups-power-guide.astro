@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Mac mini（M4/M6）ローカルLLM＆24/7運用のおすすめ周辺機器完全ガイド';
+const pageDesc = 'M4 Mac mini（16GB）実測基盤をもとに、本体選び（M4整備済み vs M6※未計測）、USB4 40Gbps 外付けSSD＆ドック、Tapo P110M電力計・正弦波UPSまでの必須周辺機器9選を順序立てて解説します。';
+const canonicalPath = '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'M4 Mac mini（整備済み品）と 2026年モデルの M6 はどちらを選ぶべきですか？',
+    a: '当ラボで実機ベンチマーク（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s・150ラウンド熱警告 0件）を取得しているのは M4 Mac mini (16GB) のみです。M6 世代は当ラボでは未計測のため、実測済みの安心感と初期コスト抑制を優先するなら M4 整備済み品、長期間の最新世代投資を優先するなら最新構成を比較検討してください。',
+  },
+  {
+    q: 'なぜ外付け SSD は USB 3.2 Gen 2x2（20Gbps）ではなく USB4（40Gbps）を選ぶのですか？',
+    a: 'Apple Silicon Mac は USB 3.2 Gen 2x2（20Gbps）規格に非対応のため、対応製品を接続しても 10Gbps 相当へ速度が半減します。数 GB〜数十 GB の GGUF モデルをストレスなく切り替え読み込みするには、USB4（40Gbps）対応ケースまたは一体型 SSD を選ぶことが重要です。',
+  },
+  {
+    q: '24時間稼働の Mac mini に Tapo P110M や正弦波 UPS は必須ですか？',
+    a: '自宅 Mac を常駐させる場合、月間電気代の実態把握には電力モニタリング機能付きスマートプラグが便利です。また、Mac mini のような高効率スイッチング電源は矩形波 UPS で保護動作や再起動を起こす場合があるため、停電時の自動シャットダウンとデータ保全には正弦波出力の UPS が適しています。',
+  },
+  {
+    q: '550VA（330W）の APC BR550S-JP E や CyberPower CPJ500 で Mac mini と外付け SSD は何分持ちますか？',
+    a: '当ラボの M4 Mac mini (16GB) は通常待機〜推論負荷でも消費電力が小さいため（計算機想定 アイドル 6W〜高負荷 26W 前後）、USB4 SSD を含めても 300W 定格の 1〜2 割程度の負荷に収まり、計画的な安全シャットダウンまでの時間的余裕を十分に確保できます（詳細な保持時間は各メーカーの負荷曲線をご確認ください）。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
+    { lang: 'en', href: '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
+    { lang: 'x-default', href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本記事にはアフィリエイト広告リンクが含まれます（すべての紹介リンクはボット保護付きの <code>/go/</code> 経由で接続されます）。なお当ラボの物理実測機は <strong>M4 Mac mini (16GB)</strong> のみであり、M6 世代や個別周辺機器の速度・寿命スペックは公称仕様・未計測の参考情報として明記しています。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">キラーガイド #1｜周辺機器・電源・ストレージ</span>
+      <span>公開日: 2026-12-02</span>
+      <span>実測基準機: M4 Mac mini (16GB)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        「ローカル LLM や常駐自動化のために Mac mini を導入したけれど、内蔵 256GB/512GB の SSD がすぐいっぱいになりそう」「24時間つけっぱなしにして電気代や停電は大丈夫だろうか」——そんな不安を感じていませんか。
+      </p>
+      <p>
+        実は Mac mini の運用でつまずきやすいポイントは、本体を買ったあとの<strong>「①どの世代・容量を選ぶか」「②モデル保管用 SSD で Mac 特有の速度低下を踏まないこと」「③実電力を測りつつ瞬断から守ること」</strong>の 3 つにほぼ集約されます。
+      </p>
+      <p>
+        この記事では、当ラボで実際に運用している M4 Mac mini (16GB) の基準データと照らし合わせながら、遠回りせず最小投資で安定環境を整えるための周辺機器 9 点を順番にご案内します。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">まず前提となる実測値と未計測情報の切り分け</span>
+      <p class="callout-body">
+        当ラボの物理ベンチマークで確認済みの基準値は <strong>M4 Mac mini (16GB)</strong>（Metal 上限 <code>12.42 GiB</code>、<code>27B Q2_0</code> で <code>16.21 tok/s</code>、150ラウンド連続推論で熱警告 <code>0件</code>）です。以下で紹介する <strong>2026 Mac mini (M6) や各 Amazon 掲載周辺機器は、M6・実機単体でのベンチマーク未計測</strong>である点をご確認のうえ、用途と予算に合うものをお選びください。
+      </p>
+    </div>
+
+    <h2>1. 本体選び：実績ある M4 整備済み品 vs 最新世代 M6</h2>
+    <p>
+      最初に迷うのが「費用を抑えて実績のある M4 を狙うか、長期運用を見据えて新しい世代を選ぶか」という点です。とくに常駐サーバー兼ローカル LLM 母艦にする場合、内蔵 SSD が 512GB あると OS アップデート・Docker・モデルキャッシュの余白に余裕が生まれます。
+    </p>
+    <p>
+      実測データが揃っている M4 世代で堅実にスタートしたい場合は整備済み 512GB モデル、数年先の買い替えサイクルを見越して最新チップを比較したい場合は現行ラインナップを確認してみてください。
+    </p>
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="予算・実測世代重視"
+      summary="当ラボの計測機と同世代の M4 Mac mini（16GB / 512GB 整備済み品）。内蔵 512GB の余裕があるため初期段階のモデル退避にもゆとりがあります。"
+      recommendedFor="実測済みの M4 世代でコストを抑えつつ安定運用を始めたい方"
+    />
+
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="最新世代比較（未計測）"
+      summary="2026年モデルの Mac mini（M6 / 16GB / 256GB）。購入時点の最新世代で長期間使いたい場合の比較候補です（※当ラボでは M6 実機は未計測です）。"
+      recommendedFor="長期常設を前提に最新チップ構成を候補に入れたい方"
+    />
+
+    <div class="callout callout-success">
+      <span class="callout-title">購入前に手元で収支と必要速度を試算したい方へ</span>
+      <p class="callout-body">
+        本体を買うべきか VPS を借りるべきか迷う場合は <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac mini TCO 計算機</a>、モデルサイズや KV キャッシュ別の推論速度は <a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度・KVキャッシュ計算機</a> と <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算機</a> で事前に確認できます。
+      </p>
+    </div>
+
+    <h2>2. モデル保存用 USB4 40Gbps ストレージ ＆ ドック（4選）</h2>
+    <p>
+      ローカル LLM を使い始めると、7B・14B・27B・32B と複数の GGUF や MLX モデルを試したくなり、数十 GB〜数百 GB があっという間に埋まります。ここで注意したいのが<strong>「USB 3.2 Gen 2x2（20Gbps）対応の外付け SSD は、Mac に繋ぐと 10Gbps へ半減する」</strong>という Apple Silicon 特有の仕様です。
+    </p>
+    <p>
+      この罠を避けるには、最初から <strong>USB4（40Gbps）対応のケース・SSD</strong> または Mac mini 本体の下に綺麗に収まる専用ドックを選ぶのが近道です。自分のスタイルに合わせて次の 4 つから選べます。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>製品カテゴリ</th>
+            <th>主な役割</th>
+            <th>向いている運用スタイル</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>UGREEN Mac mini ドック</strong></td>
+            <td>本体下に重ねる NVMe 拡張＋ポート増設</td>
+            <td>配線を増やさずデスク上を 1 塊にまとめたい</td>
+          </tr>
+          <tr>
+            <td><strong>UGREEN 40Gbps SSD ケース</strong></td>
+            <td>手持ち/好みの M.2 SSD を 40Gbps 化</td>
+            <td>コスパ良く USB4 高速ストレージを組みたい</td>
+          </tr>
+          <tr>
+            <td><strong>OWC Express 1M2</strong></td>
+            <td>大型アルミ筐体の高放熱 USB4 エンクロージャ</td>
+            <td>連続ロード時の熱ダレ対策と剛性を重視したい</td>
+          </tr>
+          <tr>
+            <td><strong>Nextorage NX-P4SE 1TB</strong></td>
+            <td>届いてすぐ挿せる USB4 完成品ポータブル SSD</td>
+            <td>SSD 組み立て不要で 40Gbps 帯域をすぐ使いたい</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <AffiliateBox
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="一体型拡張ドック"
+      summary="Mac mini 本体の下へ綺麗にスタッキングでき、内部に NVMe SSD を追加できる専用ドック。前面・背面へのアクセス性も高まります。"
+      recommendedFor="外付けケーブルを増やさず 256GB/512GB 本体の容量不足を補いたい方"
+    />
+
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="USB4 ケース（コスパ）"
+      summary="市販の M.2 NVMe SSD を組み込める USB4（40Gbps）対応外付けケース。手頃な価格帯で 10Gbps 落ちを回避できます。"
+      recommendedFor="好きな容量（2TB/4TB等）の M.2 SSD と組み合わせてコスパ良く構築したい方"
+    />
+
+    <AffiliateBox
+      linkKey="owc-express-1m2"
+      categoryLabel="高放熱 USB4 ケース"
+      summary="Mac 周辺機器で定評のある OWC 製 USB4（40Gbps）ケース。筐体全体がヒートシンクとして機能し、大容量モデル連続読み込み時も安定しやすい設計です。"
+      recommendedFor="放熱性能と長期信頼性を重視するラボ・開発環境向け"
+    />
+
+    <AffiliateBox
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="USB4 完成品 SSD 1TB"
+      summary="M.2 SSD の組み込み作業が不要な USB4 対応 1TB 完成品ポータブル SSD。購入後すぐ <code>HF_HOME</code> や Ollama のモデル格納先として運用できます。"
+      recommendedFor="パーツ選定やネジ止めの手間を省き、すぐ高速ストレージを追加したい方"
+    />
+
+    <h2>3. 24時間常時運用の電気代計測 ＆ 停電防衛 UPS（3選）</h2>
+    <p>
+      Mac mini と外付けストレージが揃ったら、最後に整えたいのが「電源の見える化」と「不意の停電対策」です。24時間稼働を続ける場合、「本当に毎月数百円〜千数百円に収まっているのか」を自分の目で確かめられると安心感がまったく違います。
+    </p>
+    <p>
+      さらに見落とされがちなのが、雷や瞬断、ブレーカー落ちによる<strong>外付け NVMe SSD のファイルシステム破損</strong>です。Mac mini の内蔵電源（Active PFC）と相性の良い<strong>正弦波出力 UPS</strong>を 1 台挟んでおけば、急な停電時でも安全に終了時間を稼げます。
+    </p>
+
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="消費電力モニタ"
+      summary="アプリからリアルタイム W 数と累計 kWh・電気代を確認できる Matter 対応スマートプラグ。アイドル 6W 帯と推論ピーク電力の実測把握に役立ちます。"
+      recommendedFor="自宅常時稼働の電気代を推測ではなく手元実測で把握したい方"
+    />
+
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="正弦波 UPS（定番）"
+      summary="550VA / 330W・正弦波出力の定番無停電電源装置。Mac mini＋USB4 SSD＋ルーター程度なら余裕のある容量で、急な停電・瞬断からデータを守ります。"
+      recommendedFor="macOS の標準 UPS 連携（USB ケーブル自動終了）と安心感を重視する方"
+    />
+
+    <AffiliateBox
+      linkKey="cyberpower-cpj500-ups"
+      categoryLabel="正弦波 UPS（コンパクト）"
+      summary="500VA / 300W の正弦波出力 UPS。液晶パネルで負荷率・バッテリー残量を確認しやすく、省スペースなホームサーバー構成に向きます。"
+      recommendedFor="設置スペースを抑えつつ正弦波保護と状態表示の両方を確保したい方"
+    />
+
+    <h2>よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>次に進める 3 つのステップ</h2>
+      <ol>
+        <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度（tok/s）・KVキャッシュ計算機</strong></a> で動かしたいモデルと必要メモリを確認する</li>
+        <li><a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini TCO 計算機</strong></a> で買い切りと月額レンタルの分岐点を比べる</li>
+        <li>外部公開窓口を分離したい場合は <a href="/articles/japan-vps-5-providers-comparison-bot-llm/"><strong>常駐Bot・ローカルLLM併用向け 国内VPS 5社徹底比較ガイド</strong></a> と <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24時間365日 launchd 運用ガイド</strong></a> を確認する</li>
+      </ol>
+      <p>
+        手元の環境に合う機材だけを最小単位で組み合わせれば、クラウド API の従量課金に振り回されない安定したローカル基盤を無理なく作れます。
+      </p>
+    </section>
+  </article>
+</BaseLayout>
