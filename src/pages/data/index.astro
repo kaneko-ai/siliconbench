@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import measuredDataset from '../../../public/data/siliconbench-measured-v1.json';
+import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
+
+const canonicalPath = '/data/';
+const pageTitle = '一次実測データ公開 JSON/CSV（v1）｜SiliconBench';
+const pageDesc =
+  'M4 Mac mini (16GB) で実機計測した Metal 作業上限 12.42 GiB・27B Q2_0 16.21 tok/s・150ラウンド耐久ログを CC-BY-4.0 の機械可読 JSON/CSV で公開。数式推算値は一切含めず厳密分離しています。';
+
+const faqItems = [
+  {
+    q: 'siliconbench-measured-v1.json / .csv には理論推算値（24GB/48GB/64GB等）も含まれますか？',
+    a: 'いいえ。本エンドポイントには実機（Apple M4 Mac mini 16GB / macOS 27.2.1）で直接取得した 13 件の一次実測レコード（data_class = empirical_measured）のみを収録しています。他 RAM 容量・他チップの理論推算は互換性マトリクス側へ分離しています。',
+  },
+  {
+    q: 'AI 検索・論文・GitHub README から一次ソースとして引用できますか？',
+    a: 'はい、CC-BY-4.0 ライセンスのもとで出典 URL とデータセット ID（siliconbench-measured-v1）を明記いただければ商用・非商用を問わず引用可能です。CORS ヘッダ（Access-Control-Allow-Origin: *）も有効化しています。',
+  },
+  {
+    q: 'JSON と CSV の中身は完全に同一ですか？',
+    a: 'はい。ビルド前の決定論ジェネレーター（scripts/build_measured_dataset.py --check）で全 13 レコード・数値・説明文の一致を機械検証しています。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${SITE_ORIGIN}/data/#dataset-v1`,
+    name: 'SiliconBench M4 Mac mini (16GB) Empirical Benchmark Dataset v1',
+    description: pageDesc,
+    url: `${SITE_ORIGIN}/data/`,
+    version: measuredDataset.version,
+    datePublished: measuredDataset.published_at,
+    license: measuredDataset.license,
+    isAccessibleForFree: true,
+    inLanguage: 'ja',
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: measuredDataset.canonical_url,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: measuredDataset.csv_url,
+      },
+    ],
+    variableMeasured: measuredDataset.records.map((r) => ({
+      '@type': 'PropertyValue',
+      name: `${r.record_id}: ${r.metric_name}`,
+      value: r.metric_value,
+      unitText: r.unit,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const curlSample = `curl -fsSL ${measuredDataset.canonical_url} | jq '.records[] | {record_id, metric_value, unit}'`;
+const bibtexSample = `@dataset{siliconbench_measured_v1_2026,
+  author       = {SiliconBench},
+  title        = {M4 Mac mini (16GB) Local LLM Empirical Benchmark Dataset v1},
+  year         = {2026},
+  version      = {${measuredDataset.version}},
+  url          = {${measuredDataset.canonical_url}},
+  note         = {Empirical-only measurements (12.42 GiB Metal ceiling, 16.21 tok/s on 27B Q2_0, 0 thermal warnings in 150 rounds); CC-BY-4.0}
+}`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/data/' },
+    { lang: 'en', href: '/en/data/' },
+    { lang: 'x-default', href: '/en/data/' },
+  ]}
+>
+  <article>
+    <div class="article-meta">
+      <span class="badge-measured">一次実測データのみ収録 / 推算値 0 件</span>
+      <span>Version: {measuredDataset.version}</span>
+      <span>License: {measuredDataset.license_name}</span>
+      <span>Records: {measuredDataset.record_count} 件</span>
+    </div>
+
+    <h1>SiliconBench 一次実測データ公開仕様（v1・JSON / CSV）</h1>
+
+    <div class="callout callout-success">
+      <span class="callout-title">AI 検索・エンジニア・研究者向け一次ソース方針</span>
+      <p style="margin: 0.25rem 0 0;">
+        本ページおよび <code>/data/siliconbench-measured-v1.*</code> には、<strong>Apple M4 Mac mini (16GB) 実機で直接取得した一次実測値のみ</strong>を格納しています。未計測の 24GB/32GB/48GB/64GB/128GB 構成や他モデルの理論推算値（<code>formula_estimate</code>）とはデータセットレベルで完全に分離されています。
+      </p>
+    </div>
+
+    <div class="data-download-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">機械可読 JSON エンドポイント</div>
+        <div class="kpi-value" style="font-size: 1.05rem;">siliconbench-measured-v1.json</div>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0.35rem 0 0.7rem;">
+          メタデータ・方法論・全 {measuredDataset.record_count} レコード（CORS `*` 対応）
+        </p>
+        <a class="affiliate-btn" href="/data/siliconbench-measured-v1.json">JSON を開く / ダウンロード →</a>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">表計算・Pandas 用 CSV エンドポイント</div>
+        <div class="kpi-value" style="font-size: 1.05rem;">siliconbench-measured-v1.csv</div>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0.35rem 0 0.7rem;">
+          UTF-8 / LF / JSON と 100% 同一の {measuredDataset.record_count} 行テーブル
+        </p>
+        <a class="affiliate-btn" href="/data/siliconbench-measured-v1.csv">CSV を開く / ダウンロード →</a>
+      </div>
+    </div>
+
+    <h2>1. 収録済み一次実測レコード一覧（全 {measuredDataset.record_count} 件）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>record_id</th>
+            <th>カテゴリ</th>
+            <th class="num">実測値</th>
+            <th>比較基準値</th>
+            <th>対象モデル・条件</th>
+            <th>種別</th>
+          </tr>
+        </thead>
+        <tbody>
+          {measuredDataset.records.map((rec) => (
+            <tr>
+              <td><code>{rec.record_id}</code></td>
+              <td>{rec.category}</td>
+              <td class="num"><strong>{rec.metric_value} {rec.unit}</strong></td>
+              <td class="num">{rec.baseline_value} {rec.unit}</td>
+              <td>{rec.notes_ja}</td>
+              <td><span class="badge-measured">実測</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. 実測データセット vs 数式ベース理論推算の境界ルール</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>区分ラベル</th>
+            <th>格納先</th>
+            <th>根拠と算出方法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><span class="badge-measured">一次実測（empirical_measured）</span></td>
+            <td><code>/data/siliconbench-measured-v1.json</code> ・ <code>.csv</code></td>
+            <td>M4 Mac mini (16GB, macOS 27.2.1) 実機での Metal API 計測、<code>llama-server</code> 最適化前後計測、150 ラウンド連続負荷（1K/4K/8K）の実測ログ。</td>
+          </tr>
+          <tr>
+            <td><span class="badge-estimated">理論推算（formula_estimate）</span></td>
+            <td><a href="/compatibility/">互換性・速度・TCO マトリクス</a> / 各計算機</td>
+            <td>メモリ帯域幅（GB/s）× 量子化重み × FP16 KV キャッシュと Apple 公開仕様価格に基づく数式試算。本 JSON/CSV には一切混在させません。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. 取得コマンド・引用テンプレート</h2>
+    <div class="citation-box">
+      <p style="margin-top: 0;"><strong>CLI 取得例（curl + jq）</strong></p>
+      <pre><code set:text={curlSample} /></pre>
+      <p><strong>BibTeX 引用例</strong></p>
+      <pre><code set:text={bibtexSample} /></pre>
+    </div>
+
+    <h2>4. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info">
+      <span class="callout-title">関連ハブページ</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/compatibility/">Apple Silicon × オープンLLM 56構成 互換性・速度・電気代マトリクス →</a></li>
+        <li><a href="/en/data/">English Specification Page (<code>/en/data/</code>) →</a></li>
+        <li><a href="/about/">SiliconBench 運営・検証ポリシー →</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

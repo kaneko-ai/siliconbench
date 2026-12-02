@@ -13,8 +13,18 @@ interface ClusterLink {
   note: string;
 }
 
-// 日本語トピッククラスター（計算機3本＋キラー記事2本＋主要ハブ）
+// 日本語トピッククラスター（計算機5本＋互換マトリクス＋一次データ＋主要ガイド）
 const jaLinks: ClusterLink[] = [
+  {
+    href: '/compatibility/',
+    label: 'Apple Silicon × LLM 56構成互換マトリクス',
+    note: '16GB〜128GB × 8モデル個別の余裕・速度・36ヶ月TCO',
+  },
+  {
+    href: '/data/',
+    label: '一次実測データ公開 JSON / CSV（v1）',
+    note: 'M4 16GB 実測値のみを CC-BY-4.0 で直接ダウンロード可能',
+  },
   {
     href: '/tools/apple-silicon-llm-calculator/',
     label: 'ローカルLLM メモリ・電気代計算機',
@@ -77,8 +87,18 @@ const jaLinks: ClusterLink[] = [
   },
 ];
 
-// 英語トピッククラスター（英語計算機3本＋英語キラー＆主要ガイド）
+// 英語トピッククラスター（英語計算機5本＋互換マトリクス＋一次データ＋主要ガイド）
 const enLinks: ClusterLink[] = [
+  {
+    href: '/en/compatibility/',
+    label: '56-Config Compatibility Matrix (EN)',
+    note: 'Model-by-model fit, KV headroom, power bill & TCO',
+  },
+  {
+    href: '/en/data/',
+    label: 'Primary Empirical Dataset JSON / CSV',
+    note: 'CC-BY-4.0 machine-readable M4 16GB verified benchmarks',
+  },
   {
     href: '/en/tools/apple-silicon-llm-calculator/',
     label: 'Apple Silicon LLM RAM & Power Calculator',

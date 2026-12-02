@@ -1,0 +1,396 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import { buildAllCompatibilityEntries } from '../../lib/compatibilityEngine.js';
+import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
+
+export function getStaticPaths() {
+  const entries = buildAllCompatibilityEntries();
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { hw, model } = entry;
+const canonicalPath = `/compatibility/${entry.slug}/`;
+const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
+const enUrl = `/en/compatibility/${entry.slug}/`;
+
+const affiliateCopy = (key: string) => {
+  if (key === 'xserver-vps') {
+    return {
+      categoryLabel: '外部公開・API分離 VPS',
+      summary: `月額1,265円〜の常時公開窓口を VPS へ切り出し、${hw.shortLabel} を純粋なローカル推論ノードに専念させます。`,
+      recommendedFor: entry.verdict === 'oom_vps' ? `${model.shortName} のようにローカル超過する構成を外部API/軽量Webへ逃がしたい方` : '自宅 Mac のポート開放を避けたい方',
+    };
+  }
+  if (key === 'kagoya-vps') {
+    return {
+      categoryLabel: '日額課金・検証用 VPS',
+      summary: '初期費用無料で使った日数分だけ課金されるため、Mac mini の負荷超過タスクの退避テストに最適です。',
+      recommendedFor: '1日単位で計算ノードを増減したい開発者',
+    };
+  }
+  if (key === 'ablenet-vps') {
+    return {
+      categoryLabel: '最大10日間無料お試し VPS',
+      summary: '稼働実績 99.99% 以上。ローカル Mac と連携する常時 Webhook / ボット隔離先を無料で事前検証できます。',
+      recommendedFor: '安定性テスト後に本番採用を決めたい方',
+    };
+  }
+  if (key.includes('nvme') || key.includes('owc') || key.includes('dock')) {
+    return {
+      categoryLabel: 'USB4 40Gbps 外付け増設',
+      summary: `${model.weightsGb} GiB 級の GGUF モデル群を内蔵 SSD から逃がし、macOS スワップ領域と寿命を守ります。`,
+      recommendedFor: `${hw.shortLabel} で複数モデルを切り替えて運用する方`,
+    };
+  }
+  if (key.includes('ups')) {
+    return {
+      categoryLabel: '24時間稼働 正弦波UPS',
+      summary: '夜間・無人バッチ中に瞬停が起きても安全なシャットダウンまでの猶予時間を確保します。',
+      recommendedFor: `${hw.shortLabel} を無人で常時稼働させる環境`,
+    };
+  }
+  return {
+    categoryLabel: `${hw.shortLabel} 導入候補`,
+    summary:
+      entry.verdict === 'comfortable'
+        ? `${model.name} (${model.quantLabel}) を余裕を持ってローカル推論できる本体候補（参考価格目安 ¥${hw.priceJpy.toLocaleString()}〜）。`
+        : `${hw.shortLabel} を中小型モデル（7B〜27B Q2）母艦として運用しつつ段階的に拡張する本体候補です。`,
+    recommendedFor: `${hw.shortLabel} 帯で追加費用0円のローカル推論環境を構築したい方`,
+  };
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${canonicalUrl}#dataset`,
+    name: `${hw.nameJa} × ${model.name} (${model.quantLabel}) 互換性・推論ベンチマーク`,
+    description: entry.descJa,
+    url: canonicalUrl,
+    isBasedOn: `${SITE_ORIGIN}/data/`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    inLanguage: 'ja',
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.json`,
+      },
+    ],
+    variableMeasured: [
+      {
+        '@type': 'PropertyValue',
+        name: entry.isMeasuredFull
+          ? 'Measured Mean Decode Throughput (tok/s)'
+          : 'Formula-Estimated 4K Decode Throughput (tok/s)',
+        value: entry.headlineTokPerSec,
+        unitText: 'tok/s',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: entry.isMeasuredMetal
+          ? 'Measured Metal Recommended Max Working Set (GiB)'
+          : 'Formula-Estimated Metal Working Set Ceiling (GiB)',
+        value: hw.metalLimitGb,
+        unitText: 'GiB',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: '4K Context Total Required Memory (GiB)',
+        value: entry.ctx4k.totalRequiredGb,
+        unitText: 'GiB',
+      },
+      {
+        '@type': 'PropertyValue',
+        name: 'Estimated Monthly Electricity Cost (4h/day inference, JPY)',
+        value: entry.monthlyElectricityJpy,
+        unitText: 'JPY',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entry.faqs.ja.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={entry.titleJa}
+  description={entry.descJa}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: canonicalPath },
+    { lang: 'en', href: enUrl },
+    { lang: 'x-default', href: enUrl },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）＆検証区分:</strong> 本ページにはアフィリエイト広告を含む場合があります。数値は
+      {entry.isMeasuredFull
+        ? 'Apple M4 Mac mini (16GB) 実機で取得した一次実測値を中心に構成しています。'
+        : '一次実測（M4 16GB / Metal上限 12.42 GiB / 27B Q2_0 16.21 tok/s）を基点とした数式ベースの理論推算値を区別して表示しています。'}
+    </div>
+
+    <div class="article-meta">
+      <span class={`verdict-banner ${entry.verdictBadgeClass}`}>{entry.verdictLabelJa}</span>
+      {entry.isMeasuredFull ? (
+        <span class="badge-measured">一次実測済み構成（M4 16GB実機）</span>
+      ) : entry.isMeasuredMetal ? (
+        <span class="badge-estimated">Metal上限実測 12.42 GiB / モデル速度・負荷は数式推算</span>
+      ) : (
+        <span class="badge-estimated">未実測構成・数式ベース理論推算値</span>
+      )}
+      <span>最終更新: 2026-12-02</span>
+    </div>
+
+    <h1>{hw.nameJa} × {model.name}（{model.quantLabel}）互換性・速度・電気代</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">30秒判定サマリー</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>
+          <strong>メモリ判定:</strong> モデル重み <code>{model.weightsGb} GiB</code> ＋ 4K時KV <code>{entry.ctx4k.kvCacheGb} GiB</code> ＋ ランタイム <code>0.8 GiB</code> ＝ 計 <strong>{entry.ctx4k.totalRequiredGb} GiB</strong>
+          （{hw.isMeasuredMetalLimit ? '実測' : '推算'} Metal 上限 <code>{hw.metalLimitGb} GiB</code> に対し <strong>{entry.ctx4k.headroomGb >= 0 ? `+${entry.ctx4k.headroomGb}` : entry.ctx4k.headroomGb} GiB</strong>）。
+        </li>
+        <li>
+          <strong>推論速度:</strong>
+          {entry.isMeasuredFull ? (
+            <> 実機計測平均 <strong>{entry.headlineTokPerSec} tok/s</strong>（1K: 17.67 / 4K: 16.14 / 8K: 15.11 tok/s、Dirtyヒープ 236 MB）。</>
+          ) : (
+            <> 帯域幅 {hw.bandwidthGBs} GB/s ベースの<strong>数式推算約 {entry.headlineTokPerSec} tok/s</strong>（4K時参考値）。</>
+          )}
+        </li>
+        <li>
+          <strong>最適運用:</strong> {entry.alternatives.strategyJa}
+        </li>
+      </ul>
+    </div>
+
+    {entry.verdict === 'oom_vps' && (
+      <div class="callout callout-danger">
+        <span class="callout-title">容量超過（スワップ崩壊 ＜ 1 tok/s）警告</span>
+        <p style="margin: 0.25rem 0 0;">
+          この組み合わせは重みだけで {hw.shortLabel} の物理RAM（{hw.ramGb}GB）および上限を {Math.abs(entry.ctx4k.headroomGb)} GiB 超過します。
+          {entry.alternatives.recommendedAltModelSlug && (
+            <> 手元の {hw.shortLabel} で確実に回すなら <a href={`/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}><strong>{entry.alternatives.recommendedAltModelLabel}</strong></a> へ切り替えるか、</>
+          )}
+          常時処理は下の <a href="#infra-routes">VPS 分離構成</a> へ逃がしてください。
+        </p>
+      </div>
+    )}
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">
+          {entry.isMeasuredFull ? '中長文 Decode 速度（実測）' : '4K時 推論速度（理論推算）'}
+        </div>
+        <div class="kpi-value">{entry.headlineTokPerSec} tok/s</div>
+        <div class="kpi-delta">
+          {entry.isMeasuredFull ? '実測バッジ: primary empirical' : `数式推算 / 帯域 ${hw.bandwidthGBs} GB/s`}
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">4K時 メモリ余裕度</div>
+        <div class="kpi-value">{entry.ctx4k.headroomGb >= 0 ? `+${entry.ctx4k.headroomGb}` : entry.ctx4k.headroomGb} GiB</div>
+        <div class="kpi-delta">上限 {hw.metalLimitGb} GiB（{hw.isMeasuredMetalLimit ? '実測' : '76%推算'}）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">安全コンテキスト上限</div>
+        <div class="kpi-value">{entry.maxSafeContextK > 0 ? `${entry.maxSafeContextK}K` : '超過 (0K)'}</div>
+        <div class="kpi-delta">用途: {model.workloadJa}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">月額電気代目安（推算）</div>
+        <div class="kpi-value">約¥{entry.monthlyElectricityJpy.toLocaleString()}</div>
+        <div class="kpi-delta">年間 約¥{entry.annualElectricityJpy.toLocaleString()}（1日4h稼働仮定）</div>
+      </div>
+    </div>
+
+    <h2>1. コンテキスト長別（4K〜32K）メモリ消費と速度推移</h2>
+    <p>
+      モデル重みは固定でも、会話が長くなるほど KV キャッシュが膨張します。下表では
+      {entry.isMeasuredFull ? '実測値と数式モデルを併記' : 'すべての速度・メモリ値を数式ベース理論推算として明示'}しています。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>コンテキスト長</th>
+            <th class="num">モデル重み</th>
+            <th class="num">KVキャッシュ</th>
+            <th class="num">合計所要RAM</th>
+            <th class="num">Metal上限余白</th>
+            <th class="num">生成速度</th>
+            <th>データ区分</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entry.points.map((pt) => (
+            <tr class={pt.status === 'comfortable' ? 'highlight-row' : undefined}>
+              <td><strong>{pt.contextK}K tok</strong></td>
+              <td class="num">{pt.weightsGb} GiB</td>
+              <td class="num">{pt.kvCacheGb} GiB</td>
+              <td class="num">{pt.totalRequiredGb} GiB</td>
+              <td class="num">{pt.headroomGb >= 0 ? `+${pt.headroomGb}` : pt.headroomGb} GiB</td>
+              <td class="num">
+                <strong>{pt.measuredTokPerSec ?? pt.formulaTokPerSec} tok/s</strong>
+                {pt.measuredTokPerSec !== null && (
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">推算 {pt.formulaTokPerSec} tok/s</div>
+                )}
+              </td>
+              <td>
+                {pt.measuredTokPerSec !== null ? (
+                  <span class="badge-measured">実測済</span>
+                ) : (
+                  <span class="badge-estimated">推算</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. 推奨起動コマンド例 ＆ 代替プラン診断</h2>
+    <p>
+      {entry.isMeasuredFull
+        ? 'M4 Mac mini (16GB) で出力完全一致（ratio 1.0）・Dirtyヒープ 236 MB (-90.1%) を確認した推奨起動フラグです。'
+        : `${hw.shortLabel} で ${model.shortName} を動かす際の参考起動フラグです（環境により微調整してください）。`}
+    </p>
+    <pre><code set:text={entry.cliCommand} /></pre>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">この構成に対する推奨アクション・代替パス</span>
+      <p style="margin: 0.25rem 0 0.5rem;">{entry.alternatives.strategyJa}</p>
+      <ul style="margin: 0; padding-left: 1.2rem;">
+        {entry.alternatives.recommendedAltModelSlug && (
+          <li>
+            <strong>同機（{hw.shortLabel}）での快適候補:</strong>{' '}
+            <a href={`/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}>
+              {entry.alternatives.recommendedAltModelLabel} の検証ページを見る →
+            </a>
+          </li>
+        )}
+        {entry.alternatives.recommendedUpgradeHwSlug && (
+          <li>
+            <strong>{model.shortName} を余裕で回す上位機:</strong>{' '}
+            <a href={`/compatibility/${entry.alternatives.recommendedUpgradeHwSlug}/`}>
+              {entry.alternatives.recommendedUpgradeHwLabel} の検証ページを見る →
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+
+    <h2>3. 電気代・3年間（36ヶ月）TCO ＆ 国内 VPS 16GB帯 比較（参考推算）</h2>
+    <p>
+      本体参考価格（¥{hw.priceJpy.toLocaleString()}）＋ 36ヶ月電気代（約¥{(entry.monthlyElectricityJpy * 36).toLocaleString()}）と、外部常時稼働用の国内 VPS 16GB帯（参考月額）を並べた損益分岐シミュレーションです。
+      {entry.vpsBest.breakEvenMonth
+        ? `${entry.vpsBest.name}（16GB帯 ¥${entry.vpsBest.monthlyJpy.toLocaleString()}/月）比では ${entry.vpsBest.breakEvenMonth} ヶ月目で Mac 購入側が総コスト逆転し、36ヶ月合計で ¥${(entry.vpsBest.total36Jpy - entry.vpsBest.mac36Jpy).toLocaleString()} 安くなる計算です（推算）。`
+        : ''}
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>比較対象</th>
+            <th class="num">初期 / 月額目安</th>
+            <th class="num">36ヶ月累計（推算）</th>
+            <th class="num">Mac損益分岐月</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>{hw.nameJa}</strong>（1日4h推論＋20h待機）</td>
+            <td class="num">本体 ¥{hw.priceJpy.toLocaleString()} / 月 ¥{entry.monthlyElectricityJpy.toLocaleString()}</td>
+            <td class="num"><strong>¥{(hw.priceJpy + entry.monthlyElectricityJpy * 36).toLocaleString()}</strong></td>
+            <td class="num">—</td>
+          </tr>
+          {entry.vpsComparisons.map((v) => (
+            <tr>
+              <td>{v.name}（16GB帯参考）</td>
+              <td class="num">¥{v.monthlyJpy.toLocaleString()} / 月</td>
+              <td class="num">¥{v.total36Jpy.toLocaleString()}</td>
+              <td class="num">{v.breakEvenMonth ? `${v.breakEvenMonth}ヶ月目` : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="infra-routes">4. この構成に適した導入・拡張ルート</h2>
+    {entry.goKeys.map((gKey) => {
+      const box = affiliateCopy(gKey);
+      return (
+        <AffiliateBox
+          linkKey={gKey}
+          categoryLabel={box.categoryLabel}
+          summary={box.summary}
+          recommendedFor={box.recommendedFor}
+          lang="ja"
+        />
+      );
+    })}
+
+    <h2>5. よくある質問（FAQ）</h2>
+    {entry.faqs.ja.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+
+    <h2>6. 関連構成・計算機・一次データへのリンク</h2>
+    <div class="compat-nav-grid">
+      <div class="card">
+        <h3 style="margin-top: 0;">同じ {hw.shortLabel} の他モデル</h3>
+        <ul>
+          {entry.sameHardwarePeers.map((peer) => (
+            <li>
+              <a href={`/compatibility/${peer.slug}/`}>
+                {peer.label}（{peer.verdictLabelJa} / {peer.tokPerSec} tok/s）
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top: 0;">同じ {model.shortName} の他 Mac</h3>
+        <ul>
+          {entry.sameModelPeers.map((peer) => (
+            <li>
+              <a href={`/compatibility/${peer.slug}/`}>
+                {peer.label}（{peer.verdictLabelJa} / {peer.tokPerSec} tok/s）
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">前後の構成・対話ツール・一次実測データ</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>前の構成: <a href={`/compatibility/${entry.prevPeer.slug}/`}>{entry.prevPeer.label} →</a> ／ 次の構成: <a href={`/compatibility/${entry.nextPeer.slug}/`}>{entry.nextPeer.label} →</a></li>
+        <li><a href="/compatibility/">全56構成 互換性マトリクス一覧へ戻る →</a></li>
+        <li><a href="/data/">一次実測データ公開 JSON/CSV（<code>/data/</code>）を見る →</a> ／ <a href={enUrl}>English Page →</a></li>
+        <li><a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度・KVキャッシュ計算機で細かく試算する →</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../lib/compatibilityEngine.js';
+import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
+
+const entries = buildAllCompatibilityEntries();
+const canonicalPath = '/compatibility/';
+const pageTitle = 'Apple Silicon × オープンLLM 56構成 互換性・速度・電気代マトリクス｜SiliconBench';
+const pageDesc =
+  'M4/M4 Pro/M4 Max（16GB〜128GB）× 主要オープンLLM 8モデルの互換性・KVキャッシュ余裕・推論速度・月額電気代を56ページ個別検証で網羅。実測（M4 16GB）と数式推算を明確に分離しています。';
+
+const faqItems = [
+  {
+    q: '56構成のうち、実測値と数式推算値はどこで見分けられますか？',
+    a: '各行・各ページの「実測」バッジが付いているのは Apple M4 Mac mini (16GB) の Metal 上限 12.42 GiB および Ternary-Bonsai-2.5-27B Q2_0-mtp（16.21 tok/s）のみです。それ以外の全構成は帯域幅とメモリ式に基づく理論推算値として明示しています。',
+  },
+  {
+    q: 'なぜ 16GB や 24GB で「容量超過（OOM）」になるモデルがあるのですか？',
+    a: 'macOS がシステム領域を確保するため Metal GPU の推奨作業上限は実測 12.42 GiB（16GB機）前後に制限されます。重み＋KVキャッシュ＋0.8 GiB が上限を超えるとスワップにより極端に遅くなるため、代替モデルや VPS 併用の導線を各詳細ページに設けています。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${SITE_ORIGIN}/compatibility/#dataset`,
+    name: 'SiliconBench Apple Silicon × Open LLM 56-Configuration Matrix',
+    description: pageDesc,
+    url: `${SITE_ORIGIN}/compatibility/`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isBasedOn: `${SITE_ORIGIN}/data/`,
+    inLanguage: 'ja',
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    variableMeasured: [
+      { '@type': 'PropertyValue', name: 'Total Evaluated Configurations', value: entries.length, unitText: 'count' },
+      { '@type': 'PropertyValue', name: 'Measured M4 16GB Metal Ceiling', value: 12.42, unitText: 'GiB' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/compatibility/' },
+    { lang: 'en', href: '/en/compatibility/' },
+    { lang: 'x-default', href: '/en/compatibility/' },
+  ]}
+>
+  <article>
+    <div class="article-meta">
+      <span class="badge-measured">実測基点: M4 16GB (12.42 GiB / 16.21 tok/s)</span>
+      <span class="badge-estimated">未実測55構成は数式推算区別</span>
+      <span>全 {entries.length} 構成</span>
+    </div>
+
+    <h1>Apple Silicon × オープンLLM 56構成 互換性マトリクス</h1>
+    <p>
+      7種類の Apple Silicon メモリ構成（16GB〜128GB）と代表的な 8 つのオープン LLM・量子化構成をかけ合わせた全 <strong>{entries.length} ページ</strong>の個別技術判定ハブです。
+      一次実測データの機械可読ファイルは <a href="/data/"><code>/data/siliconbench-measured-v1.json</code>（.csv）</a> から取得できます。
+    </p>
+
+    <div class="compat-filter-bar" aria-label="ハードウェア絞り込み">
+      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">すべて表示 ({entries.length})</button>
+      {HARDWARE_LIST.map((hw) => (
+        <button type="button" class="compat-chip-btn" data-hw-filter={hw.id}>{hw.shortLabel}</button>
+      ))}
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mac 構成</th>
+            <th>LLM モデル / 量子化</th>
+            <th class="num">4K所要RAM</th>
+            <th class="num">速度</th>
+            <th>判定</th>
+            <th>区分</th>
+          </tr>
+        </thead>
+        <tbody id="compat-matrix-body">
+          {entries.map((item) => (
+            <tr data-hw={item.hw.id} class={item.isMeasuredFull ? 'highlight-row' : undefined}>
+              <td>{item.hw.shortLabel}</td>
+              <td>
+                <a href={`/compatibility/${item.slug}/`}>
+                  <strong>{item.model.name} ({item.model.quantLabel}) →</strong>
+                </a>
+              </td>
+              <td class="num">{item.ctx4k.totalRequiredGb} GiB</td>
+              <td class="num">{item.headlineTokPerSec} tok/s</td>
+              <td><span class={`verdict-banner ${item.verdictBadgeClass}`}>{item.verdictLabelJa}</span></td>
+              <td>
+                {item.isMeasuredFull ? (
+                  <span class="badge-measured">実測</span>
+                ) : (
+                  <span class="badge-estimated">推算</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>対象モデル一覧（{MODEL_LIST.length} モデル）</h2>
+    <div class="compat-grid">
+      {MODEL_LIST.map((m) => (
+        <div class="card">
+          <strong>{m.name} ({m.quantLabel})</strong>
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0.25rem 0 0;">
+            重み {m.weightsGb} GiB ・ KV {m.kvGiBPer1k} GiB/1K ・ 用途: {m.workloadJa}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    {faqItems.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </article>
+
+  <script>
+    const btns = document.querySelectorAll('[data-hw-filter]');
+    const rows = document.querySelectorAll('#compat-matrix-body tr');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hw = btn.getAttribute('data-hw-filter') || 'all';
+        btns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        rows.forEach((row) => {
+          const match = hw === 'all' || row.getAttribute('data-hw') === hw;
+          (row as HTMLElement).style.display = match ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

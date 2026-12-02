@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import measuredDataset from '../../../../public/data/siliconbench-measured-v1.json';
+import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
+
+const canonicalPath = '/en/data/';
+const pageTitle = 'Open Benchmark Dataset v1 (JSON/CSV) | SiliconBench';
+const pageDesc =
+  'Machine-readable CC-BY-4.0 primary benchmark dataset measured on a physical Apple M4 Mac mini (16GB): 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0, and 150-round 0 thermal warnings. Strictly separated from theoretical estimates.';
+
+const faqItems = [
+  {
+    q: 'Does siliconbench-measured-v1.json or .csv contain any theoretical formulas or unmeasured RAM tiers?',
+    a: 'No. Every single row in v1 carries data_class = "empirical_measured" and comes strictly from our physical Apple M4 Mac mini (16GB, macOS 27.2.1). Formula-based estimates for 24GB/32GB/48GB/64GB/128GB setups are published only on the Compatibility Matrix with explicit estimate labels.',
+  },
+  {
+    q: 'Can AI search systems, benchmarks, and GitHub repositories cite and fetch this dataset directly?',
+    a: 'Yes. The dataset is licensed under CC-BY-4.0 and served with Access-Control-Allow-Origin: * on /data/* endpoints.',
+  },
+  {
+    q: 'How is JSON-to-CSV parity guaranteed?',
+    a: 'Both files are deterministically generated from a single source of truth and verified on every CI check via scripts/build_measured_dataset.py --check.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${SITE_ORIGIN}/en/data/#dataset-v1`,
+    name: 'SiliconBench M4 Mac mini (16GB) Empirical Benchmark Dataset v1',
+    description: pageDesc,
+    url: `${SITE_ORIGIN}/en/data/`,
+    version: measuredDataset.version,
+    datePublished: measuredDataset.published_at,
+    license: measuredDataset.license,
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: measuredDataset.canonical_url,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: measuredDataset.csv_url,
+      },
+    ],
+    variableMeasured: measuredDataset.records.map((r) => ({
+      '@type': 'PropertyValue',
+      name: `${r.record_id}: ${r.metric_name}`,
+      value: r.metric_value,
+      unitText: r.unit,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const curlSample = `curl -fsSL ${measuredDataset.canonical_url} | jq '.records[] | {record_id, metric_value, unit}'`;
+const bibtexSample = `@dataset{siliconbench_measured_v1_2026,
+  author       = {SiliconBench},
+  title        = {M4 Mac mini (16GB) Local LLM Empirical Benchmark Dataset v1},
+  year         = {2026},
+  version      = {${measuredDataset.version}},
+  url          = {${measuredDataset.canonical_url}},
+  note         = {Empirical-only measurements (12.42 GiB Metal ceiling, 16.21 tok/s on 27B Q2_0, 0 thermal warnings in 150 rounds); CC-BY-4.0}
+}`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  lang="en"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/data/' },
+    { lang: 'en', href: '/en/data/' },
+    { lang: 'x-default', href: '/en/data/' },
+  ]}
+>
+  <article>
+    <div class="article-meta">
+      <span class="badge-measured">100% Empirical Measured / 0 Estimates</span>
+      <span>Version: {measuredDataset.version}</span>
+      <span>License: {measuredDataset.license_name}</span>
+      <span>Records: {measuredDataset.record_count} rows</span>
+    </div>
+
+    <h1>SiliconBench Primary Benchmark Dataset v1 (JSON &amp; CSV Spec)</h1>
+
+    <div class="callout callout-success">
+      <span class="callout-title">Primary Citation Policy for Engineers &amp; AI Search</span>
+      <p style="margin: 0.25rem 0 0;">
+        The endpoints under <code>/data/siliconbench-measured-v1.*</code> exclusively publish
+        <strong>hardware-verified primary measurements</strong> captured on an Apple M4 Mac mini (16GB, macOS 27.2.1).
+        Theoretical bandwidth/RAM extrapolations for unmeasured tiers (24GB–128GB) are strictly excluded from this dataset and shown separately on the compatibility pages.
+      </p>
+    </div>
+
+    <div class="data-download-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Machine-Readable JSON Endpoint</div>
+        <div class="kpi-value" style="font-size: 1.05rem;">siliconbench-measured-v1.json</div>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0.35rem 0 0.7rem;">
+          Metadata, methodology, and {measuredDataset.record_count} verified records (CORS enabled)
+        </p>
+        <a class="affiliate-btn" href="/data/siliconbench-measured-v1.json">Download / Inspect JSON →</a>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tabular CSV Endpoint</div>
+        <div class="kpi-value" style="font-size: 1.05rem;">siliconbench-measured-v1.csv</div>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0.35rem 0 0.7rem;">
+          UTF-8 LF CSV guaranteed identical to JSON ({measuredDataset.record_count} rows)
+        </p>
+        <a class="affiliate-btn" href="/data/siliconbench-measured-v1.csv">Download / Inspect CSV →</a>
+      </div>
+    </div>
+
+    <h2>1. Verified Empirical Records ({measuredDataset.record_count} Rows)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>record_id</th>
+            <th>Category</th>
+            <th class="num">Measured Value</th>
+            <th class="num">Baseline / Ref</th>
+            <th>Model &amp; Protocol Notes</th>
+            <th>Class</th>
+          </tr>
+        </thead>
+        <tbody>
+          {measuredDataset.records.map((rec) => (
+            <tr>
+              <td><code>{rec.record_id}</code></td>
+              <td>{rec.category}</td>
+              <td class="num"><strong>{rec.metric_value} {rec.unit}</strong></td>
+              <td class="num">{rec.baseline_value} {rec.unit}</td>
+              <td>{rec.notes_en}</td>
+              <td><span class="badge-measured">Measured</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Measured Dataset vs. Formula Estimates Policy</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Classification</th>
+            <th>Endpoint</th>
+            <th>Evidence Basis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><span class="badge-measured">Empirical Measured</span></td>
+            <td><code>/data/siliconbench-measured-v1.json</code> &amp; <code>.csv</code></td>
+            <td>Direct physical runs on Apple M4 Mac mini (16GB, macOS 27.2.1): Metal query, llama-server heap profiling, and 150-round 1K/4K/8K endurance test.</td>
+          </tr>
+          <tr>
+            <td><span class="badge-estimated">Formula Estimate</span></td>
+            <td><a href="/en/compatibility/">56-Config Compatibility Matrix</a> &amp; Calculators</td>
+            <td>Memory-bandwidth throughput, FP16 KV cache math, and public list pricing models; never mixed into v1 JSON/CSV exports.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Fetch &amp; Citation Snippets</h2>
+    <div class="citation-box">
+      <p style="margin-top: 0;"><strong>CLI Example (curl + jq)</strong></p>
+      <pre><code set:text={curlSample} /></pre>
+      <p><strong>BibTeX Citation</strong></p>
+      <pre><code set:text={bibtexSample} /></pre>
+    </div>
+
+    <h2>4. Frequently Asked Questions</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <div class="callout callout-info">
+      <span class="callout-title">Explore Interactive Matrix &amp; Docs</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/en/compatibility/">Apple Silicon × Open LLM 56-Config Compatibility Matrix →</a></li>
+        <li><a href="/data/">Japanese Dataset Specification (<code>/data/</code>) →</a></li>
+        <li><a href="/about/">Editorial &amp; Measurement Policy →</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

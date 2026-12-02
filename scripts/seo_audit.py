@@ -341,9 +341,11 @@ def validate_jsonld_blocks(rel_path: str, blocks: list[str]) -> list[str]:
 
     types = {str(item.get("@type")) for item in parsed_items}
     is_tool = rel_path.startswith("tools/") or rel_path.startswith("en/tools/")
+    is_compatibility = rel_path.startswith("compatibility/") or rel_path.startswith("en/compatibility/")
+    is_data_page = rel_path in ("data/index.html", "en/data/index.html")
     is_guide = (
         rel_path.startswith("articles/")
-        or (rel_path.startswith("en/") and not is_tool)
+        or (rel_path.startswith("en/") and not is_tool and not is_compatibility and not is_data_page)
         or rel_path == "apple-silicon-llm-matrix/index.html"
     )
     is_home = rel_path == "index.html"
@@ -362,6 +364,20 @@ def validate_jsonld_blocks(rel_path: str, blocks: list[str]) -> list[str]:
         faqs = [item for item in parsed_items if item.get("@type") == "FAQPage"]
         if not faqs or not all(isinstance(f.get("mainEntity"), list) and len(f["mainEntity"]) > 0 for f in faqs):
             errors.append("ツールページに有効な FAQPage JSON-LD がありません")
+    elif is_compatibility or is_data_page:
+        datasets = [item for item in parsed_items if item.get("@type") == "Dataset"]
+        if not datasets:
+            errors.append("Dataset スキーマの JSON-LD がありません")
+        elif is_data_page and not all(
+            isinstance(d.get("distribution"), list) and len(d["distribution"]) >= 2 for d in datasets
+        ):
+            errors.append("データ公開ページ Dataset の distribution (JSON/CSV) が不足しています")
+        faqs = [item for item in parsed_items if item.get("@type") == "FAQPage"]
+        if not faqs or not all(isinstance(f.get("mainEntity"), list) and len(f["mainEntity"]) > 0 for f in faqs):
+            errors.append("Dataset ページに有効な FAQPage JSON-LD がありません")
+        bcs = [item for item in parsed_items if item.get("@type") == "BreadcrumbList"]
+        if not bcs:
+            errors.append("Dataset ページに BreadcrumbList JSON-LD がありません")
     elif is_guide:
         articles = [item for item in parsed_items if item.get("@type") == "TechArticle"]
         if not articles:
@@ -678,6 +694,49 @@ def audit_hreflang(page_facts: list[dict[str, Any]]) -> tuple[dict[str, Any], li
                     )
 
     return {"pages_with_alternates": pages_with_alternates, "violation_count": len(violations)}, violations
+
+
+def audit_internal_links(
+    dist_dir: Path,
+    page_parsers: dict[str, PageAuditParser],
+) -> tuple[dict[str, Any], list[str]]:
+    """dist/ 配下の全 HTML 内部リンク（/go/ 除外）が実在ファイルまたはルートに解決することを検証する。"""
+    violations: list[str] = []
+    origin_base = EXPECTED_ORIGIN.rstrip("/")
+    checked_count = 0
+    broken_hits: list[dict[str, str]] = []
+
+    for rel_path, parser in sorted(page_parsers.items()):
+        for link in parser.links:
+            raw_href = link.get("href", "").strip()
+            if not raw_href or raw_href.startswith("#") or raw_href.startswith(("mailto:", "tel:", "javascript:")):
+                continue
+            href = raw_href
+            if href.startswith(origin_base):
+                href = href[len(origin_base) :] or "/"
+            elif href.startswith("http://") or href.startswith("https://"):
+                continue
+            if not href.startswith("/") or href.startswith("/go/"):
+                continue
+
+            path_only = href.split("#", 1)[0].split("?", 1)[0]
+            if not path_only or path_only == "/":
+                target_exists = (dist_dir / "index.html").is_file()
+            else:
+                trimmed = path_only.lstrip("/")
+                if trimmed.endswith("/"):
+                    target_exists = (dist_dir / trimmed / "index.html").is_file()
+                else:
+                    target_exists = (dist_dir / trimmed).is_file() or (
+                        dist_dir / trimmed / "index.html"
+                    ).is_file()
+
+            checked_count += 1
+            if not target_exists:
+                broken_hits.append({"page": rel_path, "href": raw_href})
+                violations.append(f"[broken_link] {rel_path}: リンク先が存在しません -> {raw_href}")
+
+    return {"checked_links": checked_count, "broken_links": broken_hits}, violations
 
 
 def audit_css_classes(
@@ -997,6 +1056,9 @@ def main() -> int:
     css_facts, css_violations = audit_css_classes(page_parsers, args.css_file.resolve())
     all_violations.extend(css_violations)
 
+    internal_link_facts, internal_link_violations = audit_internal_links(dist_dir, page_parsers)
+    all_violations.extend(internal_link_violations)
+
     content_link_counts = [
         p["internal_link_count"]
         for p in page_facts
@@ -1010,7 +1072,16 @@ def main() -> int:
             "article_count": sum(1 for p in page_facts if p["path"].startswith("articles/")),
             "en_count": sum(1 for p in page_facts if p["path"].startswith("en/")),
             "tool_count": sum(1 for p in page_facts if p["path"].startswith("tools/")),
+            "compatibility_count": sum(
+                1
+                for p in page_facts
+                if p["path"].startswith("compatibility/") or p["path"].startswith("en/compatibility/")
+            ),
+            "data_page_count": sum(
+                1 for p in page_facts if p["path"] in ("data/index.html", "en/data/index.html")
+            ),
             "min_internal_links": min(content_link_counts) if content_link_counts else 0,
+            "broken_internal_link_count": len(internal_link_facts["broken_links"]),
             "cannibalization_warning_count": len(cannibalization_warnings),
             "robots_txt_ok": robots_facts["exists"] and robots_facts["sitemap_match"],
             "hreflang_pages": hreflang_facts["pages_with_alternates"],
@@ -1026,6 +1097,7 @@ def main() -> int:
         "robots": robots_facts,
         "hreflang": hreflang_facts,
         "css": css_facts,
+        "internal_links": internal_link_facts,
         "cannibalization_warnings": cannibalization_warnings,
         "affiliates": affiliate_facts,
         "violations": all_violations,

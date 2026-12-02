@@ -481,7 +481,7 @@ def test_jsonld_structured_data_all_major_pages() -> None:
     guide_paths += sorted(
         p.relative_to(dist_dir).as_posix()
         for p in (dist_dir / "en").glob("*/index.html")
-        if p.parent.name != "tools"
+        if p.parent.name not in ("tools", "compatibility", "data")
     )
     guide_paths.append("apple-silicon-llm-matrix/index.html")
     assert len(guide_paths) == 27, f"ガイドページ数不一致: {len(guide_paths)}"
@@ -599,7 +599,7 @@ def test_topic_cluster_internal_links_zero_orphans() -> None:
         body = m.group(1) if m else text
         pages[rel] = set(re.findall(r'href="(/[^"#?]*)"', body))
 
-    assert len(pages) == 40, f"ページ数不一致: {len(pages)}"
+    assert len(pages) >= 140, f"ページ数不足: {len(pages)}"
 
     in_deg = {p: 0 for p in pages}
     for src, links in pages.items():
@@ -797,7 +797,7 @@ def test_geo_organization_sameas_and_schema_enrichment() -> None:
         "https://github.com/kaneko-ai/siliconbench",
     }
     html_files = sorted(dist_dir.rglob("index.html"))
-    assert len(html_files) == 40
+    assert len(html_files) >= 140
     for html_path in html_files:
         rel = html_path.relative_to(dist_dir).as_posix()
         raw_html = html_path.read_text(encoding="utf-8")

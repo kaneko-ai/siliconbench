@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../../lib/compatibilityEngine.js';
+import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
+
+const entries = buildAllCompatibilityEntries();
+const canonicalPath = '/en/compatibility/';
+const pageTitle = 'Apple Silicon × Open LLM 56-Config Compatibility Matrix | SiliconBench';
+const pageDesc =
+  'Browse 56 individually computed Apple Silicon (M4/Pro/Max, 16GB–128GB) × open LLM configurations with 4K–32K KV headroom, throughput, power bills, and strict separation between measured M4 16GB data and formula estimates.';
+
+const faqItems = [
+  {
+    q: 'Which entries in this 56-config matrix are measured vs. formula estimates?',
+    a: 'Only the M4 Mac mini (16GB) 12.42 GiB Metal ceiling and Ternary-Bonsai-2.5-27B Q2_0-mtp (16.21 tok/s mean decode, 236 MB dirty heap) carry the Measured badge. All other configurations are clearly labeled formula estimates.',
+  },
+  {
+    q: 'Why do some 16GB or 24GB configs trigger OOM or VPS offload recommendations?',
+    a: 'macOS reserves unified memory outside Metal GPU limits (12.42 GiB measured on 16GB). When weights + KV cache + 0.8 GiB runtime exceed that ceiling, swap thrashing drops speed below 1 tok/s, so each detail page surfaces smaller alternative models or VPS split setups.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${SITE_ORIGIN}/en/compatibility/#dataset`,
+    name: 'SiliconBench Apple Silicon × Open LLM 56-Configuration Matrix',
+    description: pageDesc,
+    url: `${SITE_ORIGIN}/en/compatibility/`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isBasedOn: `${SITE_ORIGIN}/en/data/`,
+    inLanguage: 'en',
+    creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    variableMeasured: [
+      { '@type': 'PropertyValue', name: 'Total Evaluated Configurations', value: entries.length, unitText: 'count' },
+      { '@type': 'PropertyValue', name: 'Measured M4 16GB Metal Ceiling', value: 12.42, unitText: 'GiB' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  lang="en"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/compatibility/' },
+    { lang: 'en', href: '/en/compatibility/' },
+    { lang: 'x-default', href: '/en/compatibility/' },
+  ]}
+>
+  <article>
+    <div class="article-meta">
+      <span class="badge-measured">Empirical Anchor: M4 16GB (12.42 GiB / 16.21 tok/s)</span>
+      <span class="badge-estimated">55 Unmeasured Configs Labeled as Formula Estimates</span>
+      <span>{entries.length} Configs</span>
+    </div>
+
+    <h1>Apple Silicon × Open LLM 56-Config Compatibility Matrix</h1>
+    <p>
+      Explore all <strong>{entries.length}</strong> Apple Silicon hardware tiers (16GB–128GB) paired with representative quantized open LLMs.
+      Primary hardware benchmarks are downloadable directly from <a href="/en/data/"><code>/en/data/</code> (JSON &amp; CSV)</a>.
+    </p>
+
+    <div class="compat-filter-bar" aria-label="Hardware filter">
+      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">All ({entries.length})</button>
+      {HARDWARE_LIST.map((hw) => (
+        <button type="button" class="compat-chip-btn" data-hw-filter={hw.id}>{hw.shortLabel}</button>
+      ))}
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mac Tier</th>
+            <th>Model / Quant</th>
+            <th class="num">4K RAM Req</th>
+            <th class="num">Speed</th>
+            <th>Verdict</th>
+            <th>Class</th>
+          </tr>
+        </thead>
+        <tbody id="compat-matrix-body-en">
+          {entries.map((item) => (
+            <tr data-hw={item.hw.id} class={item.isMeasuredFull ? 'highlight-row' : undefined}>
+              <td>{item.hw.shortLabel}</td>
+              <td>
+                <a href={`/en/compatibility/${item.slug}/`}>
+                  <strong>{item.model.name} ({item.model.quantLabel}) →</strong>
+                </a>
+              </td>
+              <td class="num">{item.ctx4k.totalRequiredGb} GiB</td>
+              <td class="num">{item.headlineTokPerSec} tok/s</td>
+              <td><span class={`verdict-banner ${item.verdictBadgeClass}`}>{item.verdictLabelEn}</span></td>
+              <td>
+                {item.isMeasuredFull ? (
+                  <span class="badge-measured">Measured</span>
+                ) : (
+                  <span class="badge-estimated">Estimate</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Evaluated Open LLM Models ({MODEL_LIST.length} Models)</h2>
+    <div class="compat-grid">
+      {MODEL_LIST.map((m) => (
+        <div class="card">
+          <strong>{m.name} ({m.quantLabel})</strong>
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0.25rem 0 0;">
+            {m.weightsGb} GiB weights · {m.kvGiBPer1k} GiB/1K KV · {m.workloadEn}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    {faqItems.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </article>
+
+  <script>
+    const btns = document.querySelectorAll('[data-hw-filter]');
+    const rows = document.querySelectorAll('#compat-matrix-body-en tr');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hw = btn.getAttribute('data-hw-filter') || 'all';
+        btns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        rows.forEach((row) => {
+          const match = hw === 'all' || row.getAttribute('data-hw') === hw;
+          (row as HTMLElement).style.display = match ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>
