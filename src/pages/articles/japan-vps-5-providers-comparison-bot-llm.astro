@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
+
+const pageTitle = '常駐Bot・ローカルLLM併用向け 国内VPS 5社徹底比較ガイド';
+const pageDesc = 'ABLENET VPS / XServer VPS / さくらのVPS / KAGOYA CLOUD VPS / ConoHa VPS の国内5社を用途別（常駐Bot・Web/API・開発隔離環境）に比較し、自宅 M4 Mac mini との TCO 損益分岐を整理します。';
+const canonicalPath = '/articles/japan-vps-5-providers-comparison-bot-llm/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'ローカル LLM があるのに、なぜ国内 VPS を併用するのですか？',
+    a: '重いトークン生成やバッチ処理は自宅の M4 Mac mini（電気代のみ）で回し、外部からの Webhook 受信・定期スクレイピング・停電や回線メンテの影響を受けない常時公開 API を VPS 側へ逃がすと、自宅 IP 非公開と 24時間可用性を両立できるためです。',
+  },
+  {
+    q: '常駐 Bot だけならどのスペック帯（メモリ容量）から始めれば十分ですか？',
+    a: '定期実行 Bot や軽量リバースプロキシ・監視処理が中心なら、初期は 2GB 帯（月額 1,100円〜2,033円目安）で十分です。Web アプリや Docker コンテナ・DB を同居させる場合は 4GB 帯以上を目安にしてください。',
+  },
+  {
+    q: 'Mac mini を買い切るのと VPS を借り続けるのでは、何ヶ月目で逆転しますか？',
+    a: '本サイトの TCO 計算機基準（M4 Mac mini 16GB 94,800円 vs 国内 VPS 2GB 帯 月額 1,100円〜1,800円目安）では用途によりおよそ 3〜7 年超のレンジになり、2GB 帯の軽量 Bot だけなら VPS の方が安くなる期間が長くなります。ご自身の電気代と運用月数で試算してみてください。',
+  },
+  {
+    q: '紹介されている 5 社すべてが広告リンクですか？',
+    a: 'いいえ。ABLENET VPS・XServer VPS・さくらのVPS・KAGOYA CLOUD VPS の 4 社はボット保護付きの /go/ リダイレクト経由のアフィリエイト広告リンクを含み、ConoHa VPS は比較対象として公式サイトへの通常直リンク（成果報酬なし）を掲載しています。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const providerFocus: Record<string, { role: string; highlight: string }> = {
+  'ablenet-vps': {
+    role: '常駐Bot・長期無停止（無料お試しあり）',
+    highlight: '稼働実績 99.99% 以上・最大 10 日間無料お試しで動作確認しやすい',
+  },
+  'xserver-vps': {
+    role: 'Web/API・バランス型開発基盤',
+    highlight: '2GB / 3コア NVMe で月額 1,265 円〜と vCPU・速度と価格の均衡が良好',
+  },
+  'sakura-vps': {
+    role: '堅牢公開窓口・パケットフィルタ標準',
+    highlight: '石狩・東京・大阪 DC 選択可、パケットフィルタ標準で対外公開向け',
+  },
+  'kagoya-vps': {
+    role: '初期コスト最小・日額課金開発環境',
+    highlight: '初期費用無料＋日額課金（月額上限あり）で検証用・短期隔離にも好相性',
+  },
+  'vps-hosting': {
+    role: '短期スポット検証・時間課金比較枠',
+    highlight: '時間課金対応でテスト環境の立ち上げ・破棄を素早く回しやすい',
+  },
+};
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+>
+  <article>
+    <div class="pr-banner">
+      <strong>掲載リンク区分について:</strong> 本記事で紹介する 5 社のうち、<strong>ABLENET VPS・XServer VPS・さくらのVPS・KAGOYA CLOUD VPS</strong> の 4 社には成果報酬型広告リンク（<code>/go/</code> 経由）が含まれます。<strong>ConoHa VPS</strong> は比較対象として公式サイトへの通常直接リンクを掲載しており、広告対象外です。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">キラーガイド #2｜国内VPS 5社比較</span>
+      <span>公開日: 2026-12-02</span>
+      <span>対応ツール: VPS vs Mac TCO 計算機</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        「常駐 Bot や個人開発の Webhook を 24 時間動かしたいけれど、自宅の Mac mini だけに頼るのは少し不安」「かといって国内 VPS は何社もあって、料金表を見比べても自分の用途にどれが合うのか決めきれない」——そんな迷いを抱えていませんか。
+      </p>
+      <p>
+        実際に安定して動く開発基盤を作る方の多くは、<strong>「手元の Mac（または重い推論）と、外向きの軽量 VPS を 1 台どう分担させるか」</strong>で迷います。すべてをクラウドへ載せると高くなり、すべてを自宅回線へ置くと停電や自宅 IP 露出のリスクがつきまといます。
+      </p>
+      <p>
+        この記事では、当サイトの <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini TCO 計算機</strong></a> にも組み込んでいる国内主要 VPS 5 社について、<strong>「①常駐 Bot」「②Web / API 公開」「③開発・隔離テスト環境」</strong>という 3 つの使い方に照らし合わせながら、冷静なメリット・使い分けを整理します。
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">自分の利用月数で「買う vs 借りる」を先に試算したい方へ</span>
+      <p class="callout-body">
+        6ヶ月〜36ヶ月の利用期間と 1日の稼働時間・電力単価を入れるだけで、下記 5 社それぞれの累計コストと Mac mini の損益分岐月をグラフ表示できます → <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini TCO 計算機を開く →</strong></a>
+      </p>
+    </div>
+
+    <h2>1. 国内主要 VPS 5社の参考月額・特徴早見表（2GB / 4GB / 16GB）</h2>
+    <p>
+      下の表は、当サイトの TCO 計算モデル（2026年12月時点の公開情報に基づく税込・月払い参考目安）で比較している 5 社のスペック帯別コストです。最新のキャンペーン価格・厳密な仕様は必ず各社公式サイトにてご確認ください。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>サービス名</th>
+            <th>主な得意用途</th>
+            <th class="num">2GB 帯目安</th>
+            <th class="num">4GB 帯目安</th>
+            <th class="num">16GB 帯目安</th>
+          </tr>
+        </thead>
+        <tbody>
+          {VPS_PROVIDERS.map((p) => (
+            <tr>
+              <td><strong>{p.name}</strong></td>
+              <td>{providerFocus[p.slug]?.role}</td>
+              <td class="num">{p.monthlyJpy['2gb'].toLocaleString('ja-JP')}円/月</td>
+              <td class="num">{p.monthlyJpy['4gb'].toLocaleString('ja-JP')}円/月</td>
+              <td class="num">{p.monthlyJpy['16gb'].toLocaleString('ja-JP')}円/月</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tool-footnote">
+      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（税込・月払い目安）と一致させています。長期一括割引や日額・時間単位の実課金額は選択プランにより異なります。
+    </p>
+
+    <h2>2. 用途別に迷わず決める 3 つの選定ルール</h2>
+    <ul>
+      <li><strong>① 常駐 Bot・定期収集スクリプト（2GB 帯）</strong>：長期無停止の実績や無料お試しで事前テストしたいなら <strong>ABLENET VPS</strong>、費用を抑えて手早く使い捨て・検証したいなら初期費用無料・日額上限ありの <strong>KAGOYA CLOUD VPS</strong> が扱いやすい選択肢です。</li>
+      <li><strong>② Web アプリ・API ゲートウェイ・Webhook 公開（2GB〜4GB 帯）</strong>：3コア＋NVMe SSD でコストパフォーマンス重視なら <strong>XServer VPS</strong>、パケットフィルタ標準や複数リージョン（東京・大阪・石狩）で堅実に運用したいなら <strong>さくらのVPS</strong> が噛み合います。</li>
+      <li><strong>③ 自宅 M4 Mac mini とのハイブリッド構成（ローカル推論 × VPS 窓口）</strong>：27B 以上の推論（当ラボ M4 16GB 実測 <code>16.21 tok/s</code>）まで VPS で賄おうとすると 16GB 帯（月額 8,800〜15,730 円）となり、数ヶ月〜1年強で Mac mini 本体の元が取れます。<strong>重い LLM は自宅 Mac、軽量な受付・定期ジョブは月額 1,100〜1,800 円台の 2GB VPS</strong> に分けるのが最も支出を抑えられる構成です。</li>
+    </ul>
+
+    <h2>3. 各社サービスの個別評価と公式窓口（5社）</h2>
+    <p>
+      同じ VPS でも「初期費用の有無」「無料試用」「リージョン」「課金単位」が異なります。下の 4 社（ABLENET / XServer / さくら / KAGOYA）は計測リンク経由、5 社目の ConoHa VPS は公式通常リンクとして並べていますので、自分の運用に合う候補だけを開いて条件を確かめてみてください。
+    </p>
+
+    <h3>① ABLENET VPS（常駐 Bot・長期安定稼働向け）</h3>
+    <AffiliateBox
+      linkKey="ablenet-vps"
+      categoryLabel="長期稼働・無料試用"
+      summary="稼働実績 99.99% 以上を掲げ、最大 10 日間の無料お試し期間で実際のスクリプトや常駐 Bot の動作を事前検証できる国内 VPS です。"
+      recommendedFor="本番投入前に 10 日間試してから Bot や自動監視を常時稼働させたい方"
+    />
+
+    <h3>② XServer VPS（性能と月額コストの均衡・Web/API 向け）</h3>
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="高コスパ NVMe VPS"
+      summary="2GB / 3コア・NVMe SSD 構成が月額 1,265 円〜と手頃で、軽量 Web サービスや複数コンテナ・セルフホスト Git との相性に優れます。"
+      recommendedFor="月額 1,000 円台前半で 3 コア・高速ストレージの常設拠点を作りたい方"
+    />
+
+    <h3>③ さくらのVPS（国内老舗データセンター・外部公開防壁）</h3>
+    <AffiliateBox
+      linkKey="sakura-vps"
+      categoryLabel="堅牢公開窓口"
+      summary="石狩・東京・大阪の国内 DC を選べ、管理画面のパケットフィルタを標準搭載。自宅 Mac へ繋ぐ外部公開フロントとしても安心感があります。"
+      recommendedFor="国内複数拠点や標準パケットフィルタで安定した外部 API 窓口を持ちたい方"
+    />
+
+    <h3>④ KAGOYA CLOUD VPS（初期費用無料・日額課金＆開発隔離向け）</h3>
+    <AffiliateBox
+      linkKey="kagoya-vps"
+      categoryLabel="日額課金・柔軟構成"
+      summary="初期費用無料で日額課金（月額上限設定あり）のため、必要な日だけ開発環境や隔離テスト用インスタンスを立てて検証する用途に向きます。"
+      recommendedFor="初期費用なしで小さく始めたい・短期テスト環境を気軽に回したい方"
+    />
+
+    <h3>⑤ ConoHa VPS（時間課金対応・公式直接リンク枠）</h3>
+    <AffiliateBox
+      linkKey="vps-hosting"
+      categoryLabel="比較対象（公式サイト直リンク）"
+      summary="時間課金とシンプルなコントロールパネルが特徴の国内 VPS。短時間だけの検証やスペック変更を手軽に試したい場合の比較対象です（公式サイトへの直接リンクです）。"
+      recommendedFor="時間単位での柔軟な立ち上げ・比較検討を行いたい方"
+    />
+
+    <h2>4. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>次に確認すべきツールとガイド</h2>
+      <ol>
+        <li><a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini 総保有コスト（TCO）計算機</strong></a> で自分の期間（6〜36ヶ月）の損益分岐点を出す</li>
+        <li>自宅 Mac 側も導入・増設するなら <a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini 周辺機器（USB4 SSD・Tapo・UPS）完全ガイド</strong></a> を確認する</li>
+        <li>外部公開サーバーへの過剰アクセスを防ぐため <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AIボット対策 ＆ Cloudflare 防御ガイド</strong></a> と <a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度（tok/s）・KVキャッシュ計算機</strong></a> もあわせて参照してください</li>
+      </ol>
+      <p>
+        「すべてを Mac で抱える」のでも「すべてをクラウドへ上げる」のでもなく、2GB 帯の軽量 VPS と手元の Apple Silicon を組み合わせるのが、個人・小規模開発で最も無理のない着地点になります。
+      </p>
+    </section>
+  </article>
+</BaseLayout>

@@ -479,10 +479,65 @@ def test_jsonld_structured_data_all_major_pages() -> None:
         if p.parent.name != "tools"
     )
     guide_paths.append("apple-silicon-llm-matrix/index.html")
-    assert len(guide_paths) == 20, f"ガイドページ数不一致: {len(guide_paths)}"
+    assert len(guide_paths) == 23, f"ガイドページ数不一致: {len(guide_paths)}"
     for rel in guide_paths:
         items = load_types(rel)
         techs = [x for x in items if x.get("@type") == "TechArticle"]
         faqs = [x for x in items if x.get("@type") == "FAQPage"]
         assert len(techs) == 1 and techs[0].get("proficiencyLevel") == "Intermediate", f"{rel}: TechArticle 不備"
         assert len(faqs) == 1 and len(faqs[0].get("mainEntity", [])) > 0, f"{rel}: FAQPage 不備"
+
+
+def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
+    """周辺機器9選ガイド(日/英)と国内VPS 5社比較ガイド(日)の導線・/go/・ConoHa直リンクを検証する。"""
+    import re
+
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    amazon_9 = [
+        "mac-mini-m4-refurb",
+        "mac-mini-2026-m6",
+        "ugreen-mac-mini-dock",
+        "ugreen-usb4-nvme-case",
+        "owc-express-1m2",
+        "nextorage-nx-p4se-1tb",
+        "tapo-p110m-plug",
+        "apc-br550s-ups",
+        "cyberpower-cpj500-ups",
+    ]
+    moshimo_pixel = "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062"
+
+    for rel, unmeasured_kw in [
+        ("articles/mac-mini-local-llm-accessories-ssd-ups-power-guide", "未計測"),
+        ("en/mac-mini-local-llm-accessories-ssd-ups-power-guide", "not yet measured"),
+    ]:
+        html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
+        assert 'hreflang="ja"' in html and 'hreflang="en"' in html
+        assert unmeasured_kw in html, f"{rel}: M6 未計測明記がありません"
+        assert moshimo_pixel.replace("&", "&amp;") in html or moshimo_pixel in html
+        assert 'href="https://af.moshimo.com' not in html
+        for slug in amazon_9:
+            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
+
+    vps_html = (ROOT / "dist" / "articles" / "japan-vps-5-providers-comparison-bot-llm" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert 'href="https://px.a8.net' not in vps_html
+    assert 'href="/tools/vps-vs-local-mac-cost-calculator/"' in vps_html
+    assert "/go/vps-hosting" not in vps_html
+    for slug in ["ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps"]:
+        assert f'href="/go/{slug}"' in vps_html, f"VPSガイド: /go/{slug} が欠落しています"
+        pixel = affiliate_data[slug]["trackingPixelUrl"]
+        assert pixel.replace("&", "&amp;") in vps_html or pixel in vps_html, f"VPSガイド: {slug} pixel 欠落"
+
+    conoha_match = re.search(r'<a\b[^>]*href="https://www\.conoha\.jp/vps/"[^>]*>', vps_html)
+    assert conoha_match is not None, "ConoHa VPS の公式直リンクが見つかりません"
+    assert "sponsored" not in conoha_match.group(0).lower(), "ConoHa 直リンクに sponsored が付いています"
+
+    index_html = (ROOT / "dist" / "index.html").read_text(encoding="utf-8")
+    assert 'href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"' in index_html
+    assert 'href="/articles/japan-vps-5-providers-comparison-bot-llm/"' in index_html
+    assert 'href="/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/"' in index_html
+
+    tco_html = (ROOT / "dist" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html").read_text(encoding="utf-8")
+    assert 'href="/articles/japan-vps-5-providers-comparison-bot-llm/"' in tco_html
+    assert 'href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"' in tco_html

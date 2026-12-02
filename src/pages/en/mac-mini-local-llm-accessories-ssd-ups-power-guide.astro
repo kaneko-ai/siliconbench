@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Mac mini (M4 / M6) Local LLM & 24/7 Server Gear Guide: USB4 SSD, Power Meter & Sine-Wave UPS';
+const pageDesc = 'Grounded in our measured 16GB M4 Mac mini baseline, this step-by-step hardware guide covers M4 refurbished vs. unmeasured M6 Mac mini picks, USB4 40Gbps NVMe docks/enclosures, smart power monitoring, and pure sine-wave UPS backups (9 Amazon Japan links).';
+const canonicalPath = '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'Should I buy a refurbished M4 Mac mini or the newer 2026 M6 Mac mini?',
+    a: 'All physical benchmarks on SiliconBench so far (12.42 GiB Metal working-set limit, 16.21 tok/s on 27B Q2_0, and 150 rounds with zero thermal throttling alerts) were captured on an M4 Mac mini (16GB). We have not benchmarked the 2026 M6 generation yet, so choose the refurbished M4 if you prioritize benchmarked certainty and 512GB internal headroom, or compare the M6 only if you specifically want the latest generation for a multi-year build.',
+  },
+  {
+    q: 'Why does a Mac mini need USB4 (40Gbps) instead of cheaper USB 3.2 Gen 2x2 (20Gbps) SSDs?',
+    a: 'Apple Silicon Macs do not support USB 3.2 Gen 2x2 (20Gbps) signaling and fall back to 10Gbps when paired with Gen 2x2 drives. Using a true USB4 (40Gbps) enclosure or portable SSD prevents that bottleneck when swapping multi-gigabyte GGUF or MLX weights.',
+  },
+  {
+    q: 'Do I really need a pure sine-wave UPS instead of a cheaper simulated sine-wave model?',
+    a: 'Modern compact desktops like the Mac mini use active-PFC power supplies that can drop out or click into fault loops on stepped/rectangular-wave battery output. Choosing a pure sine-wave UPS such as the APC BR550S-JP E or CyberPower CPJ500 protects both the Mac and external NVMe volumes during brownouts.',
+  },
+  {
+    q: 'Are the Amazon Japan product links verified on your bench?',
+    a: 'Our bench measurements reflect the M4 Mac mini (16GB) platform and external NVMe offload architecture overall; individual Amazon Japan listings (including the 2026 M6 model and specific enclosures/UPS units) are unbenchmarked hardware candidates listed with honest distinction.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-02',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
+    { lang: 'en', href: '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
+    { lang: 'x-default', href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Affiliate Disclosure:</strong> Outbound Amazon Japan product links on this page use affiliate redirects routed through bot-protected <code>/go/</code> endpoints. All physical measurements reported on SiliconBench are from an <strong>M4 Mac mini (16GB)</strong>; the 2026 M6 Mac mini and individual third-party accessories listed below have <strong>not</strong> been individually benchmarked in our lab.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">Hardware Guide｜24/7 Local LLM Build</span>
+      <span>Published: 2026-12-02</span>
+      <span>Benchmarked Host: M4 Mac mini (16GB)</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="guide-intro">
+      <p>
+        Buying a Mac mini for local LLMs or 24/7 automation feels straightforward until three practical headaches show up on week two: your internal 256GB/512GB SSD fills up with model weights, an external drive runs at half speed over USB, or a brief power flicker abruptly unmounts your storage mid-batch.
+      </p>
+      <p>
+        Instead of guessing from spec sheets, this guide walks step by step through the exact three layers that keep a compact desktop stable all year: <strong>(1) picking the right Mac mini baseline</strong>, <strong>(2) expanding storage over true USB4 (40Gbps)</strong>, and <strong>(3) measuring wall watts while protecting drives with a pure sine-wave UPS</strong>.
+      </p>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Measured Baseline vs. Unbenchmarked Recommendations</span>
+      <p class="callout-body">
+        Our verified bench numbers belong strictly to the <strong>M4 Mac mini (16GB)</strong>: <code>12.42 GiB</code> Metal working-set ceiling, <code>16.21 tok/s</code> on <code>27B Q2_0</code>, and <code>0</code> thermal alerts across 150 continuous rounds. Links below point to Amazon Japan (100V/50-60Hz JP hardware compatibility for AC units) and distinguish unmeasured generations such as M6.
+      </p>
+    </div>
+
+    <h2>1. Host Selection: Measured M4 Refurbished vs. New M6 Generation</h2>
+    <p>
+      Your first trade-off is proven value versus buying the newest silicon on day one. For a 16GB machine holding multiple models and Docker/dev toolchains, stepping up to 512GB internal storage reduces pressure right away, while the refurbished M4 keeps upfront capital low on the same architecture we benchmarked.
+    </p>
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Benchmarked M4 Generation"
+      summary="Apple-certified refurbished 2024 M4 Mac mini (16GB / 512GB). Matches the M4 architecture tested on SiliconBench with extra internal 512GB breathing room."
+      recommendedFor="Keeping upfront CapEx low on the tested M4 generation"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="2026 Lineup (Unbenchmarked)"
+      summary="Apple 2026 Mac mini (M6 / 16GB / 256GB). Worth comparing if you plan a multi-year 24/7 deployment and prefer current-generation silicon (not yet measured in our lab)."
+      recommendedFor="Long-term builds prioritizing newest-generation availability"
+    />
+
+    <div class="callout callout-success">
+      <span class="callout-title">Simulate Break-Even &amp; Token Speed Before Ordering</span>
+      <p class="callout-body">
+        Compare hardware ownership vs. cloud rentals in the <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs. Mac mini TCO Calculator</a>, check RAM fit in the <a href="/en/tools/apple-silicon-llm-calculator/">VRAM &amp; Electricity Calculator</a>, or model context KV cache pressure in the <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Speed (tok/s) &amp; KV Calculator</a>.
+      </p>
+    </div>
+
+    <h2>2. USB4 (40Gbps) Model Storage Docks &amp; NVMe Enclosures</h2>
+    <p>
+      Mac mini owners frequently get tripped up by USB 3.2 Gen 2x2 (20Gbps) external SSDs: Apple Silicon drops those drives down to 10Gbps compatibility mode. Choosing genuine <strong>USB4 (40Gbps)</strong> hardware keeps multi-gigabyte model loads fast and keeps internal flash wear low.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Primary Role</th>
+            <th>Best Fit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>UGREEN Mac mini Dock</strong></td>
+            <td>Stackable base with internal NVMe bay + front ports</td>
+            <td>Clean single-footprint desk setup without dangling drives</td>
+          </tr>
+          <tr>
+            <td><strong>UGREEN USB4 NVMe Case</strong></td>
+            <td>Cost-effective 40Gbps enclosure for custom M.2 drives</td>
+            <td>Pairing your preferred 2TB–4TB NVMe SSD at lower cost</td>
+          </tr>
+          <tr>
+            <td><strong>OWC Express 1M2</strong></td>
+            <td>Finned aluminum heatsink USB4 (40Gbps) enclosure</td>
+            <td>Sustained heavy model loads with strong passive cooling</td>
+          </tr>
+          <tr>
+            <td><strong>Nextorage NX-P4SE 1TB</strong></td>
+            <td>Pre-built 1TB USB4 portable NVMe SSD</td>
+            <td>Zero assembly—plug in for <code>HF_HOME</code> or Ollama weights</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Stackable NVMe Dock"
+      summary="Under-chassis docking station with an integrated M.2 NVMe SSD slot and extra I/O, expanding model library capacity cleanly."
+      recommendedFor="Keeping your 24/7 Mac mini footprint neat with zero extra desk clutter"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="Value USB4 Enclosure"
+      summary="40Gbps USB4 external NVMe enclosure that avoids Apple Silicon's 10Gbps Gen 2x2 fallback while letting you choose any M.2 drive."
+      recommendedFor="Budget-conscious builders bringing their own NVMe stick"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="owc-express-1m2"
+      categoryLabel="Heavy-Duty USB4 Heatsink"
+      summary="Heavy aluminum USB4 (40Gbps) enclosure engineered to dissipate sustained NVMe heat during repeated multi-model swaps."
+      recommendedFor="Reliability-first workstations transferring 10GB–40GB weights frequently"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="Ready-to-Run USB4 1TB"
+      summary="Pre-assembled 1TB USB4 portable SSD—no screwdrivers or thermal-pad installation required before dedicating it to LLM weights."
+      recommendedFor="Fast drop-in external storage with minimal setup steps"
+    />
+
+    <h2>3. Measuring Real Wall Power &amp; Protecting Drives with a Sine-Wave UPS</h2>
+    <p>
+      Guessing monthly electricity spend leaves doubts; a smart power plug shows exact idle (~6W assumption in calculators) versus inference draw so you can validate TCO numbers directly. Just as important, a sudden outage while writing checkpoints or database journals can corrupt external volumes—requiring a <strong>pure sine-wave UPS</strong> compatible with active-PFC desktop supplies.
+    </p>
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="tapo-p110m-plug"
+      categoryLabel="Smart Watt Meter"
+      summary="TP-Link Tapo P110M smart plug with Matter support and real-time energy tracking to log idle vs. inference kWh directly at the outlet."
+      recommendedFor="Verifying real 24/7 electricity cost on your exact utility rate"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="apc-br550s-ups"
+      categoryLabel="Pure Sine-Wave UPS (APC)"
+      summary="550VA / 330W pure sine-wave UPS with USB shutdown signaling for macOS—plenty of headroom for a compact Mac mini, USB4 SSD, and router."
+      recommendedFor="Unattended home servers needing clean macOS battery-level auto-shutdown"
+    />
+
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="cyberpower-cpj500-ups"
+      categoryLabel="Pure Sine-Wave UPS (Compact)"
+      summary="500VA / 300W pure sine-wave backup unit featuring an informative front LCD for live load wattage and estimated runtime."
+      recommendedFor="Compact closets or desks where quick visual load checks matter"
+    />
+
+    <h2>Frequently Asked Questions</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+
+    <section class="guide-wrapup">
+      <h2>Recommended Next Steps</h2>
+      <ol>
+        <li>Estimate context memory &amp; bandwidth speed in the <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/"><strong>Speed (tok/s) &amp; KV Cache Simulator</strong></a>.</li>
+        <li>Compare buying vs. VPS rental over 6–36 months in the <a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs. Mac mini TCO Calculator</strong></a>.</li>
+        <li>Configure headless stability using our <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd &amp; Power Guide</strong></a> and <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Offload Benchmark</strong></a>.</li>
+      </ol>
+      <p>
+        Starting with verified storage bandwidth and clean power protection eliminates nearly all avoidable friction from a 24/7 local AI workstation.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
