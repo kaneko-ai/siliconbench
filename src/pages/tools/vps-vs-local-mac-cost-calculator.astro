@@ -1,0 +1,376 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import affiliateLinks from '../../data/affiliateLinks.json';
+import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../../lib/vpsTco.js';
+
+const pageTitle = 'VPS vs ローカル Mac mini (M4) 総保有コスト・損益分岐点シミュレーター';
+const pageDesc = '利用期間（6〜36ヶ月）・1日の稼働時間・用途（常駐Bot / Webアプリ / ローカルLLM）・電気代単価から、M4 Mac mini 購入と国内VPS 5社（ABLENET / XServer VPS / さくらのVPS / KAGOYA CLOUD VPS / ConoHa）の総保有コスト（TCO）と何ヶ月で元が取れるかを即時試算する無料ツール。';
+const canonicalPath = '/tools/vps-vs-local-mac-cost-calculator/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+const pageUrl = new URL(canonicalPath, siteBase).toString();
+
+type LinkKey = keyof typeof affiliateLinks;
+interface LinkEntry {
+  url: string;
+  isAffiliate: boolean;
+  trackingPixelUrl?: string;
+}
+const linkOf = (slug: string) => affiliateLinks[slug as LinkKey] as LinkEntry;
+
+// JavaScript 無効環境・クローラー向けに、初期条件での試算結果を静的 HTML にも出力する
+const defaults = { months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, mac: '16', macPrice: MAC_MODELS[16].jpy, currency: 'JPY' as const, vpsSlug: 'xserver-vps' };
+const initial = computeTco(defaults);
+const yen = (v: number) => Math.round(v).toLocaleString('ja-JP') + ' 円';
+const initialRow = (slug: string) => initial.providers.find((p) => p.slug === slug)!;
+
+const faqItems = [
+  {
+    q: 'VPS の月額料金や Mac mini の価格はどの時点の数値ですか？',
+    a: 'Mac mini (M4) は Apple 公式の標準構成価格（16GB 94,800円 / 24GB 124,800円 / 32GB 154,800円）、VPS 5社は 2026年12月時点の公開料金をもとにした税込・月払いの参考目安です。長期契約割引やキャンペーンで実際の請求額は下がることが多いため、最終判断の前に各社公式サイトで最新価格をご確認ください。本体価格欄は手入力で上書きできます。',
+  },
+  {
+    q: 'ローカルLLM用途で 16GB VPS と Mac mini を比べるのは公平ですか？',
+    a: '同じメモリ容量でも、一般的な VPS は GPU を持たない CPU 推論になるため、Apple Silicon の Metal 推論より生成速度が大幅に遅くなります。本ツールは金額のみを比較しており、速度面では Mac mini が有利な点を差し引いてご判断ください。速度・メモリ上限の目安は Apple Silicon ローカルLLM 計算ツールで確認できます。',
+  },
+  {
+    q: '自宅 Mac mini の電気代以外にかかるコストは含まれていますか？',
+    a: '本ツールが含めているのは本体価格と電気代（稼働時間中は用途別の平均消費電力、それ以外はアイドル 6W 想定）のみです。自宅回線費・UPS などの周辺機器・故障リスク・売却時の残価は含めていません。外部公開の窓口や停電に強い運用が必要な場合は、VPS 側の安定性も含めて検討するのがおすすめです。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'VPS vs ローカル Mac mini (M4) 総保有コスト・損益分岐点シミュレーター',
+    url: pageUrl,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'ja',
+    description: pageDesc,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="website"
+  jsonLd={jsonLd}
+  alternates={[
+    { lang: 'ja', href: '/tools/vps-vs-local-mac-cost-calculator/' },
+    { lang: 'en', href: '/en/tools/vps-vs-local-mac-cost-calculator/' },
+    { lang: 'x-default', href: '/tools/vps-vs-local-mac-cost-calculator/' },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）:</strong> 本ツールは公開価格の参考目安と M4 Mac mini の消費電力目安に基づく試算シミュレーターです。紹介する VPS・本体のリンクにはアフィリエイト広告（成果報酬型リンク）を含む場合があります。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">対話型計算ツール #2</span>
+      <span>更新日: 2026-12-02</span>
+      <span>外部依存ゼロ・ブラウザ完結試算</span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <p class="tool-lede">
+      「Bot や Web アプリを動かしたいけれど、Mac mini を買うべきか、毎月 VPS を借りるべきか決めきれない」——そんな迷いを数字で整理するための計算機です。利用期間・1日の稼働時間・用途・電気代を動かすと、<strong>本体代＋電気代（Mac）</strong>と<strong>月額の積み上げ（VPS 5社）</strong>の総保有コストを並べ、何ヶ月目で Mac が元を取れるかをその場で描きます。
+    </p>
+
+    <section class="card tool-section" aria-labelledby="tco-input-heading">
+      <h2 id="tco-input-heading" class="section-heading">1. 条件を選ぶ</h2>
+
+      <fieldset class="seg-control">
+        <legend class="seg-legend">用途（VPS 側の必要メモリ目安）</legend>
+        {Object.entries(USE_CASES).map(([key, uc]) => (
+          <label class="seg-option">
+            <input type="radio" name="tco-use" value={key} checked={key === defaults.useCase} />
+            <span>{uc.labelJa}<small class="seg-sub">VPS {uc.vpsTier.toUpperCase()} / Mac 平均 {uc.loadW}W</small></span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="calc-grid">
+        <label class="calc-field">
+          <span class="range-head">利用期間 <output id="tco-months-out" class="range-value">{defaults.months}ヶ月</output></span>
+          <input id="tco-months" class="calc-range" type="range" min="6" max="36" step="1" value={defaults.months} />
+        </label>
+        <label class="calc-field">
+          <span class="range-head">1日の稼働時間（高負荷） <output id="tco-hours-out" class="range-value">{defaults.hoursPerDay}時間</output></span>
+          <input id="tco-hours" class="calc-range" type="range" min="1" max="24" step="1" value={defaults.hoursPerDay} />
+        </label>
+        <label class="calc-field">
+          電気代単価（円 / kWh）
+          <input id="tco-rate" class="calc-input" type="number" min="15" max="60" step="1" value={defaults.rate} />
+        </label>
+        <label class="calc-field">
+          購入する Mac mini
+          <select id="tco-mac" class="calc-input">
+            {Object.entries(MAC_MODELS).map(([gb, m]) => (
+              <option value={gb} selected={gb === defaults.mac}>{m.labelJa}（参考 {m.jpy.toLocaleString('ja-JP')}円）</option>
+            ))}
+          </select>
+        </label>
+        <label class="calc-field">
+          本体価格（円・手入力で上書き可）
+          <input id="tco-price" class="calc-input" type="number" min="1" step="100" value={defaults.macPrice} />
+        </label>
+        <label class="calc-field">
+          グラフで比較する VPS
+          <select id="tco-vps" class="calc-input">
+            {VPS_PROVIDERS.map((p) => (
+              <option value={p.slug} selected={p.slug === defaults.vpsSlug}>{p.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card tool-section" aria-labelledby="tco-result-heading">
+      <h2 id="tco-result-heading" class="section-heading">2. 試算結果</h2>
+      <div id="tco-verdict-box" class="callout callout-info" role="status" aria-live="polite">
+        <span class="callout-title" id="tco-verdict-title">判定: {defaults.months}ヶ月なら XServer VPS の方が {yen(-initial.selected.diff)} お得</span>
+        <p id="tco-verdict-detail" class="callout-body">初期条件（常駐Bot・24時間・31円/kWh・16GB）での試算です。条件を動かすと再計算します。</p>
+      </div>
+
+      <div class="kpi-grid kpi-grid-quad">
+        <div class="kpi-card">
+          <div class="kpi-label">Mac mini 総保有コスト</div>
+          <div class="kpi-value" id="tco-kpi-mac-total">{yen(initial.macTotal)}</div>
+          <div class="kpi-delta kpi-delta-muted" id="tco-kpi-mac-note">本体 {yen(defaults.macPrice)} ＋ 電気代 {yen(initial.macPowerMonthly)}/月</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">VPS 総保有コスト</div>
+          <div class="kpi-value" id="tco-kpi-vps-total">{yen(initial.selected.total)}</div>
+          <div class="kpi-delta kpi-delta-muted" id="tco-kpi-vps-note">XServer VPS {yen(initial.selected.monthly)}/月</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">損益分岐点（Mac が元を取る月）</div>
+          <div class="kpi-value" id="tco-kpi-breakeven">{initial.selected.breakEven === null ? '回収不可' : `${initial.selected.breakEven}ヶ月目`}</div>
+          <div class="kpi-delta kpi-delta-muted" id="tco-kpi-breakeven-note">選択中 VPS との比較</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mac の月間電気代</div>
+          <div class="kpi-value" id="tco-kpi-power">{yen(initial.macPowerMonthly)}/月</div>
+          <div class="kpi-delta kpi-delta-muted" id="tco-kpi-power-note">{initial.kwh.toFixed(1)} kWh/月</div>
+        </div>
+      </div>
+
+      <figure class="chart-card tco-figure">
+        <div id="tco-chart" class="tco-chart" aria-hidden="false"></div>
+        <figcaption class="tco-legend">
+          <span class="tco-key tco-key-mac">Mac mini（本体＋電気代の累計）</span>
+          <span class="tco-key tco-key-vps"><span id="tco-legend-vps">XServer VPS</span>（月額の累計）</span>
+          <span class="tco-key tco-key-be">損益分岐月</span>
+        </figcaption>
+      </figure>
+
+      <h3>VPS 5社との比較（選択した用途のメモリ帯）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>VPS</th>
+              <th class="num">参考月額</th>
+              <th class="num">期間合計</th>
+              <th class="num">Mac 回収月</th>
+              <th>この期間の判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            {VPS_PROVIDERS.map((p) => {
+              const row = initialRow(p.slug);
+              return (
+                <tr id={`tco-row-${p.slug}`} class={p.slug === defaults.vpsSlug ? 'highlight-row' : ''}>
+                  <td><strong>{p.name}</strong></td>
+                  <td class="num" id={`tco-row-${p.slug}-monthly`}>{yen(row.monthly)}/月</td>
+                  <td class="num" id={`tco-row-${p.slug}-total`}>{yen(row.total)}</td>
+                  <td class="num" id={`tco-row-${p.slug}-be`}>{row.breakEven === null ? '回収不可' : `${row.breakEven}ヶ月目`}</td>
+                  <td id={`tco-row-${p.slug}-verdict`}>{row.vpsCheaper ? 'VPS の方が安い' : 'Mac 購入の方が安い'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="tool-footnote">
+        前提: Mac は稼働時間中に用途別の平均消費電力、それ以外の時間はアイドル {IDLE_W}W で常時起動。VPS は初期費用 0 円・月払いの参考目安（税込）。いずれも推定値であり、実測値ではありません。
+      </p>
+
+      <div class="share-panel" aria-label="設定の共有と引用コピー">
+        <h3 class="share-heading">この試算を共有・引用する</h3>
+        <div class="share-grid">
+          <div class="share-row">
+            <input id="tco-share-url" class="share-input" type="text" readonly aria-label="現在設定の共有URL" value={pageUrl} />
+            <button id="tco-copy-url" class="share-btn" type="button">共有URLをコピー</button>
+          </div>
+          <div>
+            <label for="tco-share-md" class="share-label">GitHub / Zenn / ブログ用 Markdown 引用スニペット</label>
+            <textarea id="tco-share-md" class="share-textarea" readonly></textarea>
+          </div>
+          <div class="share-actions">
+            <button id="tco-copy-md" class="share-btn share-btn-secondary" type="button">Markdownをコピー</button>
+            <span id="tco-copy-status" class="share-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 id="vps-cards">3. 結果に合わせた次の一歩</h2>
+    <div class="callout callout-info">
+      <span class="callout-title" id="tco-guide-title">この条件では VPS の方が割安になる候補があります</span>
+      <p id="tco-guide-text" class="callout-body">枠線が濃いカードが、選んだ期間内で Mac mini 購入より総額が安くなる VPS です。多くの会社が無料お試しや日額課金を用意しているので、まず小さく借りて動かしてみるのが安心です。</p>
+    </div>
+
+    <div class="vps-card-grid">
+      {VPS_PROVIDERS.map((p) => {
+        const link = linkOf(p.slug);
+        const row = initialRow(p.slug);
+        const viaGo = link.isAffiliate;
+        return (
+          <div id={`tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
+            <div class="vps-card-head">
+              <strong>{p.name}</strong>
+              <span class="affiliate-tag">{viaGo ? 'PR' : '公式'}</span>
+            </div>
+            <p class="vps-card-note">{p.noteJa}</p>
+            <p class="vps-card-price" id={`tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} 参考 {yen(row.monthly)}/月 ・ {defaults.months}ヶ月合計 {yen(row.total)}</p>
+            <a
+              class="affiliate-btn"
+              href={viaGo ? `/go/${p.slug}` : link.url}
+              target="_blank"
+              rel={viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
+            >
+              公式サイトでプランを見る →
+            </a>
+            {link.trackingPixelUrl && (
+              <img src={link.trackingPixelUrl} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            )}
+          </div>
+        );
+      })}
+    </div>
+
+    <p>
+      「Mac mini を買う方が得」と出た方は、ローカルLLMの速度やメモリ上限もあわせて確認しておくと、購入後の後悔を防げます。
+    </p>
+    <AffiliateBox
+      linkKey="rakuten-m4-mac-mini"
+      categoryLabel="自宅サーバー母艦"
+      summary="アイドル時の消費電力が小さく、常駐Botや27B Q2_0 のローカルLLM（実測16.21 tok/s）まで1台でこなせる省電力デスクトップ。"
+      recommendedFor="長期間・長時間動かす前提で、月額費用を本体代と電気代に置き換えたい方"
+    />
+
+    <h3 id="local-build-gear">ローカル構築を選ぶ場合のおすすめ機材</h3>
+    <p>
+      試算の結果「手元に Mac を置く方が合っている」と感じたら、次の3つから考えるのがおすすめです。予算を抑えたいなら整備済み品、長く使う前提なら最新世代、ストレージを後から足したいならドックを組み合わせる、という選び方が迷いにくいはずです。なお、本サイトの実測値はすべて M4 Mac mini (16GB) のもので、M6 世代は未計測です。
+    </p>
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="予算重視の母艦"
+      summary="本サイトの実測と同じ M4 世代の Apple 整備済み品。16GB / 512GB 構成なので、内蔵 SSD に少し余裕を持たせつつ初期費用を抑えられます。"
+      recommendedFor="実測データのある M4 世代で、できるだけ安くローカル構築を始めたい方"
+    />
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="最新世代の母艦"
+      summary="2026年モデルの Mac mini（M6 / 16GB / 256GB）。長期間の常時稼働を前提に、購入時点の最新世代を選びたい場合の候補です（本サイトでは未計測）。"
+      recommendedFor="数年単位で使い続ける前提で、最新世代のチップを選んでおきたい方"
+    />
+    <AffiliateBox
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="ストレージ拡張ドック"
+      summary="Mac mini の下に重ねて使える NVMe SSD 拡張スロット付きドック。256GB / 512GB の内蔵 SSD でも、モデル置き場を後から増やせます。"
+      recommendedFor="内蔵 SSD の容量不足を、配線を増やさずすっきり解決したい方"
+    />
+
+    <h2>4. あわせて読みたいガイド</h2>
+    <ul>
+      <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・生成速度・電気代シミュレーター</a>（Mac で動かすモデルが決まっている方へ）</li>
+      <li><a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">AIボット・自動トラフィック対策と VPS 5社比較ガイド</a></li>
+      <li><a href="/articles/selfhosted-git-low-latency-cli-iac-guide/">軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用ガイド</a></li>
+      <li><a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">自宅 M4 Mac mini 24時間365日無停止運用（電源・launchd設計）ガイド</a></li>
+      <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">English Edition (USD): VPS vs Local Mac mini TCO &amp; Break-Even Calculator</a></li>
+    </ul>
+
+    <h2 id="faq">5. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </article>
+
+  <script>
+    import { initTcoCalculator } from '../../lib/vpsTcoUi.js';
+
+    // 日本語版の表示文言
+    initTcoCalculator({
+      prefix: 'tco',
+      currency: 'JPY',
+      locale: 'ja-JP',
+      rateMin: 15,
+      rateMax: 60,
+      t: {
+        yen: ' 円',
+        perMonth: '/月',
+        never: '回収不可',
+        chartAria: 'Mac mini と VPS の累計コスト推移グラフ',
+        monthTick: (m: number) => `${m}ヶ月`,
+        beTick: (m: number) => `${m}ヶ月目で逆転`,
+        monthsOut: (m: number) => `${m}ヶ月`,
+        hoursOut: (h: number) => `${h}時間`,
+        verdictVpsTitle: (name: string, m: number) => `判定: ${m}ヶ月なら ${name} の方がお得`,
+        verdictVpsDetail: (gap: string, be: number | null, cheapest: string, cheapestName: string) =>
+          `Mac mini 購入より ${gap} 安く済みます。` +
+          (be === null ? 'この条件では Mac の電気代が VPS 月額を上回るため、Mac は元を取れません。' : `Mac が元を取るのは ${be}ヶ月目以降です。`) +
+          `5社中の最安は ${cheapestName}（期間合計 ${cheapest}）です。`,
+        verdictMacTitle: (m: number) => `判定: ${m}ヶ月使うなら Mac mini 購入の方がお得`,
+        verdictMacDetail: (gap: string, be: number | null, name: string) =>
+          `${name} を借り続けるより ${gap} 安くなり、${be}ヶ月目で本体代を回収できます。外部公開の窓口だけ小さな VPS に分ける併用も検討してみてください。`,
+        macNote: (price: string, power: string) => `本体 ${price} ＋ 電気代 ${power}/月`,
+        vpsNote: (name: string, monthly: string, tier: string) => `${name} ${tier} ${monthly}/月`,
+        beValue: (m: number) => `${m}ヶ月目`,
+        beNeverNote: 'VPS 月額が Mac の電気代以下のため回収できません',
+        beInside: '選択した期間内に回収できます',
+        beOutside: (m: number) => `${m}ヶ月以内には回収できません`,
+        powerNote: (kwh: string, w: number) => `${kwh} kWh/月（稼働時 ${w}W・待機 6W）`,
+        rowVps: 'VPS の方が安い',
+        rowMac: 'Mac 購入の方が安い',
+        cardPrice: (monthly: string, tier: string, total: string, m: number) => `${tier} 参考 ${monthly}/月 ・ ${m}ヶ月合計 ${total}`,
+        guideVpsTitle: (n: number) => `この条件では ${n}社の VPS が Mac mini 購入より割安です`,
+        guideVpsText: (m: number) =>
+          `枠線が濃いカードが、${m}ヶ月の総額で Mac mini を下回る VPS です。多くの会社が無料お試しや日額課金を用意しているので、まず小さく借りて動かしてみるのが安心です。`,
+        guideMacTitle: 'この条件では Mac mini 購入の方が長期的にお得です',
+        guideMacText: (mac: string) =>
+          `${mac} を手元に置けば、月額の積み上げより早く元が取れます。外部からのアクセス窓口だけは停電・回線断に強い VPS に分ける構成も選択肢です。`,
+        copiedUrl: '共有URLをコピーしました',
+        copiedMd: 'Markdown引用スニペットをコピーしました',
+        markdown: (d: Record<string, string | number>) => [
+          '> **VPS vs ローカル Mac mini 総保有コスト試算（SiliconBench）**',
+          `> - **条件**: ${d.use} / 1日 \`${d.hours}h\` / 期間 \`${d.months}ヶ月\` / ${d.macLabel}`,
+          `> - **総保有コスト**: Mac \`${d.macTotal}\` vs ${d.vpsName} \`${d.vpsTotal}\`（Mac 回収: ${d.breakEven}）`,
+          `> - **${d.verdict}**`,
+          `> - **再現リンク**: [同じ条件で再試算する](${d.url})`,
+        ],
+      },
+    });
+  </script>
+</BaseLayout>

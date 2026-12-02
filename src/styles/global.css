@@ -576,6 +576,306 @@ p code, li code, td code {
   color: var(--emerald);
 }
 
+.share-heading {
+  margin-top: 0;
+}
+
+.share-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  color: var(--text-muted);
+}
+
+/* ---- 対話ツール共通（VPS vs Mac TCO 計算機） ---- */
+.tool-lede {
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  max-width: 68ch;
+}
+
+.tool-section {
+  margin: 1.5rem 0;
+}
+
+.section-heading {
+  margin-top: 0;
+}
+
+.tool-footnote {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: -0.75rem 0 0;
+}
+
+.callout-body {
+  margin: 0.25rem 0 0;
+}
+
+.kpi-grid-quad {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.kpi-delta-muted {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.seg-control {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.5rem;
+  border: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+
+.seg-legend {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 0.45rem;
+  padding: 0;
+}
+
+.seg-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.seg-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg-option span {
+  display: block;
+  height: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.seg-option input:checked + span {
+  border-color: var(--text);
+  background: var(--surface-alt);
+  box-shadow: inset 3px 0 0 var(--text);
+}
+
+.seg-option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.seg-sub {
+  display: block;
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.range-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.calc-range {
+  width: 100%;
+  accent-color: var(--text);
+  margin: 0.35rem 0 0;
+}
+
+.calc-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tco-figure {
+  margin: 0 0 1.5rem;
+}
+
+.tco-chart {
+  min-height: 160px;
+}
+
+.tco-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tco-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.tco-axis-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tco-line-mac {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+.tco-line-vps {
+  fill: none;
+  stroke: var(--accent-dark);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.tco-be-line {
+  stroke: var(--amber);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.tco-be-label {
+  fill: var(--amber);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tco-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.tco-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tco-key::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2.5px solid var(--text);
+}
+
+.tco-key-mac::before {
+  border-top: 2.5px solid var(--text);
+}
+
+.tco-key-vps::before {
+  border-top: 2.5px dashed var(--accent-dark);
+}
+
+.tco-key-be::before {
+  border-top: 1.5px dotted var(--amber);
+}
+
+.vps-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 1.75rem;
+}
+
+.vps-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+
+.vps-card.is-best {
+  border: 2px solid var(--text);
+}
+
+.vps-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vps-card-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.vps-card-price {
+  margin: 0.5rem 0 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vps-card .affiliate-btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.tracking-pixel {
+  border: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+
+/* ---- 親身なガイド調の導入・まとめブロック ---- */
+.guide-intro {
+  font-size: 1.02rem;
+}
+
+.guide-intro p {
+  margin: 0 0 0.9rem;
+}
+
+.guide-wrapup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text);
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  margin: 2rem 0 1.25rem;
+}
+
+.guide-wrapup h2 {
+  margin-top: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.guide-wrapup ol {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.guide-wrapup p:last-child {
+  margin-bottom: 0;
+}
+
 @media (max-width: 640px) {
   .header-inner {
     padding: 0.75rem 1rem;

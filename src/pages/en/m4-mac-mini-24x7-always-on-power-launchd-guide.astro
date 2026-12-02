@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Running a Home M4 Mac mini 24/7 for Local LLMs and Scheduled Agents';
 const pageDesc = 'Practical architecture for operating an Apple M4 Mac mini (16GB) around the clock: caffeinate -s vs -i, pmset verification, non-overlapping launchd schedules for single-slot (-np 1) servers, Dirty heap hygiene, FileVault tradeoffs, and VPS isolation.';
@@ -101,7 +102,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> This operations guide documents verified macOS <code>launchd</code>, <code>caffeinate</code>, and M4 Mac mini (16GB) resource patterns. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for details.
+      <strong>Disclosure:</strong> This operations guide documents verified macOS <code>launchd</code>, <code>caffeinate</code>, and M4 Mac mini (16GB) resource patterns. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for details. Some product links on this page are affiliate links (Amazon Japan); we may earn a commission at no extra cost to you.
     </div>
 
     <div class="article-meta">
@@ -176,6 +177,35 @@ const jsonLd = [
         <li><strong>Surge protection, watt meter &amp; UPS:</strong> Power disturbances trigger the very reboots that trigger FileVault locks. Protect external APFS drives and active writes with surge protection or a compact UPS.</li>
       </ul>
     </div>
+
+    <h2 id="power-gear">Recommended Power Monitoring &amp; UPS Gear (Amazon Japan)</h2>
+    <p>
+      Once a Mac runs 24/7, two questions come up: what does it really cost in electricity, and is the data safe in a power cut? Start by measuring draw with a smart plug, then add a UPS once downtime would actually hurt.
+    </p>
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="tapo-p110m-plug"
+      categoryLabel="Power monitoring"
+      summary="A smart plug that logs power draw in its app, so you can verify idle and load wattage of your own Mac mini instead of relying on estimates."
+      recommendedFor="Checking your electricity cost against real measurements at home"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="apc-br550s-ups"
+      categoryLabel="Sine-wave UPS (550VA)"
+      summary="An APC sine-wave UPS (550VA / 330W) that keeps a Mac mini and external SSD running through brief outages and protects in-flight writes."
+      recommendedFor="Protecting an always-on server and external storage with a mainstream UPS"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="cyberpower-cpj500-ups"
+      categoryLabel="Sine-wave UPS (500VA)"
+      summary="A CyberPower sine-wave UPS (500VA / 300W) sized for a Mac mini plus router, long enough for a clean shutdown."
+      recommendedFor="Small setups of one Mac mini and network gear"
+    />
 
     <h2>5. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (

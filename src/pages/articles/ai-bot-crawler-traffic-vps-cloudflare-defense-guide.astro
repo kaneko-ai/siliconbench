@@ -221,6 +221,21 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
+    <div class="guide-intro">
+      <p>
+        小さな VPS でブログや API を動かしていると、ある日アクセスログが見慣れないボットで埋まり、「サーバーが重いのは自分の設定が悪いせい？」「もっと高いプランに乗り換えるべき？」と不安になる瞬間があります。
+      </p>
+      <p style="color: var(--text-muted);">
+        実はその感覚は気のせいではありません。Cloudflare Radar の公式データを見ると、インターネットのトラフィックのかなりの部分が自動ボットで、AI の学習目的の巡回も珍しくなくなっています。
+      </p>
+      <p style="color: var(--text-muted);">
+        ただ、だからといって高額なプランや有料の防御サービスがすぐに必要になるわけではありません。静的なページは無料枠のエッジ配信に任せ、動的な処理だけを軽量 VPS に分ける——この順番で考えれば、追加費用をほとんどかけずに守りを固められます。
+      </p>
+      <p>
+        この記事では、まず実測データで現状を一緒に確認し、そのうえで「自分の用途ならどの VPS を選べばいいか」まで、迷わずたどり着けるように整理していきます。
+      </p>
+    </div>
+
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
@@ -262,6 +277,7 @@ const jsonLd = [
         <li><a href="#tradeoffs">正直なデメリット：過ブロックと静的配信の限界</a></li>
         <li><a href="#recommendations">防御とコストを両立するおすすめ VPS・ドメイン環境</a></li>
         <li><a href="#faq">よくある質問（FAQ）</a></li>
+        <li><a href="#wrapup">まとめ：迷ったときの選び方</a></li>
       </ol>
     </nav>
 
@@ -517,7 +533,10 @@ const jsonLd = [
 
     <h2 id="recommendations">5. 防御とコストを両立するおすすめ VPS・ドメイン環境（主要5社比較）</h2>
     <p>
-      静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS と独自ドメインを選ぶなら、以下の国内5社を用途と課金形態で比較して選ぶのが堅実です（すべて <code>/go/</code> 経由・外部広告注記付きリンク）。
+      ここまで読んで「守り方は分かったけれど、結局どの VPS を選べばいいの？」と感じている方も多いと思います。正直なところ、どの会社にも得意分野があり、万人にとっての正解はありません。だからこそ、静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS を「用途」と「課金形態」で比べるのがいちばん失敗しにくい方法です（すべて <code>/go/</code> 経由・外部広告注記付きリンク）。
+    </p>
+    <p>
+      そもそも VPS を借りるべきか、自宅の Mac mini で動かすべきかから迷っている場合は、先に <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト計算機</a>で、利用期間と用途に合わせた総額を確かめておくと安心です。
     </p>
 
     <div class="table-wrap">
@@ -615,12 +634,28 @@ const jsonLd = [
       </details>
     ))}
 
+    <section class="guide-wrapup" aria-labelledby="wrapup">
+      <h2 id="wrapup">まとめ：迷ったときの選び方</h2>
+      <p>
+        ボットの多さに驚いて「すぐに何か手を打たなければ」と焦る必要はありません。データが示しているのは、正しい順番で守れば小さな構成でも十分に戦える、ということです。
+      </p>
+      <ol>
+        <li><strong>まずは無料でできることから</strong>：静的ページを Cloudflare のエッジ配信へ移し、無料 WAF と <code>robots.txt</code> で一次遮断する。</li>
+        <li><strong>動的な処理だけを VPS へ</strong>：API や Webhook、セルフホスト Git など「常に動いていてほしいもの」だけを軽量 VPS に分ける。</li>
+        <li><strong>VPS は用途で選ぶ</strong>：試してから決めたいなら ABLENET VPS、コスパ重視なら XServer VPS、バックアップ標準なら XServer VPS クラウド、国内複数リージョンならさくらのVPS、短期検証なら日額課金の KAGOYA CLOUD VPS。</li>
+      </ol>
+      <p>
+        どれか一つに決めきれないときは、無料お試しや日額課金で小さく始めて、実際の負荷を見てから本契約に進むのがいちばん後悔の少ない選び方です。
+      </p>
+    </section>
+
     <div class="callout callout-info" style="margin-top: 1.5rem;">
       <span class="callout-title">関連ガイド・運用ツール</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
         <li><a href="/articles/selfhosted-git-low-latency-cli-iac-guide/">GitHub障害で開発を止めない！軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用ガイド</a></li>
         <li><a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">自宅 M4 Mac mini 24時間365日無停止運用（電源・launchd設計）ガイド</a></li>
         <li><a href="/tools/apple-silicon-llm-calculator/">Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター</a></li>
+        <li><a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト・損益分岐点シミュレーター</a></li>
       </ul>
     </div>
   </article>

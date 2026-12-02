@@ -10,10 +10,21 @@ import radarSnapshot from '../data/radarSnapshot.json';
 >
   <section class="card" style="margin-bottom: 1.75rem;">
     <span class="pill">実測データ・一次証拠重視の技術検証メディア</span>
-    <h1 style="margin-top: 0.6rem;">クラウドAIの課金高騰と開発基盤の停止リスクを、実測と設計で抑える。</h1>
-    <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
-      SiliconBench は、Apple Silicon Mac・ローカルLLM・外付け高速ストレージ・セキュアなサンドボックス・セルフホスト開発基盤の「実測値と一次仕様」だけをもとに、本当に再現可能でコスパの良い運用構成を検証・記録する独立技術メディアです。
-    </p>
+    <h1 style="margin-top: 0.6rem;">Mac mini を買うか、VPS を借りるか。迷ったときに、実測データで一緒に考える場所です。</h1>
+    <div class="guide-intro">
+      <p>
+        「AI の利用料が毎月じわじわ増えている」「Bot を24時間動かしたいけれど、自宅の Mac で大丈夫なのか、VPS を借りるべきなのか分からない」——そんなふうに立ち止まっていませんか。
+      </p>
+      <p style="color: var(--text-muted);">
+        調べ始めると、スペック表や「おすすめ○選」はたくさん見つかります。けれど、自分の用途ならいくらかかって、どこで限界が来るのかまでは、なかなか教えてくれません。
+      </p>
+      <p style="color: var(--text-muted);">
+        SiliconBench は、Apple Silicon Mac・ローカルLLM・外付けストレージ・VPS を実際に動かして測った数字と、まだ測れていない推定値をきちんと分けて記録している独立技術メディアです。うまくいかなかった設定や、16GB 機で届かない領域も隠さずに書いています。
+      </p>
+      <p>
+        「何から読めばいいか分からない」という方は、下の3つの入り口から、いまの悩みに近いものを選んでみてください。
+      </p>
+    </div>
     <div class="proof-strip" aria-label="サイト設計と実測基準">
       <div class="proof-row">
         <span class="proof-kicker">誰向け</span>
@@ -28,10 +39,27 @@ import radarSnapshot from '../data/radarSnapshot.json';
         <span class="proof-text">27B Q2_0 <strong>16.21 tok/s (+57.4%)</strong>・ヒープ <strong>236 MB (-90.1%)</strong>・150ラウンド熱警告 <strong>0件</strong> を実機記録</span>
       </div>
     </div>
+    <div class="vps-card-grid" aria-label="迷ったときの入り口">
+      <div class="vps-card">
+        <strong>まず費用感をつかみたい</strong>
+        <p class="vps-card-note">Mac mini を買う場合と VPS 5社を借り続ける場合の総額を並べ、何ヶ月で元が取れるかを試算できます。</p>
+        <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac 総保有コスト計算機 →</strong></a>
+      </div>
+      <div class="vps-card">
+        <strong>Mac でローカルLLMを動かしたい</strong>
+        <p class="vps-card-note">メモリ容量ごとに「そのモデルが乗るか」「電気代はいくらか」を確かめてから、16GB と 24GB を比べられます。</p>
+        <a href="/tools/apple-silicon-llm-calculator/"><strong>ローカルLLM メモリ・電気代計算機 →</strong></a>
+      </div>
+      <div class="vps-card">
+        <strong>外部公開用の VPS を選びたい</strong>
+        <p class="vps-card-note">ボット対策の考え方と、国内主要 VPS 5社の強み・向いている用途を一つの表で整理しています。</p>
+        <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>VPS 5社比較と防御設計ガイド →</strong></a>
+      </div>
+    </div>
     <p style="margin: 0; font-size: 0.94rem;">
       <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/"><strong>Apple Silicon（8GB〜64GB）× 主要ローカルLLM 動作早見マトリクス →</strong></a><br />
-      <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a><br />
-      <strong>English Editions:</strong> <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>4h Thermal Endurance</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a>
+      <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a> ・ <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini 総保有コスト計算機（JPY / <span lang="en">USD</span>） →</strong></a><br />
+      <strong>English Editions:</strong> <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>4h Thermal Endurance</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a> ・ <a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac TCO (USD)</strong></a>
     </p>
   </section>
 
@@ -281,8 +309,23 @@ import radarSnapshot from '../data/radarSnapshot.json';
     </article>
   </div>
 
+  <section class="guide-wrapup" aria-labelledby="home-wrapup">
+    <h2 id="home-wrapup">迷ったら、この順番で読んでみてください</h2>
+    <p>
+      どの記事も「これを買えば解決」と言い切るためではなく、あなたの用途に合う答えを自分で選べるように書いています。最初の一歩に迷ったら、次の順番がいちばん遠回りになりにくいはずです。
+    </p>
+    <ol>
+      <li><a href="/tools/vps-vs-local-mac-cost-calculator/">総保有コスト計算機</a>で、Mac 購入と VPS のどちらが自分の期間・用途に合うかを確かめる</li>
+      <li>Mac に傾いたら <a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">16GB vs 24GB 購入比較</a>、VPS に傾いたら <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS 5社比較</a>で候補を絞る</li>
+      <li>動かし始めてつまずいたら <a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">トラブルシューティングハブ</a>へ戻ってくる</li>
+    </ol>
+    <p>
+      数字はすべて「実測」か「推定」かを明記しています。気になる条件があれば、計算機の共有URLを保存して、あとから見比べてみてください。
+    </p>
+  </section>
+
   <section class="card" style="margin-top: 2rem;">
-    <h2 style="margin-top: 0;">English Editions &amp; Interactive Tools（英語圏向け検証記事・計算機：全9ページ）</h2>
+    <h2 style="margin-top: 0;">English Editions &amp; Interactive Tools（英語圏向け検証記事・計算機：全10ページ）</h2>
     <div class="proof-strip" aria-label="Site audience, verification standard, and measured proof">
       <div class="proof-row">
         <span class="proof-kicker">Who It's For</span>
@@ -299,6 +342,7 @@ import radarSnapshot from '../data/radarSnapshot.json';
     </div>
     <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
       <li><a href="/en/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD / US &amp; EU Presets)</strong></a></li>
+      <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Local Mac mini (M4) TCO &amp; Break-Even Calculator (USD)</strong></a></li>
       <li><a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction</strong></a></li>
       <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</strong></a></li>
       <li><a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>M4 Mac mini 16GB vs 24GB for Local LLMs: Quantization Limits &amp; VPS Break-Even</strong></a></li>

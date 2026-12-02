@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Setting Up External NVMe Storage for Local LLMs on M4 Mac mini (16GB)';
 const pageDesc = 'How to choose an external NVMe SSD that prevents 256GB or 512GB Mac mini drives from filling up with GGUF models and Hugging Face caches. Covers the USB 3.2 Gen 2x2 10Gbps fallback on Apple Silicon, USB4 40Gbps enclosures, APFS formatting, and mmap safety.';
@@ -82,7 +83,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> This engineering guide reflects SiliconBench hardware testing on Apple M4 Mac mini (16GB). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for editorial standards.
+      <strong>Disclosure:</strong> This engineering guide reflects SiliconBench hardware testing on Apple M4 Mac mini (16GB). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for editorial standards. Some product links on this page are affiliate links (Amazon Japan); we may earn a commission at no extra cost to you.
     </div>
 
     <div class="article-meta">
@@ -186,6 +187,35 @@ const jsonLd = [
         <li><strong>Watch enclosure thermals:</strong> Sustained 40Gbps transfers during model downloads or conversions heat compact enclosures rapidly. Favor finned aluminum USB4 cases with thermal pads and decent airflow.</li>
       </ul>
     </div>
+
+    <h2 id="ssd-gear">Recommended USB4 / 40Gbps Storage (Amazon Japan)</h2>
+    <p>
+      If you are torn between building an enclosure yourself and buying a finished drive: choose a portable SSD for convenience, or a USB4 enclosure to reuse an M.2 SSD or pick your own capacity. All three are USB4 / 40Gbps products, not the 10Gbps-limited USB 3.2 Gen 2x2 type.
+    </p>
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="USB4 enclosure"
+      summary="A 40Gbps M.2 NVMe enclosure. Drop in any SSD capacity you like and use it for GGUF models and the HF_HOME cache."
+      recommendedFor="Choosing your own SSD capacity and brand at a lower cost"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="owc-express-1m2"
+      categoryLabel="USB4 enclosure (thermal)"
+      summary="A USB4 40Gbps enclosure from Mac accessory maker OWC, designed to shed heat during long model transfers."
+      recommendedFor="Frequent large model conversions where thermal slowdown matters"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="USB4 portable SSD"
+      summary="A ready-to-use USB4 portable SSD (1TB). Format it as APFS and start storing models right away."
+      recommendedFor="Getting external storage running without assembling an enclosure"
+    />
 
     <h2>5. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (

@@ -114,5 +114,77 @@
     "buttonText": "APC 無停電電源装置（UPS）を楽天市場で見る",
     "isAffiliate": true,
     "useGoRedirect": true
+  },
+  "mac-mini-2026-m6": {
+    "name": "Apple 2026 Mac mini M6（16GB / 256GB）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0HGH1RV1L",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "Mac mini M6 を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "mac-mini-m4-refurb": {
+    "name": "Apple Mac mini 2024 整備済み品（M4 / 16GB / 512GB）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0FKH188LN",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "M4 Mac mini 整備済み品を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "ugreen-mac-mini-dock": {
+    "name": "UGREEN Mac mini ドッキングステーション（NVMe SSD 拡張スロット搭載）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0DSJ5ZH8F",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "UGREEN Mac mini ドックを Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "ugreen-usb4-nvme-case": {
+    "name": "UGREEN M.2 SSD 外付けケース（USB4 / 40Gbps）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0F62NG7K3",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "UGREEN 40Gbps SSDケースを Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "owc-express-1m2": {
+    "name": "OWC Express 1M2（USB4 40Gbps 外付けSSDケース）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0CPYQPCVP",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "OWC Express 1M2 を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "nextorage-nx-p4se-1tb": {
+    "name": "Nextorage ポータブルSSD NX-P4SE 1TB（USB4）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0FFT1DK44",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "Nextorage NX-P4SE を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "tapo-p110m-plug": {
+    "name": "TP-Link Tapo P110M（電力モニタリング機能付きスマートプラグ）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB0C9PYN7RN",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "Tapo P110M を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "apc-br550s-ups": {
+    "name": "APC 無停電電源装置 UPS BR550S-JP E（550VA / 330W・正弦波）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB06XHZ3K5T",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "APC BR550S-JP E を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
+  },
+  "cyberpower-cpj500-ups": {
+    "name": "CyberPower CPJ500 無停電電源装置（500VA / 300W・正弦波）",
+    "url": "https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=https%3A%2F%2Fwww.amazon.co.jp%2Fdp%2FB01BPNL7OS",
+    "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
+    "buttonText": "CyberPower CPJ500 を Amazon で見る",
+    "isAffiliate": true,
+    "useGoRedirect": true
   }
 }
