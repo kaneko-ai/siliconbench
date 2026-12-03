@@ -1,8 +1,10 @@
-// Cloudflare Workers エッジルーター：/go/<slug> ボット防御リダイレクト＋ゼロPIIクリック計測＋静的アセット配信
+// Cloudflare Workers エッジルーター：/go/<slug> ボット防御リダイレクト＋Temporal日次バケットクリック計測＋/api/feedback-guide＋静的アセット配信
 import { REDIRECT_MAP } from './redirects.js';
+import { FEEDBACK_GUIDE_SPEC } from './feedbackGuide.js';
 
 const SLUG_RE = /^\/go\/([a-z0-9-]+)\/?$/;
 const SAFE_PATH_RE = /^\/[a-zA-Z0-9/_-]{0,119}$/;
+const UTC_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CLICK_KV_TTL_SECONDS = 60 * 60 * 24 * 90; // 90日間保持（無料枠KV容量節約）
 
 // クローラー・スクレイパー・CLI・ヘッドレスブラウザをエッジで遮断するパターン
@@ -14,6 +16,85 @@ const NOINDEX_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Cache-Control': 'no-store',
 };
+
+const FEEDBACK_CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+/**
+ * Date フォールバック用 UTC 日付フォーマット（YYYY-MM-DD）を生成する。
+ */
+function formatDateFallback(nowInput) {
+  let d;
+  if (nowInput instanceof Date && Number.isFinite(nowInput.getTime())) {
+    d = nowInput;
+  } else if (typeof nowInput === 'number' && Number.isFinite(nowInput)) {
+    d = new Date(nowInput);
+  } else if (typeof nowInput === 'string') {
+    const parsed = new Date(nowInput);
+    d = Number.isFinite(parsed.getTime()) ? parsed : new Date();
+  } else if (nowInput && typeof nowInput.epochMilliseconds === 'number') {
+    d = new Date(nowInput.epochMilliseconds);
+  } else {
+    d = new Date();
+  }
+  const yyyy = String(d.getUTCFullYear()).padStart(4, '0');
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return {
+    ts: d.toISOString(),
+    date: `${yyyy}-${mm}-${dd}`,
+    clockSource: 'date_fallback',
+  };
+}
+
+/**
+ * Cloudflare Workers (compatibility_date >= 2026-12-01) 標準の Temporal API を優先使用し、
+ * 未実装環境や例外発生時は安全に Date API へフォールバックして UTC 日付バケット (YYYY-MM-DD) を返す。
+ */
+export function resolveUtcDateBucket(nowInput = null, temporalApi = globalThis.Temporal) {
+  try {
+    if (
+      temporalApi &&
+      typeof temporalApi.Now?.instant === 'function' &&
+      typeof temporalApi.Instant?.fromEpochMilliseconds === 'function'
+    ) {
+      let instant = null;
+      if (nowInput === null || nowInput === undefined) {
+        instant = temporalApi.Now.instant();
+      } else if (nowInput instanceof Date) {
+        const ms = nowInput.getTime();
+        if (!Number.isFinite(ms)) {
+          return formatDateFallback(null);
+        }
+        instant = temporalApi.Instant.fromEpochMilliseconds(ms);
+      } else if (typeof nowInput === 'number' && Number.isFinite(nowInput)) {
+        instant = temporalApi.Instant.fromEpochMilliseconds(nowInput);
+      } else if (typeof nowInput === 'string' && typeof temporalApi.Instant?.from === 'function') {
+        instant = temporalApi.Instant.from(nowInput);
+      } else if (
+        nowInput &&
+        typeof nowInput.toZonedDateTimeISO === 'function' &&
+        typeof nowInput.toString === 'function'
+      ) {
+        instant = nowInput;
+      }
+
+      if (instant && typeof instant.toZonedDateTimeISO === 'function') {
+        const ts = String(instant.toString());
+        const date = String(instant.toZonedDateTimeISO('UTC').toPlainDate().toString());
+        if (UTC_DATE_RE.test(date)) {
+          return { ts, date, clockSource: 'temporal' };
+        }
+      }
+    }
+  } catch {
+    // Temporal API 未対応または異常時は下段の Date フォールバックへ安全に退避する
+  }
+  return formatDateFallback(nowInput);
+}
 
 /**
  * 参照元パスをゼロPII（クエリ・フラグメント・外部URL除去）で正規化する。
@@ -59,15 +140,15 @@ export function detectLang(url, refPath) {
 /**
  * IP・User-Agent・Cookie を一切含まないクリック計測イベントを構築する。
  */
-export function buildClickEvent(slug, request, url, now = new Date()) {
-  const iso = now.toISOString();
+export function buildClickEvent(slug, request, url, now = null, temporalApi = globalThis.Temporal) {
+  const { ts, date } = resolveUtcDateBucket(now, temporalApi);
   const ref = sanitizeRefPath(request, url);
   const lang = detectLang(url, ref);
   return {
     type: 'sb_click',
     v: 1,
-    ts: iso,
-    date: iso.slice(0, 10),
+    ts,
+    date,
     slug,
     ref,
     lang,
@@ -105,6 +186,56 @@ export function recordClickEvent(event, env, ctx) {
     ctx.waitUntil(writePromise);
   }
   return writePromise;
+}
+
+/**
+ * SIGNALZ式「データ誤り指摘・実測リクエスト」ガイドエンドポイント (`/api/feedback-guide`)。
+ * 外部AIエージェントからも直接参照できるようボット遮断を行わず、読み取り専用(GET/HEAD/OPTIONS)で応答する。
+ */
+export function handleFeedbackGuideRequest(request, now = null, temporalApi = globalThis.Temporal) {
+  const method = (request.method || 'GET').toUpperCase();
+  const { date } = resolveUtcDateBucket(now, temporalApi);
+
+  if (method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...FEEDBACK_CORS_HEADERS,
+        'X-Content-Type-Options': 'nosniff',
+        'X-SiliconBench-Date-UTC': date,
+      },
+    });
+  }
+
+  if (method !== 'GET' && method !== 'HEAD') {
+    return new Response(JSON.stringify({ error: 'Method Not Allowed', allow: ['GET', 'HEAD', 'OPTIONS'] }), {
+      status: 405,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        Allow: 'GET, HEAD, OPTIONS',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-store',
+        'X-SiliconBench-Date-UTC': date,
+      },
+    });
+  }
+
+  const headers = {
+    ...FEEDBACK_CORS_HEADERS,
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'public, max-age=3600',
+    'X-Content-Type-Options': 'nosniff',
+    'X-SiliconBench-Date-UTC': date,
+  };
+
+  if (method === 'HEAD') {
+    return new Response(null, { status: 200, headers });
+  }
+
+  return new Response(`${JSON.stringify(FEEDBACK_GUIDE_SPEC, null, 2)}\n`, {
+    status: 200,
+    headers,
+  });
 }
 
 function handleGoRequest(request, url, env, ctx) {
@@ -172,6 +303,9 @@ function handleGoRequest(request, url, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/feedback-guide' || url.pathname === '/api/feedback-guide/') {
+      return handleFeedbackGuideRequest(request);
+    }
     if (url.pathname === '/go' || url.pathname.startsWith('/go/')) {
       return handleGoRequest(request, url, env, ctx);
     }
