@@ -120,13 +120,15 @@ function buildCliCommand(hw, model, verdict, maxSafeContextK, isMeasuredFull, fa
 }
 
 function pickGoKeys(hw, verdict) {
+  let keys;
   if (verdict === 'oom_vps') {
-    return ['xserver-vps', 'kagoya-vps', 'ablenet-vps'];
+    keys = ['xserver-vps', 'kagoya-vps', 'ablenet-vps'];
+  } else if (verdict === 'swap_risk' || verdict === 'tight_4k') {
+    keys = [hw.primaryGoKey, 'xserver-vps', hw.storageGoKey];
+  } else {
+    keys = [hw.primaryGoKey, hw.storageGoKey, 'apc-br550s-ups', 'rakuten-m4-mac-mini'];
   }
-  if (verdict === 'swap_risk' || verdict === 'tight_4k') {
-    return [hw.primaryGoKey, 'xserver-vps', hw.storageGoKey];
-  }
-  return [hw.primaryGoKey, hw.storageGoKey, 'apc-br550s-ups'];
+  return [...new Set(keys)].slice(0, 3);
 }
 
 function buildDynamicAlternatives(hw, model, verdict, allCombosPre) {
@@ -145,9 +147,9 @@ function buildDynamicAlternatives(hw, model, verdict, allCombosPre) {
     .sort((a, b) => a.hw.priceJpy - b.hw.priceJpy);
 
   const recommendedAltModel = sameHwModels[0] ?? null;
+  // 上位スペックへの買い替え候補のみを選出し、最上位機で下位機を誤推奨しない
   const recommendedUpgradeHw =
-    fittingHws.find((c) => c.hw.priceJpy > hw.priceJpy) ??
-    fittingHws.find((c) => c.hw.id !== hw.id) ??
+    fittingHws.find((c) => c.hw.id !== hw.id && c.hw.priceJpy > hw.priceJpy) ??
     null;
 
   let strategyJa = '';

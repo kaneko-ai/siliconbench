@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import radarSnapshot from '../../data/radarSnapshot.json';
 
-const pageTitle = 'Cloudflare Radar公式データで見るAIボット・自動トラフィックの実態！個人VPS・ブログの無料枠防御＆低予算運用ガイド';
+const pageTitle = 'AIボット急増の実態とCloudflare無料枠によるVPS防御ガイド';
 const pageDesc = `Cloudflare Radar APIの28日間実測データ（世界トラフィックの${radarSnapshot.botClass.global.bot}%・日本の${radarSnapshot.botClass.jp.bot}%が自動ボット、AIボットの学習・複合目的が計${(radarSnapshot.aiBotsCrawlPurpose[0].pct + radarSnapshot.aiBotsCrawlPurpose[1].pct).toFixed(2)}%）を根拠に、個人VPSとブログを守る無料枠Cloudflare WAF・robots.txt・静的配信＋低予算VPS分離構成を解説。`;
 const canonicalPath = '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';

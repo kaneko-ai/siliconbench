@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BenchmarkCharts from '../../components/BenchmarkCharts.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'AIエージェントの課金高騰・割り当て枯渇を防ぐ！M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド';
+const pageTitle = 'M4 Mac mini (16GB) ローカルLLM × API ハイブリッド常時運用';
 const pageDesc = 'M4 Mac mini (16GB) で27BローカルLLMを10.30→16.21 tok/s、ヒープ2,374→236 MBへ最適化した実測データと、追加費用0円で日次バッチを回すハイブリッド設計・16GB機の限界（StrataやMagnitude上位モデルが乗らない理由）を解説。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-hybrid-llm-guide/';
 
@@ -95,6 +95,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> クラウド AI の定額枠枯渇を防ぐ最善策は、定型の収集・前処理を M4 Mac mini (16GB) の最適化済みローカル LLM（実測 <code>16.21 tok/s</code>・追加費用 ¥0）へ逃がすハイブリッド構成です。詳しいランタイム選定は <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">Ollama・llama.cpp・MLX 比較ガイド</a>、長文メモリ対策は <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">KV キャッシュ量子化ガイド</a> もあわせて参照してください。
+    </p>
 
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>

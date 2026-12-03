@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import TopicClusterNav from '../components/TopicClusterNav.astro';
+import RevenueSidebar from '../components/RevenueSidebar.astro';
+import { getSidebarConfig } from '../lib/sidebarConfig.js';
 import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
 
 interface AlternateLink {
@@ -32,6 +34,58 @@ const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev'
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
 const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title);
+const sidebarConfig = getSidebarConfig(canonicalPath, lang);
+
+// <h2> へ静的 id を付与しつつページ内目次を SSR 抽出する（CLS 0・JS依存なし）
+const rawSlotHtml = await Astro.slots.render('default');
+const protectedBlocks: string[] = [];
+const protectedHtml = rawSlotHtml.replace(
+  /<(script|style|pre|svg|nav)\b[\s\S]*?<\/\1>/gi,
+  (match) => {
+    const idx = protectedBlocks.length;
+    protectedBlocks.push(match);
+    return `<!--__SB_PROTECT_${idx}__-->`;
+  },
+);
+
+const usedIds = new Set<string>(
+  Array.from(protectedHtml.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi), (m) => m[1]),
+);
+const tocItems: { id: string; text: string }[] = [];
+let secCounter = 0;
+const withIdsHtml = protectedHtml.replace(
+  /<h2\b([^>]*)>([\s\S]*?)<\/h2>/gi,
+  (full, attrs: string, innerHtml: string) => {
+    const idMatch = attrs.match(/\bid\s*=\s*["']([^"']+)["']/i);
+    let id = idMatch ? idMatch[1] : '';
+    if (!id) {
+      do {
+        secCounter += 1;
+        id = `sec-${secCounter}`;
+      } while (usedIds.has(id));
+      usedIds.add(id);
+    }
+    const cleanText = innerHtml
+      .replace(/<[^>]+>/g, '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (cleanText) {
+      tocItems.push({ id, text: cleanText });
+    }
+    if (idMatch) {
+      return full;
+    }
+    return `<h2 id="${id}"${attrs}>${innerHtml}</h2>`;
+  },
+);
+
+const processedHtml = withIdsHtml.replace(
+  /<!--__SB_PROTECT_(\d+)__-->/g,
+  (_m, idxStr: string) => protectedBlocks[Number(idxStr)] ?? '',
+);
 ---
 
 <!doctype html>
@@ -95,10 +149,27 @@ const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title);
       </div>
     </header>
 
-    <main class="container">
-      <slot />
-      {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
-    </main>
+    {sidebarConfig.showSidebar ? (
+      <div class="page-shell">
+        <main class="main-col">
+          <Fragment set:html={processedHtml} />
+          {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
+        </main>
+        <aside class="sidebar-col" aria-label={isEn ? 'Calculators, picks & contents' : '計算機・比較・目次サイドバー'}>
+          <RevenueSidebar
+            calculators={sidebarConfig.calculators}
+            offers={sidebarConfig.offers}
+            tocItems={tocItems}
+            lang={lang}
+          />
+        </aside>
+      </div>
+    ) : (
+      <main class="container">
+        <Fragment set:html={processedHtml} />
+        {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
+      </main>
+    )}
 
     <footer class="site-footer">
       <div class="footer-inner">

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'ローカルLLMのKVキャッシュ量子化（q8_0/q4_0）とコンテキスト長最適化ガイド';
+const pageTitle = 'ローカルLLM KVキャッシュ量子化（q8_0/q4_0）と長文最適化ガイド';
 const pageDesc =
   '4kでは速いのに16k〜32kで急に重くなる原因であるFP16 KVキャッシュ膨張の仕組みと、M4 Mac mini（16GB・Metal上限12.42 GiB）実測にもとづく q8_0/q4_0 設定・限界時の逃げ道を整理します。';
 const canonicalPath = '/articles/apple-silicon-llm-kv-cache-quantization-context-guide/';
@@ -76,6 +76,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> M4 Mac mini (16GB) の長文急落を防ぐ即効策は、起動時コンテキスト枠 <code>-c</code> を実務最小限（4k〜8k）へ固定したうえで <code>-ctk q8_0 -ctv q8_0</code>（必要時は <code>q4_0</code>）を併用し、推論外ヒープを <code>--cache-ram 0</code> で <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><code>236 MB</code> まで削減</a>して Metal 上限 <code>12.42 GiB</code> を守ることです（推論エンジン選びは <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">比較ガイド</a> 参照）。
+    </p>
 
     <div class="guide-intro">
       <p>

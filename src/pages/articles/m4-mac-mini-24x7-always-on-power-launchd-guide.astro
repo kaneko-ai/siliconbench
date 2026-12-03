@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = '自宅のM4 Mac miniでローカルLLM・自動Botを24時間365日無停止運用するための電源・スリープ・launchd設計ガイド';
+const pageTitle = 'M4 Mac mini 24時間常時稼働の電源・スリープ・launchd設定';
 const pageDesc = '自宅M4 Mac miniでローカルLLMサーバーや定期収集スクリプトを24時間安定稼働させるためのcaffeinate -s/-i、pmset設定、launchd時刻ずらし設計、ログ肥大化防止、雷サージ・電力監視の実務ガイド。';
 const canonicalPath = '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -121,6 +121,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> 自宅 Mac mini を夜間・無人でも止めずに 24 時間動かすには、常駐サーバーに <code>caffeinate -s</code>、定時バッチに <code>caffeinate -i</code> を付け、<code>launchd</code> の実行時刻をずらしてポート <code>8080</code> 競合と <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal <code>12.42 GiB</code> 上限衝突</a>を防ぐことが不可欠です。
+    </p>
 
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>

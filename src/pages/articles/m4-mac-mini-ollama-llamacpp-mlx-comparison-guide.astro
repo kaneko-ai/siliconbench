@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'M4 Mac mini（16GB）ローカルLLM推論エンジン比較：Ollama・llama.cpp・MLXの選び方';
+const pageTitle = 'M4 Mac mini (16GB) Ollama・llama.cpp・MLX比較と選び方';
 const pageDesc =
   'M4 Mac mini（16GB）の llama.cpp 実測基準（16.21 tok/s・Metal 12.42 GiB）を土台に、Ollama・llama.cpp・MLX の構造差と使い分け、モデル保管用 USB4 SSD・VPS 併用の判断基準を整理します。';
 const canonicalPath = '/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/';
@@ -76,6 +76,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> 16GB M4 Mac mini で 5 分導入の試用を優先するなら <strong>Ollama</strong>、ヒープ最小化（実測 <code>236 MB / 16.21 tok/s</code>）と 24 時間無人運用を極めるなら <strong>llama.cpp (<code>llama-server</code>)</strong>、Apple Silicon 専用の Python 実験なら <strong>MLX</strong> を選ぶのが失敗しない基準です（長文メモリ節約は <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">KV キャッシュ量子化ガイド</a>、ストレージ分離は <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">外付け NVMe ガイド</a> をご覧ください）。
+    </p>
 
     <div class="guide-intro">
       <p>

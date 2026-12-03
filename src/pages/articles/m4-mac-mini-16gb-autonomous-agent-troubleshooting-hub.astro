@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ';
+const pageTitle = 'M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブル解決ハブ';
 const pageDesc = 'M4 Mac mini (16GB) でローカルLLMサーバー（127.0.0.1:8080）と launchd 定時バッチを無停止運用する際に起きる5大障害（ポート8080競合・Dirtyヒープ/Swap急増・caffeinate/FileVaultロック・外付けSSD切断・API 429/ログ肥大化）の診断フローと復旧手順を実測値ベースで集約。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -98,6 +98,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> 16GB M4 Mac mini の無人稼働障害は「ポート 8080 競合」「Metal <code>12.42 GiB</code> 接触」「スリープ停止」「USB 10Gbps 低下」「API 429」の 5 領域に切り分けることでほぼすべて定型復旧できます。長文由来のメモリ逼迫は <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">KV キャッシュ最適化ガイド</a>、推論サーバー選びの相違点は <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">Ollama・llama.cpp・MLX 比較</a> へ進めます。
+    </p>
 
     <div class="callout callout-info">
       <span class="callout-title">トラブルシューティングの前提基準値（実測ベース）</span>
