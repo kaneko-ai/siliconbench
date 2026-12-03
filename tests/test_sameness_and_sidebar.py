@@ -127,12 +127,12 @@ def test_orphan_h1_title_and_todo_audit_detectors() -> None:
 
 
 def test_live_dist_sameness_zero_and_all_156_pages_preserved(tmp_path: Path) -> None:
-    """ビルド済み dist/ 全156ページで Sameness違反0・孤立0・Title超過0・H1重複0・禁止語0 を満たすこと。"""
+    """ビルド済み dist/ 全160ページで Sameness違反0・孤立0・Title超過0・H1重複0・禁止語0 を満たすこと。"""
     import subprocess
 
     assert DIST_DIR.exists()
     all_html = sorted(DIST_DIR.rglob("index.html"))
-    assert len(all_html) == 156, f"既存ページ数不変条件違反: {len(all_html)} != 156"
+    assert len(all_html) == 160, f"既存ページ数不変条件違反: {len(all_html)} != 160"
 
     facts_out = tmp_path / "seo_facts.json"
     proc = subprocess.run(
@@ -190,12 +190,12 @@ def test_sameness_extractor_strips_header_footer_aside_and_cluster_nav() -> None
 
 
 def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
-    """全156ページのPC右サイドバー（計算機・/go/高単価比較・SSR目次・重複なし）とCSS変数整合性を検証する。"""
+    """全160ページのPC右サイドバー（計算機・/go/高単価比較・SSR目次・重複なし）とCSS変数整合性を検証する。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
     legal_rels = {"about/index.html", "privacy/index.html"}
 
     all_pages = sorted(DIST_DIR.rglob("index.html"))
-    assert len(all_pages) == 156
+    assert len(all_pages) == 160
 
     for path in all_pages:
         rel = path.relative_to(DIST_DIR).as_posix()
