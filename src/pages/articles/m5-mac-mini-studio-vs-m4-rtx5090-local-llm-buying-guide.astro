@@ -1,0 +1,327 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Mac mini M5 Pro・Mac Studio M5 Max/Ultra vs M4 16GB vs RTX 5090 購入判断ガイド';
+const pageDesc = '2026年12月時点の公式仕様（M5 Pro 307 GB/s・M5 Max 614 GB/s・M5 Ultra 1,228 GB/s・RTX 5090 1,792 GB/s）とM4 Mac mini 16GB一次実測（12.42 GiB / 16.21 tok/s）を基に、予算・帯域・電気代・同時利用人数での最適解を整理します。';
+const canonicalPath = '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
+const enPath = '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'Mac mini M5 Pro（64GB）と Mac Studio M5 Max（36GB）では、ローカルLLM用途でどちらを先に検討すべきですか？',
+    a: '公式仕様ベースの価格では Mac Studio M5 Max（36GB標準・¥419,800〜・帯域 614 GB/s）の方が Mac mini M5 Pro（64GB構成・¥479,800〜目安・帯域 307 GB/s）より安価でメモリ帯域も2倍ありますが、14B〜27B級までなら M5 Max 36GB が高速、32B〜70B級の低量子化モデルを1台へ載せたい場合は 64GB 容量を持つ M5 Pro または M5 Max 64GB以上が有利です。なお M5 世代は当ラボ未実測の公式仕様ベース推定です。',
+  },
+  {
+    q: 'M4 Mac mini 16GB をすでに持っている場合、M5 世代へすぐ買い替えるべきですか？',
+    a: '当ラボの M4 Mac mini 16GB 実測（Metal 上限 12.42 GiB、27B Q2_0 で 16.21 tok/s、150ラウンド熱警告 0件）のとおり、7B〜14B や 27B Q2_0 の単一ユーザー定型処理なら買い替え不要で十分戦えます。買い替えを検討すべきなのは、27B Q4_K_M（約16〜18GB超）や 70B級を常駐させたい場合、または 2〜4人同時リクエストで帯域 307〜614 GB/s 以上が要る場面です。',
+  },
+  {
+    q: 'RTX 5090（32GB）は帯域 1,792 GB/s と圧倒的ですが、ローカルLLMの万能解になりますか？',
+    a: '単発生成速度や YASAKANI 等の CUDA 専用最適化では公式帯域 1,792 GB/s が圧倒的ですが、VRAM は 32GB で頭打ちとなり 70B Q4（約42GB）は単体で乗り切りません。また公式想定価格 ¥393,800〜は GPU 単体の launch 参考値であり、ホスト PC・1000W超電源・国内 AI 需要による実売高騰、さらに TGP 575W の電気代と騒音まで含めた総額試算が必要です（当ラボ未実測）。',
+  },
+  {
+    q: 'API 従量課金とこれらのローカル機の損益分岐点はどう計算できますか？',
+    a: '当サイトの「API課金 vs Mac mini 損益分岐点計算機」に M5 Pro 64GB・M5 Max 36GB・M5 Ultra 96GB・RTX 5090 プリセットを追加済みです。月間トークン量とローカル逃がし率を入れると、各機種の回収月と電気代を即座に比較できます。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-03',
+    dateModified: '2026-12-03',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: canonicalPath },
+    { lang: 'en', href: enPath },
+    { lang: 'x-default', href: canonicalPath },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）＆検証境界:</strong> 本記事はアフィリエイト広告リンク（<code>/go/</code> 経由）を含みます。当ラボで物理計測している機種は <strong>M4 Mac mini (16GB)</strong> のみであり、<strong>Mac mini M5 Pro・Mac Studio M5 Max / M5 Ultra・RTX 5090 (32GB) はすべて公式仕様・公開価格に基づく未実測の参考推定</strong>として明確に区別しています。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">2026年12月 最新ハード購買判断</span>
+      <span>公開日: 2026-12-03</span>
+      <span>一次実測基点: M4 Mac mini (16GB) / 他機種は公式仕様ベース推定</span>
+      <span><a href={enPath}>English Edition →</a></span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">結論サマリー（AI検索・引用向け 1文要点）</span>
+      <p class="callout-body">
+        2026年12月現在のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max（614 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で単発デコード最速と CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
+      </p>
+    </div>
+
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">M4 Mac mini 16GB <span class="badge-measured">実測</span></span>
+        <span class="kpi-value">16.21 tok/s</span>
+        <span class="kpi-delta">Metal上限 12.42 GiB / 帯域 120 GB/s</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Mac mini M5 Pro 64GB <span class="badge-estimated">公式仕様</span></span>
+        <span class="kpi-value">307 GB/s</span>
+        <span class="kpi-delta-muted">構成目安 ¥479,800〜 / 上限目安 ~48.6 GiB</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Mac Studio M5 Max / Ultra <span class="badge-estimated">公式仕様</span></span>
+        <span class="kpi-value">614 / 1,228 GB/s</span>
+        <span class="kpi-delta-muted">Max ¥419,800〜(36GB) / Ultra ¥949,800〜(96GB)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">RTX 5090 32GB <span class="badge-estimated">公式仕様</span></span>
+        <span class="kpi-value">1,792 GB/s</span>
+        <span class="kpi-delta-muted">TGP 575W / GPU単体発売時参考 ¥393,800〜</span>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#evidence-boundary">実測値（M4 16GB）と公式仕様推定（M5・RTX 5090）の境界</a></li>
+        <li><a href="#spec-matrix">5機種スペック・価格・想定電気代の横並び比較</a></li>
+        <li><a href="#decision-matrix">予算・帯域・電気代・同時利用人数での明確な分岐表</a></li>
+        <li><a href="#migration-guide">M4 16GB からの乗り換え判断（買い替え不要 vs 増設）</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="evidence-boundary">1. 実測値（M4 16GB）と公式仕様推定（M5・RTX 5090）の境界</h2>
+    <p>
+      ローカルLLM機の比較では、実機計測値とメーカー公称値が同じ表へ混ざると投資判断を誤ります。SiliconBench が物理計測を完了しているのは <a href="/data/">一次実測データ公開 JSON/CSV</a> に記録した <strong>M4 Mac mini（16GB / macOS 27.2.1 / llama.cpp+Metal）</strong> のみです。Metal 作業メモリ上限 <code>12.42 GiB</code>、<code>27B Q2_0</code>（<code>7.37 GiB</code>）で <code>16.21 tok/s</code>、Dirty ヒープ <code>236 MB</code>、150ラウンド連続推論で熱警告 <code>0件</code> を確認しています。
+    </p>
+    <p>
+      一方、2026年秋発売の <strong>Mac mini M5 Pro</strong>・<strong>Mac Studio M5 Max / M5 Ultra</strong>（GPUコア内 Neural Accelerators 搭載世代）および <strong>NVIDIA GeForce RTX 5090（32GB GDDR7）</strong> は、当ラボでは未実測です。本記事では Apple・NVIDIA の公式仕様と国内公式ストア価格（RTX 5090 は GPU 単体ローンチ参考価格と国内AI需要下での実売乖離注記を含む）を明記し、電力量（1 kWh = 31円仮定）と速度見込みを算出しています。
+    </p>
+
+    <h2 id="spec-matrix">2. 5機種スペック・価格・想定電気代の横並び比較</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>機種（検証区分）</th>
+            <th class="num">初期価格目安</th>
+            <th class="num">メモリ容量 / 有効域目安</th>
+            <th class="num">帯域幅</th>
+            <th class="num">想定負荷 / 待機電力</th>
+            <th class="num">月間電気代目安 (6h/日)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>M4 Mac mini 16GB</strong> <span class="badge-measured">実測基点</span></td>
+            <td class="num">¥94,800 目安</td>
+            <td class="num">16 GB (12.42 GiB 実測)</td>
+            <td class="num">120 GB/s</td>
+            <td class="num">25W / 6W (参考)</td>
+            <td class="num">約 ¥243/月</td>
+          </tr>
+          <tr>
+            <td><strong>Mac mini M5 Pro 64GB</strong> <span class="badge-estimated">公式仕様</span></td>
+            <td class="num">¥479,800〜 (24GB基準+18万)</td>
+            <td class="num">64 GB (~48.6 GiB 推定)</td>
+            <td class="num">307 GB/s</td>
+            <td class="num">55W / 7W (推定)</td>
+            <td class="num">約 ¥430/月</td>
+          </tr>
+          <tr>
+            <td><strong>Mac Studio M5 Max 36GB</strong> <span class="badge-estimated">公式仕様</span></td>
+            <td class="num">¥419,800〜 (最大128GB)</td>
+            <td class="num">36 GB (~27.4 GiB 推定)</td>
+            <td class="num">614 GB/s</td>
+            <td class="num">85W / 12W (推定)</td>
+            <td class="num">約 ¥684/月</td>
+          </tr>
+          <tr>
+            <td><strong>Mac Studio M5 Ultra 96GB</strong> <span class="badge-estimated">公式仕様</span></td>
+            <td class="num">¥949,800〜 (最大512GB)</td>
+            <td class="num">96 GB (~73.0 GiB 推定)</td>
+            <td class="num">1,228 GB/s</td>
+            <td class="num">150W / 20W (推定)</td>
+            <td class="num">約 ¥1,187/月</td>
+          </tr>
+          <tr>
+            <td><strong>RTX 5090 32GB (PC別)</strong> <span class="badge-estimated">公式仕様</span></td>
+            <td class="num">¥393,800〜 (GPU単体定価※)</td>
+            <td class="num">32 GB (~30.4 GiB 推定)</td>
+            <td class="num">1,792 GB/s</td>
+            <td class="num">575W TGP / 65W (推定)</td>
+            <td class="num">約 ¥4,354/月</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 0.9rem; color: #475569;">
+      ※電気代は <code>(負荷W × 6h + 待機W × 18h) / 1000 × 30.4日 × 31円/kWh</code> の理論計算です。RTX 5090 の ¥393,800〜 は国内発表時ベース価格（GPU単体）であり、実購入時はホストPC一式（CPU/RAM/1000W以上電源で+20〜35万円目安）と市場実売の上振れを別途見込む必要があります。
+    </p>
+
+    <div class="callout callout-success">
+      <span class="callout-title">自分のAPI利用量・電力単価で損益分岐月を試算する</span>
+      <p class="callout-body">
+        <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/?mac=m5-pro-64">M5 Pro 64GB で損益分岐を試算 →</a> ／
+        <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/?mac=m5-max-36">M5 Max 36GB で試算 →</a> ／
+        <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/?mac=rtx-5090">RTX 5090 で試算 →</a><br />
+        トークン生成速度と KV キャッシュ上限は <a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度（tok/s）・KVキャッシュ計算機</a>、16GB〜128GBのモデル別適合は <a href="/compatibility/">56構成互換マトリクス</a> で確認できます。
+      </p>
+    </div>
+
+    <h2 id="decision-matrix">3. 予算・帯域・電気代・同時利用人数での明確な分岐表</h2>
+    <p>
+      「どの機種を買うべきか」は、手元の予算、扱いたいモデル容量、24時間稼働時の許容電気代、そして同時に使う人数の 4 軸で機械的に絞り込めます。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>判断軸</th>
+            <th>M4 16GB が最適</th>
+            <th>Mac mini M5 Pro 64GB</th>
+            <th>Mac Studio M5 Max / Ultra</th>
+            <th>RTX 5090 (32GB)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>予算帯</strong></td>
+            <td>10万円以下・最小初期投資</td>
+            <td>48〜57万円台で大容量メモリ優先</td>
+            <td>42万円〜 (Max 36GB) / 95万円〜 (Ultra)</td>
+            <td>PC一式込み 65〜120万円以上想定</td>
+          </tr>
+          <tr>
+            <td><strong>帯域・積載優先度</strong></td>
+            <td>120 GB/s・7B〜14B / 27B Q2_0</td>
+            <td>307 GB/s・32B〜70B Q4 を1台へ収容</td>
+            <td>614〜1,228 GB/s・27B〜125B級 MoE</td>
+            <td>1,792 GB/s・32GB以内の最速デコード</td>
+          </tr>
+          <tr>
+            <td><strong>電気代・設置環境</strong></td>
+            <td>月額 ¥243 目安・超静音</td>
+            <td>月額 ¥430 目安・省スペース静音</td>
+            <td>月額 ¥684〜¥1,187 目安・卓上設置可</td>
+            <td>月額 ¥4,354 目安・排熱/騒音対策必須</td>
+          </tr>
+          <tr>
+            <td><strong>同時利用人数</strong></td>
+            <td>1人（直列バッチ・個人エージェント）</td>
+            <td>1〜2人（長文コンテキスト維持）</td>
+            <td>2〜4人 (Max) / 4〜8人チーム (Ultra)</td>
+            <td>バッチキュー多並列 (continuous batching)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>注目すべき逆転現象：M5 Max 36GB（¥419,800〜）vs M5 Pro 64GB（¥479,800〜）</h3>
+    <p>
+      Apple 公式価格を比べると、<strong>Mac Studio M5 Max（36GB標準・¥419,800〜）は、Mac mini M5 Pro を 64GB へ増設した構成（¥479,800〜目安）より約 6万円安く、メモリ帯域幅は 614 GB/s と 2 倍</strong>です。したがって「27B Q4_K_M や Inkling 2 Mini（約20GB）を高速に回したい」だけなら M5 Max 36GB が費用対効果で上回ります。逆に「70B Q4（約42GB）や Qwen 3.8 Flash Next のような大容量 MoE をスワップなしで載せたい」場合に限って 64GB の M5 Pro（または M5 Max 64GB/128GB カスタム）が意味を持ちます。
+    </p>
+
+    <h2 id="migration-guide">4. M4 16GB からの乗り換え判断（買い替え不要 vs 増設）</h2>
+    <ul>
+      <li><strong>M4 Mac mini 16GB をそのまま続投すべき人：</strong> 日常のコード補助・要約・JSON構造化など 7B〜14B 級と 27B Q2_0（実測 <code>16.21 tok/s</code>）を 1人で回し、難解な推論だけクラウド API へ逃がすハイブリッド運用で回っているケース。モデル保管庫が足りないだけなら本体買い替えではなく USB4 NVMe 外付け増設で済みます。</li>
+      <li><strong>Mac Studio M5 Max / Ultra へ乗り換えるべき人：</strong> M4 16GB で <code>12.42 GiB</code> 上限に頻繁にぶつかり、<code>32B</code>〜<code>125B</code> クラスの Looped Transformer（詳しくは <a href="/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/">Looped Transformer &amp; Yasakani 検証ガイド</a>）をローカル完結させたい、またはチーム 2〜4人で共有したいケース。</li>
+      <li><strong>RTX 5090（32GB）を選ぶべき人：</strong> 静音性や消費電力より「単発応答の圧倒的速度（公式帯域 1,792 GB/s と国産エンジン YASAKANI 等の CUDA カーネル最適化）」や画像・学習パイプライン兼用を最優先するケース。ただし 32GB VRAM を超えるモデルはホスト RAM へ逃げて急減速するため、32B Q6/Q8 以下に収まる用途向けです。</li>
+    </ul>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">API損益分岐の現実（高額マシンほどローカル逃がし量が必須）</span>
+      <p class="callout-body">
+        <code>apiVsMac.js</code> の試算（月間 In 45M / Out 8M・Frontier $3/$15・逃がし率 70%）では、M4 16GB（¥94,800目安）は <strong>5ヶ月目</strong>で回収できる一方、M5 Max 36GB（¥419,800〜）は <strong>20ヶ月目</strong>、M5 Pro 64GB（¥479,800〜）は <strong>22ヶ月目</strong>、M5 Ultra 96GB（¥949,800〜）は <strong>45ヶ月目</strong>になります。月$200未満の利用規模で投資回収だけを目的に 50万〜100万円級のマシンを買うと赤字になりやすいため、機密データ非送信や複数人共有、研究用途の付加価値を含めて判断してください。
+      </p>
+    </div>
+
+    <h2>5. 導入・運用候補（M4 実測機・周辺機材・外部公開 VPS）</h2>
+    <p>
+      M5世代の購入前に最小投資でローカル＋クラウド併用を始めたい場合や、常時稼働に必要な電力計測・停電保護・外部公開分離を固める場合は、以下の構成を比較してください（<code>/go/</code> 経由の広告リンクを含みます）。
+    </p>
+
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="最小リスク実測同型"
+      summary="当ラボで 150 ラウンド熱警告 0 件・27B Q2_0 16.21 tok/s を実測した M4 世代の整備済み構成。まずハイブリッド運用の損益を確かめたい場合の出発点です。"
+      recommendedFor="初期投資 10万円前後でローカルLLMとAPI併用を始めたい個人開発者"
+    />
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="2026エントリー比較枠"
+      summary="2026年モデルのエントリー帯 Mac mini 構成（当ラボ未計測の参考枠）。M5 Pro/Max を買う前のベースライン比較用として参照できます。"
+      recommendedFor="最新世代のエントリー価格帯と M5 Pro の価格差を比べたい方"
+    />
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="40Gbps モデル保管庫"
+      summary="20GB〜70GB 級の複数モデルチェックポイントを内蔵 SSD から退避する USB4 40Gbps 外付け NVMe ケース。"
+      recommendedFor="M4/M5 の内蔵 SSD 増設コストを抑えて複数モデルを切り替えたい方"
+    />
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="消費電力の実測管理"
+      summary="Mac mini やワークステーションの推論時・待機時の実ワット数を可視化し、月額電気代を実測ベースで管理できるスマートプラグ。"
+      recommendedFor="24時間稼働時の電気代を推定ではなく実測で把握したい方"
+    />
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="正弦波 UPS（停電対策）"
+      summary="Mac mini / Mac Studio の 24時間稼働中に瞬停やブレーカー落ちによる GGUF/KV キャッシュ破損を防ぐ正弦波無停電電源装置。"
+      recommendedFor="夜間バッチや常駐エージェントを無停止で回す環境"
+    />
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="外部公開の分離先 VPS"
+      summary="重い推論は自宅 Mac、外部向け Webhook や認証ゲートは月額 1,000円台の国内 VPS へ逃がすハイブリッド分離の定番枠。"
+      recommendedFor="自宅回線やローカル機を外部へ直接晒さず安全に公開したい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <div class="faq-item">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+
+    <div class="citation-box">
+      <strong>出典・検証境界メモ:</strong> 本記事内の M4 Mac mini (16GB) 数値（Metal 上限 <code>12.42 GiB</code>、<code>27B Q2_0</code> <code>16.21 tok/s</code>、Dirty ヒープ <code>236 MB</code>、150ラウンド熱警告 <code>0件</code>）は SiliconBench 物理実測値です。M5 Pro / M5 Max / M5 Ultra / RTX 5090 の価格・帯域幅・TGP・月額電気代および計算機出力は公式仕様ベースの参考推定値であり未実測です。
+    </div>
+  </article>
+</BaseLayout>

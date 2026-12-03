@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Looped Transformers (Inkling 2 Mini, Qwen 3.8, DeepSeek V4.1) & Yasakani RTX 5090 Guide';
+const pageDesc = 'Practical Dec 2026 evaluation of Looped Transformers (Inkling 2 Mini, 132MB Looped-Qwen3.8-Flash-Next adapter, DeepSeek V4.1 Flash) vs. the Japan-built RTX 5090 engine YASAKANI (up to 1,260 tok/s published), focusing on thinking-token savings vs. decode speed.';
+const canonicalPath = '/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
+const jaPath = '/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const wallClockFormula = `# Wall-clock Time-to-Answer break-even condition
+Total_Time_Standard = (T_think_std + T_out) / V_std
+Total_Time_Looped   = (T_think_loop + T_out) / V_loop
+
+# If looping slows decode by factor k (V_loop = V_std / k):
+# Looped finishes faster ONLY IF (T_think_loop + T_out) < (T_think_std + T_out) / k
+# Example: if k = 1.8 (44.4% slower decode), total tokens must shrink by > 45% (1 - 1/1.8 = 44.4%) to break even.`;
+
+const faqItems = [
+  {
+    q: 'Why do Looped Transformers save memory capacity while improving reasoning?',
+    a: 'Instead of storing 48+ unique layers in VRAM or unified memory, a Looped Transformer like Inkling 2 Mini stores 24 physical layers and passes each token through its middle 12 layers three times. That cuts the weight footprint roughly in half, but because decode must re-read the same weights per loop pass, memory bandwidth limits raw tok/s.',
+  },
+  {
+    q: 'Can a "132MB looped adapter" let me run Qwen 3.8 Flash Next or DeepSeek V4.1 Flash on a 16GB Mac?',
+    a: 'No. The ~132 MB (BF16 MLX, ~268 MB FP32) artifact in Looped-Qwen3.8-Flash-Next is only the lightweight recurrence adapter wrapping a frozen base model (such as 125B Qwen3.8-Flash-Next or 552B DeepSeek V4.1 Flash). You still need enough unified memory for the quantized base weights plus KV cache, putting them far above a 16GB M4 (12.42 GiB Metal cap).',
+  },
+  {
+    q: 'How does YASAKANI reach over 1,200 tok/s on an RTX 5090?',
+    a: 'Created by Akito Hirai under Apache-2.0, YASAKANI drops multi-platform generality and targets only Windows 11 + RTX 5090 (32GB, 1,792 GB/s official bandwidth) + Qwen3.8-27B using a custom .yskn binary format, custom CUDA kernels, KV5 compression, and MTP. Published figures (1,222 tok/s Code edit, 1,260 tok/s Long JSONL, 95.24% next-token agreement in Quality mode) are vendor-reported and unmeasured by SiliconBench.',
+  },
+  {
+    q: 'What is the best practical setup on a measured 16GB M4 Mac mini today?',
+    a: 'Keep routine 7B–14B or 27B Q2_0 (7.37 GiB, measured 16.21 tok/s with --spec-type draft-mtp and -ctk q4_0) inside the 12.42 GiB Metal cap, and offload long-horizon reasoning or 125B+ looped models to Cloud APIs or 36GB–128GB+ Mac Studio hardware.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-03',
+    dateModified: '2026-12-03',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: jaPath },
+    { lang: 'en', href: canonicalPath },
+    { lang: 'x-default', href: jaPath },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure &amp; Verification Boundary:</strong> This guide includes bot-protected <code>/go/</code> affiliate links. SiliconBench physically benchmarks <strong>only the M4 Mac mini (16GB, llama.cpp + Metal)</strong>; all <strong>Inkling 2 Mini, Looped-Qwen3.8-Flash-Next, DeepSeek V4.1 Flash, and YASAKANI (RTX 5090)</strong> benchmarks are <strong>unmeasured published vendor or community reports</strong>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">Dec 2026 Architecture &amp; Runtime Analysis</span>
+      <span>Published: 2026-12-03</span>
+      <span>Measured Baseline: M4 16GB / Model &amp; Yasakani Data: Published Refs</span>
+      <span><a href={jaPath}>日本語版 →</a></span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
+      <p class="callout-body">
+        As of December 2026, Looped Transformers such as Inkling 2 Mini (26.4B MoE, ~20 GB, published 20–27 tok/s on 32GB+ Macs) and ~132 MB BF16 loop adapters (Looped-Qwen3.8-Flash-Next) trim thinking tokens and weight footprints, but only improve wall-clock Time-to-Answer when token savings exceed the loop decode penalty—making high-bandwidth M5 Max/Ultra Macs (official 614–1,228 GB/s, unmeasured) or hyper-specialized RTX 5090 runtimes like YASAKANI (published 1,222–1,260 tok/s on Qwen3.8-27B, unmeasured) decisive depending on workload depth.
+      </p>
+    </div>
+
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">Inkling 2 Mini <span class="badge-estimated">Published Ref</span></span>
+        <span class="kpi-value">20–27 tok/s</span>
+        <span class="kpi-delta-muted">26.4B MoE (3x loop) / ~20 GB / 32GB+ Mac</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Looped Adapter <span class="badge-estimated">Published Ref</span></span>
+        <span class="kpi-value">132 MB (BF16)</span>
+        <span class="kpi-delta-muted">Drop-in recurrence adapter over frozen 125B+ base</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">YASAKANI (RTX 5090) <span class="badge-estimated">Published Ref</span></span>
+        <span class="kpi-value">1,222–1,260 tok/s</span>
+        <span class="kpi-delta-muted">Qwen3.8-27B single-target / 95.24% quality match</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">M4 16GB Baseline <span class="badge-measured">Measured</span></span>
+        <span class="kpi-value">16.21 tok/s</span>
+        <span class="kpi-delta">27B Q2_0 (7.37 GiB) / 12.42 GiB Metal cap</span>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#looped-models">Looped Transformers &amp; What the "132MB Loop" Actually Means</a></li>
+        <li><a href="#yasakani">YASAKANI: Hyper-Specialized RTX 5090 Inference (Published Specs)</a></li>
+        <li><a href="#wall-clock">Thinking-Token Reduction vs. Decode Slowdown Math</a></li>
+        <li><a href="#hardware-fit">Hardware Fit Across M4 16GB, M5 Pro/Max/Ultra &amp; RTX 5090</a></li>
+        <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="looped-models">1. Looped Transformers &amp; What the "132MB Loop" Actually Means</h2>
+    <p>
+      Instead of stacking dozens of unique decoder blocks, <strong>Looped Transformers</strong> route each token repeatedly through a shared core of middle layers. This trades compute cycles for parameter storage, letting smaller memory budgets reach deeper reasoning—at the cost of extra memory-bandwidth passes per token.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model / Engine</th>
+            <th>Architecture &amp; Loop Design (Published)</th>
+            <th class="num">Memory Footprint</th>
+            <th>Published Scores / Speed (Unmeasured)</th>
+            <th>16GB M4 (12.42 GiB) Fit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inkling 2 Mini</strong><br /><span style="font-size:0.82rem;color:#475569;">Thinking Machines Lab</span></td>
+            <td>26.4B MoE (3.4B active/pass, 8/128 experts)<br />24 physical layers; middle 12 looped 3x (48 effective / ~5.4B compute)</td>
+            <td class="num">~20 GB<br />(NVFP4/MXFP8)</td>
+            <td>AA Index v5.0: <strong>20.1</strong> / SWE-bench Verified: ~79.2%<br />32GB+ Mac (MLX): ~20–27 tok/s reported</td>
+            <td>No (needs 32GB–36GB+)</td>
+          </tr>
+          <tr>
+            <td><strong>Qwen 3.8 Flash Next Looped</strong><br /><span style="font-size:0.82rem;color:#475569;">alesha-pro et al.</span></td>
+            <td>Frozen <code>Qwen3.8-Flash-Next</code> (125B MoE, ~6B active)<br /><strong>~132 MB (BF16)</strong> / ~268 MB (FP32) adapter loops layers 16–31</td>
+            <td class="num">~70–130 GB class<br />(quant dependent)</td>
+            <td>Reported LiveCodeBench / AIME gains with fewer emitted <code>&lt;think&gt;</code> tokens</td>
+            <td>No (128GB+ Mac Studio)</td>
+          </tr>
+          <tr>
+            <td><strong>DeepSeek V4.1 Flash + 132MB Loop Trend</strong></td>
+            <td>552B MoE (Causal Encoder-Decoder / low KV)<br />Tiny ~132MB-class loop adapters over frozen middle blocks</td>
+            <td class="num">~180–512 GB<br />(2-bit / Strata)</td>
+            <td>Requires extreme low-bit quantization + host/SSD offload or Cloud API</td>
+            <td>No (M5 Ultra / Cloud API)</td>
+          </tr>
+          <tr>
+            <td><strong>YASAKANI (Qwen3.8-27B)</strong><br /><span style="font-size:0.82rem;color:#475569;">Japan / RTX 5090 only</span></td>
+            <td>Windows 11 + RTX 5090 32GB single-target runtime<br /><code>.yskn</code> format, custom CUDA kernels, KV5, MTP</td>
+            <td class="num">32 GB VRAM<br />(RTX 5090)</td>
+            <td>Thinking Off published: Code edit <strong>1,222 tok/s</strong>, Long JSONL <strong>1,260 tok/s</strong>, Quality 95.24% match</td>
+            <td>Windows + RTX 5090 only</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>M4 16GB (27B Q2_0)</strong> <span class="badge-measured">Measured</span></td>
+            <td><code>llama.cpp</code> + Metal (MTP draft, <code>-ctk q4_0</code>)</td>
+            <td class="num">7.37 GiB<br />(~5.05 GiB headrm)</td>
+            <td>SiliconBench measured: <strong>16.21 tok/s</strong> (1K 17.67 / 8K 15.11), 236 MB dirty heap, 0 thermal warnings</td>
+            <td>Verified (routine offload)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">Clarifying the "132MB Loop": It Is an Adapter, Not a Standalone Model</span>
+      <p class="callout-body">
+        The widely shared <code>~132 MB</code> figure (BF16 on Apple Silicon MLX, or <code>~268 MB</code> FP32) refers strictly to the drop-in recurrence adapter trained atop a frozen base model such as <code>Qwen3.8-Flash-Next</code> (125B). You still must load the quantized base weights and KV cache into memory, making 125B/552B looped builds Mac Studio or Cloud API workloads rather than 16GB Mac mini targets.
+      </p>
+    </div>
+
+    <h2 id="yasakani">2. YASAKANI: Hyper-Specialized RTX 5090 Inference (Published Specs)</h2>
+    <p>
+      <strong>YASAKANI</strong> (Apache-2.0, developed by Akito Hirai) demonstrates the opposite design philosophy: instead of supporting dozens of models across OSes, it targets <strong>Windows 11 + RTX 5090 (32GB, 1,792 GB/s official bandwidth) + Qwen3.8-27B</strong> exclusively.
+    </p>
+    <ul>
+      <li><strong>Zero generic serving overhead:</strong> Uses a custom <code>.yskn</code> weight layout, custom GPU kernels, KV5 compression, and MTP while exposing an OpenAI-compatible local endpoint.</li>
+      <li><strong>Speed vs. Quality modes:</strong> Offers a "Fastest" mode alongside a "Quality" mode reported at <code>95.24%</code> next-token agreement against the reference <code>Qwen3.8-27B</code> model.</li>
+      <li><strong>Published throughput (RTX 5090 600W rated, Thinking Off, unmeasured by SiliconBench):</strong> Code edit <code>1,222 tok/s</code>, Long JSONL <code>1,260 tok/s</code>, Structured <code>909 tok/s</code> (Quality mode <code>930 tok/s</code>), Translation <code>494 tok/s</code>, and Story <code>201 tok/s</code>. The trade-off is strict hardware/model lock-in and 575W GPU power draw.</li>
+    </ul>
+
+    <h2 id="wall-clock">3. Thinking-Token Reduction vs. Decode Slowdown Math</h2>
+    <p>
+      Local LLM decode is memory-bandwidth bound. Repeating middle layers 2–3x per token reduces emitted <code>&lt;think&gt;</code> tokens, but increases memory reads per token. Whether you actually finish sooner depends on wall-clock Time-to-Answer:
+    </p>
+    <pre><code>{wallClockFormula}</code></pre>
+    <p>
+      If a standard pass generates 1,500 tokens (1,200 thinking + 300 output) at <code>60 tok/s</code>, it takes <strong>25.0s</strong>. If looping trims total tokens to 900 (-40%) while slowing decode to <code>27 tok/s</code>, Time-to-Answer rises to <strong>33.3s</strong>—a net slowdown. Real speedups require either &gt;55% token compression (<code>1 - 27/60 = 55%</code>), high-bandwidth silicon like M5 Max (614 GB/s) / M5 Ultra (1,228 GB/s), or self-speculative decoding (using shallow loop passes as drafters and deep passes as verifiers).
+    </p>
+
+    <div class="callout callout-success">
+      <span class="callout-title">Size Your Bandwidth, KV Cache &amp; API Payback</span>
+      <p class="callout-body">
+        Model M4–M5 Ultra and RTX 5090 decode rates in the <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Speed &amp; KV Cache Simulator</a>, compare desktop TCO in our <a href="/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/">M5 Pro/Max/Ultra vs. M4 vs. RTX 5090 Buying Guide</a>, test ROI in the <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/">Cloud API vs. Mac mini Break-Even Calculator</a>, avoid Metal swap crashes with the <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM &amp; Swap Fix Guide</a>, and inspect our <a href="/en/data/">Primary Empirical Dataset</a>.
+      </p>
+    </div>
+
+    <h2 id="hardware-fit">4. Hardware Fit Across M4 16GB, M5 Pro/Max/Ultra &amp; RTX 5090</h2>
+    <ul>
+      <li><strong>M4 Mac mini 16GB (Verified):</strong> Keep routine 7B–14B or <code>27B Q2_0</code> (<code>16.21 tok/s</code>) inside <code>12.42 GiB</code> and send long reasoning or 125B+ looped models to Cloud APIs.</li>
+      <li><strong>Mac Studio M5 Max (36GB–128GB, 614 GB/s spec):</strong> Comfortable sweet spot for <code>Inkling 2 Mini</code> (~20 GB) with enough bandwidth to absorb 3x layer looping.</li>
+      <li><strong>Mac Studio M5 Ultra (96GB–512GB, 1,228 GB/s spec):</strong> Built for quantized 125B–552B checkpoints paired with 132MB recurrence adapters locally.</li>
+      <li><strong>RTX 5090 + YASAKANI (32GB, 1,792 GB/s spec):</strong> Unmatched for high-volume non-looped <code>Qwen3.8-27B</code> code edits and JSONL extraction under 32GB VRAM.</li>
+    </ul>
+
+    <h2>5. Reference Hardware &amp; Monitoring Gear</h2>
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Measured Baseline"
+      summary="Refurbished M4 Mac mini tier matching our lab-verified 16GB baseline (16.21 tok/s on 27B Q2_0, 12.42 GiB Metal cap)."
+      recommendedFor="Testing real local offload ratios before investing in M5 workstations"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="40Gbps Checkpoint Storage"
+      summary="USB4 40Gbps NVMe enclosure to store multiple 20GB–70GB GGUF and MLX model weights without overflowing internal SSDs."
+      recommendedFor="Engineers testing multiple quantized models and adapters"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="Power Telemetry"
+      summary="Smart plug for measuring real wall wattage during looped or GPU-heavy local inference runs."
+      recommendedFor="Tracking actual kWh costs across 24/7 workflows"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="Sine-Wave UPS"
+      summary="Pure sine-wave battery backup to protect overnight inference and model caches from power drops."
+      recommendedFor="Always-on Mac mini and workstation deployments"
+      lang="en"
+    />
+
+    <h2 id="faq">6. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <div class="faq-item">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+
+    <div class="citation-box">
+      <strong>Verification Boundary Note:</strong> Only the M4 Mac mini (16GB) numbers (<code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on <code>27B Q2_0</code>, <code>236 MB</code> dirty heap, <code>0</code> thermal alerts) are SiliconBench lab measurements. All Inkling 2 Mini, Looped-Qwen3.8-Flash-Next, DeepSeek V4.1 Flash, and YASAKANI (RTX 5090) figures are unmeasured published vendor or community reports.
+    </div>
+  </article>
+</BaseLayout>
