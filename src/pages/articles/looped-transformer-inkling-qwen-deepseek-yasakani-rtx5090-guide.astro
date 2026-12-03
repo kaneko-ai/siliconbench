@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Looped Transformer（Inkling 2 Mini・Qwen 3.8・DeepSeek V4.1）と国産RTX 5090エンジンYasakani検証';
+const pageDesc = '2026年12月注目の Looped Transformer（Inkling 2 Mini・Looped-Qwen3.8-Flash-Next 132MBアダプタ・DeepSeek V4.1 Flash）と、国産 RTX 5090 専用エンジン YASAKANI（公開値最大 1,260 tok/s）について、思考トークン削減とデコード速度低下の壁時計時間トレードオフを整理します。';
+const canonicalPath = '/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
+const enPath = '/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const wallClockFormula = `# 1応答あたりの壁時計時間（Time-to-Answer）損益分岐条件
+Total_Time_Standard = (T_think_std + T_out) / V_std
+Total_Time_Looped   = (T_think_loop + T_out) / V_loop
+
+# ループ化でデコード速度が 1/k 倍（V_loop = V_std / k）へ低下した場合：
+# 時間短縮の必要条件: (T_think_loop + T_out) < (T_think_std + T_out) / k
+# 例：k = 1.8（速度が 44% 低下）なら、総生成トークン数を 45% 以上削らないと遅くなる`;
+
+const faqItems = [
+  {
+    q: 'Looped Transformer はなぜメモリ容量を節約しつつ推論精度を上げられるのですか？',
+    a: '中間層を1度だけ通す通常モデルと異なり、物理的に保持する層（例：Inkling 2 Mini は 24 層）のうち中間ブロック（6〜17層）をトークンごとに 2〜3 回ループさせて計算深度を稼ぐためです。モデルのディスク／メモリ占有量を増やさずに深い推論を行えますが、同じ重みを複数回メモリから読み出すため 1トークンあたりのデコード速度は頭打ちになりやすい弱点があります。',
+  },
+  {
+    q: '「132MB のループアダプタ」があれば、M4 Mac mini 16GB でも Qwen 3.8 Flash Next や DeepSeek V4.1 Flash が動きますか？',
+    a: 'いいえ。ここが最大の注意点です。Looped-Qwen3.8-Flash-Next の 132MB（BF16 MLX時、FP32は約268MB）という数値はベースモデルへ被せる追加アダプタ単体のサイズであり、本体（Qwen3.8-Flash-Next 125B や DeepSeek-V4.1-Flash 552B）の巨大な重みは別途メモリへ載せる必要があります。M4 16GB（Metal実測上限 12.42 GiB）には収まらないため、Inkling 2 Mini（約20GB）は 32GB〜36GB機、125B/552B級は 64GB〜512GB Mac Studio またはクラウド API が前提です。',
+  },
+  {
+    q: '国産エンジン YASAKANI（ヤサカニ）はなぜ RTX 5090 で 1,200 tok/s 超を出せるのですか？',
+    a: '平井晃人氏が開発・公開（Apache-2.0）した YASAKANI は、汎用性を切り捨てて Windows 11 ＋ RTX 5090（32GB / 公式帯域 1,792 GB/s）＋ Qwen3.8-27B の単一組み合わせへ特化し、独自ファイル形式（.yskn）、カスタム CUDA カーネル、KV5圧縮、MTP（Multi-Token Prediction）を組み合わせているためと公開されています。公開ベンチでは Code edit 1,222 tok/s、Long JSONL 1,260 tok/s が報告されていますが、当ラボでは未実測の外部公表値です。',
+  },
+  {
+    q: 'M4 Mac mini 16GB（実測 16.21 tok/s）環境で思考トークンによる待ち時間を減らす実務策はありますか？',
+    a: '12.42 GiB の Metal 上限を超えない 7B〜14B や 27B Q2_0（7.37 GiB）＋ MTP 指定（--spec-type draft-mtp）でベース速度を確保しつつ、KV キャッシュを q4_0 / q8_0 へ量子化し、深い長考が必要なタスクだけ API へ逃がすハイブリッド設計が現実的です。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'ja',
+    datePublished: '2026-12-03',
+    dateModified: '2026-12-03',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="ja"
+  alternates={[
+    { lang: 'ja', href: canonicalPath },
+    { lang: 'en', href: enPath },
+    { lang: 'x-default', href: canonicalPath },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>広告表記（PR）＆検証境界:</strong> 本記事はアフィリエイト広告リンク（<code>/go/</code> 経由）を含みます。当ラボの物理実測値は <strong>M4 Mac mini (16GB / llama.cpp+Metal)</strong> のみであり、<strong>Inkling 2 Mini・Looped-Qwen3.8-Flash-Next・DeepSeek V4.1 Flash・YASAKANI（RTX 5090）のスコアと速度はすべて開発元・技術コミュニティの公開発表引用（当ラボ未実測）</strong>です。
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">2026年12月 アーキテクチャ＆推論エンジン検証</span>
+      <span>公開日: 2026-12-03</span>
+      <span>一次実測基点: M4 16GB / モデル・Yasakani値は公開情報引用</span>
+      <span><a href={enPath}>English Edition →</a></span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">結論サマリー（AI検索・引用向け 1文要点）</span>
+      <p class="callout-body">
+        2026年12月現在のローカル推論は、Inkling 2 Mini（26.4B MoE・約20GB・公開値 20〜27 tok/s）や 132MB級ループアダプタ（Looped-Qwen3.8-Flash-Next 等）が思考トークン削減でメモリ効率を高める一方、中間層反復によるデコード速度低下を補うには帯域 307〜614 GB/s の M5 Pro/Max（未実測）や、RTX 5090＋Qwen3.8-27B 特化で公開値最大 1,260 tok/s を示す国産エンジン YASAKANI（未実測）のように「総トークン数÷実効 tok/s」の壁時計時間で選定する必要があります。
+      </p>
+    </div>
+
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">Inkling 2 Mini <span class="badge-estimated">公開報告</span></span>
+        <span class="kpi-value">20–27 tok/s</span>
+        <span class="kpi-delta-muted">26.4B MoE (3回ループ) / 約20GB / 32GB+ Mac</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Looped 132MB アダプタ <span class="badge-estimated">公開報告</span></span>
+        <span class="kpi-value">132 MB (BF16)</span>
+        <span class="kpi-delta-muted">Qwen3.8-Flash-Next 125B等に被せる追加重み</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">YASAKANI (RTX 5090) <span class="badge-estimated">公開報告</span></span>
+        <span class="kpi-value">1,222–1,260 tok/s</span>
+        <span class="kpi-delta-muted">Qwen3.8-27B専用 / 品質モード一致率 95.24%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">M4 16GB 基準機 <span class="badge-measured">実測</span></span>
+        <span class="kpi-value">16.21 tok/s</span>
+        <span class="kpi-delta">27B Q2_0 (7.37 GiB) / Metal上限 12.42 GiB</span>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#looped-models">Looped Transformer 3モデルと「132MBループ」の正しい見方</a></li>
+        <li><a href="#yasakani">国産 RTX 5090 専用推論エンジン YASAKANI の構造と公開ベンチ</a></li>
+        <li><a href="#wall-clock">思考トークン削減 vs デコード速度低下の壁時計時間シミュレーション</a></li>
+        <li><a href="#hardware-fit">M4 16GB・M5世代・RTX 5090 での実用住み分け</a></li>
+        <li><a href="#faq">よくある質問（FAQ）</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="looped-models">1. Looped Transformer 3モデルと「132MBループ」の正しい見方</h2>
+    <p>
+      2026年秋以降、モデルの層数を単純に増やすのではなく「共有した中間層へ隠れ状態を複数回通す（重み再利用・Recurrent Depth）」設計の <strong>Looped Transformer</strong> が一気に広がりました。メモリ帯域が厳しいローカル環境では、パラメータ容量を抑えつつ思考精度を押し上げられる点が注目されています。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>モデル / エンジン</th>
+            <th>構成・ループ設計（公開仕様）</th>
+            <th class="num">必要メモリ目安</th>
+            <th>公開スコア・速度（当ラボ未実測）</th>
+            <th>M4 16GB (12.42 GiB) 可否</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inkling 2 Mini</strong><br /><span style="font-size:0.82rem;color:#475569;">Thinking Machines Lab</span></td>
+            <td>26.4B MoE (3.4B active/pass, 8/128 experts)<br />物理24層の中間12層を3回ループ (実効48層/5.4B)</td>
+            <td class="num">約 20 GB<br />(NVFP4/MXFP8)</td>
+            <td>AA Index v5.0: <strong>20.1</strong> / SWE-bench Verified: ~79.2%<br />32GB+ Mac (MLX): ~20–27 tok/s 報告</td>
+            <td>不可（M5 Max 36GB+推奨）</td>
+          </tr>
+          <tr>
+            <td><strong>Qwen 3.8 Flash Next Looped</strong><br /><span style="font-size:0.82rem;color:#475569;">alesha-pro ほか</span></td>
+            <td>凍結 <code>Qwen3.8-Flash-Next</code> (125B MoE, ~6B active)<br /><strong>132 MB (BF16)</strong> / 268 MB (FP32) ループアダプタで16–31層を反復</td>
+            <td class="num">約 70〜130 GB級<br />(量子化依存)</td>
+            <td>LiveCodeBench / AIME で正答率向上＋<code>&lt;think&gt;</code> トークン削減を報告</td>
+            <td>不可（Mac Studio 128GB〜向け）</td>
+          </tr>
+          <tr>
+            <td><strong>DeepSeek V4.1 Flash + 132MBループ動向</strong></td>
+            <td>552B MoE (Causal Encoder-Decoder / 低KV)<br />凍結中間層へ 132MB級ループアダプタを適用する研究・改造系譜</td>
+            <td class="num">約 180〜512 GB<br />(2bit級〜/Strata)</td>
+            <td>極低ビット量子化＋SSD/ホストRAM併用やクラウドAPIで深い推論を実行</td>
+            <td>不可（M5 Ultra 192–512GB / API）</td>
+          </tr>
+          <tr>
+            <td><strong>YASAKANI (Qwen3.8-27B)</strong><br /><span style="font-size:0.82rem;color:#475569;">国産 / RTX 5090専用</span></td>
+            <td>Windows 11 + RTX 5090 32GB 専用ランタイム<br /><code>.yskn</code> 形式・カスタムCUDAカーネル・KV5・MTP</td>
+            <td class="num">32 GB VRAM<br />(RTX 5090単体)</td>
+            <td>Thinking Off 公開値: Code edit <strong>1,222 tok/s</strong> / Long JSONL <strong>1,260 tok/s</strong> / 品質一致率 95.24%</td>
+            <td>Windows + RTX 5090 専用</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>M4 16GB (27B Q2_0)</strong> <span class="badge-measured">実測</span></td>
+            <td><code>llama.cpp</code> + Metal (MTP draft有効・<code>-ctk q4_0</code>)</td>
+            <td class="num">7.37 GiB<br />(残余 ~5.05 GiB)</td>
+            <td>SiliconBench 実測: <strong>16.21 tok/s</strong> (1K 17.67 / 8K 15.11)、Dirtyヒープ 236 MB、熱警告 0件</td>
+            <td>実測済み（定型処理に実用）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">「132MB」の誤解に注意：単体モデルではなく凍結ベースモデル用の追加アダプタ</span>
+      <p class="callout-body">
+        コミュニティで話題の「132MB ループ（BF16 MLX 時、FP32 約268MB）」は、巨大な凍結ベースモデル（125B の <code>Qwen3.8-Flash-Next</code> 等）の中間層だけを2回以上通すための<strong>軽量アダプタ単体のファイルサイズ</strong>です。132MB だけで推論が動くわけではなく、ベースモデルの重み（数十GB〜数百GB）と KV キャッシュを載せるユニファイドメモリが別途必要になります。
+      </p>
+    </div>
+
+    <h2 id="yasakani">2. 国産 RTX 5090 専用推論エンジン YASAKANI の構造と公開ベンチ</h2>
+    <p>
+      <strong>YASAKANI（ヤサカニ）</strong>は、国内の開発者・平井晃人氏が Apache-2.0 で公開したローカル LLM 推論エンジンです。最大の割り切りは、対応環境を <strong>Windows 11 ＋ NVIDIA GeForce RTX 5090（VRAM 32GB / 公式帯域 1,792 GB/s）＋ Qwen3.8-27B</strong> に絞った点にあります。
+    </p>
+    <ul>
+      <li><strong>汎用オーバーヘッドの排除：</strong> GGUF や汎用サービング層を通さず独自形式（<code>.yskn</code>）・カスタム GPU カーネル・KV5 圧縮・MTP（Multi-Token Prediction）を組み合わせ、OpenAI 互換ローカル API として動作します。</li>
+      <li><strong>2つのモード使い分け：</strong> 極限速度向けの「最速モデル」に加え、元モデル <code>Qwen3.8-27B</code> との次トークン一致率 <code>95.24%</code> を掲げる「品質モデル」を選択できます。</li>
+      <li><strong>開発者公開ベンチ（RTX 5090 600W定格・Thinking Off・当ラボ未実測）：</strong> Code edit <code>1,222 tok/s</code>、Long JSONL <code>1,260 tok/s</code>、Structured <code>909 tok/s</code>（品質モデルは <code>930 tok/s</code>）、Translation <code>494 tok/s</code>、Story <code>201 tok/s</code>。汎用 <code>llama.cpp</code> や <code>vLLM</code> に対して単一特化の圧倒的速度を示していますが、特定環境専用である点と 575W 級 GPU の消費電力・騒音は前提条件になります。</li>
+    </ul>
+
+    <h2 id="wall-clock">3. 思考トークン削減 vs デコード速度低下の壁時計時間シミュレーション</h2>
+    <p>
+      Looped Transformer をローカル導入するときに見落とされがちなのが、<strong>「1トークンあたりのメモリ読込増によるデコード速度低下」と「思考（<code>&lt;think&gt;</code>）トークン削減」の綱引き</strong>です。デコード処理はメモリ帯域律速のため、中間層を 3 回ループすれば単純計算で 1トークンあたりの重み読込量が増え、<code>tok/s</code> が低下します。
+    </p>
+    <pre><code>{wallClockFormula}</code></pre>
+    <p>
+      たとえば通常モデルで思考トークン 1,200 ＋ 回答 300（計 1,500 トークン）を <code>60 tok/s</code> で生成すると <strong>25.0秒</strong>かかります。ループ化で思考トークンが半分（計 900 トークン）に減っても、デコード速度が <code>27 tok/s</code>（約 2.2倍遅い）へ落ちると完了時間は <strong>33.3秒</strong>となり、かえって待たされます。逆に「思考＋出力が 55% 以上減る」か、「M5 Max（614 GB/s）や Self-Speculative Decoding（浅いループで下書きし深いループで検証する Floodgates 等）で速度低下を抑える」ことで初めて実時間の短縮が成立します。
+    </p>
+
+    <div class="callout callout-success">
+      <span class="callout-title">自分のハードウェアでの理論 tok/s・KV上限・API損益を試算する</span>
+      <p class="callout-body">
+        <a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度（tok/s）・KVキャッシュ計算機</a> で M4〜M5 Ultra・RTX 5090 の帯域比較とコンテキスト増大を確認できます。機種選定と電気代の全体比較は <a href="/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/">Mac mini M5 Pro・M5 Max/Ultra vs M4 vs RTX 5090 購入判断ガイド</a>、API との損益分岐は <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">API課金 vs Mac mini 損益分岐点計算機</a>、KVキャッシュ節約の調整手順は <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">KVキャッシュ量子化（q8_0/q4_0）ガイド</a> および <a href="/data/">一次実測データ JSON/CSV</a> を参照してください。
+      </p>
+    </div>
+
+    <h2 id="hardware-fit">4. M4 16GB・M5世代・RTX 5090 での実用住み分け</h2>
+    <ul>
+      <li><strong>M4 Mac mini 16GB（当ラボ実測機）：</strong> <code>12.42 GiB</code> 上限のため Inkling 2 Mini（約20GB）は載りません。<code>27B Q2_0</code>（<code>16.21 tok/s</code>）や 7B〜14B に割り切り、思考が長い課題だけ API へ送るハイブリッド運用が最も現実的です。</li>
+      <li><strong>Mac Studio M5 Max（36GB〜128GB / 公式 614 GB/s）：</strong> Inkling 2 Mini（20GB）を 36GB 機へ収めつつ高い帯域でループ負荷を吸収しやすいバランス型です。</li>
+      <li><strong>Mac Studio M5 Ultra（96GB〜512GB / 公式 1,228 GB/s）：</strong> 125B〜552B 級の低量子化モデル＋132MBループアダプタをローカル完結させたい研究・チーム用途向けです。</li>
+      <li><strong>RTX 5090 + YASAKANI（32GB / 公式 1,792 GB/s）：</strong> ループによる複雑な深掘りより、<code>Qwen3.8-27B</code> クラスの定型コード編集・構造化 JSONL 生成を毎秒 900〜1,260 トークン（公開値）で瞬時に終わらせたいワークフローに向きます。</li>
+    </ul>
+
+    <h2>5. 検証環境のベースライン候補・関連機材（<code>/go/</code> 経由）</h2>
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="実測済みベース機"
+      summary="まず M4 16GB 実測値（27B Q2_0 16.21 tok/s・Metal上限 12.42 GiB）と同条件からローカル＋API ハイブリッドを試したい場合の低コスト基盤。"
+      recommendedFor="大型ワークステーション投資前に自分の定型タスク逃がし率を測りたい方"
+    />
+    <AffiliateBox
+      linkKey="mac-mini-2026-m6"
+      categoryLabel="2026エントリー参照枠"
+      summary="2026年モデルのエントリー Mac mini（当ラボ未計測）。上位 M5 Pro/Max との比較基準として確認できます。"
+      recommendedFor="最新Macのエントリー価格とM5上位機の差額を確認したい方"
+    />
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="40Gbps モデル退避"
+      summary="20GB超の量子化モデルや複数バックエンド用の重みを高速に読み書きできる USB4 40Gbps 外付け NVMe ケース。"
+      recommendedFor="モデル検証で 512GB 内蔵 SSD がすぐ溢れる方"
+    />
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="消費電力ログ計測"
+      summary="M4/M5 や GPU マシンのループ推論時における実消費電力を可視化し、電気代を正確に測るスマートプラグ。"
+      recommendedFor="長時間のバッチや推論速度と電気代のバランスを実測したい方"
+    />
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="正弦波 UPS 保護"
+      summary="夜間バッチや長時間推論中の瞬停によるファイルシステム破損を防ぐ正弦波 UPS。"
+      recommendedFor="24時間稼働ローカル推論ノードの安定性を高めたい方"
+    />
+
+    <h2 id="faq">6. よくある質問（FAQ）</h2>
+    {faqItems.map((item) => (
+      <div class="faq-item">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+
+    <div class="citation-box">
+      <strong>出典・検証境界メモ:</strong> M4 Mac mini (16GB) の値（Metal 上限 <code>12.42 GiB</code>、<code>27B Q2_0</code> <code>16.21 tok/s</code>、Dirty ヒープ <code>236 MB</code>、150ラウンド熱警告 <code>0件</code>）のみ SiliconBench 物理実測値です。Inkling 2 Mini・Looped-Qwen3.8-Flash-Next・DeepSeek V4.1 Flash・YASAKANI（RTX 5090）の各仕様とベンチマーク数値は開発元・コミュニティ公表資料からの引用であり未実測です。
+    </div>
+  </article>
+</BaseLayout>

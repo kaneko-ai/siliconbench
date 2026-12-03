@@ -405,9 +405,13 @@ def test_speed_kv_calculation_logic() -> None:
 import { CHIPS, computeSpeedKv, compareChips, contextCurve } from './src/lib/llmSpeedKv.js';
 const m4 = computeSpeedKv({ chipId: 'm4', ramGb: 16, modelB: '14', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 4, rate: 31, currency: 'JPY' });
 const m4Max = computeSpeedKv({ chipId: 'm4-max', ramGb: 64, modelB: '14', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 4, rate: 0.17, currency: 'USD' });
+const m5Pro = computeSpeedKv({ chipId: 'm5-pro', ramGb: 64, modelB: '27', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 6, rate: 31, currency: 'JPY' });
+const m5Max = computeSpeedKv({ chipId: 'm5-max', ramGb: 36, modelB: '27', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 6, rate: 31, currency: 'JPY' });
+const m5Ultra = computeSpeedKv({ chipId: 'm5-ultra', ramGb: 96, modelB: '70', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 6, rate: 31, currency: 'JPY' });
+const rtx5090 = computeSpeedKv({ chipId: 'rtx-5090', ramGb: 32, modelB: '27', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 6, rate: 31, currency: 'JPY' });
 const curve = contextCurve({ chipId: 'm4', ramGb: 16, modelB: '14', quantId: 'q4_k_m', hoursPerDay: 4, rate: 31, currency: 'JPY' });
 const chips = compareChips({ chipId: 'm4', ramGb: 16, modelB: '14', quantId: 'q4_k_m', contextK: 16, hoursPerDay: 4, rate: 31, currency: 'JPY' });
-console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, curve, chips }));
+console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, m5Pro, m5Max, m5Ultra, rtx5090, curve, chips }));
 """
     proc = subprocess.run(
         ["node", "--input-type=module", "-e", js_probe],
@@ -417,13 +421,23 @@ console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, curve, chips })
         check=True,
     )
     data = json.loads(proc.stdout)
-    assert data["chipCount"] == 7
+    assert data["chipCount"] == 11
     m4 = data["m4"]
     m4_max = data["m4Max"]
+    m5_pro = data["m5Pro"]
+    m5_max = data["m5Max"]
+    m5_ultra = data["m5Ultra"]
+    rtx_5090 = data["rtx5090"]
     assert m4["metalLimitGb"] == 12.42
     assert m4["isMeasuredConfig"] is True
     assert m4_max["isMeasuredConfig"] is False
     assert m4_max["tokPerSec"] > m4["tokPerSec"] > 0
+    assert m5_pro["bandwidthGBs"] == 307 and m5_pro["isMeasuredConfig"] is False
+    assert m5_max["bandwidthGBs"] == 614 and m5_max["tokPerSec"] > m5_pro["tokPerSec"]
+    assert m5_ultra["bandwidthGBs"] == 1228 and m5_ultra["status"] == "comfortable"
+    assert rtx_5090["bandwidthGBs"] == 1792 and rtx_5090["metalLimitGb"] == 30.4
+    assert rtx_5090["tokPerSec"] > m5_max["tokPerSec"] and rtx_5090["isMeasuredConfig"] is False
+    assert rtx_5090["monthlyElectricityCost"] > m5_max["monthlyElectricityCost"] > m5_pro["monthlyElectricityCost"]
     assert m4["dailyKwh"] > 0 and m4["dailyElectricityCost"] > 0
     assert m4_max["currency"] == "USD" and m4_max["dailyElectricityCost"] > 0
 
@@ -431,7 +445,7 @@ console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, curve, chips })
     assert [p["contextK"] for p in curve] == [4, 16, 32, 64, 128]
     assert curve[-1]["kvCacheGb"] > curve[0]["kvCacheGb"]
     assert curve[-1]["status"] in ("oom", "swap_risk")
-    assert len(data["chips"]) == 7
+    assert len(data["chips"]) == 11
 
 
 def test_jsonld_structured_data_all_major_pages() -> None:
@@ -484,7 +498,7 @@ def test_jsonld_structured_data_all_major_pages() -> None:
         if p.parent.name not in ("tools", "compatibility", "data")
     )
     guide_paths.append("apple-silicon-llm-matrix/index.html")
-    assert len(guide_paths) == 27, f"ガイドページ数不一致: {len(guide_paths)}"
+    assert len(guide_paths) == 31, f"ガイドページ数不一致: {len(guide_paths)}"
     for rel in guide_paths:
         items = load_types(rel)
         techs = [x for x in items if x.get("@type") == "TechArticle"]
@@ -639,7 +653,7 @@ def test_topic_cluster_internal_links_zero_orphans() -> None:
 def test_api_vs_mac_calculator_logic_and_url_roundtrip() -> None:
     """API課金 vs Mac mini 計算機のロジック・URLパラメータ往復復元・日英HTML・SSR表記整合を検証する。"""
     probe = """
-import { API_PRESETS, computeApiVsMac, serializeApiVsMacParams, parseApiVsMacParams } from './src/lib/apiVsMac.js';
+import { API_PRESETS, MAC_CONFIGS, computeApiVsMac, serializeApiVsMacParams, parseApiVsMacParams } from './src/lib/apiVsMac.js';
 const customIn = {
   tierId: 'custom',
   inputUsdPer1M: 4.5,
@@ -660,7 +674,31 @@ const resJpy = computeApiVsMac(restored, 'JPY');
 const resUsd = computeApiVsMac({ ...customIn, rate: 0.2, currency: 'USD' }, 'USD');
 const zeroRes = computeApiVsMac({ ...customIn, inputMPerMonth: 0, outputMPerMonth: 0 }, 'JPY');
 const lightUsd = computeApiVsMac({ ...API_PRESETS.light, rate: 0.17, currency: 'USD' }, 'USD');
-console.log(JSON.stringify({ customIn, restored, resJpy, resUsd, zeroRes, lightUsd }));
+const m5ProRes = computeApiVsMac(parseApiVsMacParams('?' + serializeApiVsMacParams({ ...API_PRESETS.agent, macId: 'm5-pro-64' }, 'JPY'), 'JPY'), 'JPY');
+const m5MaxRes = computeApiVsMac(parseApiVsMacParams('?' + serializeApiVsMacParams({ ...API_PRESETS.agent, macId: 'm5-max-36' }, 'JPY'), 'JPY'), 'JPY');
+const m5UltraRes = computeApiVsMac(parseApiVsMacParams('?' + serializeApiVsMacParams({ ...API_PRESETS.agent, macId: 'm5-ultra-96' }, 'JPY'), 'JPY'), 'JPY');
+const rtx5090Res = computeApiVsMac(parseApiVsMacParams('?' + serializeApiVsMacParams({ ...API_PRESETS.agent, macId: 'rtx-5090' }, 'JPY'), 'JPY'), 'JPY');
+const m5ProUsd = computeApiVsMac({ ...API_PRESETS.agent, macId: 'm5-pro-64', rate: 0.17, currency: 'USD' }, 'USD');
+const m5MaxUsd = computeApiVsMac({ ...API_PRESETS.agent, macId: 'm5-max-36', rate: 0.17, currency: 'USD' }, 'USD');
+const m5UltraUsd = computeApiVsMac({ ...API_PRESETS.agent, macId: 'm5-ultra-96', rate: 0.17, currency: 'USD' }, 'USD');
+const rtx5090Usd = computeApiVsMac({ ...API_PRESETS.agent, macId: 'rtx-5090', rate: 0.17, currency: 'USD' }, 'USD');
+console.log(JSON.stringify({
+  macCount: MAC_CONFIGS.length,
+  customIn,
+  restored,
+  resJpy,
+  resUsd,
+  zeroRes,
+  lightUsd,
+  m5ProRes,
+  m5MaxRes,
+  m5UltraRes,
+  rtx5090Res,
+  m5ProUsd,
+  m5MaxUsd,
+  m5UltraUsd,
+  rtx5090Usd,
+}));
 """
     proc = subprocess.run(
         ["node", "--input-type=module", "-e", probe],
@@ -670,6 +708,7 @@ console.log(JSON.stringify({ customIn, restored, resJpy, resUsd, zeroRes, lightU
         check=True,
     )
     data = json.loads(proc.stdout)
+    assert data["macCount"] == 8
     assert data["restored"] == data["customIn"]
     rj = data["resJpy"]
     ru = data["resUsd"]
@@ -683,6 +722,27 @@ console.log(JSON.stringify({ customIn, restored, resJpy, resUsd, zeroRes, lightU
     assert ru["input"]["currency"] == "USD" and ru["cloudMonthly"] > ru["hybridMonthly"]
     assert zr["breakEvenMonth"] is None and zr["monthlySavings"] <= 0
     assert 20.0 <= lu["cloudMonthly"] <= 30.0, f"light プリセット実計算が $20-30 帯から乖離: {lu['cloudMonthly']}"
+
+    m5p = data["m5ProRes"]
+    m5m = data["m5MaxRes"]
+    m5u = data["m5UltraRes"]
+    rtx = data["rtx5090Res"]
+    assert m5p["mac"]["id"] == "m5-pro-64" and m5p["mac"]["bandwidthGBs"] == 307 and m5p["mac"]["measured"] is False
+    assert m5m["mac"]["id"] == "m5-max-36" and m5m["mac"]["bandwidthGBs"] == 614 and m5m["mac"]["measured"] is False
+    assert m5u["mac"]["id"] == "m5-ultra-96" and m5u["mac"]["bandwidthGBs"] == 1228 and m5u["mac"]["measured"] is False
+    assert rtx["mac"]["id"] == "rtx-5090" and rtx["mac"]["bandwidthGBs"] == 1792 and rtx["mac"]["measured"] is False
+    assert rtx["mac"]["metalLimitGiB"] == 30.4
+    assert rtx["macPowerMonthly"] > m5u["macPowerMonthly"] > m5m["macPowerMonthly"] > m5p["macPowerMonthly"]
+    assert m5p["breakEvenMonth"] == 22 and m5m["breakEvenMonth"] == 20 and m5u["breakEvenMonth"] == 45 and rtx["breakEvenMonth"] == 22
+
+    m5p_u = data["m5ProUsd"]
+    m5m_u = data["m5MaxUsd"]
+    m5u_u = data["m5UltraUsd"]
+    rtx_u = data["rtx5090Usd"]
+    assert m5p_u["macPowerMonthly"] == 2.36 and m5p_u["breakEvenMonth"] == 17
+    assert m5m_u["macPowerMonthly"] == 3.75 and m5m_u["breakEvenMonth"] == 18
+    assert m5u_u["macPowerMonthly"] == 6.51 and m5u_u["breakEvenMonth"] == 39
+    assert rtx_u["macPowerMonthly"] == 23.88 and rtx_u["breakEvenMonth"] == 16
 
     ja_html = (ROOT / "dist" / "tools" / "llm-api-vs-mac-mini-breakeven-calculator" / "index.html").read_text(
         encoding="utf-8"
@@ -825,4 +885,47 @@ def test_geo_organization_sameas_and_schema_enrichment() -> None:
             if x.get("@type") in ("WebApplication", "TechArticle", "WebSite"):
                 pub = x.get("publisher") or {}
                 assert expected_same_as.issubset(set(pub.get("sameAs", []))), f"{html_path}: publisher.sameAs 不足"
+
+
+def test_lane6_m5_and_looped_articles_invariants() -> None:
+    """Lane 6 新規4記事（M5/RTX 5090比較・Looped Transformer/Yasakani検証 日英）の境界表記・/go/・計算機リンクを検証する。"""
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    cases = [
+        (
+            "articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
+            "ja",
+            ["mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups", "xserver-vps"],
+            ["未実測", "公式仕様", "12.42", "16.21", "307", "614", "1,228", "1,792", "/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
+        ),
+        (
+            "en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
+            "en",
+            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups", "xserver-vps"],
+            ["unmeasured", "official spec", "12.42", "16.21", "307", "614", "1,228", "1,792", "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
+        ),
+        (
+            "articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide",
+            "ja",
+            ["mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups"],
+            ["未実測", "Inkling 2 Mini", "Qwen 3.8", "DeepSeek V4.1", "YASAKANI", "132 MB", "12.42", "16.21", "/tools/apple-silicon-llm-speed-kv-calculator/"],
+        ),
+        (
+            "en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide",
+            "en",
+            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups"],
+            ["unmeasured", "Inkling 2 Mini", "Qwen 3.8", "DeepSeek V4.1", "YASAKANI", "132 MB", "12.42", "16.21", "/en/tools/apple-silicon-llm-speed-kv-calculator/"],
+        ),
+    ]
+    for rel, _lang, slugs, required_terms in cases:
+        html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
+        assert 'hreflang="ja"' in html and 'hreflang="en"' in html
+        assert 'href="https://px.a8.net' not in html
+        assert 'href="https://af.moshimo.com' not in html
+        for term in required_terms:
+            assert term in html, f"{rel}: 必須要素 '{term}' が見つかりません"
+        for slug in slugs:
+            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
+            pixel = affiliate_data[slug]["trackingPixelUrl"]
+            assert pixel.replace("&", "&amp;") in html or pixel in html, f"{rel}: {slug} pixel 欠落"
+
 
