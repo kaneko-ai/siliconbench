@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections import Counter
+from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -51,6 +54,38 @@ FORBIDDEN_WORD_PATTERNS = (
 
 # Astro 記事ソースから linkKey="..." を抽出する正規表現
 LINK_KEY_PATTERN = re.compile(r'linkKey\s*=\s*["\']([^"\']+)["\']')
+
+# Jason Zhu 式 跨ページ同質化チェック（Sameness Test）と追加品質ゲートのしきい値
+SAMENESS_THRESHOLD = 0.72
+TITLE_MAX_WIDTH_JA = 84
+TITLE_MAX_LEN_EN = 78
+
+# 固有名詞・ハード名・モデル名・量子化記号・VPS 社名をマスクする正規表現
+SAMENESS_ENTITY_RE = re.compile(
+    r"(?:Apple\s+)?M4\s*(?:Max|Pro)?\s*(?:Mac\s*(?:mini|Studio))?|Mac\s*(?:mini|Studio)"
+    r"|Ternary-Bonsai-2\.5-27B|Bonsai\s*27B|Bonsai27B"
+    r"|Qwen\s*2\.5(?:\s*Coder)?\s*(?:7B|14B|32B)(?:\s*Instruct)?|Qwen2\.5(?:-Coder)?\s*(?:7B|14B|32B)"
+    r"|DeepSeek-R1-Distill\s*(?:14B|32B)|R1-Distill\s*(?:14B|32B)"
+    r"|Gemma\s*3\s*27B(?:\s*Instruct)?|Gemma3\s*27B"
+    r"|Llama\s*3\.3\s*70B(?:\s*Instruct)?|Llama3\.3\s*70B"
+    r"|Q2_0-mtp|Q4_K_M|Q8_0|q8_0|q4_0|q2_0|gguf"
+    r"|XServer\s*VPS(?:\s*クラウド)?|KAGOYA(?:\s*CLOUD\s*VPS)?|ABLENET(?:\s*VPS)?|ConoHa(?:\s*VPS)?|Sakura\s*VPS|さくらのVPS|SiliconBench",
+    re.IGNORECASE,
+)
+
+# 数値と主な技術・コスト単位をマスクする正規表現
+SAMENESS_NUM_RE = re.compile(
+    r"[¥$±+\-]?\d[\d,]*(?:\.\d+)?\s*(?:GiB|GB/s|GB|MB|tok/s|t/s|W|kWh|K|B|ms|s|%|円|ヶ月目?|時間|年)?",
+    re.IGNORECASE,
+)
+
+# プレースホルダー未解消マーカー検出用
+TODO_MARKER_RE = re.compile(r"\[(?:CHECK|TODO)\]", re.IGNORECASE)
+
+# コンテンツページから除外する管理・索引ページ
+NON_CONTENT_HTML_PATHS = frozenset({"index.html", "about/index.html", "privacy/index.html"})
+CLUSTER_NAV_ARIA_LABELS = frozenset({"関連ツール・ガイド導線", "Related tools and guides"})
+SKIP_TAGS_IN_MAIN = frozenset({"script", "style", "nav", "header", "footer", "aside"})
 
 
 def calc_title_width(text: str) -> int:
@@ -463,6 +498,261 @@ def _title_tokens(title: str) -> set[str]:
     return tokens
 
 
+def mask_skeleton_text(text: str) -> str:
+    """固有エンティティ名と数値をプレースホルダーへ置換し、文章骨格を取り出す。"""
+    masked = SAMENESS_ENTITY_RE.sub(" E ", text)
+    masked = SAMENESS_NUM_RE.sub(" N ", masked)
+    return re.sub(r"\s+", " ", masked).strip().lower()
+
+
+class SamenessBodyExtractor(HTMLParser):
+    """<main> からナビ・フッター・サイドバー・TopicClusterNav を除いた本文と H2/H3 見出しを抽出する。"""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_main = False
+        self.skip_stack: list[str] = []
+        self.in_heading: str | None = None
+        self.cur_heading_parts: list[str] = []
+        self.headings: list[str] = []
+        self.text_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        if t == "main":
+            self.in_main = True
+            return
+        if not self.in_main:
+            return
+        if self.skip_stack:
+            # スキップ中に入った同名タグもネスト深さ管理のため積む
+            if t == self.skip_stack[-1]:
+                self.skip_stack.append(t)
+            return
+        is_cluster_nav = t == "section" and attr_map.get("aria-label", "") in CLUSTER_NAV_ARIA_LABELS
+        if t in SKIP_TAGS_IN_MAIN or is_cluster_nav:
+            self.skip_stack.append(t)
+            return
+        if t in ("h2", "h3"):
+            self.in_heading = t
+            self.cur_heading_parts = []
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "main":
+            self.in_main = False
+            self.skip_stack.clear()
+            return
+        if not self.in_main:
+            return
+        if self.skip_stack:
+            if t == self.skip_stack[-1]:
+                self.skip_stack.pop()
+            return
+        if self.in_heading and t == self.in_heading:
+            heading_txt = re.sub(r"\s+", " ", "".join(self.cur_heading_parts)).strip()
+            if heading_txt:
+                self.headings.append(f"{t}:{heading_txt}")
+            self.in_heading = None
+            self.cur_heading_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self.in_main and not self.skip_stack:
+            self.text_parts.append(data)
+            if self.in_heading:
+                self.cur_heading_parts.append(data)
+
+
+def _tokenize_skeleton(masked_text: str, is_en: bool) -> list[str]:
+    """マスク済み本文を言語別にトークン化する（英語は単語列、日本語は記号除去済み文字配列）。"""
+    if is_en:
+        return re.findall(r"[a-z]+", masked_text)
+    compact = re.sub(r"[\s、。・「」（）()\[\]:：/｜|,\.!?！？\-—–→]+", "", masked_text)
+    return list(compact)
+
+
+def _ngrams(tokens: list[str], n: int) -> list[tuple[str, ...]]:
+    if len(tokens) < n:
+        return []
+    return [tuple(tokens[i : i + n]) for i in range(len(tokens) - n + 1)]
+
+
+def _cosine_sim(c1: Counter[tuple[str, ...]], c2: Counter[tuple[str, ...]]) -> float:
+    if not c1 or not c2:
+        return 0.0
+    if len(c1) > len(c2):
+        c1, c2 = c2, c1
+    dot = sum(v * c2[k] for k, v in c1.items() if k in c2)
+    if dot == 0:
+        return 0.0
+    n1 = math.sqrt(sum(v * v for v in c1.values()))
+    n2 = math.sqrt(sum(v * v for v in c2.values()))
+    return dot / (n1 * n2) if n1 and n2 else 0.0
+
+
+def _jaccard_sim(s1: set[Any], s2: set[Any]) -> float:
+    if not s1 or not s2:
+        return 0.0
+    return len(s1 & s2) / len(s1 | s2)
+
+
+def compute_sameness_features(rel_path: str, raw_html: str) -> dict[str, Any]:
+    """1 ページ分の HTML から Jason Zhu 式同質化判定用特徴量を抽出する。"""
+    ex = SamenessBodyExtractor()
+    ex.feed(raw_html)
+    ex.close()
+    is_en = rel_path.startswith("en/")
+    masked_body = mask_skeleton_text(" ".join(ex.text_parts))
+    tokens = _tokenize_skeleton(masked_body, is_en)
+    masked_headings = [mask_skeleton_text(h) for h in ex.headings]
+    return {
+        "path": rel_path,
+        "is_en": is_en,
+        "ng3": Counter(_ngrams(tokens, 3)),
+        "ng4": set(_ngrams(tokens, 4)),
+        "headings": masked_headings,
+        "headings_set": set(masked_headings),
+    }
+
+
+def analyze_sameness_records(
+    records: list[dict[str, Any]],
+    threshold: float = SAMENESS_THRESHOLD,
+) -> tuple[dict[str, Any], list[str]]:
+    """抽出済み特徴量レコード群から同一言語ペアの類似度を評価し、しきい値以上を FAIL_TEMPLATE_RISK として検出する。"""
+    violations: list[str] = []
+    scored_pairs: list[dict[str, Any]] = []
+    checked_pairs = 0
+
+    for i in range(len(records)):
+        a = records[i]
+        for j in range(i + 1, len(records)):
+            b = records[j]
+            if a["is_en"] != b["is_en"]:
+                continue
+            checked_pairs += 1
+            sim3 = _cosine_sim(a["ng3"], b["ng3"])
+            sim4 = _jaccard_sim(a["ng4"], b["ng4"])
+            if a["headings"] or b["headings"]:
+                h_jacc = _jaccard_sim(a["headings_set"], b["headings_set"])
+                h_seq = SequenceMatcher(None, a["headings"], b["headings"]).ratio()
+                simh = 0.5 * h_jacc + 0.5 * h_seq
+            else:
+                simh = 0.0
+            composite = 0.40 * sim3 + 0.35 * sim4 + 0.25 * simh
+            scored_pairs.append(
+                {
+                    "pair": [a["path"], b["path"]],
+                    "composite": round(composite, 4),
+                    "ngram3_cosine": round(sim3, 4),
+                    "ngram4_jaccard": round(sim4, 4),
+                    "heading_sim": round(simh, 4),
+                }
+            )
+
+    scored_pairs.sort(key=lambda x: x["composite"], reverse=True)
+    fail_pairs = [p for p in scored_pairs if p["composite"] >= threshold]
+    for fp in fail_pairs:
+        violations.append(
+            f"[FAIL_TEMPLATE_RISK] 類似度 {fp['composite']:.3f} (>= {threshold:.2f}) "
+            f"[3g={fp['ngram3_cosine']:.2f}, 4g={fp['ngram4_jaccard']:.2f}, h={fp['heading_sim']:.2f}]: "
+            f"{fp['pair'][0]} <-> {fp['pair'][1]}"
+        )
+
+    max_entry = scored_pairs[0] if scored_pairs else None
+    facts = {
+        "threshold": threshold,
+        "checked_pairs": checked_pairs,
+        "fail_count": len(fail_pairs),
+        "max_similarity": max_entry["composite"] if max_entry else 0.0,
+        "max_pair": max_entry["pair"] if max_entry else [],
+        "top_pairs": scored_pairs[:20],
+    }
+    return facts, violations
+
+
+def audit_sameness(
+    page_html_map: dict[str, str],
+    threshold: float = SAMENESS_THRESHOLD,
+) -> tuple[dict[str, Any], list[str]]:
+    """HTML マップ（rel_path -> raw_html）全体に対して跨ページ同質化チェックを実行する。"""
+    records = [
+        compute_sameness_features(rel_path, raw_html)
+        for rel_path, raw_html in sorted(page_html_map.items())
+        if rel_path not in NON_CONTENT_HTML_PATHS
+    ]
+    return analyze_sameness_records(records, threshold=threshold)
+
+
+def _strip_cluster_nav_section(raw_html: str) -> str:
+    """TopicClusterNav セクションを除去して文脈内部リンクのみを残す。"""
+    return re.sub(
+        r'<section\b[^>]*aria-label="(?:関連ツール・ガイド導線|Related tools and guides)"[^>]*>.*?</section>',
+        "",
+        raw_html,
+        flags=re.S,
+    )
+
+
+def audit_orphan_pages(page_html_map: dict[str, str]) -> tuple[dict[str, Any], list[str]]:
+    """TopicClusterNav 除外後の文脈入リンク数が 2 本未満の孤立ページを検出する。"""
+    url_to_rel: dict[str, str] = {}
+    contextual_outlinks: dict[str, list[str]] = {}
+    for rel_path in sorted(page_html_map):
+        url_path = rel_path_to_url_path(rel_path)
+        url_to_rel[url_path] = rel_path
+        stripped = _strip_cluster_nav_section(page_html_map[rel_path])
+        parser = PageAuditParser()
+        parser.feed(stripped)
+        parser.close()
+        contextual_outlinks[url_path] = extract_unique_internal_paths(rel_path, parser.main_links)
+
+    inlinks: dict[str, set[str]] = {u: set() for u in url_to_rel}
+    for src_url, targets in contextual_outlinks.items():
+        for tgt in targets:
+            if tgt in inlinks:
+                inlinks[tgt].add(src_url)
+
+    violations: list[str] = []
+    orphan_pages: list[dict[str, Any]] = []
+    inlink_counts: dict[str, int] = {}
+    for url_path, rel_path in sorted(url_to_rel.items(), key=lambda x: x[1]):
+        cnt = len(inlinks[url_path])
+        inlink_counts[rel_path] = cnt
+        if rel_path in NON_CONTENT_HTML_PATHS:
+            continue
+        if cnt < 2:
+            orphan_pages.append({"path": rel_path, "url": url_path, "contextual_inlinks": cnt})
+            violations.append(
+                f"[orphan] {rel_path}: サイト内文脈入リンクが 2 本未満です (count={cnt})"
+            )
+
+    content_counts = [
+        cnt for rel, cnt in inlink_counts.items() if rel not in NON_CONTENT_HTML_PATHS
+    ]
+    return {
+        "orphan_count": len(orphan_pages),
+        "orphans": orphan_pages,
+        "min_contextual_inlinks": min(content_counts) if content_counts else 0,
+        "inlink_counts": inlink_counts,
+    }, violations
+
+
+def check_h1_duplicates(page_facts: list[dict[str, Any]]) -> list[str]:
+    """複数ページでの H1 テキスト重複を検査する。"""
+    by_h1: dict[str, list[str]] = {}
+    for p in page_facts:
+        h1s = p.get("h1_texts") or []
+        if h1s and h1s[0]:
+            by_h1.setdefault(h1s[0], []).append(p["path"])
+    violations: list[str] = []
+    for h1, paths in sorted(by_h1.items()):
+        if len(paths) > 1:
+            violations.append(f"[dup_h1] H1 が複数ページで重複しています: {h1!r} -> {', '.join(paths)}")
+    return violations
+
+
 def check_title_duplicates_and_cannibalization(
     page_facts: list[dict[str, Any]],
 ) -> tuple[list[str], list[str]]:
@@ -751,6 +1041,11 @@ def audit_css_classes(
         ]
     css_text = css_path.read_text(encoding="utf-8")
     defined_classes = set(re.findall(r"\.([a-zA-Z_][a-zA-Z0-9_-]*)", css_text))
+    defined_vars = set(re.findall(r"(--[a-zA-Z0-9_-]+)\s*:", css_text))
+    used_vars = set(re.findall(r"var\(\s*(--[a-zA-Z0-9_-]+)\s*[),]", css_text))
+    undefined_vars = sorted(used_vars - defined_vars)
+    for var_name in undefined_vars:
+        violations.append(f"[css] {css_path.name}: 未定義のCSS変数 {var_name} が参照されています")
     undefined_hits: list[dict[str, Any]] = []
     for rel_path, parser in sorted(page_parsers.items()):
         undef = sorted(parser.css_classes - defined_classes)
@@ -760,6 +1055,7 @@ def audit_css_classes(
     return {
         "css_exists": True,
         "defined_count": len(defined_classes),
+        "undefined_vars": undefined_vars,
         "undefined_hits": undefined_hits,
     }, violations
 
@@ -836,7 +1132,25 @@ def print_summary(facts: dict[str, Any]) -> None:
             f"{aff['status']:>5}"
         )
 
-    # 4. 総合判定
+    # 4. Sameness Test & 追加品質ゲート
+    smn = facts.get("sameness", {})
+    orp = facts.get("orphans", {})
+    print("\n[4] Sameness Test（跨ページ同質化）＆ 品質ゲート")
+    print(
+        f"  - Sameness 検査ペア: {smn.get('checked_pairs', 0)} | "
+        f"FAIL_TEMPLATE_RISK (>={smn.get('threshold', SAMENESS_THRESHOLD):.2f}): {smn.get('fail_count', 0)} 件 | "
+        f"最大類似度: {smn.get('max_similarity', 0.0):.4f} "
+        f"({', '.join(smn.get('max_pair', [])) if smn.get('max_pair') else 'N/A'})"
+    )
+    print(
+        f"  - 孤立ページ (文脈入リンク<2): {orp.get('orphan_count', 0)} 件 | "
+        f"最小文脈入リンク: {orp.get('min_contextual_inlinks', 0)} | "
+        f"H1重複: {facts['summary'].get('dup_h1_count', 0)} 件 | "
+        f"Title超過: {facts['summary'].get('title_too_long_count', 0)} 件 | "
+        f"[CHECK]/[TODO]: {facts['summary'].get('todo_marker_count', 0)} 件"
+    )
+
+    # 5. 総合判定
     print("\n" + "=" * 88)
     print(
         f"総合結果: {facts['summary']['overall_status']} | "
@@ -846,9 +1160,11 @@ def print_summary(facts: dict[str, Any]) -> None:
     )
     print(f"事実ログ出力先: {facts['summary']['facts_out']}")
     if facts["violations"]:
-        print("\n[検出された違反]")
-        for idx, v in enumerate(facts["violations"], 1):
+        print("\n[検出された違反（先頭 30 件）]")
+        for idx, v in enumerate(facts["violations"][:30], 1):
             print(f"  {idx}. {v}")
+        if len(facts["violations"]) > 30:
+            print(f"  ... ほか {len(facts['violations']) - 30} 件（詳細は {facts['summary']['facts_out']} を参照）")
     print("=" * 88)
 
 
@@ -902,6 +1218,9 @@ def main() -> int:
     page_facts: list[dict[str, Any]] = []
     skipped_files: list[dict[str, Any]] = []
     page_parsers: dict[str, PageAuditParser] = {}
+    page_html_map: dict[str, str] = {}
+    title_too_long_count = 0
+    todo_marker_count = 0
 
     html_files = sorted(dist_dir.rglob("*.html"))
     if not html_files:
@@ -939,14 +1258,38 @@ def main() -> int:
         page_parser.feed(raw_html)
         page_parser.close()
         page_parsers[rel_path] = page_parser
+        page_html_map[rel_path] = raw_html
 
-        # タイトル検査（<head> 内かつ <svg> 外）
+        # タイトル検査（<head> 内かつ <svg> 外、さらに JA/EN 文字幅・文字数上限）
         title_text = page_parser.titles[0] if page_parser.titles else ""
         title_width = calc_title_width(title_text)
-        title_ok = len(page_parser.titles) == 1 and bool(title_text)
-        if not title_ok:
+        title_len = len(title_text)
+        is_en_page = rel_path.startswith("en/")
+        title_length_ok = (
+            title_len <= TITLE_MAX_LEN_EN if is_en_page else title_width <= TITLE_MAX_WIDTH_JA
+        )
+        title_ok = len(page_parser.titles) == 1 and bool(title_text) and title_length_ok
+        if len(page_parser.titles) != 1 or not title_text:
             all_violations.append(
                 f"{rel_path}: <head> 内の <title> が不正です (count={len(page_parser.titles)})"
+            )
+        if not title_length_ok:
+            title_too_long_count += 1
+            if is_en_page:
+                all_violations.append(
+                    f"[title_too_long] {rel_path}: EN Title 長 {title_len} > {TITLE_MAX_LEN_EN} ({title_text!r})"
+                )
+            else:
+                all_violations.append(
+                    f"[title_too_long] {rel_path}: JA Title 幅 {title_width} > {TITLE_MAX_WIDTH_JA} ({title_text!r})"
+                )
+
+        # [CHECK] / [TODO] 残存検査
+        todo_hits = TODO_MARKER_RE.findall(raw_html)
+        if todo_hits:
+            todo_marker_count += 1
+            all_violations.append(
+                f"[todo_marker] {rel_path}: 未解消マーカーが残存しています: {', '.join(sorted(set(todo_hits)))}"
             )
 
         # description 検査
@@ -1000,6 +1343,7 @@ def main() -> int:
             and internal_links_ok
             and not old_url_hit
             and not brand_hits
+            and not todo_hits
         )
 
         page_facts.append(
@@ -1007,6 +1351,8 @@ def main() -> int:
                 "path": rel_path,
                 "title": title_text,
                 "title_width": title_width,
+                "title_len": title_len,
+                "title_length_ok": title_length_ok,
                 "title_ok": title_ok,
                 "description": desc_text,
                 "description_ok": desc_ok,
@@ -1024,12 +1370,22 @@ def main() -> int:
                 "alternates": page_parser.alternates,
                 "old_url_hit": old_url_hit,
                 "brand_hits": brand_hits,
+                "todo_hits": todo_hits,
                 "status": "PASS" if page_ok else "FAIL",
             }
         )
 
     dup_violations, cannibalization_warnings = check_title_duplicates_and_cannibalization(page_facts)
     all_violations.extend(dup_violations)
+
+    h1_dup_violations = check_h1_duplicates(page_facts)
+    all_violations.extend(h1_dup_violations)
+
+    sameness_facts, sameness_violations = audit_sameness(page_html_map)
+    all_violations.extend(sameness_violations)
+
+    orphan_facts, orphan_violations = audit_orphan_pages(page_html_map)
+    all_violations.extend(orphan_violations)
 
     sitemap_facts, sitemap_violations = audit_sitemaps(dist_dir)
     all_violations.extend(sitemap_violations)
@@ -1088,6 +1444,13 @@ def main() -> int:
             "undefined_css_pages": len(css_facts["undefined_hits"]),
             "skipped_verification_files": len(skipped_files),
             "audited_affiliates": len(affiliate_facts),
+            "sameness_fail_count": sameness_facts["fail_count"],
+            "sameness_max_similarity": sameness_facts["max_similarity"],
+            "orphan_page_count": orphan_facts["orphan_count"],
+            "min_contextual_inlinks": orphan_facts["min_contextual_inlinks"],
+            "dup_h1_count": len(h1_dup_violations),
+            "title_too_long_count": title_too_long_count,
+            "todo_marker_count": todo_marker_count,
             "violation_count": len(all_violations),
             "facts_out": str(facts_out),
         },
@@ -1098,6 +1461,8 @@ def main() -> int:
         "hreflang": hreflang_facts,
         "css": css_facts,
         "internal_links": internal_link_facts,
+        "sameness": sameness_facts,
+        "orphans": orphan_facts,
         "cannibalization_warnings": cannibalization_warnings,
         "affiliates": affiliate_facts,
         "violations": all_violations,

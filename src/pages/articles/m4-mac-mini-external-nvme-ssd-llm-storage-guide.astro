@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'M4 Mac mini (16GB) で複数ローカルLLMを扱うための外付けNVMe SSD選びとストレージ設計ガイド';
+const pageTitle = 'M4 Mac mini (16GB) 外付けNVMe SSD選びとLLM保管設計';
 const pageDesc = '256GB/512GB内蔵SSDをGGUFモデルやキャッシュで圧迫しないための外付けNVMe SSD選定基準（USB4 40Gbps vs USB 3.2 Gen 2x2の10Gbpsフォールバック罠）と、モデル保管・Swap余白を守るストレージ配置設計を解説。';
 const canonicalPath = '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -103,6 +103,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> 16GB M4 Mac mini では内蔵 SSD に OS と Swap 余白を残し、複数 GGUF モデルや HF キャッシュは Apple Silicon 非対応の USB 3.2 Gen 2x2（10Gbps 落ち）を避けた <strong>USB4 / Thunderbolt 4（40Gbps）外付け NVMe SSD</strong> へ分離するのが最適です。扱うファイル形式（GGUF vs Safetensors）による容量差は <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">推論エンジン 3 種比較</a> もご覧ください。
+    </p>
 
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>

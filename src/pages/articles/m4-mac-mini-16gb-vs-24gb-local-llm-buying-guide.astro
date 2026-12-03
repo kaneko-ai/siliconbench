@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'M4 Mac mini 16GB vs 24GB ローカルLLM購入比較：量子化別動作ラインとVPS併用分岐点';
+const pageTitle = 'M4 Mac mini 16GB vs 24GB LLM比較：動作境界とVPS分岐点';
 const pageDesc = 'M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s 実測）と 24GB を、1-bit/Q4/Q8 量子化別のモデル互換性・外付けNVMe＋VPS併用のコスト分岐点・未検証ポイントの切り分けから徹底比較します。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -95,6 +95,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> 手元常駐を 7〜9GB 級（<code>27B Q2_0</code> 実測 <code>16.21 tok/s</code>）に絞るなら 16GB 機＋外付け SSD＋軽量 VPS 分離が最もコスパに優れ、24GB 機（Metal 推定約 18 GiB）でも 30B 非 MoE や Q8 版には届かないため中型常用は 32GB 以上が目安です。長文運用に必要な余裕枠は <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">KV キャッシュ量子化ガイド</a>、ランタイム別の常駐差は <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">推論エンジン比較ガイド</a> で確認できます。
+    </p>
 
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>

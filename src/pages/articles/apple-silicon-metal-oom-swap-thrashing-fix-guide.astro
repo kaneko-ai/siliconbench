@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'Apple Silicon Metal OOM・Swapスラッシング解消ガイド：メモリ圧縮とヒープ膨張の実測対策';
+const pageTitle = 'Apple Silicon Metal OOM・Swapスラッシング解消と実測対策';
 const pageDesc = '16GB Mac mini でローカルLLMが急激に遅くなる Swap スラッシングと Metal OOM の因果関係を実測値（10.30→16.21 tok/s、physical footprint 2.840→0.897 GB -68.4%、Dirty Malloc Large 2,374→236 MB -90.1%、Swap +2,621.2→-122.8 MB）で解説し、30秒診断と NG 設定回避策を提示。';
 const canonicalPath = '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -102,6 +102,9 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p>
+      <strong>結論:</strong> M4 Mac mini (16GB) の失速は Metal 上限 <code>12.42 GiB</code> にモデル外常駐ヒープが接触することが原因であり、<code>--cache-ram 0 --no-webui --no-slots</code> の適用だけで推論速度が実測 <code>10.30 → 16.21 tok/s（+57.4%）</code> に回復します。長文設定の詰め方は <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">KV キャッシュ量子化（q8_0/q4_0）ガイド</a>、推論エンジンごとのメモリ制御差は <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">Ollama・llama.cpp・MLX 比較</a> が役立ちます。
+    </p>
 
     <div class="callout callout-info">
       <span class="callout-title">この記事の結論（3行サマリー）</span>

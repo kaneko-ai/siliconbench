@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import { buildAllCompatibilityEntries } from '../../lib/compatibilityEngine.js';
+import { buildDifferentiatedProfile } from '../../data/compatibilityDifferentiation.js';
 import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
 export function getStaticPaths() {
@@ -14,6 +15,7 @@ export function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { hw, model } = entry;
+const profile = buildDifferentiatedProfile(entry, 'ja');
 const canonicalPath = `/compatibility/${entry.slug}/`;
 const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
 const enUrl = `/en/compatibility/${entry.slug}/`;
@@ -117,7 +119,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: entry.faqs.ja.map((f) => ({
+    mainEntity: profile.faqs.map((f) => ({
       '@type': 'Question',
       name: f.q,
       acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -159,9 +161,10 @@ const jsonLd = [
     </div>
 
     <h1>{hw.nameJa} × {model.name}（{model.quantLabel}）互換性・速度・電気代</h1>
+    <p>{profile.verdictLead}</p>
 
     <div class="callout callout-info">
-      <span class="callout-title">30秒判定サマリー</span>
+      <span class="callout-title">{profile.sectionIntros.summaryLabel}</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
         <li>
           <strong>メモリ判定:</strong> モデル重み <code>{model.weightsGb} GiB</code> ＋ 4K時KV <code>{entry.ctx4k.kvCacheGb} GiB</code> ＋ ランタイム <code>0.8 GiB</code> ＝ 計 <strong>{entry.ctx4k.totalRequiredGb} GiB</strong>
@@ -200,162 +203,218 @@ const jsonLd = [
           {entry.isMeasuredFull ? '中長文 Decode 速度（実測）' : '4K時 推論速度（理論推算）'}
         </div>
         <div class="kpi-value">{entry.headlineTokPerSec} tok/s</div>
-        <div class="kpi-delta">
-          {entry.isMeasuredFull ? '実測バッジ: primary empirical' : `数式推算 / 帯域 ${hw.bandwidthGBs} GB/s`}
-        </div>
+        <div class="kpi-delta">{profile.kpiNotes.speed}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">4K時 メモリ余裕度</div>
         <div class="kpi-value">{entry.ctx4k.headroomGb >= 0 ? `+${entry.ctx4k.headroomGb}` : entry.ctx4k.headroomGb} GiB</div>
-        <div class="kpi-delta">上限 {hw.metalLimitGb} GiB（{hw.isMeasuredMetalLimit ? '実測' : '76%推算'}）</div>
+        <div class="kpi-delta">{profile.kpiNotes.headroom}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">安全コンテキスト上限</div>
         <div class="kpi-value">{entry.maxSafeContextK > 0 ? `${entry.maxSafeContextK}K` : '超過 (0K)'}</div>
-        <div class="kpi-delta">用途: {model.workloadJa}</div>
+        <div class="kpi-delta">{profile.kpiNotes.context}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">月額電気代目安（推算）</div>
         <div class="kpi-value">約¥{entry.monthlyElectricityJpy.toLocaleString()}</div>
-        <div class="kpi-delta">年間 約¥{entry.annualElectricityJpy.toLocaleString()}（1日4h稼働仮定）</div>
+        <div class="kpi-delta">{profile.kpiNotes.power}</div>
       </div>
     </div>
 
-    <h2>1. コンテキスト長別（4K〜32K）メモリ消費と速度推移</h2>
-    <p>
-      モデル重みは固定でも、会話が長くなるほど KV キャッシュが膨張します。下表では
-      {entry.isMeasuredFull ? '実測値と数式モデルを併記' : 'すべての速度・メモリ値を数式ベース理論推算として明示'}しています。
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>コンテキスト長</th>
-            <th class="num">モデル重み</th>
-            <th class="num">KVキャッシュ</th>
-            <th class="num">合計所要RAM</th>
-            <th class="num">Metal上限余白</th>
-            <th class="num">生成速度</th>
-            <th>データ区分</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entry.points.map((pt) => (
-            <tr class={pt.status === 'comfortable' ? 'highlight-row' : undefined}>
-              <td><strong>{pt.contextK}K tok</strong></td>
-              <td class="num">{pt.weightsGb} GiB</td>
-              <td class="num">{pt.kvCacheGb} GiB</td>
-              <td class="num">{pt.totalRequiredGb} GiB</td>
-              <td class="num">{pt.headroomGb >= 0 ? `+${pt.headroomGb}` : pt.headroomGb} GiB</td>
-              <td class="num">
-                <strong>{pt.measuredTokPerSec ?? pt.formulaTokPerSec} tok/s</strong>
-                {pt.measuredTokPerSec !== null && (
-                  <div style="font-size: 0.75rem; color: var(--text-muted);">推算 {pt.formulaTokPerSec} tok/s</div>
+    {profile.sectionOrder.map((secKey, idx) => {
+      const secNo = idx + 1;
+      if (secKey === 'quant') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.quant}</h2>
+            <p>{profile.modelProfile.quantProfile}</p>
+            <p>{profile.modelProfile.behaviorNote}</p>
+            <div class="callout callout-info">
+              <span class="callout-title">{profile.hwProfile.headingTag}（{profile.hwProfile.archAngle}）</span>
+              <p style="margin: 0.25rem 0 0;">{profile.hwProfile.chipTrait}</p>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'context') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.context}</h2>
+            <p>{profile.modelProfile.kvBehavior}</p>
+            <p>{profile.hwProfile.thermalNote}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>コンテキスト長</th>
+                    <th class="num">モデル重み</th>
+                    <th class="num">KVキャッシュ</th>
+                    <th class="num">合計所要RAM</th>
+                    <th class="num">Metal上限余白</th>
+                    <th class="num">生成速度</th>
+                    <th>データ区分</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entry.points.map((pt) => (
+                    <tr class={pt.status === 'comfortable' ? 'highlight-row' : undefined}>
+                      <td><strong>{pt.contextK}K tok</strong></td>
+                      <td class="num">{pt.weightsGb} GiB</td>
+                      <td class="num">{pt.kvCacheGb} GiB</td>
+                      <td class="num">{pt.totalRequiredGb} GiB</td>
+                      <td class="num">{pt.headroomGb >= 0 ? `+${pt.headroomGb}` : pt.headroomGb} GiB</td>
+                      <td class="num">
+                        <strong>{pt.measuredTokPerSec ?? pt.formulaTokPerSec} tok/s</strong>
+                        {pt.measuredTokPerSec !== null && (
+                          <div style="font-size: 0.75rem; color: var(--text-muted);">推算 {pt.formulaTokPerSec} tok/s</div>
+                        )}
+                      </td>
+                      <td>
+                        {pt.measuredTokPerSec !== null ? (
+                          <span class="badge-measured">実測済</span>
+                        ) : (
+                          <span class="badge-estimated">推算</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'pitfalls') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.pitfalls}</h2>
+            <h3>{profile.modelProfile.headingKey}</h3>
+            <ul>
+              {profile.modelProfile.pitfalls.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <h3>{profile.headings.subDecision}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>判断シナリオ</th>
+                    <th>トリガー条件</th>
+                    <th>推奨アクション・結果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profile.decisionMatrix.map((row) => (
+                    <tr>
+                      <td><strong>{row.action}</strong></td>
+                      <td>{row.condition}</td>
+                      <td>{row.outcome}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'launch') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.launch}</h2>
+            <p>{profile.sectionIntros.launchNote}</p>
+            <pre><code set:text={entry.cliCommand} /></pre>
+            <div class="callout callout-warn">
+              <span class="callout-title">この構成に対する推奨アクション・代替パス</span>
+              <p style="margin: 0.25rem 0 0.5rem;">{entry.alternatives.strategyJa}</p>
+              <ul style="margin: 0; padding-left: 1.2rem;">
+                {entry.alternatives.recommendedAltModelSlug && (
+                  <li>
+                    <strong>同機（{hw.shortLabel}）での快適候補:</strong>{' '}
+                    <a href={`/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}>
+                      {entry.alternatives.recommendedAltModelLabel} の検証ページを見る →
+                    </a>
+                  </li>
                 )}
-              </td>
-              <td>
-                {pt.measuredTokPerSec !== null ? (
-                  <span class="badge-measured">実測済</span>
-                ) : (
-                  <span class="badge-estimated">推算</span>
+                {entry.alternatives.recommendedUpgradeHwSlug && (
+                  <li>
+                    <strong>{model.shortName} を余裕で回す上位機:</strong>{' '}
+                    <a href={`/compatibility/${entry.alternatives.recommendedUpgradeHwSlug}/`}>
+                      {entry.alternatives.recommendedUpgradeHwLabel} の検証ページを見る →
+                    </a>
+                  </li>
                 )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <h2>2. 推奨起動コマンド例 ＆ 代替プラン診断</h2>
-    <p>
-      {entry.isMeasuredFull
-        ? 'M4 Mac mini (16GB) で出力完全一致（ratio 1.0）・Dirtyヒープ 236 MB (-90.1%) を確認した推奨起動フラグです。'
-        : `${hw.shortLabel} で ${model.shortName} を動かす際の参考起動フラグです（環境により微調整してください）。`}
-    </p>
-    <pre><code set:text={entry.cliCommand} /></pre>
-
-    <div class="callout callout-warn">
-      <span class="callout-title">この構成に対する推奨アクション・代替パス</span>
-      <p style="margin: 0.25rem 0 0.5rem;">{entry.alternatives.strategyJa}</p>
-      <ul style="margin: 0; padding-left: 1.2rem;">
-        {entry.alternatives.recommendedAltModelSlug && (
-          <li>
-            <strong>同機（{hw.shortLabel}）での快適候補:</strong>{' '}
-            <a href={`/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}>
-              {entry.alternatives.recommendedAltModelLabel} の検証ページを見る →
-            </a>
-          </li>
-        )}
-        {entry.alternatives.recommendedUpgradeHwSlug && (
-          <li>
-            <strong>{model.shortName} を余裕で回す上位機:</strong>{' '}
-            <a href={`/compatibility/${entry.alternatives.recommendedUpgradeHwSlug}/`}>
-              {entry.alternatives.recommendedUpgradeHwLabel} の検証ページを見る →
-            </a>
-          </li>
-        )}
-      </ul>
-    </div>
-
-    <h2>3. 電気代・3年間（36ヶ月）TCO ＆ 国内 VPS 16GB帯 比較（参考推算）</h2>
-    <p>
-      本体参考価格（¥{hw.priceJpy.toLocaleString()}）＋ 36ヶ月電気代（約¥{(entry.monthlyElectricityJpy * 36).toLocaleString()}）と、外部常時稼働用の国内 VPS 16GB帯（参考月額）を並べた損益分岐シミュレーションです。
-      {entry.vpsBest.breakEvenMonth
-        ? `${entry.vpsBest.name}（16GB帯 ¥${entry.vpsBest.monthlyJpy.toLocaleString()}/月）比では ${entry.vpsBest.breakEvenMonth} ヶ月目で Mac 購入側が総コスト逆転し、36ヶ月合計で ¥${(entry.vpsBest.total36Jpy - entry.vpsBest.mac36Jpy).toLocaleString()} 安くなる計算です（推算）。`
-        : ''}
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>比較対象</th>
-            <th class="num">初期 / 月額目安</th>
-            <th class="num">36ヶ月累計（推算）</th>
-            <th class="num">Mac損益分岐月</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="highlight-row">
-            <td><strong>{hw.nameJa}</strong>（1日4h推論＋20h待機）</td>
-            <td class="num">本体 ¥{hw.priceJpy.toLocaleString()} / 月 ¥{entry.monthlyElectricityJpy.toLocaleString()}</td>
-            <td class="num"><strong>¥{(hw.priceJpy + entry.monthlyElectricityJpy * 36).toLocaleString()}</strong></td>
-            <td class="num">—</td>
-          </tr>
-          {entry.vpsComparisons.map((v) => (
-            <tr>
-              <td>{v.name}（16GB帯参考）</td>
-              <td class="num">¥{v.monthlyJpy.toLocaleString()} / 月</td>
-              <td class="num">¥{v.total36Jpy.toLocaleString()}</td>
-              <td class="num">{v.breakEvenMonth ? `${v.breakEvenMonth}ヶ月目` : '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <h2 id="infra-routes">4. この構成に適した導入・拡張ルート</h2>
-    {entry.goKeys.map((gKey) => {
-      const box = affiliateCopy(gKey);
+              </ul>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'tco') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.tco}</h2>
+            <p>{profile.hwProfile.ssdRole} {profile.hwProfile.upgradeBoundary}</p>
+            <p>{profile.sectionIntros.tcoNote}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>比較対象</th>
+                    <th class="num">初期 / 月額目安</th>
+                    <th class="num">36ヶ月累計（推算）</th>
+                    <th class="num">Mac損益分岐月</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row">
+                    <td><strong>{hw.nameJa}</strong>（1日4h推論＋20h待機）</td>
+                    <td class="num">本体 ¥{hw.priceJpy.toLocaleString()} / 月 ¥{entry.monthlyElectricityJpy.toLocaleString()}</td>
+                    <td class="num"><strong>¥{(hw.priceJpy + entry.monthlyElectricityJpy * 36).toLocaleString()}</strong></td>
+                    <td class="num">—</td>
+                  </tr>
+                  {entry.vpsComparisons.map((v) => (
+                    <tr>
+                      <td>{v.name}（16GB帯参考）</td>
+                      <td class="num">¥{v.monthlyJpy.toLocaleString()} / 月</td>
+                      <td class="num">¥{v.total36Jpy.toLocaleString()}</td>
+                      <td class="num">{v.breakEvenMonth ? `${v.breakEvenMonth}ヶ月目` : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
       return (
-        <AffiliateBox
-          linkKey={gKey}
-          categoryLabel={box.categoryLabel}
-          summary={box.summary}
-          recommendedFor={box.recommendedFor}
-          lang="ja"
-        />
+        <section>
+          <h2 id="infra-routes">{secNo}. {profile.headings.infra}</h2>
+          {entry.goKeys.map((gKey) => {
+            const box = affiliateCopy(gKey);
+            return (
+              <AffiliateBox
+                linkKey={gKey}
+                categoryLabel={box.categoryLabel}
+                summary={box.summary}
+                recommendedFor={box.recommendedFor}
+                lang="ja"
+              />
+            );
+          })}
+        </section>
       );
     })}
 
-    <h2>5. よくある質問（FAQ）</h2>
-    {entry.faqs.ja.map((f) => (
+    <h2>{profile.sectionOrder.length + 1}. {profile.headings.faq}</h2>
+    {profile.faqs.map((f) => (
       <details class="faq-item">
         <summary>{f.q}</summary>
         <p>{f.a}</p>
       </details>
     ))}
 
-    <h2>6. 関連構成・計算機・一次データへのリンク</h2>
+    <h2>{profile.sectionOrder.length + 2}. {profile.headings.matrix}</h2>
     <div class="compat-nav-grid">
       <div class="card">
         <h3 style="margin-top: 0;">同じ {hw.shortLabel} の他モデル</h3>

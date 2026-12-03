@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import { buildAllCompatibilityEntries } from '../../../lib/compatibilityEngine.js';
+import { buildDifferentiatedProfile } from '../../../data/compatibilityDifferentiation.js';
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
 export function getStaticPaths() {
@@ -14,6 +15,7 @@ export function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { hw, model } = entry;
+const profile = buildDifferentiatedProfile(entry, 'en');
 const canonicalPath = `/en/compatibility/${entry.slug}/`;
 const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
 const jaUrl = `/compatibility/${entry.slug}/`;
@@ -120,7 +122,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: entry.faqs.en.map((f) => ({
+    mainEntity: profile.faqs.map((f) => ({
       '@type': 'Question',
       name: f.q,
       acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -163,9 +165,10 @@ const jsonLd = [
     </div>
 
     <h1>{hw.nameEn} × {model.name} ({model.quantLabel}) Compatibility &amp; Speed</h1>
+    <p>{profile.verdictLead}</p>
 
     <div class="callout callout-info">
-      <span class="callout-title">30-Second Decision Summary</span>
+      <span class="callout-title">{profile.sectionIntros.summaryLabel}</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
         <li>
           <strong>Memory Fit:</strong> <code>{model.weightsGb} GiB</code> weights + <code>{entry.ctx4k.kvCacheGb} GiB</code> 4K KV + <code>0.8 GiB</code> overhead = <strong>{entry.ctx4k.totalRequiredGb} GiB</strong>
@@ -202,151 +205,218 @@ const jsonLd = [
       <div class="kpi-card">
         <div class="kpi-label">{entry.isMeasuredFull ? 'Measured Mean Decode' : 'Formula Est. 4K Speed'}</div>
         <div class="kpi-value">{entry.headlineTokPerSec} tok/s</div>
-        <div class="kpi-delta">{entry.isMeasuredFull ? 'Primary empirical run' : `${hw.bandwidthGBs} GB/s bandwidth math`}</div>
+        <div class="kpi-delta">{profile.kpiNotes.speed}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">4K Metal Headroom</div>
         <div class="kpi-value">{entry.ctx4k.headroomGb >= 0 ? `+${entry.ctx4k.headroomGb}` : entry.ctx4k.headroomGb} GiB</div>
-        <div class="kpi-delta">Ceiling: {hw.metalLimitGb} GiB ({hw.isMeasuredMetalLimit ? 'measured' : '76% est.'})</div>
+        <div class="kpi-delta">{profile.kpiNotes.headroom}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Safe Max Context</div>
         <div class="kpi-value">{entry.maxSafeContextK > 0 ? `${entry.maxSafeContextK}K` : 'Exceeded (0K)'}</div>
-        <div class="kpi-delta">Workload: {model.workloadEn}</div>
+        <div class="kpi-delta">{profile.kpiNotes.context}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Est. Monthly Power</div>
         <div class="kpi-value">~${entry.monthlyElectricityUsd}</div>
-        <div class="kpi-delta">~${entry.annualElectricityUsd}/yr (4h/day load)</div>
+        <div class="kpi-delta">{profile.kpiNotes.power}</div>
       </div>
     </div>
 
-    <h2>1. Context Window Scaling (4K to 32K)</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Context</th>
-            <th class="num">Weights</th>
-            <th class="num">KV Cache</th>
-            <th class="num">Total RAM</th>
-            <th class="num">Metal Headroom</th>
-            <th class="num">Throughput</th>
-            <th>Data Class</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entry.points.map((pt) => (
-            <tr class={pt.status === 'comfortable' ? 'highlight-row' : undefined}>
-              <td><strong>{pt.contextK}K tok</strong></td>
-              <td class="num">{pt.weightsGb} GiB</td>
-              <td class="num">{pt.kvCacheGb} GiB</td>
-              <td class="num">{pt.totalRequiredGb} GiB</td>
-              <td class="num">{pt.headroomGb >= 0 ? `+${pt.headroomGb}` : pt.headroomGb} GiB</td>
-              <td class="num">
-                <strong>{pt.measuredTokPerSec ?? pt.formulaTokPerSec} tok/s</strong>
-                {pt.measuredTokPerSec !== null && (
-                  <div style="font-size: 0.75rem; color: var(--text-muted);">Formula {pt.formulaTokPerSec} tok/s</div>
+    {profile.sectionOrder.map((secKey, idx) => {
+      const secNo = idx + 1;
+      if (secKey === 'quant') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.quant}</h2>
+            <p>{profile.modelProfile.quantProfile}</p>
+            <p>{profile.modelProfile.behaviorNote}</p>
+            <div class="callout callout-info">
+              <span class="callout-title">{profile.hwProfile.headingTag} ({profile.hwProfile.archAngle})</span>
+              <p style="margin: 0.25rem 0 0;">{profile.hwProfile.chipTrait}</p>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'context') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.context}</h2>
+            <p>{profile.modelProfile.kvBehavior}</p>
+            <p>{profile.hwProfile.thermalNote}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Context</th>
+                    <th class="num">Weights</th>
+                    <th class="num">KV Cache</th>
+                    <th class="num">Total RAM</th>
+                    <th class="num">Metal Headroom</th>
+                    <th class="num">Throughput</th>
+                    <th>Data Class</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entry.points.map((pt) => (
+                    <tr class={pt.status === 'comfortable' ? 'highlight-row' : undefined}>
+                      <td><strong>{pt.contextK}K tok</strong></td>
+                      <td class="num">{pt.weightsGb} GiB</td>
+                      <td class="num">{pt.kvCacheGb} GiB</td>
+                      <td class="num">{pt.totalRequiredGb} GiB</td>
+                      <td class="num">{pt.headroomGb >= 0 ? `+${pt.headroomGb}` : pt.headroomGb} GiB</td>
+                      <td class="num">
+                        <strong>{pt.measuredTokPerSec ?? pt.formulaTokPerSec} tok/s</strong>
+                        {pt.measuredTokPerSec !== null && (
+                          <div style="font-size: 0.75rem; color: var(--text-muted);">Formula {pt.formulaTokPerSec} tok/s</div>
+                        )}
+                      </td>
+                      <td>
+                        {pt.measuredTokPerSec !== null ? (
+                          <span class="badge-measured">Measured</span>
+                        ) : (
+                          <span class="badge-estimated">Estimate</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'pitfalls') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.pitfalls}</h2>
+            <h3>{profile.modelProfile.headingKey}</h3>
+            <ul>
+              {profile.modelProfile.pitfalls.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <h3>{profile.headings.subDecision}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Decision Scenario</th>
+                    <th>Trigger Condition</th>
+                    <th>Recommended Outcome</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profile.decisionMatrix.map((row) => (
+                    <tr>
+                      <td><strong>{row.action}</strong></td>
+                      <td>{row.condition}</td>
+                      <td>{row.outcome}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'launch') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.launch}</h2>
+            <p>{profile.sectionIntros.launchNote}</p>
+            <pre><code set:text={entry.cliCommand} /></pre>
+            <div class="callout callout-warn">
+              <span class="callout-title">Actionable Upgrade or Offload Path</span>
+              <p style="margin: 0.25rem 0 0.5rem;">{entry.alternatives.strategyEn}</p>
+              <ul style="margin: 0; padding-left: 1.2rem;">
+                {entry.alternatives.recommendedAltModelSlug && (
+                  <li>
+                    <strong>Best fit on {hw.shortLabel}:</strong>{' '}
+                    <a href={`/en/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}>
+                      Inspect {entry.alternatives.recommendedAltModelLabel} →
+                    </a>
+                  </li>
                 )}
-              </td>
-              <td>
-                {pt.measuredTokPerSec !== null ? (
-                  <span class="badge-measured">Measured</span>
-                ) : (
-                  <span class="badge-estimated">Estimate</span>
+                {entry.alternatives.recommendedUpgradeHwSlug && (
+                  <li>
+                    <strong>Hardware upgrade for {model.shortName}:</strong>{' '}
+                    <a href={`/en/compatibility/${entry.alternatives.recommendedUpgradeHwSlug}/`}>
+                      Inspect {entry.alternatives.recommendedUpgradeHwLabelEn} →
+                    </a>
+                  </li>
                 )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <h2>2. Recommended Launch Flags &amp; Alternative Paths</h2>
-    <pre><code set:text={entry.cliCommand} /></pre>
-
-    <div class="callout callout-warn">
-      <span class="callout-title">Actionable Upgrade or Offload Path</span>
-      <p style="margin: 0.25rem 0 0.5rem;">{entry.alternatives.strategyEn}</p>
-      <ul style="margin: 0; padding-left: 1.2rem;">
-        {entry.alternatives.recommendedAltModelSlug && (
-          <li>
-            <strong>Best fit on {hw.shortLabel}:</strong>{' '}
-            <a href={`/en/compatibility/${entry.alternatives.recommendedAltModelSlug}/`}>
-              Inspect {entry.alternatives.recommendedAltModelLabel} →
-            </a>
-          </li>
-        )}
-        {entry.alternatives.recommendedUpgradeHwSlug && (
-          <li>
-            <strong>Hardware upgrade for {model.shortName}:</strong>{' '}
-            <a href={`/en/compatibility/${entry.alternatives.recommendedUpgradeHwSlug}/`}>
-              Inspect {entry.alternatives.recommendedUpgradeHwLabelEn} →
-            </a>
-          </li>
-        )}
-      </ul>
-    </div>
-
-    <h2>3. 36-Month Power &amp; VPS Cost Reference (Estimates)</h2>
-    <p>
-      Comparing {hw.nameEn} (${hw.priceUsd} ref. + ${Math.round(entry.monthlyElectricityUsd * 36)} 36-mo power) against 16GB-tier Japanese VPS references.
-      {entry.vpsBest.breakEvenMonth
-        ? ` Against ${entry.vpsBest.nameEn} (~$${entry.vpsBest.monthlyUsd}/mo), local hardware breaks even around Month ${entry.vpsBest.breakEvenMonth} (formula estimate).`
-        : ''}
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Option</th>
-            <th class="num">Capex / Monthly Ref</th>
-            <th class="num">Est. 36-Month Total</th>
-            <th class="num">Payback Month</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="highlight-row">
-            <td><strong>{hw.nameEn}</strong> (4h inference + 20h idle)</td>
-            <td class="num">${hw.priceUsd} / ${entry.monthlyElectricityUsd}/mo</td>
-            <td class="num"><strong>~${Math.round(hw.priceUsd + entry.monthlyElectricityUsd * 36).toLocaleString()}</strong></td>
-            <td class="num">—</td>
-          </tr>
-          {entry.vpsComparisons.map((v) => (
-            <tr>
-              <td>{v.nameEn} (16GB Tier Ref)</td>
-              <td class="num">${v.monthlyUsd}/mo (JPY {v.monthlyJpy.toLocaleString()})</td>
-              <td class="num">~${Math.round(v.monthlyUsd * 36).toLocaleString()}</td>
-              <td class="num">{v.breakEvenMonth ? `Month ${v.breakEvenMonth}` : '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <h2 id="infra-routes">4. Recommended Infrastructure Paths</h2>
-    {entry.goKeys.map((gKey) => {
-      const box = affiliateCopy(gKey);
+              </ul>
+            </div>
+          </section>
+        );
+      }
+      if (secKey === 'tco') {
+        return (
+          <section>
+            <h2>{secNo}. {profile.headings.tco}</h2>
+            <p>{profile.hwProfile.ssdRole} {profile.hwProfile.upgradeBoundary}</p>
+            <p>{profile.sectionIntros.tcoNote}</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Option</th>
+                    <th class="num">Capex / Monthly Ref</th>
+                    <th class="num">Est. 36-Month Total</th>
+                    <th class="num">Payback Month</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row">
+                    <td><strong>{hw.nameEn}</strong> (4h inference + 20h idle)</td>
+                    <td class="num">${hw.priceUsd} / ${entry.monthlyElectricityUsd}/mo</td>
+                    <td class="num"><strong>~${Math.round(hw.priceUsd + entry.monthlyElectricityUsd * 36).toLocaleString()}</strong></td>
+                    <td class="num">—</td>
+                  </tr>
+                  {entry.vpsComparisons.map((v) => (
+                    <tr>
+                      <td>{v.nameEn} (16GB Tier Ref)</td>
+                      <td class="num">${v.monthlyUsd}/mo (JPY {v.monthlyJpy.toLocaleString()})</td>
+                      <td class="num">~${Math.round(v.monthlyUsd * 36).toLocaleString()}</td>
+                      <td class="num">{v.breakEvenMonth ? `Month ${v.breakEvenMonth}` : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      }
       return (
-        <AffiliateBox
-          linkKey={gKey}
-          categoryLabel={box.categoryLabel}
-          summary={box.summary}
-          recommendedFor={box.recommendedFor}
-          lang="en"
-        />
+        <section>
+          <h2 id="infra-routes">{secNo}. {profile.headings.infra}</h2>
+          {entry.goKeys.map((gKey) => {
+            const box = affiliateCopy(gKey);
+            return (
+              <AffiliateBox
+                linkKey={gKey}
+                categoryLabel={box.categoryLabel}
+                summary={box.summary}
+                recommendedFor={box.recommendedFor}
+                lang="en"
+              />
+            );
+          })}
+        </section>
       );
     })}
 
-    <h2>5. Frequently Asked Questions</h2>
-    {entry.faqs.en.map((f) => (
+    <h2>{profile.sectionOrder.length + 1}. {profile.headings.faq}</h2>
+    {profile.faqs.map((f) => (
       <details class="faq-item">
         <summary>{f.q}</summary>
         <p>{f.a}</p>
       </details>
     ))}
 
-    <h2>6. Cross-Matrix Links &amp; Primary Data</h2>
+    <h2>{profile.sectionOrder.length + 2}. {profile.headings.matrix}</h2>
     <div class="compat-nav-grid">
       <div class="card">
         <h3 style="margin-top: 0;">Other Models on {hw.shortLabel}</h3>

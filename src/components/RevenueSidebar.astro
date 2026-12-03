@@ -1,0 +1,105 @@
+---
+interface CalculatorItem {
+  path: string;
+  title: string;
+  desc: string;
+  badge: string;
+}
+
+interface OfferItem {
+  key: string;
+  name: string;
+  buttonText: string;
+  badge: string;
+  summary: string;
+  href: string;
+  trackingPixelUrl?: string;
+}
+
+interface TocItem {
+  id: string;
+  text: string;
+}
+
+interface Props {
+  calculators: CalculatorItem[];
+  offers: OfferItem[];
+  tocItems: TocItem[];
+  lang?: 'ja' | 'en';
+}
+
+const { calculators = [], offers = [], tocItems = [], lang = 'ja' } = Astro.props;
+const isEn = lang === 'en';
+---
+
+<div class="sb-stack">
+  {calculators.length > 0 && (
+    <section class="sb-card" aria-label={isEn ? 'Matched interactive calculators' : '関連インタラクティブ計算機'}>
+      <h2 class="sb-card-title">{isEn ? 'Matched Calculators' : 'この記事に合う計算機'}</h2>
+      <div class="sb-calc-list">
+        {calculators.map((calc) => (
+          <a class="sb-calc-link" href={calc.path}>
+            <span class="sb-calc-badge">{calc.badge}</span>
+            <span class="sb-calc-title">{calc.title} →</span>
+            <span class="sb-calc-desc">{calc.desc}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {offers.length > 0 && (
+    <section class="sb-card sb-card-accent" aria-label={isEn ? 'Infrastructure options (PR)' : '推奨導入・比較（PR）'}>
+      <h2 class="sb-card-title">{isEn ? 'Hardware & VPS Picks' : 'おすすめ導入・比較'}</h2>
+      <p class="sb-pr-note">
+        {isEn ? 'PR · Verified /go/ redirects (no raw tracking links).' : 'PR表記 · すべて保護済み /go/ 経由で公式へ遷移します。'}
+      </p>
+      <div class="sb-offer-list">
+        {offers.map((offer) => (
+          <div class="sb-offer-item">
+            <div class="sb-offer-head">
+              <span class="sb-offer-badge">{offer.badge}</span>
+              <strong class="sb-offer-name">{offer.name}</strong>
+            </div>
+            <p class="sb-offer-summary">{offer.summary}</p>
+            <a
+              class="sb-offer-btn"
+              href={offer.href}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              referrerpolicy="no-referrer-when-downgrade"
+            >
+              {offer.buttonText} →
+            </a>
+            {offer.trackingPixelUrl && (
+              <img
+                src={offer.trackingPixelUrl}
+                width="1"
+                height="1"
+                class="sb-pixel"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {tocItems.length >= 2 && (
+    <section class="sb-card sb-toc-card" aria-label={isEn ? 'On this page' : 'ページ内目次'}>
+      <h2 class="sb-card-title">{isEn ? 'On This Page' : 'ページ内目次'}</h2>
+      <nav aria-label={isEn ? 'Quick section navigation' : 'セクション目次'}>
+        <ol class="sb-toc-list">
+          {tocItems.map((item) => (
+            <li>
+              <a class="sb-toc-link" href={`#${item.id}`}>{item.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </section>
+  )}
+</div>
