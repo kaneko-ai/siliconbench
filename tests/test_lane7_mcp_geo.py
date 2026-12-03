@@ -49,7 +49,7 @@ def test_wrangler_jsonc_has_temporal_compatibility_date_and_routes() -> None:
 
 
 def test_llms_txt_covers_all_156_sitemap_urls_and_data_endpoints() -> None:
-    """public/llms.txt と dist/llms.txt が全156ページ・公開データ・MCPツールを網羅し決定論チェックを通過すること。"""
+    """public/llms.txt と dist/llms.txt が全160ページ・公開データ・MCPツールを網羅し決定論チェックを通過すること。"""
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "ai_citation_monitor" / "build_llms_txt.py"), "--check"],
         cwd=str(ROOT),
@@ -71,7 +71,7 @@ def test_llms_txt_covers_all_156_sitemap_urls_and_data_endpoints() -> None:
         for elem in root.iter():
             if elem.tag.endswith("loc") and elem.text:
                 sitemap_urls.append(elem.text.strip())
-    assert len(sitemap_urls) == 156
+    assert len(sitemap_urls) == 160
     for url in sitemap_urls:
         assert url in llms_public, f"llms.txt に URL が欠落しています: {url}"
 
