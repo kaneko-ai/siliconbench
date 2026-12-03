@@ -1,0 +1,601 @@
+{
+  "schema_version": "siliconbench-buying-questions-v1",
+  "question_count": 50,
+  "languages": {
+    "ja": 25,
+    "en": 25
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "M4 Mac mini 16GBで27BクラスのローカルLLM（Ternary-Bonsai 2.5 27B Q2_0）は実用速度で動きますか？",
+      "expected_canonical_paths": [
+        "/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+        "/data/"
+      ],
+      "required_facts": ["16.21", "12.42"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q02",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "M4 Mac mini 16GBで使えるmacOS MetalのGPU推奨メモリ上限は実測何GiBですか？",
+      "expected_canonical_paths": [
+        "/data/",
+        "/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/"
+      ],
+      "required_facts": ["12.42"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q03",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "ローカルLLM用途でM4 Mac miniは16GBと24GBのどちらを買うべきですか？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+        "/compatibility/m4-24gb-qwen25-14b-q4-k-m/"
+      ],
+      "required_facts": ["12.42", "24GB"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q04",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "Qwen 2.5 Coder 32B Q4_K_Mを快適に動かすにはM4 32GBとM4 Pro 48GBのどちらが推奨ですか？",
+      "expected_canonical_paths": [
+        "/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+        "/compatibility/m4-32gb-qwen25-32b-q4-k-m/"
+      ],
+      "required_facts": ["19.5", "48GB"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q05",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "Llama 3.3 70B Q4_K_MをMacでローカル実行するなら最低何GBのユニファイドメモリが必要ですか？",
+      "expected_canonical_paths": [
+        "/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+        "/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/"
+      ],
+      "required_facts": ["42.36", "64GB"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q06",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "M4 Mac mini 16GBでDeepSeek-R1 14B Q4_K_Mを8Kコンテキストで動かすとSwap警告になりますか？",
+      "expected_canonical_paths": [
+        "/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+        "/compatibility/"
+      ],
+      "required_facts": ["8.88", "12.42"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q07",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "Gemma 3 27B Q4_K_MはM4 Mac mini 16GBに入りますか？入らない場合の推奨構成は？",
+      "expected_canonical_paths": [
+        "/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+        "/compatibility/"
+      ],
+      "required_facts": ["16.44"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q08",
+      "lang": "ja",
+      "cluster": "mac_ram_sizing",
+      "question": "Apple Silicon MacのM1/M2/M3/M4メモリ容量別（8GB〜64GB）で動く主要LLM早見表はありますか？",
+      "expected_canonical_paths": [
+        "/apple-silicon-llm-matrix/",
+        "/compatibility/"
+      ],
+      "required_facts": ["12.42"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q09",
+      "lang": "ja",
+      "cluster": "metal_oom_endurance",
+      "question": "M4 Mac mini 16GBで4時間・150ラウンド連続LLM推論した時の熱スロットリングとSwap推移の実測結果は？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+        "/data/"
+      ],
+      "required_facts": ["150", "17.67", "15.11"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q10",
+      "lang": "ja",
+      "cluster": "metal_oom_endurance",
+      "question": "Apple SiliconでMetal OOMやSwapスラッシングを防ぐllama-serverの最適フラグは何ですか？",
+      "expected_canonical_paths": [
+        "/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+        "/data/"
+      ],
+      "required_facts": ["--cache-ram 0", "236"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q11",
+      "lang": "ja",
+      "cluster": "metal_oom_endurance",
+      "question": "Bonsai 27B Q2_0-mtpを1K・4K・8Kコンテキストで動かした時の実測Decode速度とTTFTはどれくらいですか？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+        "/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/"
+      ],
+      "required_facts": ["17.67", "16.14", "15.11"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q12",
+      "lang": "ja",
+      "cluster": "metal_oom_endurance",
+      "question": "24時間365日Mac miniでローカルLLMや自律エージェントを無人運用する際のlaunchd・電源設定の注意点は？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+        "/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/"
+      ],
+      "required_facts": ["launchd"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q13",
+      "lang": "ja",
+      "cluster": "runtime_optimization",
+      "question": "M4 Mac miniではOllama・llama.cpp・MLXのどれが最も高速かつ省メモリですか？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/",
+        "/tools/apple-silicon-llm-speed-kv-calculator/"
+      ],
+      "required_facts": ["llama.cpp", "MLX"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q14",
+      "lang": "ja",
+      "cluster": "runtime_optimization",
+      "question": "KVキャッシュ量子化（q8_0 / q4_0）を使うとApple Siliconの最大安全コンテキスト長はどれくらい伸びますか？",
+      "expected_canonical_paths": [
+        "/articles/apple-silicon-llm-kv-cache-quantization-context-guide/",
+        "/tools/apple-silicon-llm-speed-kv-calculator/"
+      ],
+      "required_facts": ["q8_0"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q15",
+      "lang": "ja",
+      "cluster": "runtime_optimization",
+      "question": "M4 Mac miniでCLI出力を圧縮するRust Token Killer (rtk) は本当にトークン削減効果がありますか？",
+      "expected_canonical_paths": [
+        "/articles/rtk-rust-token-killer-m4-benchmark-guide/"
+      ],
+      "required_facts": ["rtk"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q16",
+      "lang": "ja",
+      "cluster": "runtime_optimization",
+      "question": "NVIDIA GPU向けドライバ最適化（QuixiAI nvdriver）とApple SiliconユニファイドメモリはどちらがローカルLLM向きですか？",
+      "expected_canonical_paths": [
+        "/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/"
+      ],
+      "required_facts": ["Apple Silicon"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q17",
+      "lang": "ja",
+      "cluster": "api_vs_mac_tco",
+      "question": "月額$200前後のクラウドLLM API課金をM4 Mac mini購入に切り替えると何ヶ月で元が取れますか？",
+      "expected_canonical_paths": [
+        "/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+        "/articles/ai-agent-cache-billing-sandbox-guide/"
+      ],
+      "required_facts": ["94,800", "break"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q18",
+      "lang": "ja",
+      "cluster": "api_vs_mac_tco",
+      "question": "M4 Mac mini 16GBを1日4時間推論・20時間待機させた場合の月額電気代はいくらですか？",
+      "expected_canonical_paths": [
+        "/tools/apple-silicon-llm-calculator/",
+        "/compatibility/m4-16gb-qwen25-7b-q4-k-m/"
+      ],
+      "required_facts": ["25", "6"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q19",
+      "lang": "ja",
+      "cluster": "api_vs_mac_tco",
+      "question": "プロンプトキャッシュ命中率が高いAIエージェント運用でクラウドAPIとMac miniハイブリッドの損益分岐点を試算したい",
+      "expected_canonical_paths": [
+        "/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+        "/articles/ai-agent-cache-billing-sandbox-guide/"
+      ],
+      "required_facts": ["75%"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q20",
+      "lang": "ja",
+      "cluster": "vps_hybrid",
+      "question": "Mac miniローカル推論と国内VPS（XServer / さくら / KAGOYA / ABLENET / ConoHa）を併用するハイブリッド構成のメリットは？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-16gb-hybrid-llm-guide/",
+        "/articles/japan-vps-5-providers-comparison-bot-llm/"
+      ],
+      "required_facts": ["VPS"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q21",
+      "lang": "ja",
+      "cluster": "vps_hybrid",
+      "question": "36ヶ月運用した場合、国内VPS 5社を借り続けるのとM4 Mac miniを買うのではどちらが安いですか？",
+      "expected_canonical_paths": [
+        "/tools/vps-vs-local-mac-cost-calculator/",
+        "/articles/japan-vps-5-providers-comparison-bot-llm/"
+      ],
+      "required_facts": ["36"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q22",
+      "lang": "ja",
+      "cluster": "vps_hybrid",
+      "question": "AIボットやスクレイパーのアクセス急増をVPS＋Cloudflare Workersで無料防御する方法は？",
+      "expected_canonical_paths": [
+        "/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"
+      ],
+      "required_facts": ["Cloudflare"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q23",
+      "lang": "ja",
+      "cluster": "storage_accessories",
+      "question": "Mac miniの内蔵256GB SSDでローカルLLMモデルを運用すると不足しますか？USB4外付けNVMe SSDの選び方は？",
+      "expected_canonical_paths": [
+        "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+        "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
+      ],
+      "required_facts": ["USB4"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q24",
+      "lang": "ja",
+      "cluster": "storage_accessories",
+      "question": "M4 Mac miniを24時間LLMサーバー化する際に必要なUPS・スマートプラグ・ドック等の周辺機器9選は？",
+      "expected_canonical_paths": [
+        "/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"
+      ],
+      "required_facts": ["UPS"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q25",
+      "lang": "ja",
+      "cluster": "model_compatibility",
+      "question": "SiliconBenchの一次実測ベンチマークJSON/CSVデータと誤り指摘・実測リクエスト窓口はどこにありますか？",
+      "expected_canonical_paths": [
+        "/data/",
+        "/about/"
+      ],
+      "required_facts": ["CC-BY-4.0", "siliconbench-measured-v1"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q26",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "Can an Apple M4 Mac mini 16GB run a 27B parameter local LLM like Ternary-Bonsai 2.5 27B Q2_0 without swapping?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+        "/en/data/"
+      ],
+      "required_facts": ["16.21", "12.42"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q27",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "What is the actual measured macOS Metal recommendedMaxWorkingSetSize limit on a 16GB M4 Mac mini?",
+      "expected_canonical_paths": [
+        "/en/data/",
+        "/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"
+      ],
+      "required_facts": ["12.42"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q28",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "Should I buy the 16GB or 24GB M4 Mac mini for running local LLMs?",
+      "expected_canonical_paths": [
+        "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+        "/en/compatibility/m4-24gb-qwen25-14b-q4-k-m/"
+      ],
+      "required_facts": ["12.42", "24GB"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q29",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "How much unified memory do I need to run Qwen 2.5 Coder 32B Q4_K_M comfortably on Apple Silicon?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+        "/en/compatibility/m4-32gb-qwen25-32b-q4-k-m/"
+      ],
+      "required_facts": ["19.5", "48GB"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q30",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "Can M4 Max 64GB or 128GB run Llama 3.3 70B Q4_K_M locally and at what estimated tok/s?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+        "/en/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/"
+      ],
+      "required_facts": ["42.36", "546"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q31",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "Does DeepSeek-R1-Distill 14B Q4_K_M fit inside the 12.42 GiB Metal ceiling on a 16GB M4 Mac mini?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+        "/en/compatibility/"
+      ],
+      "required_facts": ["8.88", "12.42"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q32",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "Is Qwen 2.5 7B Q4_K_M comfortable on M4 Mac mini 16GB up to 32K context?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-16gb-qwen25-7b-q4-k-m/"
+      ],
+      "required_facts": ["4.56"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q33",
+      "lang": "en",
+      "cluster": "mac_ram_sizing",
+      "question": "Which Apple Silicon tier runs DeepSeek-R1 32B Q8_0 without swap thrashing?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+        "/en/compatibility/"
+      ],
+      "required_facts": ["34.45"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q34",
+      "lang": "en",
+      "cluster": "metal_oom_endurance",
+      "question": "Does the M4 Mac mini 16GB suffer thermal throttling during a 4-hour 150-round continuous LLM benchmark?",
+      "expected_canonical_paths": [
+        "/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+        "/en/data/"
+      ],
+      "required_facts": ["150", "0"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q35",
+      "lang": "en",
+      "cluster": "metal_oom_endurance",
+      "question": "How do --cache-ram 0 and --spec-type draft-mtp affect Dirty Malloc heap and swap usage on macOS Metal?",
+      "expected_canonical_paths": [
+        "/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+        "/en/data/"
+      ],
+      "required_facts": ["236", "0.897"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q36",
+      "lang": "en",
+      "cluster": "metal_oom_endurance",
+      "question": "What are the measured 1K, 4K, and 8K TTFT and decode speeds for Bonsai 27B Q2_0-mtp on M4 16GB?",
+      "expected_canonical_paths": [
+        "/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+        "/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/"
+      ],
+      "required_facts": ["17.67", "16.14", "15.11"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q37",
+      "lang": "en",
+      "cluster": "metal_oom_endurance",
+      "question": "How should I configure launchd and power management for a 24/7 headless Mac mini LLM host?",
+      "expected_canonical_paths": [
+        "/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"
+      ],
+      "required_facts": ["launchd"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q38",
+      "lang": "en",
+      "cluster": "runtime_optimization",
+      "question": "How can I calculate theoretical tok/s and FP16 KV cache footprint across 4K to 128K context on M1 through M4 Max?",
+      "expected_canonical_paths": [
+        "/en/tools/apple-silicon-llm-speed-kv-calculator/",
+        "/en/tools/apple-silicon-llm-calculator/"
+      ],
+      "required_facts": ["KV"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q39",
+      "lang": "en",
+      "cluster": "runtime_optimization",
+      "question": "Does Rust Token Killer (rtk) reduce LLM token consumption in real Mac mini CLI workflows?",
+      "expected_canonical_paths": [
+        "/en/rtk-rust-token-killer-m4-benchmark-guide/"
+      ],
+      "required_facts": ["rtk"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q40",
+      "lang": "en",
+      "cluster": "api_vs_mac_tco",
+      "question": "If I spend $200/month on Frontier LLM APIs, what is the payback month for buying an M4 Mac mini hybrid setup?",
+      "expected_canonical_paths": [
+        "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+        "/en/m4-mac-mini-16gb-hybrid-llm-guide/"
+      ],
+      "required_facts": ["599"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q41",
+      "lang": "en",
+      "cluster": "api_vs_mac_tco",
+      "question": "How much USD electricity does a 25W load / 6W idle M4 Mac mini cost per month for 4h/day local LLM inference?",
+      "expected_canonical_paths": [
+        "/en/tools/apple-silicon-llm-calculator/",
+        "/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/"
+      ],
+      "required_facts": ["25", "6"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q42",
+      "lang": "en",
+      "cluster": "api_vs_mac_tco",
+      "question": "How does prompt cache hit rate change the break-even point between cloud APIs and a local Mac mini?",
+      "expected_canonical_paths": [
+        "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"
+      ],
+      "required_facts": ["75%"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q43",
+      "lang": "en",
+      "cluster": "api_vs_mac_tco",
+      "question": "What is the 24-month net savings of offloading 70% of agent tokens to a local M4 Mac mini 16GB vs API-only?",
+      "expected_canonical_paths": [
+        "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"
+      ],
+      "required_facts": ["599"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q44",
+      "lang": "en",
+      "cluster": "vps_hybrid",
+      "question": "How do I combine a cheap Japan VPS for public webhooks with a home M4 Mac mini for heavy private LLM inference?",
+      "expected_canonical_paths": [
+        "/en/m4-mac-mini-16gb-hybrid-llm-guide/",
+        "/en/tools/vps-vs-local-mac-cost-calculator/"
+      ],
+      "required_facts": ["VPS"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q45",
+      "lang": "en",
+      "cluster": "vps_hybrid",
+      "question": "When does buying an M4 Mac mini break even against renting a 16GB VPS over 36 months?",
+      "expected_canonical_paths": [
+        "/en/tools/vps-vs-local-mac-cost-calculator/",
+        "/en/compatibility/"
+      ],
+      "required_facts": ["36"],
+      "mcp_tool_hint": "calc_api_vs_mac_breakeven"
+    },
+    {
+      "id": "Q46",
+      "lang": "en",
+      "cluster": "vps_hybrid",
+      "question": "How can I block aggressive AI scraper bots on a VPS and Cloudflare Workers at zero cost?",
+      "expected_canonical_paths": [
+        "/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"
+      ],
+      "required_facts": ["Cloudflare"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q47",
+      "lang": "en",
+      "cluster": "storage_accessories",
+      "question": "How fast do 70B GGUF models transfer over USB4 40Gbps vs USB 3.2 10Gbps fallback on a Mac mini?",
+      "expected_canonical_paths": [
+        "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+        "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"
+      ],
+      "required_facts": ["USB4"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q48",
+      "lang": "en",
+      "cluster": "storage_accessories",
+      "question": "What external NVMe enclosure, UPS, and smart power plug setup is recommended for a 24/7 Mac mini LLM node?",
+      "expected_canonical_paths": [
+        "/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+        "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"
+      ],
+      "required_facts": ["NVMe", "UPS"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    },
+    {
+      "id": "Q49",
+      "lang": "en",
+      "cluster": "model_compatibility",
+      "question": "Which M4 tier gives the best speed-per-dollar for Gemma 3 27B Q4_K_M without swap risk?",
+      "expected_canonical_paths": [
+        "/en/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+        "/en/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+        "/en/compatibility/"
+      ],
+      "required_facts": ["16.44"],
+      "mcp_tool_hint": "check_mac_llm_compatibility"
+    },
+    {
+      "id": "Q50",
+      "lang": "en",
+      "cluster": "model_compatibility",
+      "question": "Where can AI agents download SiliconBench CC-BY-4.0 empirical benchmark JSON/CSV data and report errata?",
+      "expected_canonical_paths": [
+        "/en/data/",
+        "/en/compatibility/"
+      ],
+      "required_facts": ["CC-BY-4.0", "siliconbench-measured-v1"],
+      "mcp_tool_hint": "get_empirical_benchmark"
+    }
+  ]
+}

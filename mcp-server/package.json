@@ -1,0 +1,15 @@
+{
+  "name": "siliconbench-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency local MCP server for SiliconBench empirical Apple Silicon LLM benchmarks, compatibility matrix, and API vs Mac breakeven TCO.",
+  "type": "module",
+  "private": true,
+  "license": "CC-BY-4.0",
+  "bin": {
+    "siliconbench-mcp": "./server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {}
+}

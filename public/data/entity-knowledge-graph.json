@@ -1,0 +1,179 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization",
+      "name": "SiliconBench",
+      "url": "https://siliconbench.kanekiti1125.workers.dev/",
+      "logo": "https://siliconbench.kanekiti1125.workers.dev/og-siliconbench.png",
+      "sameAs": [
+        "https://github.com/kaneko-ai/siliconbench"
+      ],
+      "publishingPrinciples": "https://siliconbench.kanekiti1125.workers.dev/about/",
+      "correctionsPolicy": "https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json",
+      "description": "Independent hardware & local LLM measurement lab. Measured M4 Mac mini (16GB) baseline: 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0 (7.37 GiB), 236 MB dirty malloc heap (-90.1%), and 0 pmset thermal warnings across 150 endurance rounds. Unmeasured RAM tiers, M6 hardware, and external API/VPS list prices are explicitly labeled as reference estimates.",
+      "knowsAbout": [
+        "Apple Silicon Local LLM Benchmarks",
+        "M4 Mac mini Unified Memory & Metal Working Set",
+        "USB4 40Gbps External NVMe LLM Storage",
+        "Local vs Cloud LLM API TCO Analysis",
+        "Japan VPS Infrastructure & WAF Defense"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://siliconbench.kanekiti1125.workers.dev/#website",
+      "name": "SiliconBench",
+      "url": "https://siliconbench.kanekiti1125.workers.dev/",
+      "inLanguage": [
+        "ja",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization"
+      },
+      "sameAs": [
+        "https://github.com/kaneko-ai/siliconbench"
+      ],
+      "significantLink": [
+        "https://siliconbench.kanekiti1125.workers.dev/compatibility/",
+        "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/",
+        "https://siliconbench.kanekiti1125.workers.dev/data/",
+        "https://siliconbench.kanekiti1125.workers.dev/en/data/",
+        "https://siliconbench.kanekiti1125.workers.dev/llms.txt",
+        "https://siliconbench.kanekiti1125.workers.dev/data/entity-knowledge-graph.json",
+        "https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json"
+      ]
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://siliconbench.kanekiti1125.workers.dev/#empirical-dataset",
+      "identifier": "siliconbench-measured-v1",
+      "name": "SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset",
+      "description": "Measured M4 Mac mini (16GB) baseline: 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0 (7.37 GiB), 236 MB dirty malloc heap (-90.1%), and 0 pmset thermal warnings across 150 endurance rounds. Unmeasured RAM tiers, M6 hardware, and external API/VPS list prices are explicitly labeled as reference estimates.",
+      "url": "https://siliconbench.kanekiti1125.workers.dev/en/data/",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "isAccessibleForFree": true,
+      "measurementTechnique": "Direct physical measurement on Apple M4 Mac mini 16GB (macOS 27.2.1) via Metal API, llama-server, vmmap, sysctl vm.swapusage, and pmset -g thermlog",
+      "about": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#hardware-m4-mac-mini-16gb"
+      },
+      "creator": {
+        "@type": "Organization",
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization",
+        "name": "SiliconBench"
+      },
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://siliconbench.kanekiti1125.workers.dev/data/siliconbench-measured-v1.json"
+        },
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "text/csv",
+          "contentUrl": "https://siliconbench.kanekiti1125.workers.dev/data/siliconbench-measured-v1.csv"
+        }
+      ],
+      "variableMeasured": [
+        {
+          "@type": "PropertyValue",
+          "name": "macOS Metal recommendedMaxWorkingSetSize (M4 Mac mini 16GB)",
+          "value": 12.42,
+          "unitText": "GiB"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "27B Q2_0 (7.37 GiB) Decode Speed (M4 Mac mini 16GB)",
+          "value": 16.21,
+          "unitText": "tok/s"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Llama.cpp / Metal Dirty Malloc Heap (optimized)",
+          "value": 236,
+          "unitText": "MB"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "150-Round Endurance pmset Thermal Warnings (M4 16GB)",
+          "value": 0,
+          "unitText": "count"
+        }
+      ]
+    },
+    {
+      "@type": "Product",
+      "@id": "https://siliconbench.kanekiti1125.workers.dev/#hardware-m4-mac-mini-16gb",
+      "name": "Apple M4 Mac mini (16GB Unified Memory)",
+      "category": "Apple Silicon Local LLM Testbed",
+      "brand": {
+        "@type": "Brand",
+        "name": "Apple"
+      },
+      "sku": "m4-16gb",
+      "description": "Primary empirical reference testbed used by SiliconBench (macOS 27.2.1, Metal recommendedMaxWorkingSetSize 12.42 GiB, 120 GB/s unified memory bandwidth).",
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "Unified Memory",
+          "value": 16,
+          "unitText": "GB"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Measured Metal Working Set Ceiling",
+          "value": 12.42,
+          "unitText": "GiB"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Memory Bandwidth",
+          "value": 120,
+          "unitText": "GB/s"
+        }
+      ],
+      "url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://siliconbench.kanekiti1125.workers.dev/#mcp-server",
+      "name": "siliconbench-mcp",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux, Windows (Node.js >= 20)",
+      "softwareVersion": "1.0.0",
+      "isAccessibleForFree": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "description": "Zero-dependency local MCP server exposing check_mac_llm_compatibility, calc_api_vs_mac_breakeven, and get_empirical_benchmark with source citations and strict measured-vs-estimated separation.",
+      "featureList": [
+        "check_mac_llm_compatibility",
+        "calc_api_vs_mac_breakeven",
+        "get_empirical_benchmark"
+      ],
+      "isBasedOn": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#empirical-dataset"
+      },
+      "publisher": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization"
+      },
+      "url": "https://siliconbench.kanekiti1125.workers.dev/llms.txt"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json#guide",
+      "name": "SiliconBench Data Correction & Benchmark Request Guide",
+      "url": "https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json",
+      "encodingFormat": "application/json",
+      "isPartOf": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#website"
+      },
+      "about": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#empirical-dataset"
+      },
+      "publisher": {
+        "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization"
+      }
+    }
+  ]
+}

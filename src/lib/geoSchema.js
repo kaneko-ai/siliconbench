@@ -7,6 +7,11 @@ export const SITE_ORIGIN = 'https://siliconbench.kanekiti1125.workers.dev';
 export const ORG_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 export const DATASET_ID = `${SITE_ORIGIN}/#empirical-dataset`;
+export const HARDWARE_M4_16GB_ID = `${SITE_ORIGIN}/#hardware-m4-mac-mini-16gb`;
+export const MCP_SERVER_ID = `${SITE_ORIGIN}/#mcp-server`;
+export const CORRECTION_POLICY_URL = `${SITE_ORIGIN}/data/correction-and-benchmark-request.json`;
+export const ENTITY_KG_URL = `${SITE_ORIGIN}/data/entity-knowledge-graph.json`;
+export const LLMS_TXT_URL = `${SITE_ORIGIN}/llms.txt`;
 export const DEFAULT_IMAGE_URL = `${SITE_ORIGIN}/og-siliconbench.png`;
 
 // sameAs は外部の権威ある公式エンティティリンクのみに限定する（自ドメイン /about/ は publishingPrinciples へ設定）
@@ -31,6 +36,7 @@ export function buildOrganizationSchema(lang = 'ja') {
     logo: DEFAULT_IMAGE_URL,
     sameAs: ORG_SAME_AS,
     publishingPrinciples: `${SITE_ORIGIN}/about/`,
+    correctionsPolicy: CORRECTION_POLICY_URL,
     description: isEn
       ? `Independent hardware & local LLM measurement lab. ${EMPIRICAL_BASELINE_SUMMARY.en}`
       : `ローカルAI・Apple Silicon・VPS基盤の独立実測メディア。${EMPIRICAL_BASELINE_SUMMARY.ja}`,
@@ -53,6 +59,7 @@ export function buildEmpiricalDatasetSchema(lang = 'ja') {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     '@id': DATASET_ID,
+    identifier: 'siliconbench-measured-v1',
     name: isEn
       ? 'SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset'
       : 'SiliconBench M4 Mac mini (16GB) ローカルLLM実測ベンチマークデータセット',
@@ -60,6 +67,9 @@ export function buildEmpiricalDatasetSchema(lang = 'ja') {
     url: `${SITE_ORIGIN}${isEn ? '/en/data/' : '/data/'}`,
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
+    measurementTechnique:
+      'Direct physical measurement on Apple M4 Mac mini 16GB (macOS 27.2.1) via Metal API, llama-server, vmmap, sysctl vm.swapusage, and pmset -g thermlog',
+    about: { '@id': HARDWARE_M4_16GB_ID },
     creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
     distribution: [
       {
@@ -259,4 +269,88 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
   }
 
   return normalized;
+}
+
+/**
+ * SiliconBench 全体の正規 Entity Knowledge Graph (`@graph`) を生成する。
+ * 組織・サイト・一次実測データセット・基準実機ハードウェア・ローカルMCPサーバー・誤り指摘ガイドを連結する。
+ */
+export function buildEntityKnowledgeGraph() {
+  const org = { ...buildOrganizationSchema('en') };
+  delete org['@context'];
+
+  const dataset = { ...buildEmpiricalDatasetSchema('en') };
+  delete dataset['@context'];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      org,
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        name: 'SiliconBench',
+        url: `${SITE_ORIGIN}/`,
+        inLanguage: ['ja', 'en'],
+        publisher: { '@id': ORG_ID },
+        sameAs: ORG_SAME_AS,
+        significantLink: [
+          `${SITE_ORIGIN}/compatibility/`,
+          `${SITE_ORIGIN}/en/compatibility/`,
+          `${SITE_ORIGIN}/data/`,
+          `${SITE_ORIGIN}/en/data/`,
+          LLMS_TXT_URL,
+          ENTITY_KG_URL,
+          CORRECTION_POLICY_URL,
+        ],
+      },
+      dataset,
+      {
+        '@type': 'Product',
+        '@id': HARDWARE_M4_16GB_ID,
+        name: 'Apple M4 Mac mini (16GB Unified Memory)',
+        category: 'Apple Silicon Local LLM Testbed',
+        brand: { '@type': 'Brand', name: 'Apple' },
+        sku: 'm4-16gb',
+        description:
+          'Primary empirical reference testbed used by SiliconBench (macOS 27.2.1, Metal recommendedMaxWorkingSetSize 12.42 GiB, 120 GB/s unified memory bandwidth).',
+        additionalProperty: [
+          { '@type': 'PropertyValue', name: 'Unified Memory', value: 16, unitText: 'GB' },
+          { '@type': 'PropertyValue', name: 'Measured Metal Working Set Ceiling', value: 12.42, unitText: 'GiB' },
+          { '@type': 'PropertyValue', name: 'Memory Bandwidth', value: 120, unitText: 'GB/s' },
+        ],
+        url: `${SITE_ORIGIN}/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/`,
+      },
+      {
+        '@type': 'SoftwareApplication',
+        '@id': MCP_SERVER_ID,
+        name: 'siliconbench-mcp',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'macOS, Linux, Windows (Node.js >= 20)',
+        softwareVersion: '1.0.0',
+        isAccessibleForFree: true,
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+        description:
+          'Zero-dependency local MCP server exposing check_mac_llm_compatibility, calc_api_vs_mac_breakeven, and get_empirical_benchmark with source citations and strict measured-vs-estimated separation.',
+        featureList: [
+          'check_mac_llm_compatibility',
+          'calc_api_vs_mac_breakeven',
+          'get_empirical_benchmark',
+        ],
+        isBasedOn: { '@id': DATASET_ID },
+        publisher: { '@id': ORG_ID },
+        url: `${SITE_ORIGIN}/llms.txt`,
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${CORRECTION_POLICY_URL}#guide`,
+        name: 'SiliconBench Data Correction & Benchmark Request Guide',
+        url: CORRECTION_POLICY_URL,
+        encodingFormat: 'application/json',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': DATASET_ID },
+        publisher: { '@id': ORG_ID },
+      },
+    ],
+  };
 }
