@@ -1,7 +1,7 @@
 /**
  * クラウド LLM API 課金 vs Apple Silicon Mac mini 月額損益分岐点計算機の純粋計算モジュール。
  * UI・DOM に依存せず、SSR・クライアント・Node 単体テストから共通利用できる。
- * ※ クラウド API 単価・電力単価（待機 6W 参考目安）・24GB/32GB/M4 Pro 本体価格は公開仕様ベースの参考目安（M4 16GB のみ物理ベンチ実績あり）。
+ * ※ クラウド API 単価・電力単価（待機電力は機種別参考目安）・24GB/32GB/M4 Pro/M5 Pro/M5 Max/M5 Ultra/RTX 5090 本体価格は公開仕様ベースの参考目安（M4 16GB のみ物理ベンチ実績あり）。
  */
 
 export const IDLE_W = 6;
@@ -96,6 +96,8 @@ export const MAC_CONFIGS = [
     jpy: 94800,
     usd: 599,
     loadW: 25,
+    idleW: 6,
+    bandwidthGBs: 120,
     measured: true,
     metalLimitGiB: 12.42,
     tokPerSecRef: 16.21,
@@ -108,6 +110,8 @@ export const MAC_CONFIGS = [
     jpy: 124800,
     usd: 799,
     loadW: 26,
+    idleW: 6,
+    bandwidthGBs: 120,
     measured: false,
     metalLimitGiB: 18.0,
     tokPerSecRef: null,
@@ -120,6 +124,8 @@ export const MAC_CONFIGS = [
     jpy: 154800,
     usd: 999,
     loadW: 27,
+    idleW: 6,
+    bandwidthGBs: 120,
     measured: false,
     metalLimitGiB: 24.0,
     tokPerSecRef: null,
@@ -132,8 +138,66 @@ export const MAC_CONFIGS = [
     jpy: 248800,
     usd: 1599,
     loadW: 45,
+    idleW: 6,
+    bandwidthGBs: 273,
     measured: false,
     metalLimitGiB: 36.5,
+    tokPerSecRef: null,
+  },
+  {
+    id: 'm5-pro-64',
+    nameJa: 'Mac mini M5 Pro 64GB（公式仕様参考：479,800円・帯域 307 GB/s）',
+    nameEn: 'Mac mini M5 Pro 64GB (official spec ref, ~$2,499, 307 GB/s)',
+    shortName: 'Mac mini M5 Pro 64GB',
+    jpy: 479800,
+    usd: 2499,
+    loadW: 55,
+    idleW: 7,
+    bandwidthGBs: 307,
+    measured: false,
+    metalLimitGiB: 48.6,
+    tokPerSecRef: null,
+  },
+  {
+    id: 'm5-max-36',
+    nameJa: 'Mac Studio M5 Max 36GB（公式仕様参考：419,800円・帯域 614 GB/s）',
+    nameEn: 'Mac Studio M5 Max 36GB (official spec ref, $2,499, 614 GB/s)',
+    shortName: 'Mac Studio M5 Max 36GB',
+    jpy: 419800,
+    usd: 2499,
+    loadW: 85,
+    idleW: 12,
+    bandwidthGBs: 614,
+    measured: false,
+    metalLimitGiB: 27.4,
+    tokPerSecRef: null,
+  },
+  {
+    id: 'm5-ultra-96',
+    nameJa: 'Mac Studio M5 Ultra 96GB（公式仕様参考：949,800円・帯域 1,228 GB/s）',
+    nameEn: 'Mac Studio M5 Ultra 96GB (official spec ref, $5,499, 1,228 GB/s)',
+    shortName: 'Mac Studio M5 Ultra 96GB',
+    jpy: 949800,
+    usd: 5499,
+    loadW: 150,
+    idleW: 20,
+    bandwidthGBs: 1228,
+    measured: false,
+    metalLimitGiB: 73.0,
+    tokPerSecRef: null,
+  },
+  {
+    id: 'rtx-5090',
+    nameJa: 'RTX 5090 32GB（GPU単体公式価格参考：393,800円・帯域 1,792 GB/s・PC別途）',
+    nameEn: 'RTX 5090 32GB (GPU MSRP ref, $1,999, 1,792 GB/s; host PC excl.)',
+    shortName: 'RTX 5090 32GB (GPU ref)',
+    jpy: 393800,
+    usd: 1999,
+    loadW: 575,
+    idleW: 65,
+    bandwidthGBs: 1792,
+    measured: false,
+    metalLimitGiB: 30.4,
     tokPerSecRef: null,
   },
 ];
@@ -257,8 +321,9 @@ export function computeApiVsMac(rawInput = {}, fallbackCurrency = 'JPY') {
   const residualApiMonthlyUsd = cloudMonthlyUsd * residualShare;
   const residualApiMonthly = toDisplayMoney(residualApiMonthlyUsd, input.currency);
 
+  const idleW = mac.idleW ?? IDLE_W;
   const macMonthlyKwh = Number(
-    (((mac.loadW * input.hoursPerDay + IDLE_W * (24 - input.hoursPerDay)) / 1000) * DAYS_PER_MONTH).toFixed(2),
+    (((mac.loadW * input.hoursPerDay + idleW * (24 - input.hoursPerDay)) / 1000) * DAYS_PER_MONTH).toFixed(2),
   );
   const macPowerMonthly = Number((macMonthlyKwh * input.rate).toFixed(isUsd ? 2 : 0));
   const hybridMonthly = Number((residualApiMonthly + macPowerMonthly).toFixed(isUsd ? 2 : 0));

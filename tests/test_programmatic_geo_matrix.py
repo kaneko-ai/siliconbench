@@ -45,7 +45,7 @@ def test_total_site_and_programmatic_page_counts_and_sitemap() -> None:
     """サイト全体156ページ以上・日英プログラマティック詳細112ページ以上が生成されサイトマップへ全収載されること。"""
     all_html = sorted(DIST.rglob("index.html"))
     assert len(all_html) >= 140, f"全体ページ数が 140 未満: {len(all_html)}"
-    assert len(all_html) == 156, f"期待ページ数(156)と不一致: {len(all_html)}"
+    assert len(all_html) == 160, f"期待ページ数(160)と不一致: {len(all_html)}"
 
     ja_compat = sorted((DIST / "compatibility").glob("*/index.html"))
     en_compat = sorted((DIST / "en" / "compatibility").glob("*/index.html"))

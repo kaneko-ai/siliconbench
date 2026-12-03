@@ -25,7 +25,7 @@ def test_real_public_key_and_dist_sitemap_urls() -> None:
 
     urls = ping_indexnow.extract_sitemap_urls(ROOT / "dist")
     assert len(urls) >= 140
-    assert len(urls) == 156
+    assert len(urls) == 160
     assert "https://siliconbench.kanekiti1125.workers.dev/" in urls
     assert "https://siliconbench.kanekiti1125.workers.dev/compatibility/" in urls
     assert "https://siliconbench.kanekiti1125.workers.dev/data/" in urls
@@ -46,7 +46,7 @@ def test_ping_indexnow_dry_run_cli(capsys: pytest.CaptureFixture[str]) -> None:
     assert payload["host"] == "siliconbench.kanekiti1125.workers.dev"
     assert payload["keyLocation"].endswith(f"/{payload['key']}.txt")
     assert len(payload["urlList"]) >= 140
-    assert len(payload["urlList"]) == 156
+    assert len(payload["urlList"]) == 160
 
 
 def test_extract_sitemap_urls_rejects_go_and_old_domain(tmp_path: Path) -> None:

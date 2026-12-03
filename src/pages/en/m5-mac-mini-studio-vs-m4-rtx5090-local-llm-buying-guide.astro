@@ -1,0 +1,319 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+
+const pageTitle = 'Mac mini M5 Pro & Studio M5 Max/Ultra vs. M4 16GB vs. RTX 5090 (Dec 2026 Guide)';
+const pageDesc = 'Dec 2026 hardware buying matrix comparing our measured M4 Mac mini 16GB baseline (12.42 GiB Metal cap, 16.21 tok/s) against official specs for M5 Pro (307 GB/s), M5 Max (614 GB/s), M5 Ultra (1,228 GB/s), and RTX 5090 (1,792 GB/s).';
+const canonicalPath = '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
+const jaPath = '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
+const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+
+const faqItems = [
+  {
+    q: 'Should I buy a Mac mini M5 Pro (64GB) or a Mac Studio M5 Max (36GB) for local LLMs?',
+    a: 'Based on official pricing, the base Mac Studio M5 Max (36GB at $2,499, 614 GB/s bandwidth) costs roughly the same as upgrading a Mac mini M5 Pro ($1,699 base) to 64GB (~$2,499 est., 307 GB/s). If your models fit inside ~27.4 GiB usable Metal memory (14B–27B Q4 or Inkling 2 Mini), M5 Max delivers 2x memory bandwidth; pick 64GB M5 Pro only when you specifically need 32B–70B quantized weights in memory. Both M5 configurations are unmeasured official-spec estimates.',
+  },
+  {
+    q: 'If I already own a 16GB M4 Mac mini, when is upgrading to M5 actually worth it?',
+    a: 'Our measured 16GB M4 baseline (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0, 0 pmset thermal warnings over 150 rounds) already handles solo 7B–14B and 27B Q2_0 routine offloads well. Upgrade only when you hit the 12.42 GiB ceiling with 27B–70B Q4/Q6 weights, run 20GB+ looped models, or serve 2–4 concurrent users.',
+  },
+  {
+    q: 'Does the RTX 5090 (1,792 GB/s) beat Apple Silicon M5 for every local LLM workflow?',
+    a: 'For single-stream decode under 32GB VRAM—especially with specialized CUDA runtimes like Yasakani—the RTX 5090 official spec (1,792 GB/s, 575W TGP) is far faster than Apple Silicon. However, weights above ~30.4 GiB spill to host RAM, its $1,999 MSRP covers only the bare GPU card (excluding host CPU/RAM/1000W+ PSU and market markups), and sustained 575W power draw raises monthly electricity bills substantially (unmeasured in our lab).',
+  },
+  {
+    q: 'How can I calculate API vs. hardware payback for M5 Pro, M5 Max, or RTX 5090?',
+    a: 'Our Cloud LLM API vs. Mac mini Break-Even Calculator now includes M5 Pro 64GB, M5 Max 36GB, M5 Ultra 96GB, and RTX 5090 (GPU MSRP ref) presets so you can test your exact monthly token volume and electricity rate.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    proficiencyLevel: 'Intermediate',
+    headline: pageTitle,
+    description: pageDesc,
+    inLanguage: 'en',
+    datePublished: '2026-12-03',
+    dateModified: '2026-12-03',
+    author: { '@type': 'Organization', name: 'SiliconBench' },
+    publisher: { '@type': 'Organization', name: 'SiliconBench' },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': new URL(canonicalPath, siteBase).toString(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${pageTitle}｜SiliconBench`}
+  description={pageDesc}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  lang="en"
+  alternates={[
+    { lang: 'ja', href: jaPath },
+    { lang: 'en', href: canonicalPath },
+    { lang: 'x-default', href: jaPath },
+  ]}
+>
+  <article>
+    <div class="pr-banner">
+      <strong>Disclosure &amp; Verification Boundary:</strong> This guide includes bot-protected <code>/go/</code> affiliate links. SiliconBench physically benchmarks <strong>only the M4 Mac mini (16GB)</strong>; all <strong>Mac mini M5 Pro, Mac Studio M5 Max / M5 Ultra, and RTX 5090 (32GB)</strong> figures are <strong>unmeasured official specs or theoretical estimates</strong>.
+    </div>
+
+    <div class="article-meta">
+      <span class="pill">Dec 2026 Hardware Buying Matrix</span>
+      <span>Published: 2026-12-03</span>
+      <span>Measured Baseline: M4 Mac mini (16GB) / M5 &amp; 5090: Official Spec Ref</span>
+      <span><a href={jaPath}>日本語版 →</a></span>
+    </div>
+
+    <h1>{pageTitle}</h1>
+
+    <div class="callout callout-info">
+      <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
+      <p class="callout-body">
+        As of December 2026, solo developers under $700 should start with the lab-measured M4 Mac mini 16GB (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0), teams or 27B–125B local-first builders should choose Mac Studio M5 Max (official 614 GB/s, $2,499 base), Mac mini M5 Pro 64GB (official 307 GB/s, ~$2,499 est.), or M5 Ultra (official 1,228 GB/s, $5,499 base) for quiet unified-memory capacity, while single-stream speed seekers staying under 32GB VRAM should pick the RTX 5090 (official 1,792 GB/s, 575W TGP, unmeasured in-lab).
+      </p>
+    </div>
+
+    <div class="kpi-grid kpi-grid-quad">
+      <div class="kpi-card">
+        <span class="kpi-label">M4 Mac mini 16GB <span class="badge-measured">Measured</span></span>
+        <span class="kpi-value">16.21 tok/s</span>
+        <span class="kpi-delta">12.42 GiB Metal cap / 120 GB/s</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Mac mini M5 Pro 64GB <span class="badge-estimated">Official Spec</span></span>
+        <span class="kpi-value">307 GB/s</span>
+        <span class="kpi-delta-muted">~$2,499 est. / ~48.6 GiB usable est.</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Studio M5 Max / Ultra <span class="badge-estimated">Official Spec</span></span>
+        <span class="kpi-value">614 / 1,228 GB/s</span>
+        <span class="kpi-delta-muted">Max $2,499 (36GB) / Ultra $5,499 (96GB)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">RTX 5090 32GB <span class="badge-estimated">Official Spec</span></span>
+        <span class="kpi-value">1,792 GB/s</span>
+        <span class="kpi-delta-muted">575W TGP / $1,999 GPU MSRP (PC excl.)</span>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#evidence-boundary">Measured M4 Baseline vs. Official M5 / RTX 5090 Specs</a></li>
+        <li><a href="#spec-matrix">5-System Spec, Pricing &amp; Power Cost Comparison</a></li>
+        <li><a href="#decision-matrix">Decision Matrix: Budget, Bandwidth, Power &amp; Concurrency</a></li>
+        <li><a href="#migration-guide">M4 16GB Upgrade Checklist: Keep, Tune, or Migrate?</a></li>
+        <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="evidence-boundary">1. Measured M4 Baseline vs. Official M5 / RTX 5090 Specs</h2>
+    <p>
+      Hardware comparisons break down when lab measurements are mixed with vendor announcements. Our only physically benchmarked machine—published in the <a href="/en/data/">Primary Empirical Dataset (JSON/CSV)</a>—is the <strong>M4 Mac mini (16GB, macOS 27.2.1, llama.cpp + Metal)</strong>: <code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on <code>27B Q2_0</code> (<code>7.37 GiB</code>), <code>236 MB</code> dirty malloc heap, and <code>0</code> thermal alerts across 150 endurance rounds.
+    </p>
+    <p>
+      All <strong>M5 Pro / M5 Max / M5 Ultra</strong> (featuring Apple GPU Neural Accelerators) and <strong>RTX 5090 (32GB GDDR7)</strong> figures below are unmeasured official specifications and modeled estimates (using <code>$0.17/kWh</code> electricity reference).
+    </p>
+
+    <h2 id="spec-matrix">2. 5-System Spec, Pricing &amp; Power Cost Comparison</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>System (Status)</th>
+            <th class="num">Reference Price</th>
+            <th class="num">Memory / Usable Est.</th>
+            <th class="num">Bandwidth</th>
+            <th class="num">Load / Idle Est.</th>
+            <th class="num">Power Bill (6h/day)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>M4 Mac mini 16GB</strong> <span class="badge-measured">Measured</span></td>
+            <td class="num">~$599</td>
+            <td class="num">16 GB (12.42 GiB)</td>
+            <td class="num">120 GB/s</td>
+            <td class="num">25W / 6W (ref)</td>
+            <td class="num">~$1.33/mo</td>
+          </tr>
+          <tr>
+            <td><strong>Mac mini M5 Pro 64GB</strong> <span class="badge-estimated">Spec Est.</span></td>
+            <td class="num">~$2,499 est. ($1,699 base)</td>
+            <td class="num">64 GB (~48.6 GiB)</td>
+            <td class="num">307 GB/s</td>
+            <td class="num">55W / 7W (est.)</td>
+            <td class="num">~$2.36/mo</td>
+          </tr>
+          <tr>
+            <td><strong>Mac Studio M5 Max 36GB</strong> <span class="badge-estimated">Spec Est.</span></td>
+            <td class="num">$2,499 base (up to 128GB)</td>
+            <td class="num">36 GB (~27.4 GiB)</td>
+            <td class="num">614 GB/s</td>
+            <td class="num">85W / 12W (est.)</td>
+            <td class="num">~$3.75/mo</td>
+          </tr>
+          <tr>
+            <td><strong>Mac Studio M5 Ultra 96GB</strong> <span class="badge-estimated">Spec Est.</span></td>
+            <td class="num">$5,499 base (up to 512GB)</td>
+            <td class="num">96 GB (~73.0 GiB)</td>
+            <td class="num">1,228 GB/s</td>
+            <td class="num">150W / 20W (est.)</td>
+            <td class="num">~$6.51/mo</td>
+          </tr>
+          <tr>
+            <td><strong>RTX 5090 32GB (GPU only)</strong> <span class="badge-estimated">Spec Est.</span></td>
+            <td class="num">$1,999 MSRP (PC excl.*)</td>
+            <td class="num">32 GB (~30.4 GiB)</td>
+            <td class="num">1,792 GB/s</td>
+            <td class="num">575W TGP / 65W (est.)</td>
+            <td class="num">~$23.88/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 0.9rem; color: #475569;">
+      *Monthly electricity assumes <code>(Load_W × 6h + Idle_W × 18h) / 1000 × 30.4 days × $0.17/kWh</code>. The RTX 5090 $1,999 MSRP reflects the bare card at launch—add host CPU/RAM/1000W+ PSU ($1,200–$2,000+) and real-world AI-driven retail markups before comparing TCO.
+    </p>
+
+    <div class="callout callout-success">
+      <span class="callout-title">Run Your Own Break-Even &amp; Speed Simulation</span>
+      <p class="callout-body">
+        <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/?mac=m5-pro-64">Simulate M5 Pro 64GB Payback →</a> |
+        <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/?mac=m5-max-36">Simulate M5 Max 36GB →</a> |
+        <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/?mac=rtx-5090">Simulate RTX 5090 →</a><br />
+        Inspect bandwidth scaling in the <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Speed &amp; KV Cache Simulator</a> or browse the <a href="/en/compatibility/">56-Config Compatibility Matrix</a>.
+      </p>
+    </div>
+
+    <h2 id="decision-matrix">3. Decision Matrix: Budget, Bandwidth, Power &amp; Concurrency</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Decision Axis</th>
+            <th>Keep / Buy M4 16GB</th>
+            <th>Mac mini M5 Pro 64GB</th>
+            <th>Mac Studio M5 Max / Ultra</th>
+            <th>RTX 5090 (32GB)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Budget</strong></td>
+            <td>Under $700</td>
+            <td>~$2,500 (RAM capacity focus)</td>
+            <td>$2,499 (Max 36GB) / $5,499+ (Ultra)</td>
+            <td>$3,500–$6,000+ full workstation</td>
+          </tr>
+          <tr>
+            <td><strong>Bandwidth &amp; Model Fit</strong></td>
+            <td>120 GB/s · 7B–14B / 27B Q2_0</td>
+            <td>307 GB/s · fits 32B–70B Q4</td>
+            <td>614–1,228 GB/s · 27B–125B MoE</td>
+            <td>1,792 GB/s · peak speed &le;32GB VRAM</td>
+          </tr>
+          <tr>
+            <td><strong>24/7 Power &amp; Noise</strong></td>
+            <td>~$1.33/mo · near silent</td>
+            <td>~$2.36/mo · compact quiet</td>
+            <td>~$3.75–$6.51/mo · desk friendly</td>
+            <td>~$23.88/mo · heavy heat &amp; fan noise</td>
+          </tr>
+          <tr>
+            <td><strong>Concurrent Users</strong></td>
+            <td>1 user (serial batch / solo agent)</td>
+            <td>1–2 users (long context)</td>
+            <td>2–4 users (Max) / 4–8 (Ultra)</td>
+            <td>High-throughput batched CUDA serving</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Key Price Trap: Mac Studio M5 Max (36GB) vs. Mac mini M5 Pro (64GB)</h3>
+    <p>
+      Because Apple prices the base <strong>Mac Studio M5 Max (36GB, 614 GB/s) at $2,499</strong>—roughly matching a 64GB-upgraded Mac mini M5 Pro (307 GB/s)—most 14B–27B Q4 users and <a href="/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/">Inkling 2 Mini (~20GB) Looped Transformer</a> runners get double the bandwidth on M5 Max for the same budget. Only choose 64GB M5 Pro if your priority is fitting 32B–70B weights rather than raw tok/s.
+    </p>
+
+    <h2 id="migration-guide">4. M4 16GB Upgrade Checklist: Keep, Tune, or Migrate?</h2>
+    <ul>
+      <li><strong>Stay on M4 16GB if:</strong> Your hybrid pipeline offloads routine 7B–14B or <code>27B Q2_0</code> (measured <code>16.21 tok/s</code>) tasks locally and sends only complex reasoning to Cloud APIs. Add an external USB4 NVMe SSD if storage—not RAM—is full.</li>
+      <li><strong>Move to Mac Studio M5 Max / Ultra if:</strong> You repeatedly hit the <code>12.42 GiB</code> Metal cap, want <code>32B–125B</code> MoE/looped checkpoints resident with zero cloud leakage, or share inference across 2–8 engineers.</li>
+      <li><strong>Move to RTX 5090 if:</strong> You want maximum single-stream throughput under 32GB VRAM (such as specialized CUDA engines like Yasakani), fine-tuning, or multimodal workloads and can tolerate 575W TGP heat and full-PC cost.</li>
+    </ul>
+
+    <div class="callout callout-warn">
+      <span class="callout-title">API Payback Reality Check on $2,500–$5,500 Hardware</span>
+      <p class="callout-body">
+        Under our default agent workload (45M in / 8M out @ $3/$15, 70% offload), a $599 M4 16GB pays back in <strong>Month 5</strong>, whereas M5 Pro 64GB (~$2,499) takes <strong>Month 17</strong>, M5 Max 36GB ($2,499) takes <strong>Month 18</strong>, and M5 Ultra 96GB ($5,499) takes <strong>Month 39</strong> (and GPU-only RTX 5090 $1,999 takes Month 16 excluding host PC). Expensive local workstations pay off on privacy compliance, team concurrency, and high-volume batch savings—not light solo API replacement.
+      </p>
+    </div>
+
+    <h2>5. Reference Hardware &amp; Infrastructure Options</h2>
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Measured Baseline Tier"
+      summary="Refurbished M4 generation Mac mini matching our lab-verified 16GB baseline (16.21 tok/s on 27B Q2_0, 0 thermal warnings across 150 rounds)."
+      recommendedFor="Solo developers validating local hybrid offload under $700 before buying M5 workstations"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="40Gbps Weight Archive"
+      summary="USB4 40Gbps external NVMe enclosure to offload 20GB–70GB model checkpoints without paying Apple internal SSD markups."
+      recommendedFor="Keeping multiple quantizations ready across M4 and M5 desktops"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="tapo-p110m-plug"
+      categoryLabel="Power Telemetry"
+      summary="Smart energy monitoring plug to measure real idle and inference wall wattage instead of relying on datasheet TDP estimates."
+      recommendedFor="Builders verifying 24/7 electricity cost on Mac or GPU rigs"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="apc-br550s-ups"
+      categoryLabel="Sine-Wave UPS"
+      summary="Pure sine-wave battery backup protecting 24/7 local LLM nodes against brownouts and KV/GGUF filesystem corruption."
+      recommendedFor="Always-on Mac mini and Mac Studio setups"
+      lang="en"
+    />
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="Edge VPS Separation"
+      summary="Low-cost 2GB VPS for public webhooks and WAF isolation while keeping heavy LLM inference on your private Mac."
+      recommendedFor="Separating public API endpoints from home desktop hardware"
+      lang="en"
+    />
+
+    <h2 id="faq">6. Frequently Asked Questions (FAQ)</h2>
+    {faqItems.map((item) => (
+      <div class="faq-item">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+
+    <div class="citation-box">
+      <strong>Verification Boundary Note:</strong> M4 Mac mini (16GB) numbers (<code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on <code>27B Q2_0</code>, <code>236 MB</code> dirty heap, <code>0</code> thermal alerts) are SiliconBench lab measurements. All M5 Pro, M5 Max, M5 Ultra, and RTX 5090 figures are unmeasured official specs and modeled estimates.
+    </div>
+  </article>
+</BaseLayout>

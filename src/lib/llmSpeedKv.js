@@ -91,6 +91,47 @@ export const CHIPS = [
     loadWatts: 105,
     measured: false,
   },
+  {
+    id: 'm5-pro',
+    name: 'M5 Pro (Spec)',
+    bandwidthGBs: 307,
+    ramOptions: [24, 48, 64],
+    efficiency: 0.80,
+    loadWatts: 55,
+    idleWatts: 7,
+    measured: false,
+  },
+  {
+    id: 'm5-max',
+    name: 'M5 Max (Spec)',
+    bandwidthGBs: 614,
+    ramOptions: [36, 64, 128],
+    efficiency: 0.80,
+    loadWatts: 85,
+    idleWatts: 12,
+    measured: false,
+  },
+  {
+    id: 'm5-ultra',
+    name: 'M5 Ultra (Spec)',
+    bandwidthGBs: 1228,
+    ramOptions: [96, 192, 512],
+    efficiency: 0.78,
+    loadWatts: 150,
+    idleWatts: 20,
+    measured: false,
+  },
+  {
+    id: 'rtx-5090',
+    name: 'RTX 5090 32GB (Spec)',
+    bandwidthGBs: 1792,
+    ramOptions: [32],
+    efficiency: 0.82,
+    loadWatts: 575,
+    idleWatts: 65,
+    measured: false,
+    isDiscreteGpu: true,
+  },
 ];
 
 export const MODELS = [
@@ -189,9 +230,11 @@ export function computeSpeedKv(rawInput = {}) {
   const kvCacheGb = Number((model.kvGiBPer1k * contextK).toFixed(2));
   const totalRequiredGb = Number((weightsGb + kvCacheGb + RUNTIME_OVERHEAD_GB).toFixed(2));
 
-  // macOS Metal 推奨作業メモリ上限（M4 16GB のみ実測値 12.42 GiB を採用）
+  // macOS Metal 推奨作業メモリ上限（M4 16GB のみ実測値 12.42 GiB を採用、単体 GPU は VRAM 95% 目安）
   const metalLimitGb =
-    chip.id === 'm4' && ramGb === 16 ? 12.42 : Number((ramGb * 0.76).toFixed(2));
+    chip.id === 'm4' && ramGb === 16
+      ? 12.42
+      : Number((ramGb * (chip.isDiscreteGpu ? 0.95 : 0.76)).toFixed(2));
 
   // メモリ帯域幅ベースの理論推論速度（コンテキスト増加による Attention 負荷も反映）
   const effectiveReadGb = Math.max(weightsGb + kvCacheGb * 0.5, 0.5);
@@ -220,9 +263,10 @@ export function computeSpeedKv(rawInput = {}) {
   const tokPerSec = Number(effectiveTokPerSec.toFixed(1));
   const theoreticalTokPerSec = Number(rawTokPerSec.toFixed(1));
 
-  // 消費電力・電気代（高負荷時間 + 残り待機 6W）
+  // 消費電力・電気代（高負荷時間 + 残り待機電力）
   const idleHours = 24 - hoursPerDay;
-  const dailyKwh = Number(((chip.loadWatts * hoursPerDay + IDLE_W * idleHours) / 1000).toFixed(3));
+  const idleWatts = chip.idleWatts ?? IDLE_W;
+  const dailyKwh = Number(((chip.loadWatts * hoursPerDay + idleWatts * idleHours) / 1000).toFixed(3));
   const dailyElectricityCost = Number((dailyKwh * rate).toFixed(currency === 'USD' ? 3 : 1));
   const monthlyElectricityCost = Number(
     (dailyElectricityCost * DAYS_PER_MONTH).toFixed(currency === 'USD' ? 2 : 0),
@@ -269,7 +313,7 @@ export function computeSpeedKv(rawInput = {}) {
 }
 
 /**
- * 全 7 チップ（各チップの代表メモリまたは選択条件互換のメモリ）の比較表データを生成する。
+ * 全 11 チップ（各チップの代表メモリまたは選択条件互換のメモリ）の比較表データを生成する。
  */
 export function compareChips(rawInput = {}) {
   const targetRam = Number(rawInput.ramGb) || 16;
