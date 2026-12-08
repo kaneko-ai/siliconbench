@@ -8,3 +8,18 @@ dist/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Google Search Console / GCP 認証JSONキー誤配置防止
+*service-account*.json
+*service_account*.json
+*gsc-credentials*.json
+*gsc_credentials*.json
+*gcp-key*.json
+credentials.json
+client_secret*.json
+*.key.json
+
+# GSC 実行出力レポート（ローカル専用）
+reports/gsc_*
+reports/*.local.*
+
