@@ -27,10 +27,10 @@ const { linkKey, categoryLabel, summary, recommendedFor, lang, buttonLabel } = A
 const effectiveLang: 'ja' | 'en' = lang ?? (Astro.url.pathname.startsWith('/en/') ? 'en' : 'ja');
 const entry = affiliateLinks[linkKey] as AffiliateEntry;
 const localized = getLocalizedAffiliateMeta(String(linkKey), entry, effectiveLang);
-const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
-// アフィリエイトおよび待機スロットは Cloudflare Workers 側の /go/<slug> ボット防御リダイレクトを経由する
-const targetHref = viaGo ? `/go/${linkKey}` : entry.url;
-const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+const isAff = Boolean(entry.isAffiliate);
+// ASP規約順守のため独自リダイレクトを通さず公式タグ（直接URL＋1x1計測ピクセル）で配信する
+const targetHref = entry.url;
+const linkRel = isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
 ---
 
 <aside class="affiliate-box">
@@ -47,11 +47,11 @@ const linkRel = viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
     href={targetHref}
     target="_blank"
     rel={linkRel}
-    referrerpolicy={viaGo ? 'no-referrer-when-downgrade' : undefined}
+    data-sb-slug={isAff ? String(linkKey) : undefined}
   >
     {buttonLabel ?? localized.buttonText} →
   </a>
-  {entry.trackingPixelUrl && (
-    <img src={entry.trackingPixelUrl} width="1" height="1" style="border:none;" alt="" loading="lazy" />
+  {isAff && entry.trackingPixelUrl && (
+    <img border="0" width="1" height="1" src={entry.trackingPixelUrl} class="affiliate-pixel" alt="" />
   )}
 </aside>

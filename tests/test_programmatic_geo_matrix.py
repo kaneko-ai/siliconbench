@@ -209,12 +209,11 @@ def test_bidirectional_hreflang_for_all_compatibility_and_data_pages() -> None:
         assert f'hreflang="ja" href="https://siliconbench.kanekiti1125.workers.dev{ja_path}"' in en_html
 
 
-def test_no_raw_affiliates_or_forbidden_brand_terms_anywhere_in_156_pages() -> None:
-    """全156HTMLおよびJSON/CSVデータに生アフィリエイトURL・禁止ブランド語が0件であること。"""
+def test_no_deprecated_go_redirects_or_forbidden_brand_terms_anywhere_in_160_pages() -> None:
+    """全160HTMLに廃止済み /go/ クローキングリンク・禁止ブランド語が0件であること。"""
     for html_path in sorted(DIST.rglob("*.html")):
         raw = html_path.read_text(encoding="utf-8")
-        assert 'href="https://px.a8.net' not in raw, f"Raw A8 link in {html_path}"
-        assert 'href="https://af.moshimo.com' not in raw, f"Raw Moshimo link in {html_path}"
+        assert 'href="/go/' not in raw, f"Deprecated /go/ link in {html_path}"
         assert seo_audit.find_forbidden_terms(raw) == [], f"Forbidden term in {html_path}"
 
 

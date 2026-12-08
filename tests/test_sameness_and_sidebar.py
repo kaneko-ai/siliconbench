@@ -190,8 +190,13 @@ def test_sameness_extractor_strips_header_footer_aside_and_cluster_nav() -> None
 
 
 def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
-    """全160ページのPC右サイドバー（計算機・/go/高単価比較・SSR目次・重複なし）とCSS変数整合性を検証する。"""
+    """全160ページのPC右サイドバー（計算機・公式ASP比較・SSR目次・重複なし）と法定表記・CSS変数整合性を検証する。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    url_to_slug = {
+        v["url"].strip(): k
+        for k, v in affiliate_data.items()
+        if v.get("isAffiliate") and v.get("url")
+    }
     legal_rels = {"about/index.html", "privacy/index.html"}
 
     all_pages = sorted(DIST_DIR.rglob("index.html"))
@@ -200,8 +205,11 @@ def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
     for path in all_pages:
         rel = path.relative_to(DIST_DIR).as_posix()
         html = path.read_text(encoding="utf-8")
-        assert 'href="https://px.a8.net' not in html, f"{rel}: 生A8 URLが露出"
-        assert 'href="https://af.moshimo.com' not in html, f"{rel}: 生もしもURLが露出"
+        assert 'href="/go/' not in html, f"{rel}: 廃止済み /go/ リンクが残存"
+        assert 'class="site-pr-disclosure"' in html, f"{rel}: ファーストビューPR表記がありません"
+        assert (
+            "Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。" in html
+        ), f"{rel}: フッターAmazon第5条表記がありません"
 
         if rel in legal_rels:
             assert '<aside class="sidebar-col"' not in html, f"{rel}: 法務ページにサイドバーが出ています"
@@ -216,9 +224,15 @@ def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
         aside_match = re.search(r'<aside class="sidebar-col"[^>]*>(.*?)</aside>', html, re.S)
         assert aside_match is not None
         aside_html = aside_match.group(1)
-        go_links = re.findall(r'<a[^>]*href="(/go/([^"]+))"[^>]*rel="([^"]+)"', aside_html)
-        assert len(go_links) == 2, f"{rel}: サイドバー /go/ 導線が2件ではありません: {go_links}"
-        for _href, slug, rel_attr in go_links:
+        offer_links = re.findall(
+            r'<a[^>]*class="sb-offer-btn"[^>]*href="([^"]+)"[^>]*rel="([^"]+)"[^>]*data-sb-slug="([^"]+)"',
+            aside_html,
+        )
+        assert len(offer_links) == 2, f"{rel}: サイドバー公式アフィリエイト導線が2件ではありません: {offer_links}"
+        for raw_href, rel_attr, slug in offer_links:
+            unescaped_href = raw_href.replace("&amp;", "&")
+            assert unescaped_href == affiliate_data[slug]["url"], f"{rel}: サイドバーURL不一致: {slug}"
+            assert url_to_slug.get(unescaped_href) == slug
             rel_tokens = set(rel_attr.split())
             assert {"sponsored", "noopener", "noreferrer"}.issubset(rel_tokens)
             pixel = affiliate_data[slug].get("trackingPixelUrl", "")
@@ -245,8 +259,8 @@ def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
             article_match = re.search(r"<article>(.*?)</article>", html, re.S)
             assert article_match is not None
             article_html = article_match.group(1)
-            box_go_hrefs = re.findall(r'<aside class="affiliate-box">.*?href="(/go/[^"]+)"', article_html, re.S)
-            assert len(box_go_hrefs) == len(set(box_go_hrefs)), f"{rel}: 重複 AffiliateBox: {box_go_hrefs}"
+            box_hrefs = re.findall(r'<aside class="affiliate-box">.*?href="([^"]+)"', article_html, re.S)
+            assert len(box_hrefs) == len(set(box_hrefs)), f"{rel}: 重複 AffiliateBox: {box_hrefs}"
             assert "via Base internal storage" not in article_html
             assert "via Archiving hundreds" not in article_html
             assert "via Switching between coding" not in article_html

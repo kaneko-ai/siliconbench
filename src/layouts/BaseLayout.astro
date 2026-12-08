@@ -152,6 +152,14 @@ const processedHtml = withIdsHtml.replace(
     {sidebarConfig.showSidebar ? (
       <div class="page-shell">
         <main class="main-col">
+          <aside class="site-pr-disclosure" aria-label={isEn ? 'Advertising Disclosure (PR)' : 'プロモーション（広告）表記'}>
+            <span class="site-pr-badge">PR</span>
+            <span>
+              {isEn
+                ? 'Disclosure: This page contains affiliate links (promotions). Empirical benchmark figures and conclusions remain strictly independent.'
+                : '※本ページはプロモーション（広告）を含みます。掲載している実測ベンチマーク数値や評価は広告の有無に左右されません。'}
+            </span>
+          </aside>
           <Fragment set:html={processedHtml} />
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
         </main>
@@ -166,6 +174,14 @@ const processedHtml = withIdsHtml.replace(
       </div>
     ) : (
       <main class="container">
+        <aside class="site-pr-disclosure" aria-label={isEn ? 'Advertising Disclosure (PR)' : 'プロモーション（広告）表記'}>
+          <span class="site-pr-badge">PR</span>
+          <span>
+            {isEn
+              ? 'Disclosure: This page contains affiliate links (promotions). Empirical benchmark figures and conclusions remain strictly independent.'
+              : '※本ページはプロモーション（広告）を含みます。掲載している実測ベンチマーク数値や評価は広告の有無に左右されません。'}
+          </span>
+        </aside>
         <Fragment set:html={processedHtml} />
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
       </main>
@@ -188,6 +204,30 @@ const processedHtml = withIdsHtml.replace(
           )}
         </div>
       </div>
+      <p class="footer-amazon-notice">
+        {isEn
+          ? 'As an Amazon Associate, SiliconBench earns from qualifying purchases. / Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。'
+          : 'Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。'}
+      </p>
     </footer>
+    <script is:inline>
+      document.addEventListener(
+        'click',
+        function (ev) {
+          try {
+            var target = ev.target && ev.target.closest ? ev.target.closest('a[data-sb-slug]') : null;
+            if (!target || !navigator.sendBeacon) return;
+            var slug = target.getAttribute('data-sb-slug');
+            if (!slug) return;
+            var lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
+            navigator.sendBeacon(
+              '/api/click-event',
+              JSON.stringify({ slug: slug, ref: location.pathname, lang: lang }),
+            );
+          } catch (_) {}
+        },
+        { passive: true },
+      );
+    </script>
   </body>
 </html>

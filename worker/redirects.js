@@ -1,4 +1,4 @@
-// /go/<slug> リダイレクト許可リスト（src/data/affiliateLinks.json と同期管理）
+// 受動クリック計測用アフィリエイト許可リスト（src/data/affiliateLinks.json と同期管理）
 export const REDIRECT_MAP = Object.freeze({
   'muumuu-domain': 'https://px.a8.net/svt/ejp?a8mat=4BGVYA+84BUSY+348+1C8R5E',
   'xserver-vps': 'https://px.a8.net/svt/ejp?a8mat=4BGVYA+EY7VN6+CO4+25EKCY',

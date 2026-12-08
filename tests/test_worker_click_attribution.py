@@ -35,8 +35,8 @@ def _run_node(script: str) -> dict:
     return {"logs": parsed_logs, "result": final_payload, "raw_stdout": proc.stdout}
 
 
-def test_worker_logs_zero_pii_on_same_origin_referer_redirect() -> None:
-    """同一オリジンRefererの人間クリックで302を返し、IP・UA・Cookieゼロの構造化JSONログを出すこと。"""
+def test_worker_logs_zero_pii_on_same_origin_click_event() -> None:
+    """POST /api/click-event で204を返し、IP・UA・Cookieゼロの構造化JSONログを出すこと。"""
     out = _run_node(
         """
 import assert from 'node:assert/strict';
@@ -44,18 +44,19 @@ import worker from './worker/index.js';
 
 const browserUA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0.0.0 Safari/537.36';
 const res = await worker.fetch(
-  new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', {
-    method: 'GET',
+  new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+    method: 'POST',
     headers: {
       'User-Agent': browserUA,
       'Referer': 'https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-llama-33-70b-q4-k-m/?utm=foo#top',
       'CF-Connecting-IP': '203.0.113.42',
       'Cookie': 'session=secret-cookie-value',
     },
+    body: JSON.stringify({ slug: 'xserver-vps' }),
   }),
   { ASSETS: { fetch: async () => new Response('ok') } }
 );
-assert.equal(res.status, 302);
+assert.equal(res.status, 204);
 assert.equal(res.headers.get('Set-Cookie'), null);
 console.log(JSON.stringify({ result: { status: res.status } }));
 """
@@ -74,22 +75,26 @@ console.log(JSON.stringify({ result: { status: res.status } }));
 
 
 def test_worker_anonymizes_external_referer_and_detects_en_from_ref() -> None:
-    """外部ドメインRefererは 'external' へ丸め、/en/ 配下や ?ref= 経由で lang='en' を検出すること。"""
+    """外部ドメインRefererは 'external' へ丸め、payload.ref 経由で lang='en' を検出すること。"""
     out = _run_node(
         """
 import worker from './worker/index.js';
 const browserUA = 'Mozilla/5.0 Chrome/131.0.0.0';
 
 await worker.fetch(
-  new Request('https://siliconbench.kanekiti1125.workers.dev/go/sakura-vps', {
+  new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+    method: 'POST',
     headers: { 'User-Agent': browserUA, 'Referer': 'https://evil-tracker.example.com/path?email=a@b.com' },
+    body: JSON.stringify({ slug: 'sakura-vps' }),
   }),
   {}
 );
 
 await worker.fetch(
-  new Request('https://siliconbench.kanekiti1125.workers.dev/go/kagoya-vps?ref=%2Fen%2Fcompatibility%2Fm4-pro-48gb-qwen25-32b-q4-k-m%2F%3Fsecret%3D1', {
+  new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+    method: 'POST',
     headers: { 'User-Agent': browserUA },
+    body: JSON.stringify({ slug: 'kagoya-vps', ref: '/en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/?secret=1' }),
   }),
   {}
 );
@@ -128,13 +133,15 @@ const ua = 'Mozilla/5.0 Chrome/131.0.0.0';
 
 for (let i = 0; i < 2; i++) {
   const r = await worker.fetch(
-    new Request('https://siliconbench.kanekiti1125.workers.dev/go/mac-mini-m4-refurb', {
+    new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+      method: 'POST',
       headers: { 'User-Agent': ua, 'Referer': 'https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/' },
+      body: JSON.stringify({ slug: 'mac-mini-m4-refurb' }),
     }),
     fakeEnv,
     fakeCtx
   );
-  assert.equal(r.status, 302);
+  assert.equal(r.status, 204);
   await Promise.all(pending);
 }
 
@@ -150,8 +157,8 @@ console.log(JSON.stringify({ result: { entries, ttlLog } }));
     assert out["result"]["ttlLog"] == [7776000, 7776000]
 
 
-def test_worker_kv_failure_fails_open_and_preserves_302() -> None:
-    """KV の get/put が例外を投げても 302 リダイレクトが絶対に失敗しないこと。"""
+def test_worker_kv_failure_fails_open_and_preserves_204() -> None:
+    """KV の get/put が例外を投げても /api/click-event が 204 で fail-open すること。"""
     out = _run_node(
         """
 import assert from 'node:assert/strict';
@@ -165,23 +172,24 @@ const brokenEnv = {
   },
 };
 const res = await worker.fetch(
-  new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', {
+  new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+    method: 'POST',
     headers: { 'User-Agent': 'Mozilla/5.0 Safari/605.1.15' },
+    body: JSON.stringify({ slug: 'ablenet-vps', ref: '/tools/apple-silicon-llm-calculator/' }),
   }),
   brokenEnv,
   { waitUntil(p) { pending.push(p); } }
 );
 await Promise.allSettled(pending);
-assert.equal(res.status, 302);
-console.log(JSON.stringify({ result: { status: res.status, location: res.headers.get('Location') } }));
+assert.equal(res.status, 204);
+console.log(JSON.stringify({ result: { status: res.status } }));
 """
     )
-    assert out["result"]["status"] == 302
-    assert "px.a8.net" in out["result"]["location"]
+    assert out["result"]["status"] == 204
 
 
-def test_worker_does_not_record_clicks_on_bot_403_404_405() -> None:
-    """ボット403・不正メソッド405・未登録404では sb_click イベントを記録しないこと。"""
+def test_worker_retires_go_with_410_no_403_and_rejects_invalid_click_events() -> None:
+    """旧 /go/* は全UAへ 410 Gone（403遮断・302転送なし）を返し、不正 click-event では sb_click を記録しないこと。"""
     out = _run_node(
         """
 import assert from 'node:assert/strict';
@@ -195,15 +203,33 @@ const env = {
   },
 };
 
-const r403 = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'curl/8.5.0' } }), env);
-const r404 = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/nonexistent-slug', { headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
-const r405 = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
-const rHead = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
+const rGoCurl = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'curl/8.5.0' } }), env);
+const rGoGpt = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'GPTBot/1.0' } }), env);
+const rGoBrowser = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
+const rGoPost = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
+const rClickGet = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', { method: 'GET' }), env);
+const rClickUnknown = await worker.fetch(
+  new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+    method: 'POST',
+    body: JSON.stringify({ slug: 'nonexistent-slug' }),
+  }),
+  env
+);
+const rClickBadJson = await worker.fetch(
+  new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+    method: 'POST',
+    body: '{invalid',
+  }),
+  env
+);
 
-assert.equal(r403.status, 403);
-assert.equal(r404.status, 404);
-assert.equal(r405.status, 405);
-assert.equal(rHead.status, 302);
+assert.equal(rGoCurl.status, 410);
+assert.equal(rGoGpt.status, 410);
+assert.equal(rGoBrowser.status, 410);
+assert.equal(rGoPost.status, 405);
+assert.equal(rClickGet.status, 405);
+assert.equal(rClickUnknown.status, 404);
+assert.equal(rClickBadJson.status, 400);
 console.log(JSON.stringify({ result: { kvWrites } }));
 """
     )

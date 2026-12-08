@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import {
   INTERNAL_SSD_OPTIONS,
   QUANT_OPTIONS,
@@ -36,7 +37,7 @@ const faqItems = [
   },
   {
     q: 'Why do hardware links go to Amazon Japan / Rakuten?',
-    a: 'SiliconBench tests hardware purchased in Japan. The cards below point to Amazon Japan and Rakuten listings via bot-protected /go/ redirects for specification and pricing reference.',
+    a: 'SiliconBench tests hardware purchased in Japan. The cards below link directly to official Amazon Japan and Rakuten partner listings for specification and pricing reference.',
   },
 ];
 
@@ -86,7 +87,7 @@ const jsonLd = [
   ]}
 >
   <p class="pr-banner">
-    Disclosure: Outbound hardware links go to Amazon Japan / Rakuten via bot-protected <code>/go/</code> redirects (<a href="/about/">Editorial Policy</a>).
+    Disclosure: Outbound hardware links point directly to official Amazon Japan / Rakuten partner pages (<a href="/about/">Editorial Policy</a>).
   </p>
 
   <div class="article-meta">
@@ -249,6 +250,8 @@ const jsonLd = [
       </table>
     </div>
   </section>
+
+  <CalculatorThreeTierRoutes lang="en" />
 
   <section class="tool-section" aria-labelledby="en-ssd-cta-heading">
     <h2 id="en-ssd-cta-heading" class="section-heading">3. USB4 External NVMe Solutions (Avoiding 10Gbps Drops)</h2>

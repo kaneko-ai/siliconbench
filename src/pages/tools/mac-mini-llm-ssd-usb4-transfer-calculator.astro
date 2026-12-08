@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import {
   INTERNAL_SSD_OPTIONS,
   QUANT_OPTIONS,
@@ -86,7 +87,7 @@ const jsonLd = [
   ]}
 >
   <p class="pr-banner">
-    ※本ページにはアフィリエイト広告リンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。すべての紹介リンクは <code>/go/</code> 経由で配信されます。
+    ※本ページにはアフィリエイト広告リンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。各事業者の公式リンクへ直接遷移します。
   </p>
 
   <div class="article-meta">
@@ -249,6 +250,8 @@ const jsonLd = [
       </table>
     </div>
   </section>
+
+  <CalculatorThreeTierRoutes lang="ja" />
 
   <section class="tool-section" aria-labelledby="ssd-cta-heading">
     <h2 id="ssd-cta-heading" class="section-heading">3. 10Gbps 落ちを回避する USB4 外付け構成候補</h2>

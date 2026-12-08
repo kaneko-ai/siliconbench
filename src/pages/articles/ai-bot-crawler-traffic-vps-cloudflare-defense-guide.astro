@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import affiliateLinks from '../../data/affiliateLinks.json';
 import radarSnapshot from '../../data/radarSnapshot.json';
 
 const pageTitle = 'AIボット急増の実態とCloudflare無料枠によるVPS防御ガイド';
@@ -534,7 +535,7 @@ const jsonLd = [
 
     <h2 id="recommendations">5. 防御とコストを両立するおすすめ VPS・ドメイン環境（主要5社比較）</h2>
     <p>
-      ここまで読んで「守り方は分かったけれど、結局どの VPS を選べばいいの？」と感じている方も多いと思います。正直なところ、どの会社にも得意分野があり、万人にとっての正解はありません。だからこそ、静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS を「用途」と「課金形態」で比べるのがいちばん失敗しにくい方法です（すべて <code>/go/</code> 経由・外部広告注記付きリンク）。
+      ここまで読んで「守り方は分かったけれど、結局どの VPS を選べばいいの？」と感じている方も多いと思います。正直なところ、どの会社にも得意分野があり、万人にとっての正解はありません。だからこそ、静的ページを Cloudflare の無料枠へ逃がしたうえで、背後に置く動的処理・API・セルフホスト Git 用の VPS を「用途」と「課金形態」で比べるのがいちばん失敗しにくい方法です（各社の公式アフィリエイト広告リンクを含みます）。
     </p>
     <p>
       そもそも VPS を借りるべきか、自宅の Mac mini で動かすべきかから迷っている場合は、先に <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト計算機</a>で、利用期間と用途に合わせた総額を確かめておくと安心です。
@@ -555,31 +556,31 @@ const jsonLd = [
             <td><strong>ABLENET VPS</strong></td>
             <td>稼働実績99.99%以上・最大10日間無料お試し</td>
             <td>Nginx レート制限や WAF 連携の事前検証</td>
-            <td><a href="/go/ablenet-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+            <td><a href={affiliateLinks['ablenet-vps'].url} target="_blank" rel="sponsored nofollow noopener noreferrer" data-sb-slug="ablenet-vps">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['ablenet-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
           </tr>
           <tr>
             <td><strong>XServer VPS クラウド</strong></td>
             <td>4GB〜・日次自動バックアップ標準対応</td>
             <td>本番API・複数台構成の安定運用</td>
-            <td><a href="/go/xserver-vps-cloud" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+            <td><a href={affiliateLinks['xserver-vps-cloud'].url} target="_blank" rel="sponsored nofollow noopener noreferrer" data-sb-slug="xserver-vps-cloud">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['xserver-vps-cloud'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
           </tr>
           <tr>
             <td><strong>XServer VPS</strong></td>
             <td>月額1,265円〜（2GB / 3コア・NVMe SSD）</td>
             <td>軽量 API・Webhook・セルフホスト Git</td>
-            <td><a href="/go/xserver-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+            <td><a href={affiliateLinks['xserver-vps'].url} target="_blank" rel="sponsored nofollow noopener noreferrer" data-sb-slug="xserver-vps">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['xserver-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
           </tr>
           <tr>
             <td><strong>さくらのVPS</strong></td>
             <td>石狩・東京・大阪の国内DC・パケットフィルタ標準</td>
             <td>国内低遅延 SSH・踏み台・監視ノード</td>
-            <td><a href="/go/sakura-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+            <td><a href={affiliateLinks['sakura-vps'].url} target="_blank" rel="sponsored nofollow noopener noreferrer" data-sb-slug="sakura-vps">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['sakura-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
           </tr>
           <tr>
             <td><strong>KAGOYA CLOUD VPS</strong></td>
             <td>初期費用無料・日額課金・柔軟なスペック調整</td>
             <td>短期検証サンドボックス・段階的スケール</td>
-            <td><a href="/go/kagoya-vps" target="_blank" rel="sponsored noopener noreferrer">公式プラン →</a></td>
+            <td><a href={affiliateLinks['kagoya-vps'].url} target="_blank" rel="sponsored nofollow noopener noreferrer" data-sb-slug="kagoya-vps">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['kagoya-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
           </tr>
         </tbody>
       </table>

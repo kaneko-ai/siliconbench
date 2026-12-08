@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../../data/affiliateLinks.json';
 import { getLocalizedAffiliateMeta } from '../../../lib/affiliateI18n.js';
 import {
@@ -45,16 +46,15 @@ const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vp
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
   const localized = getLocalizedAffiliateMeta(slug, entry, 'en');
-  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  const isAff = Boolean(entry.isAffiliate);
   return {
     slug,
     name: localized.name,
     buttonText: localized.buttonText,
-    href: viaGo ? `/go/${slug}` : entry.url,
-    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
-    viaGo,
-    isAffiliate: Boolean(entry.isAffiliate),
-    pixel: entry.trackingPixelUrl || '',
+    href: entry.url,
+    rel: isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer',
+    isAffiliate: isAff,
+    pixel: isAff ? entry.trackingPixelUrl || '' : '',
   };
 });
 
@@ -141,7 +141,7 @@ const jsonLd = [
   ]}
 >
   <p class="pr-banner">
-    Disclosure: Some outbound hardware and infrastructure links are affiliate links routed through bot-protected /go/ redirects (<a href="/about/">Editorial & Measurement Policy</a>).
+    Disclosure: Some outbound hardware and infrastructure links are official partner affiliate links (<a href="/about/">Editorial &amp; Measurement Policy</a>).
   </p>
 
   <div class="article-meta">
@@ -274,6 +274,8 @@ const jsonLd = [
       </p>
     </div>
   </section>
+
+  <CalculatorThreeTierRoutes lang="en" />
 
   <section class="tool-section" aria-labelledby="en-kv-charts-heading">
     <h2 id="en-kv-charts-heading" class="section-heading">3. Chip Speed &amp; Context Scaling Charts</h2>
@@ -453,12 +455,12 @@ const jsonLd = [
             href={v.href}
             target="_blank"
             rel={v.rel}
-            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+            data-sb-slug={v.isAffiliate ? v.slug : undefined}
           >
             {v.buttonText} →
           </a>
           {v.pixel && (
-            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            <img border="0" width="1" height="1" src={v.pixel} class="tracking-pixel" alt="" />
           )}
         </div>
       ))}

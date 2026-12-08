@@ -41,7 +41,7 @@
     "trackingPixelUrl": "https://www15.a8.net/0.gif?a8mat=4BGVYA+66O50Y+D8Y+BWVTE",
     "buttonText": "さくらのVPS 公式サイトでプランを見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "kagoya-vps": {
     "name": "KAGOYA CLOUD VPS（日額課金・初期費用無料・国内データセンター）",
@@ -49,7 +49,7 @@
     "trackingPixelUrl": "https://www15.a8.net/0.gif?a8mat=4BGVYA+F2DWVM+7YE+NXU8I",
     "buttonText": "KAGOYA CLOUD VPS 公式サイトでプランを見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "muumuu-domain": {
     "name": "ムームードメイン（セルフホスト用独自ドメイン）",
@@ -57,7 +57,7 @@
     "trackingPixelUrl": "https://www14.a8.net/0.gif?a8mat=4BGVYA+84BUSY+348+1C8R5E",
     "buttonText": "ムームードメイン公式で独自ドメインを確認する",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "xserver-vps": {
     "name": "XServer VPS（通常版：月額1,265円〜・2GB/3コア・NVMe SSD）",
@@ -65,7 +65,7 @@
     "trackingPixelUrl": "https://www11.a8.net/0.gif?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
     "buttonText": "XServer VPS 公式サイトでプランを見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "xserver-vps-cloud": {
     "name": "XServer VPS クラウド（4GB〜・日次自動バックアップ標準対応）",
@@ -73,7 +73,7 @@
     "trackingPixelUrl": "https://www16.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
     "buttonText": "XServer VPS クラウド公式で仕様・料金を見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "ablenet-vps": {
     "name": "ABLENET VPS（稼働実績99.99%以上・最大10日間無料お試し）",
@@ -81,7 +81,7 @@
     "trackingPixelUrl": "https://www19.a8.net/0.gif?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
     "buttonText": "ABLENET VPS 公式サイトで無料お試しを見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "rakuten-m4-mac-mini": {
     "name": "Apple M4 Mac mini (16GB / 24GB / 32GB)",
@@ -89,7 +89,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "M4 Mac mini を楽天市場で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "rakuten-usb4-nvme-case": {
     "name": "USB4対応 外付けNVMe SSDケース（40Gbps）",
@@ -97,7 +97,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "USB4対応 NVMe SSDケースを楽天市場で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "rakuten-nvme-ssd-2tb": {
     "name": "M.2 NVMe SSD 2TB（PCIe Gen4）",
@@ -105,7 +105,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "M.2 NVMe SSD 2TB を楽天市場で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "rakuten-apc-ups": {
     "name": "APC 無停電電源装置（UPS）",
@@ -113,7 +113,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931194&p_id=54&pc_id=54&pl_id=616",
     "buttonText": "APC 無停電電源装置（UPS）を楽天市場で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "mac-mini-2026-m6": {
     "name": "Apple 2026 Mac mini M6（16GB / 256GB）",
@@ -121,7 +121,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "Mac mini M6 を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "mac-mini-m4-refurb": {
     "name": "Apple Mac mini 2024 整備済み品（M4 / 16GB / 512GB）",
@@ -129,7 +129,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "M4 Mac mini 整備済み品を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "ugreen-mac-mini-dock": {
     "name": "UGREEN Mac mini ドッキングステーション（NVMe SSD 拡張スロット搭載）",
@@ -137,7 +137,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "UGREEN Mac mini ドックを Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "ugreen-usb4-nvme-case": {
     "name": "UGREEN M.2 SSD 外付けケース（USB4 / 40Gbps）",
@@ -145,7 +145,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "UGREEN 40Gbps SSDケースを Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "owc-express-1m2": {
     "name": "OWC Express 1M2（USB4 40Gbps 外付けSSDケース）",
@@ -153,7 +153,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "OWC Express 1M2 を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "nextorage-nx-p4se-1tb": {
     "name": "Nextorage ポータブルSSD NX-P4SE 1TB（USB4）",
@@ -161,7 +161,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "Nextorage NX-P4SE を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "tapo-p110m-plug": {
     "name": "TP-Link Tapo P110M（電力モニタリング機能付きスマートプラグ）",
@@ -169,7 +169,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "Tapo P110M を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "apc-br550s-ups": {
     "name": "APC 無停電電源装置 UPS BR550S-JP E（550VA / 330W・正弦波）",
@@ -177,7 +177,7 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "APC BR550S-JP E を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   },
   "cyberpower-cpj500-ups": {
     "name": "CyberPower CPJ500 無停電電源装置（500VA / 300W・正弦波）",
@@ -185,6 +185,6 @@
     "trackingPixelUrl": "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062",
     "buttonText": "CyberPower CPJ500 を Amazon で見る",
     "isAffiliate": true,
-    "useGoRedirect": true
+    "useGoRedirect": false
   }
 }

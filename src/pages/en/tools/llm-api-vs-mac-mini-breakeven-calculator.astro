@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../../data/affiliateLinks.json';
 import { getLocalizedAffiliateMeta } from '../../../lib/affiliateI18n.js';
 import {
@@ -27,16 +28,15 @@ const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vp
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
   const localized = getLocalizedAffiliateMeta(slug, entry, 'en');
-  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  const isAff = Boolean(entry.isAffiliate);
   return {
     slug,
     name: localized.name,
     buttonText: localized.buttonText,
-    href: viaGo ? `/go/${slug}` : entry.url,
-    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
-    viaGo,
-    isAffiliate: Boolean(entry.isAffiliate),
-    pixel: entry.trackingPixelUrl || '',
+    href: entry.url,
+    rel: isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer',
+    isAffiliate: isAff,
+    pixel: isAff ? entry.trackingPixelUrl || '' : '',
   };
 });
 
@@ -105,7 +105,7 @@ const jsonLd = [
   ]}
 >
   <p class="pr-banner">
-    Disclosure: Outbound hardware and VPS links include affiliate partners routed via bot-protected <code>/go/</code> redirects (<a href="/about/">Editorial &amp; Measurement Policy</a>). ConoHa VPS is a direct non-affiliate link.
+    Disclosure: Outbound hardware and VPS links include official affiliate partner links (<a href="/about/">Editorial &amp; Measurement Policy</a>). ConoHa VPS is a direct non-affiliate link.
   </p>
 
   <div class="article-meta">
@@ -301,6 +301,8 @@ const jsonLd = [
     </p>
   </section>
 
+  <CalculatorThreeTierRoutes lang="en" />
+
   <section class="tool-section" aria-labelledby="en-api-cta-heading">
     <h2 id="en-api-cta-heading" class="section-heading">3. Recommended Hardware &amp; VPS Offload Links</h2>
 
@@ -354,12 +356,12 @@ const jsonLd = [
             href={v.href}
             target="_blank"
             rel={v.rel}
-            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+            data-sb-slug={v.isAffiliate ? v.slug : undefined}
           >
             {v.buttonText} →
           </a>
           {v.pixel && (
-            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            <img border="0" width="1" height="1" src={v.pixel} class="tracking-pixel" alt="" />
           )}
         </div>
       ))}

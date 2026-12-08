@@ -1,21 +1,21 @@
 {
-  "name": "siliconbench",
-  "main": "worker/index.js",
-  // Cloudflare Workers 標準 Temporal API 有効化ライン (2026-12-01 以降)
-  "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "run_worker_first": [
-      "/go/*",
-      "/api/feedback-guide"
-    ]
-  },
-  "kv_namespaces": [
-    {
-      "binding": "CLICK_METRICS_KV",
-      "id": "503f4567fc274dc6aa4ec3d724c1dbd7",
-      "remote": true
-    }
-  ]
+	"name": "siliconbench",
+	"main": "worker/index.js",
+	// Cloudflare Workers 標準 Temporal API 有効化ライン (2026-12-01 以降)
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/feedback-guide",
+			"/api/click-event"
+		]
+	},
+	"kv_namespaces": [
+		{
+			"binding": "CLICK_METRICS_KV",
+			"id": "f188763ec9644803bf516a68a9ada72f",
+			"remote": true
+		}
+	]
 }
