@@ -1,15 +1,11 @@
-// Cloudflare Workers エッジルーター：/go/<slug> ボット防御リダイレクト＋Temporal日次バケットクリック計測＋/api/feedback-guide＋静的アセット配信
+// Cloudflare Workers エッジルーター：受動クリック計測（/api/click-event）＋/api/feedback-guide＋旧/go/*廃止(410)＋静的アセット配信
 import { REDIRECT_MAP } from './redirects.js';
 import { FEEDBACK_GUIDE_SPEC } from './feedbackGuide.js';
 
-const SLUG_RE = /^\/go\/([a-z0-9-]+)\/?$/;
 const SAFE_PATH_RE = /^\/[a-zA-Z0-9/_-]{0,119}$/;
 const UTC_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CLICK_KV_TTL_SECONDS = 60 * 60 * 24 * 90; // 90日間保持（無料枠KV容量節約）
-
-// クローラー・スクレイパー・CLI・ヘッドレスブラウザをエッジで遮断するパターン
-const BOT_UA_RE =
-  /bot|crawler|spider|scrapy|curl|wget|python-requests|python-urllib|httpx|aiohttp|go-http-client|headlesschrome|puppeteer|playwright|selenium|gptbot|claudebot|anthropic-ai|bytespider|ccbot|amazonbot|petalbot|semrush|ahrefs|mj12bot|dotbot|facebookexternalhit|bingpreview|yandex|baidu/i;
+const MAX_CLICK_EVENT_BODY_BYTES = 2048;
 
 const NOINDEX_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
@@ -157,7 +153,7 @@ export function buildClickEvent(slug, request, url, now = null, temporalApi = gl
 
 /**
  * 構造化 JSON ログ出力に加え、CLICK_METRICS_KV がバインドされている場合のみ日次集計を加算する。
- * 失敗しても 302 リダイレクトを絶対に阻害しない fail-open 設計。
+ * 失敗しても画面遷移やAPI応答を阻害しない fail-open 設計。
  */
 export function recordClickEvent(event, env, ctx) {
   // KV 未設定時のフォールバック：wrangler tail / Logpush で収集できる構造化 1 行 JSON ログ
@@ -238,8 +234,105 @@ export function handleFeedbackGuideRequest(request, now = null, temporalApi = gl
   });
 }
 
-function handleGoRequest(request, url, env, ctx) {
-  // 1. GET / HEAD 以外の不正メソッドを遮断
+/**
+ * 受動ゼロPIIクリック計測エンドポイント（POST /api/click-event）。
+ * ブラウザ側の navigator.sendBeacon から送信されたスラッグを許可リスト照合し、KVへ日次集計する。
+ * ボットUAによる 403 遮断やリダイレクトは一切行わない。
+ */
+export async function handleClickEventRequest(request, url, env, ctx, now = null, temporalApi = globalThis.Temporal) {
+  const method = (request.method || 'POST').toUpperCase();
+
+  if (method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...NOINDEX_HEADERS,
+        'Access-Control-Allow-Origin': url.origin,
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+      },
+    });
+  }
+
+  if (method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method Not Allowed', allow: ['POST', 'OPTIONS'] }), {
+      status: 405,
+      headers: {
+        ...NOINDEX_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+        Allow: 'POST, OPTIONS',
+      },
+    });
+  }
+
+  let rawBody = '';
+  try {
+    rawBody = await request.text();
+  } catch {
+    return new Response(JSON.stringify({ error: 'Bad Request' }), {
+      status: 400,
+      headers: {
+        ...NOINDEX_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    });
+  }
+
+  if (!rawBody || rawBody.length > MAX_CLICK_EVENT_BODY_BYTES) {
+    return new Response(JSON.stringify({ error: 'Invalid Payload Size' }), {
+      status: 400,
+      headers: {
+        ...NOINDEX_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    });
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return new Response(JSON.stringify({ error: 'Malformed JSON' }), {
+      status: 400,
+      headers: {
+        ...NOINDEX_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    });
+  }
+
+  const slug = typeof payload?.slug === 'string' ? payload.slug.trim() : '';
+  if (!slug || !Object.prototype.hasOwnProperty.call(REDIRECT_MAP, slug)) {
+    return new Response(JSON.stringify({ error: 'Unknown slug' }), {
+      status: 404,
+      headers: {
+        ...NOINDEX_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+    });
+  }
+
+  const eventUrl = new URL(url.toString());
+  if (typeof payload?.ref === 'string' && payload.ref.trim()) {
+    eventUrl.searchParams.set('ref', payload.ref.trim());
+  }
+  if (typeof payload?.lang === 'string' && payload.lang.trim()) {
+    eventUrl.searchParams.set('lang', payload.lang.trim());
+  }
+
+  const clickEvent = buildClickEvent(slug, request, eventUrl, now, temporalApi);
+  recordClickEvent(clickEvent, env, ctx);
+
+  return new Response(null, {
+    status: 204,
+    headers: NOINDEX_HEADERS,
+  });
+}
+
+/**
+ * 廃止済み /go/* ルート。ASP規約順守のため 302 転送・ボット 403 遮断は全面撤廃し、全UAへ 410 Gone を返す。
+ */
+function handleRetiredGoRequest(request) {
   const method = (request.method || 'GET').toUpperCase();
   if (method !== 'GET' && method !== 'HEAD') {
     return new Response('Method Not Allowed', {
@@ -251,51 +344,11 @@ function handleGoRequest(request, url, env, ctx) {
     });
   }
 
-  // 2. 空 UA またはボット系 User-Agent を 403 遮断
-  const ua = (request.headers.get('User-Agent') || '').trim();
-  if (!ua || BOT_UA_RE.test(ua)) {
-    return new Response('Forbidden', {
-      status: 403,
-      headers: {
-        ...NOINDEX_HEADERS,
-        Vary: 'User-Agent',
-      },
-    });
-  }
-
-  // 3. 許可リスト方式で厳格にスラッグ照合（パストラバーサル・未登録遷移を拒否）
-  const match = SLUG_RE.exec(url.pathname);
-  if (!match) {
-    return new Response('Not Found', {
-      status: 404,
-      headers: NOINDEX_HEADERS,
-    });
-  }
-
-  const slug = match[1];
-  if (!Object.prototype.hasOwnProperty.call(REDIRECT_MAP, slug)) {
-    return new Response('Not Found', {
-      status: 404,
-      headers: NOINDEX_HEADERS,
-    });
-  }
-
-  // 4. 人間ブラウザからの GET /go/<slug> 遷移のみゼロPIIクリック計測を記録（HEAD プリフェッチ重複を除外）
-  if (method === 'GET') {
-    const clickEvent = buildClickEvent(slug, request, url);
-    recordClickEvent(clickEvent, env, ctx);
-  }
-
-  const target = REDIRECT_MAP[slug];
-  return new Response(null, {
-    status: 302,
+  return new Response(method === 'HEAD' ? null : 'Gone: /go/ redirects have been retired.', {
+    status: 410,
     headers: {
-      Location: target,
-      'X-Robots-Tag': 'noindex, nofollow',
-      'Cache-Control': 'private, no-store, max-age=0',
-      'Referrer-Policy': 'no-referrer-when-downgrade',
-      'X-Content-Type-Options': 'nosniff',
-      Vary: 'User-Agent',
+      ...NOINDEX_HEADERS,
+      'Content-Type': 'text/plain; charset=utf-8',
     },
   });
 }
@@ -306,8 +359,11 @@ export default {
     if (url.pathname === '/api/feedback-guide' || url.pathname === '/api/feedback-guide/') {
       return handleFeedbackGuideRequest(request);
     }
+    if (url.pathname === '/api/click-event' || url.pathname === '/api/click-event/') {
+      return handleClickEventRequest(request, url, env, ctx);
+    }
     if (url.pathname === '/go' || url.pathname.startsWith('/go/')) {
-      return handleGoRequest(request, url, env, ctx);
+      return handleRetiredGoRequest(request);
     }
     if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
       return env.ASSETS.fetch(request);

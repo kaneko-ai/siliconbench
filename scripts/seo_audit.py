@@ -468,8 +468,8 @@ def audit_robots_txt(dist_dir: Path) -> tuple[dict[str, Any], list[str]]:
     facts["disallow_go"] = has_disallow_go
     if not has_sitemap:
         violations.append(f"robots.txt に正規 Sitemap ({expected_sitemap}) の記載がありません。")
-    if not has_disallow_go:
-        violations.append("robots.txt に Disallow: /go/ の記載がありません。")
+    if has_disallow_go:
+        violations.append("robots.txt に廃止済みの Disallow: /go/ が残っています。")
     if OLD_URL_SUBSTRING in text.lower():
         facts["old_url_hit"] = True
         violations.append(f"robots.txt に旧 URL ({OLD_URL_SUBSTRING}) が含まれています。")
@@ -796,7 +796,7 @@ def audit_affiliates(
     articles_dir: Path,
     page_parsers: dict[str, PageAuditParser],
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """isAffiliate / useGoRedirect エントリの /go/<slug> 経由URL・Pixel・rel 属性・生URL非露出を検証する。"""
+    """isAffiliate エントリの公式ASP直接URL・1x1 Pixel・rel 属性・/go/ 残存ゼロを検証する。"""
     violations: list[str] = []
     results: list[dict[str, Any]] = []
 
@@ -806,10 +806,10 @@ def audit_affiliates(
 
     affiliate_data = json.loads(affiliate_json_path.read_text(encoding="utf-8"))
     expected_pages_map = collect_expected_affiliate_pages(articles_dir)
-    allowed_go_hrefs: set[str] = {
-        f"/go/{k}"
+    registered_affiliate_urls: dict[str, tuple[str, str]] = {
+        v["url"].strip(): (k, v.get("trackingPixelUrl", "").strip())
         for k, v in affiliate_data.items()
-        if v.get("isAffiliate") or v.get("useGoRedirect")
+        if v.get("isAffiliate") and v.get("url", "").strip()
     }
 
     for key, entry in affiliate_data.items():
@@ -817,7 +817,6 @@ def audit_affiliates(
             continue
 
         expected_url = entry.get("url", "").strip()
-        expected_go_href = f"/go/{key}" if entry.get("useGoRedirect", True) else expected_url
         expected_pixel = entry.get("trackingPixelUrl", "").strip()
 
         expected_pages = expected_pages_map.get(key, [])
@@ -828,11 +827,13 @@ def audit_affiliates(
 
         if not expected_url:
             entry_errors.append("url が空です")
+        if entry.get("useGoRedirect"):
+            entry_errors.append("useGoRedirect が true のままです（ASP公式直接リンクへ移行必須）")
 
-        # 実際の dist HTML から該当 /go/<slug> リンクが出現しているページを検索
+        # 実際の dist HTML から該当公式ASP URL が出現しているページを検索
         for rel_path, parser in sorted(page_parsers.items()):
             matching_links = [
-                link for link in parser.links if link["href"] == expected_go_href
+                link for link in parser.links if link["href"] == expected_url
             ]
             if not matching_links:
                 continue
@@ -861,7 +862,7 @@ def audit_affiliates(
                 entry_errors.append(f"期待される出力記事が見つかりません: {exp_page}")
             elif exp_page not in matched_pages:
                 entry_errors.append(
-                    f"{exp_page}: {expected_go_href} が出力されていません"
+                    f"{exp_page}: {expected_url} が出力されていません"
                 )
 
         if not matched_pages:
@@ -874,7 +875,7 @@ def audit_affiliates(
             {
                 "key": key,
                 "name": entry.get("name", ""),
-                "expected_url": expected_go_href,
+                "expected_url": expected_url,
                 "expected_pixel": expected_pixel,
                 "expected_pages": expected_pages,
                 "matched_pages": matched_pages,
@@ -889,25 +890,30 @@ def audit_affiliates(
             }
         )
 
-    # 追加防御: dist HTML に生のアフィリエイトドメイン (px.a8.net / af.moshimo.com) が直接リンクとして露出していないか、
-    # および /go/<slug> が許可リスト外の未登録スラッグや rel 漏れになっていないか検査する
+    # 追加防御: 廃止済み /go/ クローキングリンクの完全禁止と、未登録ASP URL・rel漏れ・Pixel漏れの検査
     for rel_path, parser in sorted(page_parsers.items()):
         for link in parser.links:
             href = link["href"]
-            if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
+            if href == "/go" or href.startswith("/go/"):
                 violations.append(
-                    f"[affiliate:raw_leak] {rel_path} に /go/ 未経由の直接アフィリエイトURLが残っています: {href}"
+                    f"[affiliate:deprecated_go] {rel_path} に廃止済みの /go/ リダイレクトリンクが残っています: {href}"
                 )
-            if href.startswith("/go/"):
-                norm_go = href.rstrip("/")
-                if norm_go not in allowed_go_hrefs:
+                continue
+            if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
+                if href not in registered_affiliate_urls:
                     violations.append(
-                        f"[affiliate:unknown_go] {rel_path} に未登録の /go/ リンクがあります: {href}"
+                        f"[affiliate:unregistered_url] {rel_path} に affiliateLinks.json 未登録のASP URLがあります: {href}"
                     )
+                    continue
                 rel_tokens = set(link["rel"].lower().split())
                 if not {"sponsored", "noopener", "noreferrer"}.issubset(rel_tokens):
                     violations.append(
-                        f"[affiliate:rel] {rel_path} の /go/ リンクに sponsored noopener noreferrer がありません: {href}"
+                        f"[affiliate:rel] {rel_path} のアフィリエイトリンクに sponsored noopener noreferrer がありません: {href}"
+                    )
+                slug, exp_pixel = registered_affiliate_urls[href]
+                if exp_pixel and exp_pixel not in parser.img_srcs:
+                    violations.append(
+                        f"[affiliate:pixel] {rel_path} の {slug} リンクに計測用 <img> ピクセルがありません"
                     )
 
     return results, violations
@@ -1334,6 +1340,18 @@ def main() -> int:
                 f"{rel_path}: <main> 内のユニーク内部リンクが 2 本未満です (count={len(unique_internal_links)})"
             )
 
+        # 全ページ共通 法定PR表記・Amazon運営規約第5条表記の検査
+        pr_disclosure_ok = 'class="site-pr-disclosure"' in raw_html
+        amazon_notice_ok = "Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。" in raw_html
+        if not pr_disclosure_ok:
+            all_violations.append(
+                f"[compliance:pr_disclosure] {rel_path}: ファーストビューPR表記 (.site-pr-disclosure) がありません"
+            )
+        if not amazon_notice_ok:
+            all_violations.append(
+                f"[compliance:amazon_sec5] {rel_path}: Amazonアソシエイト運営規約第5条表記がありません"
+            )
+
         page_ok = (
             title_ok
             and desc_ok
@@ -1341,6 +1359,8 @@ def main() -> int:
             and h1_ok
             and json_ld_ok
             and internal_links_ok
+            and pr_disclosure_ok
+            and amazon_notice_ok
             and not old_url_hit
             and not brand_hits
             and not todo_hits

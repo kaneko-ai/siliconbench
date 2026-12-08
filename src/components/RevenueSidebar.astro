@@ -52,7 +52,7 @@ const isEn = lang === 'en';
     <section class="sb-card sb-card-accent" aria-label={isEn ? 'Infrastructure options (PR)' : '推奨導入・比較（PR）'}>
       <h2 class="sb-card-title">{isEn ? 'Hardware & VPS Picks' : 'おすすめ導入・比較'}</h2>
       <p class="sb-pr-note">
-        {isEn ? 'PR · Verified /go/ redirects (no raw tracking links).' : 'PR表記 · すべて保護済み /go/ 経由で公式へ遷移します。'}
+        {isEn ? 'PR · Official partner links to vendor pages.' : 'PR表記 · 各事業者の公式アフィリエイトリンクへ直接遷移します。'}
       </p>
       <div class="sb-offer-list">
         {offers.map((offer) => (
@@ -66,20 +66,19 @@ const isEn = lang === 'en';
               class="sb-offer-btn"
               href={offer.href}
               target="_blank"
-              rel="sponsored noopener noreferrer"
-              referrerpolicy="no-referrer-when-downgrade"
+              rel="sponsored nofollow noopener noreferrer"
+              data-sb-slug={offer.key}
             >
               {offer.buttonText} →
             </a>
             {offer.trackingPixelUrl && (
               <img
-                src={offer.trackingPixelUrl}
+                border="0"
                 width="1"
                 height="1"
+                src={offer.trackingPixelUrl}
                 class="sb-pixel"
                 alt=""
-                loading="lazy"
-                decoding="async"
               />
             )}
           </div>

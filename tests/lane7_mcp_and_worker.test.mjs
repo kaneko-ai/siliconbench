@@ -175,6 +175,57 @@ test('Worker /api/feedback-guide serves SIGNALZ JSON to bots and browsers and ma
   assert.equal(postRes.headers.get('Allow'), 'GET, HEAD, OPTIONS');
 });
 
+test('Worker retires /go/* with 410 (no 403/302) and accepts passive POST /api/click-event', async () => {
+  for (const ua of ['Mozilla/5.0 Chrome/131.0.0.0', 'curl/8.5.0', 'GPTBot/1.0', 'Amazonbot/0.1']) {
+    const goRes = await worker.fetch(
+      new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', {
+        method: 'GET',
+        headers: { 'User-Agent': ua },
+      }),
+      {},
+    );
+    assert.equal(goRes.status, 410);
+    assert.equal(goRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  }
+
+  const kvStore = new Map();
+  const pending = [];
+  const clickRes = await worker.fetch(
+    new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ slug: 'xserver-vps', ref: '/tools/apple-silicon-llm-calculator/', lang: 'ja' }),
+    }),
+    {
+      CLICK_METRICS_KV: {
+        async get(k) {
+          return kvStore.get(k) ?? null;
+        },
+        async put(k, v) {
+          kvStore.set(k, v);
+        },
+      },
+    },
+    {
+      waitUntil(p) {
+        pending.push(p);
+      },
+    },
+  );
+  assert.equal(clickRes.status, 204);
+  await Promise.all(pending);
+  assert.equal(kvStore.size, 1);
+
+  const badRes = await worker.fetch(
+    new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+      method: 'POST',
+      body: JSON.stringify({ slug: 'unregistered-slug' }),
+    }),
+    {},
+  );
+  assert.equal(badRes.status, 404);
+});
+
 test('Entity Knowledge Graph matches public/data/entity-knowledge-graph.json and links canonical @ids', () => {
   const org = buildOrganizationSchema('en');
   assert.equal(org['@id'], ORG_ID);

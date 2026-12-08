@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../data/affiliateLinks.json';
 import {
   API_PRESETS,
@@ -27,16 +28,15 @@ const initialShareMd = `LLM API課金 vs Mac mini ハイブリッド損益分岐
 const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
-  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  const isAff = Boolean(entry.isAffiliate);
   return {
     slug,
     name: entry.name,
     buttonText: entry.buttonText,
-    href: viaGo ? `/go/${slug}` : entry.url,
-    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
-    viaGo,
-    isAffiliate: Boolean(entry.isAffiliate),
-    pixel: entry.trackingPixelUrl || '',
+    href: entry.url,
+    rel: isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer',
+    isAffiliate: isAff,
+    pixel: isAff ? entry.trackingPixelUrl || '' : '',
   };
 });
 
@@ -105,7 +105,7 @@ const jsonLd = [
   ]}
 >
   <p class="pr-banner">
-    ※本ページにはアフィリエイト広告リンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。すべての広告リンクはボット防御付きの <code>/go/</code> 経由で配信され、ConoHa VPS のみ公式サイト直リンクです。
+    ※本ページにはアフィリエイト広告リンク（<a href="/about/">検証・広告表記ポリシー</a>）が含まれます。各事業者の公式アフィリエイトリンクを直接設置しており、ConoHa VPS のみ広告対象外の公式サイト直リンクです。
   </p>
 
   <div class="article-meta">
@@ -301,6 +301,8 @@ const jsonLd = [
     </p>
   </section>
 
+  <CalculatorThreeTierRoutes lang="ja" />
+
   <section class="tool-section" aria-labelledby="api-cta-heading">
     <h2 id="api-cta-heading" class="section-heading">3. 回収シミュレーションに応じた導入候補</h2>
 
@@ -348,12 +350,12 @@ const jsonLd = [
             href={v.href}
             target="_blank"
             rel={v.rel}
-            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+            data-sb-slug={v.isAffiliate ? v.slug : undefined}
           >
             {v.buttonText} →
           </a>
           {v.pixel && (
-            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            <img border="0" width="1" height="1" src={v.pixel} class="tracking-pixel" alt="" />
           )}
         </div>
       ))}

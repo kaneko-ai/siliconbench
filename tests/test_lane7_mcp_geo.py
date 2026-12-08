@@ -39,13 +39,14 @@ def test_node_mcp_worker_and_kg_suite_passes() -> None:
 
 
 def test_wrangler_jsonc_has_temporal_compatibility_date_and_routes() -> None:
-    """wrangler.jsonc の compatibility_date が 2026-12-01 以降かつ /go/* と /api/feedback-guide を Worker 優先ルーティングすること。"""
+    """wrangler.jsonc の compatibility_date が 2026-12-01 以降かつ /api/feedback-guide と /api/click-event を Worker 優先ルーティングし /go/* を撤廃していること。"""
     raw = (ROOT / "wrangler.jsonc").read_text(encoding="utf-8")
     cfg = json.loads(_strip_jsonc_comments(raw))
     assert cfg["compatibility_date"] >= "2026-12-01"
     run_first = cfg["assets"]["run_worker_first"]
-    assert "/go/*" in run_first
+    assert "/go/*" not in run_first
     assert "/api/feedback-guide" in run_first
+    assert "/api/click-event" in run_first
 
 
 def test_llms_txt_covers_all_156_sitemap_urls_and_data_endpoints() -> None:

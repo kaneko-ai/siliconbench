@@ -1,6 +1,6 @@
 /**
  * SiliconBench 右サイドバー（PCスティッキー / モバイル下配置）向け収益・計算機ルーティング設定。
- * すべてのアフィリエイト導線は /go/<slug> + trackingPixelUrl のみを許可し、生URLを露出しない。
+ * すべてのアフィリエイト導線は ASP 正規URL + trackingPixelUrl を直接配信する。
  */
 import affiliateLinks from '../data/affiliateLinks.json' with { type: 'json' };
 import { getLocalizedAffiliateMeta } from './affiliateI18n.js';
@@ -154,7 +154,7 @@ function selectOfferKeys(canonicalPath) {
 }
 
 /**
- * パスと言語に応じたサイドバー設定（計算機2件・/go/比較カード2件）を返す。
+ * パスと言語に応じたサイドバー設定（計算機2件・公式アフィリエイト比較カード2件）を返す。
  */
 export function getSidebarConfig(canonicalPath = '/', lang = 'ja') {
   const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
@@ -182,7 +182,7 @@ export function getSidebarConfig(canonicalPath = '/', lang = 'ja') {
         buttonText: localized.buttonText,
         badge: copy.badge,
         summary: copy.summary,
-        href: `/go/${key}`,
+        href: entry.url,
         trackingPixelUrl: entry.trackingPixelUrl || '',
       };
     })

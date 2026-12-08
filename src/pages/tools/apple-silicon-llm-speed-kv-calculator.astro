@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../data/affiliateLinks.json';
 import {
   CHIPS,
@@ -43,16 +44,15 @@ const initialShareMd = `Apple Silicon 推論試算（${initialRes.chipName} ${in
 const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
-  const viaGo = Boolean(entry.isAffiliate || entry.useGoRedirect);
+  const isAff = Boolean(entry.isAffiliate);
   return {
     slug,
     name: entry.name,
     buttonText: entry.buttonText,
-    href: viaGo ? `/go/${slug}` : entry.url,
-    rel: viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer',
-    viaGo,
-    isAffiliate: Boolean(entry.isAffiliate),
-    pixel: entry.trackingPixelUrl || '',
+    href: entry.url,
+    rel: isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer',
+    isAffiliate: isAff,
+    pixel: isAff ? entry.trackingPixelUrl || '' : '',
   };
 });
 
@@ -273,6 +273,8 @@ const jsonLd = [
     </div>
   </section>
 
+  <CalculatorThreeTierRoutes lang="ja" />
+
   <section class="tool-section" aria-labelledby="kv-charts-heading">
     <h2 id="kv-charts-heading" class="section-heading">3. チップ別 tok/s ＆ コンテキスト長別の負荷グラフ</h2>
 
@@ -446,12 +448,12 @@ const jsonLd = [
             href={v.href}
             target="_blank"
             rel={v.rel}
-            referrerpolicy={v.viaGo ? 'no-referrer-when-downgrade' : undefined}
+            data-sb-slug={v.isAffiliate ? v.slug : undefined}
           >
             {v.buttonText} →
           </a>
           {v.pixel && (
-            <img src={v.pixel} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            <img border="0" width="1" height="1" src={v.pixel} class="tracking-pixel" alt="" />
           )}
         </div>
       ))}

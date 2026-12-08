@@ -1,0 +1,213 @@
+---
+import affiliateLinks from '../data/affiliateLinks.json';
+import { getLocalizedAffiliateMeta } from '../lib/affiliateI18n.js';
+
+interface AffiliateEntry {
+  name: string;
+  url: string;
+  buttonText: string;
+  isAffiliate: boolean;
+  trackingPixelUrl?: string;
+}
+
+interface Props {
+  lang?: 'ja' | 'en';
+}
+
+const { lang = 'ja' } = Astro.props;
+const isEn = lang === 'en';
+
+const links = affiliateLinks as Record<string, AffiliateEntry>;
+
+// 層A：24時間AI管理ハブ用 CPU VPS（A8.net 正規HTMLタグ5枠＋ConoHa公式比較直リンク）
+const tierAVpsItems = [
+  {
+    slug: 'ablenet-vps',
+    jaLabel: 'ABLENET VPS',
+    enLabel: 'ABLENET VPS',
+    jaNote: '稼働実績99.99%以上・最大10日間無料お試し',
+    enNote: '99.99%+ uptime, up to 10-day free trial (JP DC)',
+  },
+  {
+    slug: 'xserver-vps',
+    jaLabel: 'XServer VPS（通常版）',
+    enLabel: 'XServer VPS (Standard)',
+    jaNote: '月額1,265円〜・NVMe SSD・Webhook/Bot常駐定番',
+    enNote: 'From JPY 1,265/mo, NVMe SSD for 24/7 webhook/bot hubs',
+  },
+  {
+    slug: 'xserver-vps-cloud',
+    jaLabel: 'XServer VPS クラウド',
+    enLabel: 'XServer VPS Cloud',
+    jaNote: '4GB〜・日次自動バックアップ標準対応',
+    enNote: '4GB+ with automated daily snapshots',
+  },
+  {
+    slug: 'sakura-vps',
+    jaLabel: 'さくらのVPS',
+    enLabel: 'Sakura VPS',
+    jaNote: '石狩・東京・大阪DC・パケットフィルタ標準',
+    enNote: 'Multi-region JP DCs with built-in packet filter',
+  },
+  {
+    slug: 'kagoya-vps',
+    jaLabel: 'KAGOYA CLOUD VPS',
+    enLabel: 'KAGOYA CLOUD VPS',
+    jaNote: '初期費用無料・日額課金で短期検証にも好適',
+    enNote: 'Zero setup fee, daily billing ceiling',
+  },
+  {
+    slug: 'vps-hosting',
+    jaLabel: 'ConoHa VPS（公式比較・非広告）',
+    enLabel: 'ConoHa VPS (Official Non-Affiliate)',
+    jaNote: '1時間単位課金の比較対象（公式サイト直リンク）',
+    enNote: 'Hourly-billed comparison reference (direct vendor link)',
+  },
+];
+
+// 層B：長文脈メモリ崩壊・大型モデル時の時間課金 GPU クラウド（非アフィリエイト公式直リンク）
+const tierBGpu = links['cloud-gpu'];
+
+// 層C：上位Mac本体＆内蔵256GBモデル退避用 USB4 外付けSSD・電力計測枠（もしもAmazon承認後に自動切替）
+const tierCHardwareSlugs = [
+  {
+    slug: 'm4-mac-mini',
+    jaNote: '24GB/32GB構成へのステップアップ比較枠',
+    enNote: 'Reference slot for 24GB/32GB unified memory upgrades',
+  },
+  {
+    slug: 'external-nvme-ssd',
+    jaNote: '内蔵256GB圧迫を防ぐUSB4モデル退避ストレージ枠',
+    enNote: 'USB4 external SSD offload slot for 256GB base storage',
+  },
+  {
+    slug: 'watt-checker-power-strip',
+    jaNote: '常時稼働の実消費電力と雷サージ保護を把握する計測枠',
+    enNote: 'Power metering & surge protection reference slot',
+  },
+];
+---
+
+<aside
+  class="card tier-routes-panel"
+  aria-label={isEn ? '3-Tier Infrastructure Options by Bottleneck (PR)' : '試算結果のボトルネック別 3層インフラ選択肢（PR）'}
+>
+  <div class="tier-routes-header">
+    <h3 class="tier-routes-title">
+      {isEn
+        ? 'Next-Step Infrastructure Map by Bottleneck (3-Tier Offload Guide · PR)'
+        : '試算結果の詰まりどころ別：3層インフラ選択肢（PR含む）'}
+    </h3>
+    <p class="tier-routes-lead">
+      {isEn
+        ? 'Instead of overspending on one machine, separate 24/7 gateway tasks, bursty long-context GPU workloads, and local Mac storage. Partner links below point directly to official vendor pages.'
+        : '単一マシンへ無理に詰め込まず、「24時間常駐ハブ」「長文脈スポットGPU」「手元Mac＋USB4退避」の3層で切り分けると費用対効果が安定します。各社公式リンクへ直接遷移します。'}
+    </p>
+  </div>
+
+  <div class="tier-routes-grid">
+    <div class="tier-route-card">
+      <span class="tier-route-badge">{isEn ? 'Tier A · 24/7 Hub (PR)' : '層A · 24時間AI管理ハブ（PR）'}</span>
+      <h4 class="tier-route-heading">
+        {isEn ? 'CPU VPS for Open WebUI / LiteLLM / MCP' : '国内 CPU VPS（Open WebUI / LiteLLM / MCP常駐）'}
+      </h4>
+      <p class="tier-route-desc">
+        {isEn
+          ? 'Keep public webhooks, API gateways, and reverse proxies off your 16GB desktop Mac so Metal inference never competes with external traffic.'
+          : '外部公開・Webhook・Bot監視を国内VPSへ分離し、手元のMac miniはローカル推論専用に保つ定番構成です（A8.net公式リンク＋ConoHa公式比較）。'}
+      </p>
+      <ul class="tier-route-links">
+        {tierAVpsItems.map((item) => {
+          const entry = links[item.slug];
+          if (!entry) return null;
+          const isAff = Boolean(entry.isAffiliate);
+          return (
+            <li class="tier-route-item">
+              <a
+                class="tier-route-link"
+                href={entry.url}
+                target="_blank"
+                rel={isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer'}
+                data-sb-slug={isAff ? item.slug : undefined}
+              >
+                {isEn ? item.enLabel : item.jaLabel}
+              </a>
+              {isAff && entry.trackingPixelUrl && (
+                <img border="0" width="1" height="1" src={entry.trackingPixelUrl} class="affiliate-pixel" alt="" />
+              )}
+              <span class="tier-route-note">{isEn ? item.enNote : item.jaNote}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <div class="tier-route-card">
+      <span class="tier-route-badge">{isEn ? 'Tier B · Spot GPU (Direct)' : '層B · 長文脈スポットGPU（公式）'}</span>
+      <h4 class="tier-route-heading">
+        {isEn ? 'Hourly Cloud GPU for 32K–128K Contexts' : '長文脈（32K〜128K）メモリ枯渇時の時間課金GPU'}
+      </h4>
+      <p class="tier-route-desc">
+        {isEn
+          ? 'When KV cache pushes unified memory into SSD swap or you need 70B+ weights occasionally, renting hourly GPU VRAM beats buying a 64GB+ workstation.'
+          : '32K〜128Kの長い文脈や70B級モデルで16GBメモリがスワップ崩壊する作業だけ、時間課金GPUへ逃がす方が買い切り増設より安く済むケースが多くあります。'}
+      </p>
+      {tierBGpu && (
+        <ul class="tier-route-links">
+          <li class="tier-route-item">
+            <a
+              class="tier-route-link"
+              href={tierBGpu.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isEn ? 'RunPod Official GPU Cloud (Non-Affiliate)' : 'RunPod 公式サイトで時間課金GPUを見る（非広告）'}
+            </a>
+            <span class="tier-route-note">
+              {isEn
+                ? 'Direct official link — pay only for hours when local VRAM is insufficient.'
+                : '公式サイト直リンク（成果報酬なし）。ローカルVRAM超過時だけスポット起動する運用向け。'}
+            </span>
+          </li>
+        </ul>
+      )}
+    </div>
+
+    <div class="tier-route-card">
+      <span class="tier-route-badge">{isEn ? 'Tier C · Local Host & USB4' : '層C · 上位Mac・USB4外付けSSD枠'}</span>
+      <h4 class="tier-route-heading">
+        {isEn ? 'Higher-RAM Mac & 256GB Model Offload' : '上位メモリMac本体・256GB退避用USB4 SSD・電力計測'}
+      </h4>
+      <p class="tier-route-desc">
+        {isEn
+          ? 'If daily token volume justifies local ownership, pair sufficient unified memory with 40Gbps USB4 external NVMe storage so model weights never starve OS swap.'
+          : '日常の推論量が多く手元買い切りが有利な場合は、上位RAM機または内蔵256GBを圧迫しないUSB4外付けSSD・電力計測器の構成を比較してください。'}
+      </p>
+      <ul class="tier-route-links">
+        {tierCHardwareSlugs.map((item) => {
+          const entry = links[item.slug];
+          if (!entry) return null;
+          const isAff = Boolean(entry.isAffiliate);
+          const localized = getLocalizedAffiliateMeta(item.slug, entry, lang);
+          return (
+            <li class="tier-route-item">
+              <a
+                class="tier-route-link"
+                href={entry.url}
+                target="_blank"
+                rel={isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer'}
+                data-sb-slug={isAff ? item.slug : undefined}
+              >
+                {localized.name}
+              </a>
+              {isAff && entry.trackingPixelUrl && (
+                <img border="0" width="1" height="1" src={entry.trackingPixelUrl} class="affiliate-pixel" alt="" />
+              )}
+              <span class="tier-route-note">{isEn ? item.enNote : item.jaNote}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</aside>

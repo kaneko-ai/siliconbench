@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../../data/affiliateLinks.json';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, FX_JPY_PER_USD, computeTco } from '../../../lib/vpsTco.js';
 
@@ -239,6 +240,8 @@ const jsonLd = [
       </div>
     </section>
 
+    <CalculatorThreeTierRoutes lang="en" />
+
     <h2 id="vps-cards">3. Your next step</h2>
     <div class="callout callout-info">
       <span class="callout-title" id="en-tco-guide-title">Some VPS plans beat buying a Mac in this scenario</span>
@@ -249,25 +252,26 @@ const jsonLd = [
       {VPS_PROVIDERS.map((p) => {
         const link = linkOf(p.slug);
         const row = initialRow(p.slug);
-        const viaGo = link.isAffiliate;
+        const isAff = Boolean(link.isAffiliate);
         return (
           <div id={`en-tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
             <div class="vps-card-head">
               <strong>{displayName(p)}</strong>
-              <span class="affiliate-tag">{viaGo ? 'Affiliate' : 'Official'}</span>
+              <span class="affiliate-tag">{isAff ? 'Affiliate' : 'Official'}</span>
             </div>
             <p class="vps-card-note">{p.noteEn}</p>
             <p class="vps-card-price" id={`en-tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} ref. {usd(row.monthly)}/mo · {defaults.months}-month total {usd(row.total)}</p>
             <a
               class="affiliate-btn"
-              href={viaGo ? `/go/${p.slug}` : link.url}
+              href={link.url}
               target="_blank"
-              rel={viaGo ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
+              rel={isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer'}
+              data-sb-slug={isAff ? p.slug : undefined}
             >
               View plans (Japanese site) →
             </a>
-            {link.trackingPixelUrl && (
-              <img src={link.trackingPixelUrl} width="1" height="1" class="tracking-pixel" alt="" loading="lazy" />
+            {isAff && link.trackingPixelUrl && (
+              <img border="0" width="1" height="1" src={link.trackingPixelUrl} class="tracking-pixel" alt="" />
             )}
           </div>
         );

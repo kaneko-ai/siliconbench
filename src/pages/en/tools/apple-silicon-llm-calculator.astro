@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 
 const pageTitle = 'Apple Silicon Local LLM VRAM, Speed & Cost Calculator';
 const pageDesc = 'Estimate Metal GPU working-set fit, monthly USD electricity cost (US/EU presets), and cloud API break-even for local LLMs on Apple Silicon Macs (16GB–64GB).';
@@ -249,6 +250,8 @@ const jsonLd = [
         </div>
       </div>
     </section>
+
+    <CalculatorThreeTierRoutes lang="en" />
 
     <h2>3. Next Guides &amp; Benchmark Reports</h2>
     <ul>

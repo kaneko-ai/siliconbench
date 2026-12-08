@@ -103,12 +103,17 @@ def test_invariant_e_adversarial_injection_detection():
     assert hl_violations, "Non-reciprocal hreflang must fail"
 
 
-def test_worker_go_redirect_bot_defense_and_allowlist():
-    """Verify worker/index.js enforces allowlist, bot/CLI UA 403 block, 405 methods, and 302 noindex headers."""
+def _has_href(html: str, url: str) -> bool:
+    """Astro による & -> &amp; エスケープを考慮して href 属性の一致を判定する。"""
+    return f'href="{url}"' in html or f'href="{url.replace("&", "&amp;")}"' in html
+
+
+def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
+    """Verify worker/index.js retires /go/* with 410 (zero 403/302) and validates POST /api/click-event allowlist."""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
-    expected_xserver = affiliate_data["xserver-vps"]["url"]
-    expected_sakura = affiliate_data["sakura-vps"]["url"]
-    expected_kagoya = affiliate_data["kagoya-vps"]["url"]
+    assert affiliate_data["xserver-vps"]["isAffiliate"] is True
+    assert affiliate_data["sakura-vps"]["isAffiliate"] is True
+    assert affiliate_data["kagoya-vps"]["isAffiliate"] is True
 
     node_script = """
     import assert from 'node:assert/strict';
@@ -124,37 +129,21 @@ def test_worker_go_redirect_bot_defense_and_allowlist():
 
     const browserUA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
 
-    // 1. 有効なブラウザUA + 登録済みスラッグ -> 302 + noindex
-    for (const [slug, expected] of [
-      ['xserver-vps', """ + json.dumps(expected_xserver) + """],
-      ['sakura-vps', """ + json.dumps(expected_sakura) + """],
-      ['kagoya-vps', """ + json.dumps(expected_kagoya) + """],
-    ]) {
-      const res = await worker.fetch(
-        new Request('https://siliconbench.kanekiti1125.workers.dev/go/' + slug, {
-          method: 'GET',
-          headers: { 'User-Agent': browserUA },
-        }),
-        fakeEnv
-      );
-      assert.equal(res.status, 302, slug);
-      assert.equal(res.headers.get('Location'), expected);
-      assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
-      assert.match(res.headers.get('Cache-Control') || '', /no-store/);
-    }
-
-    // 2. ボット/CLI/空UA -> 403
-    for (const ua of ['', 'curl/8.4.0', 'GPTBot/1.0', 'ClaudeBot/1.0', 'python-requests/2.31.0', 'Mozilla/5.0 HeadlessChrome/120.0']) {
+    // 1. 旧 /go/* はブラウザ・ボット・CLI・空UA いずれにも 410 Gone を返す（302転送・403遮断ゼロ）
+    for (const ua of [browserUA, '', 'curl/8.4.0', 'GPTBot/1.0', 'ClaudeBot/1.0', 'Amazonbot/0.1', 'python-requests/2.31.0', 'Mozilla/5.0 HeadlessChrome/120.0']) {
       const headers = ua ? { 'User-Agent': ua } : {};
-      const res = await worker.fetch(
-        new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { method: 'GET', headers }),
-        fakeEnv
-      );
-      assert.equal(res.status, 403, 'expected 403 for UA=' + ua);
-      assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+      for (const path of ['/go/xserver-vps', '/go/sakura-vps', '/go/unknown-provider', '/go/']) {
+        const res = await worker.fetch(
+          new Request('https://siliconbench.kanekiti1125.workers.dev' + path, { method: 'GET', headers }),
+          fakeEnv
+        );
+        assert.equal(res.status, 410, 'expected 410 for ' + path + ' UA=' + ua);
+        assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+        assert.match(res.headers.get('Cache-Control') || '', /no-store/);
+      }
     }
 
-    // 3. GET/HEAD 以外 -> 405
+    // 2. /go/* の GET/HEAD 以外 -> 405
     const postRes = await worker.fetch(
       new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', {
         method: 'POST',
@@ -165,19 +154,31 @@ def test_worker_go_redirect_bot_defense_and_allowlist():
     assert.equal(postRes.status, 405);
     assert.equal(postRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
 
-    // 4. 未登録・不正スラッグ・エンコード済みトラバーサル -> 404
-    for (const badPath of ['/go/unknown-provider', '/go/dmm-fx', '/go/..%2F..%2Fetc/passwd', '/go/xserver-vps/extra', '/go/']) {
-      const res = await worker.fetch(
-        new Request('https://siliconbench.kanekiti1125.workers.dev' + badPath, {
-          method: 'GET',
+    // 3. POST /api/click-event: 許可リスト内スラッグ -> 204、未登録・不正スラッグ -> 404
+    for (const slug of ['xserver-vps', 'sakura-vps', 'kagoya-vps']) {
+      const okRes = await worker.fetch(
+        new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+          method: 'POST',
           headers: { 'User-Agent': browserUA },
+          body: JSON.stringify({ slug, ref: '/tools/apple-silicon-llm-calculator/', lang: 'ja' }),
         }),
         fakeEnv
       );
-      assert.equal(res.status, 404, 'expected 404 for ' + badPath);
+      assert.equal(okRes.status, 204, slug);
+    }
+    for (const badSlug of ['unknown-provider', 'dmm-fx', '../etc/passwd', '']) {
+      const badRes = await worker.fetch(
+        new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
+          method: 'POST',
+          headers: { 'User-Agent': browserUA },
+          body: JSON.stringify({ slug: badSlug }),
+        }),
+        fakeEnv
+      );
+      assert.equal(badRes.status, 404, 'expected 404 for ' + badSlug);
     }
 
-    // 5. 通常パス -> ASSETS フォールバック
+    // 4. 通常パス -> ASSETS フォールバック（GPTBot でも 200）
     const assetRes = await worker.fetch(
       new Request('https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-hybrid-llm-guide/', {
         method: 'GET',
@@ -201,9 +202,10 @@ def test_worker_go_redirect_bot_defense_and_allowlist():
 
 
 def test_wave5_ui_calculators_robots_and_vps_slots():
-    """Verify robots.txt /go/ disallow, 5 VPS slots, top 3-line proof strip, and JA/EN calculator share controls."""
+    """Verify robots.txt has no Disallow /go/, 5 direct A8 VPS slots with pixels, 3-tier funnel on all 10 calculators, and JA/EN share controls."""
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
     robots_txt = (ROOT / "dist" / "robots.txt").read_text(encoding="utf-8")
-    assert "Disallow: /go/" in robots_txt
+    assert "Disallow: /go/" not in robots_txt
 
     index_html = (ROOT / "dist" / "index.html").read_text(encoding="utf-8")
     assert "誰向け" in index_html
@@ -218,17 +220,42 @@ def test_wave5_ui_calculators_robots_and_vps_slots():
     assert 'id="en-calc-share-url"' in en_calc
     assert 'id="en-calc-copy-md"' in en_calc
 
+    # 全10計算機（日5＋英5）に結果直下の3層マネタイズ導線（tier-routes-panel）が出力されること
+    all_calcs = [
+        "tools/apple-silicon-llm-calculator",
+        "tools/vps-vs-local-mac-cost-calculator",
+        "tools/apple-silicon-llm-speed-kv-calculator",
+        "tools/llm-api-vs-mac-mini-breakeven-calculator",
+        "tools/mac-mini-llm-ssd-usb4-transfer-calculator",
+        "en/tools/apple-silicon-llm-calculator",
+        "en/tools/vps-vs-local-mac-cost-calculator",
+        "en/tools/apple-silicon-llm-speed-kv-calculator",
+        "en/tools/llm-api-vs-mac-mini-breakeven-calculator",
+        "en/tools/mac-mini-llm-ssd-usb4-transfer-calculator",
+    ]
+    for rel in all_calcs:
+        calc_html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
+        assert 'class="card tier-routes-panel"' in calc_html, f"{rel}: 3層導線パネルが欠落しています"
+        assert 'href="/go/' not in calc_html, f"{rel}: 廃止済み /go/ リンクが残存しています"
+        for slug in ("ablenet-vps", "xserver-vps-cloud", "xserver-vps", "sakura-vps", "kagoya-vps"):
+            assert _has_href(calc_html, affiliate_data[slug]["url"]), f"{rel}: {slug} 公式URL欠落"
+            pixel = affiliate_data[slug]["trackingPixelUrl"]
+            assert pixel.replace("&", "&amp;") in calc_html or pixel in calc_html, f"{rel}: {slug} pixel 欠落"
+
     vps_guide = (
         ROOT / "dist" / "articles" / "ai-bot-crawler-traffic-vps-cloudflare-defense-guide" / "index.html"
     ).read_text(encoding="utf-8")
+    assert 'href="/go/' not in vps_guide
     for slug in ("ablenet-vps", "xserver-vps-cloud", "xserver-vps", "sakura-vps", "kagoya-vps"):
-        assert f"/go/{slug}" in vps_guide
+        assert _has_href(vps_guide, affiliate_data[slug]["url"])
+        pixel = affiliate_data[slug]["trackingPixelUrl"]
+        assert pixel.replace("&", "&amp;") in vps_guide or pixel in vps_guide
 
 
 def test_vps_vs_mac_tco_calculator_pages_share_and_affiliate_cards():
-    """VPS vs Mac TCO 計算機（日英）が共有URL・Markdownコピー・5社カード・Pixel・相互 hreflang を出力していること。"""
+    """VPS vs Mac TCO 計算機（日英）が共有URL・Markdownコピー・5社公式リンク・Pixel・相互 hreflang を出力していること。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
-    go_slugs = ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps")
+    aff_slugs = ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps")
     pages = {
         "tco": ROOT / "dist" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
         "en-tco": ROOT / "dist" / "en" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
@@ -237,8 +264,8 @@ def test_vps_vs_mac_tco_calculator_pages_share_and_affiliate_cards():
         html = path.read_text(encoding="utf-8")
         for suffix in ("share-url", "copy-url", "share-md", "copy-md", "chart", "verdict-title"):
             assert f'id="{prefix}-{suffix}"' in html, f"{path}: {prefix}-{suffix} がありません"
-        for slug in go_slugs:
-            assert f'href="/go/{slug}"' in html, f"{path}: /go/{slug} がありません"
+        for slug in aff_slugs:
+            assert _has_href(html, affiliate_data[slug]["url"]), f"{path}: {slug} 公式URLがありません"
             assert affiliate_data[slug]["trackingPixelUrl"].replace("&", "&amp;") in html or affiliate_data[slug][
                 "trackingPixelUrl"
             ] in html, f"{path}: {slug} の trackingPixelUrl がありません"
@@ -246,9 +273,8 @@ def test_vps_vs_mac_tco_calculator_pages_share_and_affiliate_cards():
         # ConoHa は非アフィリエイトのため公式 URL へ直接リンク（sponsored なし）
         assert f'id="{prefix}-card-vps-hosting"' in html
         assert affiliate_data["vps-hosting"]["url"] in html
-        # 生アフィリエイト URL がリンクとして露出していないこと
-        assert 'href="https://px.a8.net' not in html
-        assert 'href="https://af.moshimo.com' not in html
+        # 廃止済み /go/ リンクが一切残っていないこと
+        assert 'href="/go/' not in html
         assert 'hreflang="ja" href="https://siliconbench.kanekiti1125.workers.dev/tools/vps-vs-local-mac-cost-calculator/"' in html
         assert 'hreflang="en" href="https://siliconbench.kanekiti1125.workers.dev/en/tools/vps-vs-local-mac-cost-calculator/"' in html
 
@@ -319,8 +345,8 @@ def test_vps_vs_mac_tco_calculation_logic():
     assert "TCO_LOGIC_TESTS_OK" in res.stdout
 
 
-def test_moshimo_amazon_products_go_redirect_and_pixels():
-    """もしも Amazon 9商品が /go/ 経由・共通 Pixel 付きで指定ページに出力され、英語版 32GB 価格が $999 に統一されていること。"""
+def test_moshimo_amazon_products_direct_tags_and_pixels():
+    """もしも Amazon 9商品が公式直接URL・共通 Pixel 付きで指定ページに出力され、英語版 32GB 価格が $999 に統一されていること。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
     pixel = "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062"
     placements = {
@@ -344,28 +370,28 @@ def test_moshimo_amazon_products_go_redirect_and_pixels():
     for slugs, pages in placements.items():
         for slug in slugs:
             entry = affiliate_data[slug]
-            assert entry["isAffiliate"] is True and entry["useGoRedirect"] is True
+            assert entry["isAffiliate"] is True and entry["useGoRedirect"] is False
             assert entry["trackingPixelUrl"] == pixel
             assert entry["url"].startswith("https://af.moshimo.com/af/c/click?a_id=5931195&p_id=170&pc_id=185&pl_id=4062&url=")
         for page in pages:
             html = (ROOT / "dist" / page / "index.html").read_text(encoding="utf-8")
             assert pixel.replace("&", "&amp;") in html or pixel in html, f"{page}: 共通 Pixel がありません"
+            assert 'href="/go/' not in html
             for slug in slugs:
-                assert f'href="/go/{slug}"' in html, f"{page}: /go/{slug} がありません"
-            assert 'href="https://af.moshimo.com' not in html
+                assert _has_href(html, affiliate_data[slug]["url"]), f"{page}: {slug} 公式URLがありません"
 
     en_calc_src = (ROOT / "src" / "pages" / "en" / "tools" / "apple-silicon-llm-calculator.astro").read_text(encoding="utf-8")
     assert "32: 999" in en_calc_src and "1399" not in en_calc_src and "$1,399" not in en_calc_src
 
 
 def test_speed_kv_calculator_pages_share_and_affiliate_links() -> None:
-    """日英 Speed & KV キャッシュ計算機の出力 HTML・共有 UI・/go/ リダイレクト・ピクセルを検証する。"""
+    """日英 Speed & KV キャッシュ計算機の出力 HTML・共有 UI・公式ASPリンク・ピクセルを検証する。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
     pages = [
         ("tools/apple-silicon-llm-speed-kv-calculator", "kv"),
         ("en/tools/apple-silicon-llm-speed-kv-calculator", "en-kv"),
     ]
-    expected_go_slugs = [
+    expected_aff_slugs = [
         "rakuten-m4-mac-mini",
         "mac-mini-m4-refurb",
         "mac-mini-2026-m6",
@@ -388,10 +414,9 @@ def test_speed_kv_calculator_pages_share_and_affiliate_links() -> None:
         assert f'id="{prefix}-copy-md"' in html
         assert "16.21" in html and "12.42" in html
 
-        assert 'href="https://px.a8.net' not in html
-        assert 'href="https://af.moshimo.com' not in html
-        for slug in expected_go_slugs:
-            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が見つかりません"
+        assert 'href="/go/' not in html
+        for slug in expected_aff_slugs:
+            assert _has_href(html, affiliate_data[slug]["url"]), f"{rel}: {slug} 公式URLが見つかりません"
             pixel = affiliate_data[slug].get("trackingPixelUrl", "")
             if pixel:
                 assert pixel.replace("&", "&amp;") in html or pixel in html, (
@@ -508,7 +533,7 @@ def test_jsonld_structured_data_all_major_pages() -> None:
 
 
 def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
-    """周辺機器9選ガイド(日/英)と国内VPS 5社比較ガイド(日)の導線・/go/・ConoHa直リンクを検証する。"""
+    """周辺機器9選ガイド(日/英)と国内VPS 5社比較ガイド(日)の公式ASP直接導線・Pixel・ConoHa直リンクを検証する。"""
     import re
 
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
@@ -533,18 +558,18 @@ def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
         assert 'hreflang="ja"' in html and 'hreflang="en"' in html
         assert unmeasured_kw in html, f"{rel}: M6 未計測明記がありません"
         assert moshimo_pixel.replace("&", "&amp;") in html or moshimo_pixel in html
-        assert 'href="https://af.moshimo.com' not in html
+        assert 'href="/go/' not in html
         for slug in amazon_9:
-            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
+            assert _has_href(html, affiliate_data[slug]["url"]), f"{rel}: {slug} 公式URLが欠落しています"
 
     vps_html = (ROOT / "dist" / "articles" / "japan-vps-5-providers-comparison-bot-llm" / "index.html").read_text(
         encoding="utf-8"
     )
-    assert 'href="https://px.a8.net' not in vps_html
+    assert 'href="/go/' not in vps_html
     assert 'href="/tools/vps-vs-local-mac-cost-calculator/"' in vps_html
     assert "/go/vps-hosting" not in vps_html
     for slug in ["ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps"]:
-        assert f'href="/go/{slug}"' in vps_html, f"VPSガイド: /go/{slug} が欠落しています"
+        assert _has_href(vps_html, affiliate_data[slug]["url"]), f"VPSガイド: {slug} 公式URLが欠落しています"
         pixel = affiliate_data[slug]["trackingPixelUrl"]
         assert pixel.replace("&", "&amp;") in vps_html or pixel in vps_html, f"VPSガイド: {slug} pixel 欠落"
 
@@ -563,7 +588,7 @@ def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
 
 
 def test_longtail_engine_and_kv_guides_invariants() -> None:
-    """高成約ロングテール記事2本（推論エンジン比較・KVキャッシュ量子化）の/go/導線・計測ピクセル・未計測明記を検証する。"""
+    """高成約ロングテール記事2本（推論エンジン比較・KVキャッシュ量子化）の公式ASP導線・計測ピクセル・未計測明記を検証する。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
 
     cases = [
@@ -588,12 +613,11 @@ def test_longtail_engine_and_kv_guides_invariants() -> None:
     index_html = (ROOT / "dist" / "index.html").read_text(encoding="utf-8")
     for rel, slugs in cases:
         html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
-        assert 'href="https://px.a8.net' not in html
-        assert 'href="https://af.moshimo.com' not in html
+        assert 'href="/go/' not in html
         assert "未計測" in html, f"{rel}: 未計測の明記が不足しています"
         assert f'href="/{rel}/"' in index_html, f"index.html に /{rel}/ への導線がありません"
         for slug in slugs:
-            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
+            assert _has_href(html, affiliate_data[slug]["url"]), f"{rel}: {slug} 公式URLが欠落しています"
             pixel = affiliate_data[slug]["trackingPixelUrl"]
             assert pixel.replace("&", "&amp;") in html or pixel in html, f"{rel}: {slug} pixel 欠落"
 
@@ -763,7 +787,7 @@ console.log(JSON.stringify({
         assert 'hreflang="ja"' in html and 'hreflang="en"' in html
         assert f'id="{prefix}-share-url"' in html and f'id="{prefix}-copy-md"' in html
         assert "12.42" in html and "16.21" in html
-        assert 'href="https://px.a8.net' not in html and 'href="https://af.moshimo.com' not in html
+        assert 'href="/go/' not in html
 
 
 def test_ssd_transfer_calculator_logic_and_url_roundtrip() -> None:
@@ -809,6 +833,7 @@ console.log(JSON.stringify({ sampleIn, restored, res, smallRes, archiveRes, huge
     assert res["monthlySavedMinutes"] > 0 and res["speedupRatio"] > 3.0
     assert small["fitsInternal"] is True and small["internalShortfallGb"] == 0 and small["recommendedExternalTb"] == 0
 
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
     for rel, prefix in [
         ("tools/mac-mini-llm-ssd-usb4-transfer-calculator", "ssd"),
         ("en/tools/mac-mini-llm-ssd-usb4-transfer-calculator", "en-ssd"),
@@ -816,8 +841,9 @@ console.log(JSON.stringify({ sampleIn, restored, res, smallRes, archiveRes, huge
         html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
         assert 'hreflang="ja"' in html and 'hreflang="en"' in html
         assert f'id="{prefix}-share-url"' in html and f'id="{prefix}-copy-md"' in html
+        assert 'href="/go/' not in html
         for slug in ("ugreen-mac-mini-dock", "ugreen-usb4-nvme-case", "owc-express-1m2", "nextorage-nx-p4se-1tb"):
-            assert f'href="/go/{slug}"' in html
+            assert _has_href(html, affiliate_data[slug]["url"])
 
 
 def test_dec2_trend_articles_invariants() -> None:
@@ -831,16 +857,17 @@ def test_dec2_trend_articles_invariants() -> None:
     ).read_text(encoding="utf-8")
     assert "未実測" in nv_html and "12.42" in nv_html and "16.21" in nv_html
     assert "QuixiAI" in nv_html and "nvdriver" in nv_html
+    assert 'href="/go/' not in nv_html
     for slug in ("mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups"):
-        assert f'href="/go/{slug}"' in nv_html
+        assert _has_href(nv_html, affiliate_data[slug]["url"])
 
     lr_html = (
         ROOT / "dist" / "articles" / "laravel-for-rust-vs-php-japan-vps-5-providers-guide" / "index.html"
     ).read_text(encoding="utf-8")
     assert "Laravel" in lr_html and "未実測" in lr_html
-    assert 'href="https://px.a8.net' not in lr_html and "/go/vps-hosting" not in lr_html
+    assert 'href="/go/' not in lr_html and "/go/vps-hosting" not in lr_html
     for slug in ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps"):
-        assert f'href="/go/{slug}"' in lr_html
+        assert _has_href(lr_html, affiliate_data[slug]["url"])
         pixel = affiliate_data[slug]["trackingPixelUrl"]
         assert pixel.replace("&", "&amp;") in lr_html or pixel in lr_html
     conoha_match = re.search(r'<a\b[^>]*href="https://www\.conoha\.jp/vps/"[^>]*>', lr_html)
@@ -919,12 +946,11 @@ def test_lane6_m5_and_looped_articles_invariants() -> None:
     for rel, _lang, slugs, required_terms in cases:
         html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
         assert 'hreflang="ja"' in html and 'hreflang="en"' in html
-        assert 'href="https://px.a8.net' not in html
-        assert 'href="https://af.moshimo.com' not in html
+        assert 'href="/go/' not in html
         for term in required_terms:
             assert term in html, f"{rel}: 必須要素 '{term}' が見つかりません"
         for slug in slugs:
-            assert f'href="/go/{slug}"' in html, f"{rel}: /go/{slug} が欠落しています"
+            assert _has_href(html, affiliate_data[slug]["url"]), f"{rel}: {slug} 公式URLが欠落しています"
             pixel = affiliate_data[slug]["trackingPixelUrl"]
             assert pixel.replace("&", "&amp;") in html or pixel in html, f"{rel}: {slug} pixel 欠落"
 
