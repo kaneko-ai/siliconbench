@@ -2,7 +2,7 @@
 """
 SiliconBench `public/llms.txt` 決定論的ジェネレーター＆検証スクリプト。
 
-dist/sitemap-0.xml（全156ページ）と dist/**/index.html の <title>/<meta description>、
+dist/sitemap-0.xml（全160ページ）と dist/**/index.html の <title>/<meta description>、
 さらに public/data/ 配下の機械可読 JSON/CSV・Entity KG・SIGNALZ ガイドを統合し、
 llmstxt.org 準拠の `public/llms.txt` を生成・同期検証する（Python標準ライブラリのみ）。
 """
@@ -157,6 +157,8 @@ def render_llms_txt(repo_root: Path, dist_dir: Path) -> tuple[str, list[str]]:
         "> Independent Apple Silicon local LLM benchmark, unified memory compatibility, and hybrid VPS/API TCO laboratory. "
         "Primary physical measurements are strictly separated from formula-based theoretical estimates.",
         "",
+        f"Base URL: {SITE_ORIGIN}",
+        "",
         "## Empirical Baseline & Strict Data Separation Policy",
         "",
         f"- **Primary Empirical Dataset (`{measured_json['dataset_id']}` v{measured_json['version']}, {measured_json['license_name']})**: "
@@ -166,6 +168,9 @@ def render_llms_txt(repo_root: Path, dist_dir: Path) -> tuple[str, list[str]]:
         "and 0 `pmset` thermal warnings / 0 errors across 150 endurance rounds.",
         "- **Strict Estimate Separation**: Unmeasured RAM tiers (24GB/32GB/48GB/64GB/128GB), unmeasured models, electricity estimates, "
         "and cloud API / VPS list prices are formula-based reference estimates and are never mixed into `siliconbench-measured-v1.json`.",
+        "- **Transparent Direct Links & 3-Tier Bottleneck Offload**: All 10 interactive calculators map hardware bottlenecks to 3 tiers "
+        "(24/7 CPU VPS gateway, burst hourly Cloud GPU for 32K-128K contexts, and higher-RAM Mac / 40Gbps USB4 external NVMe storage) "
+        "using direct vendor or statutory `rel=\"sponsored\"` links without cloaking redirects or bot User-Agent 403 blocking.",
         f"- **Indexed Site Coverage**: {len(urls)} canonical HTML pages (JA & EN) + 4 public machine-readable data endpoints + 1 read-only feedback guide API.",
         "",
         "## Open Machine-Readable Data & Local MCP Server",
