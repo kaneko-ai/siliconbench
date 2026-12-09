@@ -39,19 +39,27 @@ const faqItems = [
     q: 'Why do hardware links go to Amazon Japan / Rakuten?',
     a: 'SiliconBench tests hardware purchased in Japan. The cards below link directly to official Amazon Japan and Rakuten partner listings for specification and pricing reference.',
   },
+  {
+    q: 'Does external SSD speed affect local LLM inference speed (tok/s) on Apple Silicon?',
+    a: 'No, as long as the quantized model weights and KV cache fit inside Apple Silicon unified memory (measured 12.42 GiB Metal working-set limit on a 16GB M4 Mac mini, running 27B Q2_0 at 16.21 tok/s). Storage bandwidth only governs cold model load time, mmap warmup, and model switching; steady-state decode runs from unified RAM. Streaming weights larger than RAM over any SSD via mmap will bottleneck severely even on USB4.',
+  },
+  {
+    q: 'Why is llama.cpp mmap model loading slow from an external SSD or network share on Mac?',
+    a: 'Common causes on macOS are: (1) mounting weights over an SMB/NFS network share where per-page faults incur network round-trip latency, (2) leaving the external drive formatted as factory exFAT instead of native APFS, (3) a USB 3.2 Gen 2x2 (20Gbps) drive falling back to 10Gbps—or 480 Mbps on a charge-only USB-C cable—on Apple Silicon, or (4) host RAM cache bloat (fixable with --cache-ram 0 on 16GB Macs) triggering internal swap thrashing.',
+  },
 ];
 
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Mac mini LLM SSD & USB4 Transfer Calculator',
+    name: 'NVMe SSD Size for Local LLMs: Mac mini Load Time Calculator',
     url: PAGE_URL,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
     description:
-      'Size 7B–70B local LLM disk needs, detect internal SSD overflow after 120 GB macOS reserve, and compare USB 3.2 (10Gbps fallback) vs. USB4 speeds.',
+      'What size NVMe drive for local LLMs? Calculate 1TB–4TB Mac mini storage, compare external USB4 vs internal SSD/HDD/NAS load time, and check tok/s impact.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [
       '3-persona storage presets (256GB Base Mac, 512GB Multi-Model Lab, 70B Research Archive)',
@@ -74,8 +82,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Mac mini LLM SSD & USB4 Transfer Calculator"
-  description="Calculate 7B–70B LLM disk needs, spot 256GB/512GB overflow after macOS reserve, and compare USB 3.2 (10Gbps fallback) vs. USB4 speeds."
+  title="NVMe SSD Size for Local LLMs: Mac mini Load Time Calculator"
+  description="What size NVMe drive for local LLMs? Calculate 1TB–4TB Mac mini storage, compare external USB4 vs internal SSD/HDD/NAS load time, and check tok/s impact."
   canonicalPath="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -96,16 +104,16 @@ const jsonLd = [
     <span class="pill">JP Edition: <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">日本語版計算機 →</a></span>
   </div>
 
-  <h1>Mac mini LLM SSD Capacity &amp; USB 3.2 vs. USB4 Transfer Calculator</h1>
+  <h1>NVMe SSD Size for Local LLMs: Mac mini External USB4 vs. Internal SSD Load Time Calculator</h1>
   <p class="tool-lede">
-    Wondering if multiple GGUF/MLX weights will choke a 256GB or 512GB Mac mini—and how much time you lose if a USB 3.2 Gen 2x2 drive drops to 10Gbps on Apple Silicon? Configure your model library below to check overflow and transfer times.
+    Choosing between a 1TB, 2TB, or 4TB NVMe SSD for 7B–70B GGUF/MLX weights—or wondering whether running models from an external drive slows down Mac mini load times and inference <code>tok/s</code>? Configure your model library below, or jump to our <a href="#en-ssd-quick-answers">quick reference on 1TB–4TB sizing, USB4 vs. internal SSD/HDD/NAS load times, and M4 20Gbps fallback rules</a>.
   </p>
 
   <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
     <p class="callout-title">TL;DR: Empirical Baseline vs. Protocol Reference Figures</p>
     <p class="callout-body">
       <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>27B Q2_0 = 7.37 GiB / 16.21 tok/s</code>.<br />
-      <strong>Unmeasured Protocol Ref:</strong> Transfer rates (<code>920 MB/s</code> USB 3.2 10Gbps fallback vs. <code>3,100 MB/s</code> USB4) and decimal-GB sizes are reference estimates. Default 256GB starter library needs <strong>{initialRes.totalRequiredGb} GB</strong> (<strong>-{initialRes.internalShortfallGb} GB</strong> overflow → <strong>{initialRes.recommendedExternalTb}TB USB4</strong>, <strong>{initialRes.speedupRatio}x</strong> faster sync).
+      <strong>Unmeasured Protocol Ref:</strong> Transfer rates (<code>920 MB/s</code> USB 3.2 10Gbps fallback vs. <code>3,100 MB/s</code> USB4) and decimal-GB sizes are reference estimates. Default 256GB starter library needs <strong>{initialRes.totalRequiredGb} GB</strong> (<strong>-{initialRes.internalShortfallGb} GB</strong> overflow → <strong>{initialRes.recommendedExternalTb}TB USB4</strong>, <strong>{initialRes.speedupRatio}x</strong> faster sync). Once weights fit in unified RAM, SSD speed governs cold load / <code>mmap</code> warmup rather than steady-state decode <code>tok/s</code>.
     </p>
   </section>
 
@@ -336,6 +344,109 @@ const jsonLd = [
           <span id="en-ssd-copy-status" class="share-status" role="status" aria-live="polite"></span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="card tool-section" aria-labelledby="en-ssd-quick-answers">
+    <h2 id="en-ssd-quick-answers" class="section-heading">5. Quick Answers: NVMe SSD Size Tiers, Load Time vs. Inference tok/s &amp; M4 USB4 Rules</h2>
+
+    <h3>5.1 What Size NVMe Drive for Local LLMs? (1TB vs. 2TB vs. 4TB)</h3>
+    <p>
+      Using the calculator's decimal-GB formula (<code>120 GB</code> reserved on the internal drive for macOS/swap, a <code>25%</code> free-block margin to preserve TLC pseudo-SLC write caching and decimal-vs-binary formatting slack—leaving roughly <code>~740 GB</code> of safe usable data per 1TB—and reference Q4_K_M sizes of <code>4.5 GB</code> for 7B, <code>8.5 GB</code> for 14B, <code>16.5 GB</code> for 27B–32B, and <code>42.0 GB</code> for 70B), pick your external NVMe tier by library scope:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>NVMe Capacity Tier</th>
+            <th class="num">Safe Data Budget (25% SLC Margin)</th>
+            <th>Typical Local LLM Workload on Mac mini</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1TB NVMe</strong></td>
+            <td class="num"><code>~740 GB</code></td>
+            <td>16GB–24GB Mac mini owners keeping 10–25 quantized 7B–32B GGUF/MLX models plus <code>80–150 GB</code> of <code>HF_HOME</code> cache. Cleanly offloads a 256GB internal drive (<code>136 GB</code> usable after the 120 GB OS/swap reserve).</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>2TB NVMe</strong></td>
+            <td class="num"><code>~1.48 TB</code></td>
+            <td>32GB–64GB multi-model labs comparing Q4_K_M / Q6_K / Q8_0 builds side by side, storing multiple <code>70B</code> weights (<code>42.0–74.8 GB</code> each), and keeping <code>200–350 GB</code> for Docker or RAG indexes (fits the <code>943.7 GB</code> 70B+Q8 preset with headroom).</td>
+          </tr>
+          <tr>
+            <td><strong>4TB NVMe</strong></td>
+            <td class="num"><code>~2.97 TB</code></td>
+            <td>Unquantized <code>FP16</code> source weights (<code>~140 GB</code> per 70B checkpoint), local LoRA / fine-tuning snapshots, and multi-terabyte offline RAG corpora where re-downloading checkpoints is impractical.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 External USB4 SSD vs. Internal SSD vs. HDD vs. Network Share (Load Time &amp; tok/s)</h3>
+    <p>
+      <strong>Does external SSD speed affect local LLM inference speed (<code>tok/s</code>)?</strong> <strong>No—provided the model weights and KV cache fit inside Apple Silicon unified memory</strong> (our measured 16GB M4 Mac mini ceiling is <code>12.42 GiB</code> Metal working set, delivering <code>16.21 tok/s</code> on <code>27B Q2_0</code>). Steady-state token decoding is bounded by unified memory bandwidth (<code>120 GB/s+</code> on M4), not flash storage.
+    </p>
+    <p>
+      Storage throughput and latency matter in three concrete cases: <strong>(1) cold model loading and model switching</strong> when <code>llama.cpp</code> (default <code>mmap</code>), Ollama, or MLX pages gigabytes of tensors into RAM; <strong>(2) slow <code>mmap</code> warmup stalls</strong> over SMB/NFS network shares, mechanical HDD seek delays, or non-native exFAT metadata overhead; and <strong>(3) SSD weight streaming when a model exceeds RAM</strong>—streaming weights per token at <code>~3.1–3.3 GB/s</code> is roughly 35–40x slower than unified memory bandwidth, so a faster SSD never substitutes for unified RAM or burst cloud GPU VRAM.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Storage Tier (Protocol / Formula Ref — Unmeasured)</th>
+            <th class="num">Link / Rate Ref</th>
+            <th class="num">27B Q4 (16.5 GB) Cold Read</th>
+            <th class="num">70B Q4 (42.0 GB) Cold Read</th>
+            <th><code>mmap</code> Warmup &amp; Steady-State <code>tok/s</code> Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Internal Apple SSD (512GB+ ref)</strong></td>
+            <td class="num"><code>~3,300 MB/s</code></td>
+            <td class="num"><code>~5.0s</code></td>
+            <td class="num"><code>~12.7s</code></td>
+            <td>Fastest cold load and native macOS swap volume; zero <code>tok/s</code> difference once model is resident in RAM.</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong>External USB4 / Thunderbolt 4 NVMe (40Gbps)</strong></td>
+            <td class="num"><code>~3,100 MB/s</code></td>
+            <td class="num"><code>~5.3s</code></td>
+            <td class="num"><code>~13.5s</code></td>
+            <td>Near-internal load times when formatted as APFS; zero steady-state <code>tok/s</code> penalty inside RAM headroom.</td>
+          </tr>
+          <tr>
+            <td><strong>USB 3.2 Gen 2x2 SSD on Mac (10Gbps fallback)</strong></td>
+            <td class="num"><code>~920 MB/s</code></td>
+            <td class="num"><code>~17.9s</code></td>
+            <td class="num"><code>~45.7s</code></td>
+            <td>~3.4x slower cold loads and library syncs; steady-state <code>tok/s</code> stays unchanged once loaded into RAM.</td>
+          </tr>
+          <tr>
+            <td><strong>NAS / SMB Network Share (1GbE / 2.5GbE wire max)</strong></td>
+            <td class="num"><code>125 / 312.5 MB/s</code> ceiling</td>
+            <td class="num"><code>53s–132s+</code> floor</td>
+            <td class="num"><code>135s–336s+</code> floor</td>
+            <td>SMB/NFS round-trip latency stalls <code>llama.cpp</code> <code>mmap</code> page faults; use for cold archive only, or copy locally before serving.</td>
+          </tr>
+          <tr>
+            <td><strong>External Mechanical USB HDD</strong></td>
+            <td class="num">Rotating platter + ms seeks</td>
+            <td class="num">Multi-minute + seeks</td>
+            <td class="num">Multi-minute + seeks</td>
+            <td>Severe random-seek <code>mmap</code> warmup stalls; impractical for interactive local LLM serving.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.3 M4 Mac mini USB 3.2 Gen 2x2 (20Gbps) Host Rule: Choose USB4 / Thunderbolt 4</h3>
+    <div class="callout callout-warn">
+      <p class="callout-title">Why "20Gbps" Portable SSDs Run at Half Speed on M4 Mac mini</p>
+      <p class="callout-body">
+        Apple Silicon Mac USB host controllers—including the <strong>M4 Mac mini</strong>—do <strong>not</strong> support dual-lane <strong>USB 3.2 Gen 2x2 (20Gbps)</strong>. Any 20Gbps-rated SSD or enclosure silently falls back to single-lane <strong>USB 3.2 Gen 2 (10Gbps, <code>~920 MB/s</code> ref)</strong>, or even <strong>480 Mbps (USB 2.0)</strong> if connected with a charge-only USB-C cable. Pick a genuine <strong>USB4 (40Gbps)</strong> or <strong>Thunderbolt 4</strong> enclosure with a certified 40Gbps cable, format the volume as <strong>APFS</strong> (not exFAT), and verify the negotiated link speed in <strong>System Information → USB / Thunderbolt</strong>. For <code>HF_HOME</code> offload commands and memory-pressure tuning, see our <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">External NVMe Storage Architecture Guide</a> and <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM &amp; Swap Thrashing Fix Guide</a>.
+      </p>
     </div>
   </section>
 
