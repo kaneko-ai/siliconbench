@@ -164,8 +164,10 @@ export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lan
 
 /**
  * 各ページが渡す JSON-LD 配列へ Organization / Dataset / BreadcrumbList / @id / sameAs / image を補完する。
+ * 上位20頁の LLMO/AI Overviews データ（llmoEntry）が渡された場合のみ、既存単一 FAQPage への設問統合と
+ * Speakable / Table 構造化メタデータを非破壊的に付与する（未指定ページへは一切影響しない）。
  */
-export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '') {
+export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '', llmoEntry = null) {
   const canonicalUrl = new URL(canonicalPath || '/', SITE_ORIGIN).toString();
   const orgRef = {
     '@type': 'Organization',
@@ -266,6 +268,80 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
   }
   if (!hasBreadcrumb && canonicalPath !== '/') {
     normalized.push(buildBreadcrumbSchema({ canonicalPath, pageTitle, lang }));
+  }
+
+  if (llmoEntry && typeof llmoEntry === 'object') {
+    const extraFaqs = Array.isArray(llmoEntry.faqs) ? llmoEntry.faqs : [];
+    if (extraFaqs.length > 0) {
+      let faqObj = normalized.find((item) => item && item['@type'] === 'FAQPage');
+      if (!faqObj) {
+        faqObj = {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          '@id': `${canonicalUrl}#faq`,
+          inLanguage: lang,
+          mainEntity: [],
+        };
+        normalized.push(faqObj);
+      }
+      const existingEntities = Array.isArray(faqObj.mainEntity) ? [...faqObj.mainEntity] : [];
+      const seenNames = new Set(
+        existingEntities.map((q) => String(q?.name || '').trim().toLowerCase()).filter(Boolean),
+      );
+      for (const f of extraFaqs) {
+        const qText = String(f?.q || '').trim();
+        const aText = String(f?.a || '').trim();
+        if (!qText || !aText || seenNames.has(qText.toLowerCase())) continue;
+        seenNames.add(qText.toLowerCase());
+        existingEntities.push({
+          '@type': 'Question',
+          name: qText,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: aText,
+          },
+        });
+      }
+      faqObj.mainEntity = existingEntities;
+    }
+
+    const primaryEntity = normalized.find(
+      (item) =>
+        item &&
+        (item['@type'] === 'WebApplication' ||
+          item['@type'] === 'TechArticle' ||
+          item['@type'] === 'Article' ||
+          item['@type'] === 'Dataset'),
+    );
+    if (primaryEntity) {
+      if (!primaryEntity.speakable) {
+        primaryEntity.speakable = {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', '.llmo-direct-answer'],
+        };
+      }
+      if (llmoEntry.sectionId && llmoEntry.heading) {
+        const tableNode = {
+          '@type': 'Table',
+          '@id': `${canonicalUrl}#${llmoEntry.sectionId}-table`,
+          name: llmoEntry.heading,
+          abstract: String(llmoEntry.directAnswer || ''),
+        };
+        if (Array.isArray(primaryEntity.hasPart)) {
+          primaryEntity.hasPart = [...primaryEntity.hasPart, tableNode];
+        } else if (primaryEntity.hasPart) {
+          primaryEntity.hasPart = [primaryEntity.hasPart, tableNode];
+        } else {
+          primaryEntity.hasPart = [tableNode];
+        }
+      }
+      if (Array.isArray(llmoEntry.aboutTopics) && llmoEntry.aboutTopics.length > 0 && !primaryEntity.about) {
+        primaryEntity.about = llmoEntry.aboutTopics.map((topic) => ({
+          '@type': 'Thing',
+          name: String(topic),
+        }));
+      }
+    }
   }
 
   return normalized;
