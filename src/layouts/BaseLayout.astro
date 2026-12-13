@@ -2,6 +2,9 @@
 import '../styles/global.css';
 import TopicClusterNav from '../components/TopicClusterNav.astro';
 import RevenueSidebar from '../components/RevenueSidebar.astro';
+import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
+import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
+import llmoTop20 from '../data/llmoTop20.json';
 import { getSidebarConfig } from '../lib/sidebarConfig.js';
 import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
 
@@ -18,6 +21,7 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   lang?: 'ja' | 'en';
   alternates?: AlternateLink[];
+  llmoBrief?: LlmoBriefEntry;
 }
 
 const {
@@ -28,12 +32,15 @@ const {
   jsonLd = [],
   lang = 'ja',
   alternates = [],
+  llmoBrief,
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
-const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title);
+const llmoMap = llmoTop20 as Record<string, LlmoBriefEntry>;
+const activeLlmo: LlmoBriefEntry | null = llmoBrief ?? llmoMap[canonicalPath] ?? null;
+const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo);
 const sidebarConfig = getSidebarConfig(canonicalPath, lang);
 
 // <h2> へ静的 id を付与しつつページ内目次を SSR 抽出する（CLS 0・JS依存なし）
@@ -86,6 +93,11 @@ const processedHtml = withIdsHtml.replace(
   /<!--__SB_PROTECT_(\d+)__-->/g,
   (_m, idxStr: string) => protectedBlocks[Number(idxStr)] ?? '',
 );
+
+if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sectionId)) {
+  tocItems.push({ id: activeLlmo.sectionId, text: activeLlmo.heading });
+  usedIds.add(activeLlmo.sectionId);
+}
 ---
 
 <!doctype html>
@@ -161,6 +173,7 @@ const processedHtml = withIdsHtml.replace(
             </span>
           </aside>
           <Fragment set:html={processedHtml} />
+          {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} />}
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
         </main>
         <aside class="sidebar-col" aria-label={isEn ? 'Calculators, picks & contents' : '計算機・比較・目次サイドバー'}>
@@ -183,6 +196,7 @@ const processedHtml = withIdsHtml.replace(
           </span>
         </aside>
         <Fragment set:html={processedHtml} />
+        {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} />}
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
       </main>
     )}

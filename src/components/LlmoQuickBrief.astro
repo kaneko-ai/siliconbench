@@ -1,0 +1,74 @@
+---
+/**
+ * 上位20頁向け LLMO / AI Overviews 条件付き要約パネル。
+ * データ層（src/data/llmoTop20.json または frontmatter の llmoBrief）に該当エントリが
+ * 存在する場合のみ BaseLayout から描画され、他の140+頁へは一切出力されない。
+ */
+export interface LlmoFaqItem {
+  q: string;
+  a: string;
+}
+
+export interface LlmoBriefEntry {
+  sectionId: string;
+  heading: string;
+  directAnswer: string;
+  columns: string[];
+  rows: string[][];
+  faqs: LlmoFaqItem[];
+  aboutTopics?: string[];
+}
+
+interface Props {
+  entry: LlmoBriefEntry | null;
+  lang?: 'ja' | 'en';
+}
+
+const { entry, lang = 'ja' } = Astro.props;
+const isEn = lang === 'en';
+---
+
+{entry && (
+  <section class="card tool-section llmo-brief-card" aria-labelledby={entry.sectionId}>
+    <h2 id={entry.sectionId} class="section-heading">{entry.heading}</h2>
+
+    <div class="callout callout-info llmo-direct-answer">
+      <span class="callout-title">
+        {isEn ? 'Direct Answer (Measured vs. Reference Separated)' : '要点回答（一次実測と参考推定を厳密分離）'}
+      </span>
+      <p class="callout-body">{entry.directAnswer}</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {entry.columns.map((col) => (
+              <th>{col}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {entry.rows.map((cells) => (
+            <tr>
+              {cells.map((cell, idx) => (
+                <td>{idx === 0 ? <strong>{cell}</strong> : cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {entry.faqs && entry.faqs.length > 0 && (
+      <div class="llmo-faq-stack">
+        {entry.faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    )}
+  </section>
+)}

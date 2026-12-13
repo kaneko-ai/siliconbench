@@ -1535,4 +1535,19 @@ p code, li code, td code {
   color: var(--text-muted);
 }
 
+/* 上位20頁向け LLMO / AI Overviews 条件付き要約パネル */
+.llmo-brief-card {
+  margin-top: 2rem;
+  border-left: 4px solid var(--accent);
+}
+
+.llmo-direct-answer {
+  margin-bottom: 1rem;
+}
+
+.llmo-faq-stack {
+  margin-top: 1rem;
+}
+
+
 

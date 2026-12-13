@@ -1,0 +1,1022 @@
+{
+  "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/": {
+    "sectionId": "llmo-nvme-usb4-verdict-en",
+    "heading": "AI Overview Quick Verdict: Mac mini External NVMe Sizing & USB4 Load Rules",
+    "directAnswer": "For a 16GB M4 Mac mini (measured 12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0), external NVMe bandwidth governs cold GGUF/MLX load and library sync time rather than steady-state decode tok/s once weights fit inside unified RAM. Formula protocol references place true USB4 40Gbps (~3,100 MB/s ref) roughly 3.4x faster than Apple Silicon's 10Gbps fallback (~920 MB/s ref) on USB 3.2 Gen 2x2 drives.",
+    "columns": [
+      "Storage Scenario",
+      "Capacity / Speed Reference",
+      "Evidence Boundary",
+      "Practical Action"
+    ],
+    "rows": [
+      [
+        "256GB Internal Mac Starter",
+        "136 GB usable after 120 GB OS/swap reserve",
+        "Formula baseline (decimal GB)",
+        "Offload GGUF library to 1TB APFS USB4 NVMe (~740 GB safe budget)"
+      ],
+      [
+        "Multi-Model & 70B Q4–Q8 Archive",
+        "42.0 GB (70B Q4) to 74.8 GB (70B Q8) per model",
+        "Formula reference with 25% TLC SLC margin",
+        "Choose 2TB NVMe (~1.48 TB safe) or 4TB (~2.97 TB safe for FP16)"
+      ],
+      [
+        "USB 3.2 Gen 2x2 (20Gbps) on Mac",
+        "Drops to 10Gbps (~920 MB/s) vs USB4 ~3,100 MB/s",
+        "Apple Silicon USB host protocol reference",
+        "Use native USB4 / Thunderbolt 4 enclosure and certified 40Gbps cable"
+      ],
+      [
+        "In-RAM Steady-State Inference",
+        "16.21 tok/s decode on 27B Q2_0 (7.37 GiB)",
+        "Measured on M4 Mac mini 16GB (macOS 27.2.1)",
+        "Size unified RAM first; fast SSD speeds up mmap warmup, not token decode"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "How much usable LLM weight space remains on a 256GB Mac mini internal drive?",
+        "a": "Reserving 120 GB for macOS, developer toolchains, and unified-memory swap headroom leaves 136 GB of usable internal space under SiliconBench's storage formula. Once multi-model GGUF/MLX weights and HF_HOME caches exceed ~130 GB, offloading to an APFS-formatted USB4 NVMe SSD protects swap headroom."
+      },
+      {
+        "q": "When should I pick 2TB instead of 1TB for a local LLM USB4 NVMe enclosure?",
+        "a": "With a 25% free-block margin to preserve TLC pseudo-SLC write caching, a 1TB drive provides roughly ~740 GB of safe model storage for 10–25 quantized 7B–32B models, while a 2TB drive (~1.48 TB safe) is suited to storing multiple 70B Q4/Q8 checkpoints (42.0–74.8 GB each) alongside 200–350 GB of RAG indexes or Docker images."
+      }
+    ],
+    "aboutTopics": [
+      "Mac mini External USB4 NVMe SSD Sizing for Local LLMs",
+      "Apple Silicon USB 3.2 Gen 2x2 10Gbps Fallback vs USB4 40Gbps"
+    ]
+  },
+  "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/": {
+    "sectionId": "llmo-nvme-usb4-verdict-ja",
+    "heading": "AI引用向け要点：Mac mini外付けNVMe容量とUSB4転送の判断表",
+    "directAnswer": "M4 Mac mini（16GB実測：Metal上限12.42 GiB・27B Q2_0で16.21 tok/s）では、重みが統合メモリに収まる限り外付けSSD速度は推論tok/sではなく初回ロードと同期時間を左右します。公称規格ベースの参考実効値はUSB4 40Gbps約3,100 MB/sに対し、Apple Siliconで10Gbps落ちするUSB 3.2 Gen 2x2製品は約920 MB/sで約3.4倍の差が生じます。",
+    "columns": [
+      "利用ケース",
+      "容量・転送速度の目安",
+      "実測／参考の区分",
+      "推奨ストレージ設計"
+    ],
+    "rows": [
+      [
+        "内蔵256GB機の初期運用",
+        "OS・Swap予約120 GB差引後 実用136 GB",
+        "計算式基準（10進GB参考値）",
+        "1TB USB4外付けNVMe（SLC余白25%込で約740 GB安全枠）へ退避"
+      ],
+      [
+        "7B〜70B複数量子化アーカイブ",
+        "Q4_K_M基準 7B 4.5GB / 27B 16.5GB / 70B 42.0GB",
+        "計算式参考値（個別製品未計測）",
+        "2TB NVMe（安全枠約1.48 TB）またはFP16研究用途は4TB"
+      ],
+      [
+        "20Gbps対応USB 3.2ケース接続",
+        "Macでは10Gbps（約920 MB/s）へフォールバック",
+        "Apple Silicon仕様ベース参考値",
+        "USB4（40Gbps）ケース＋APFSフォーマットで3,100 MB/s帯を確保"
+      ],
+      [
+        "メモリ常駐後のトークン生成",
+        "27B Q2_0（7.37 GiB）で16.21 tok/s",
+        "M4 Mac mini 16GB 実機実測値",
+        "推論速度はRAM帯域依存のため、12.42 GiB枠内に収まる量子化を選定"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "内蔵256GBのMac miniでローカルLLMを保管するとどのくらいで容量不足になりますか？",
+        "a": "macOSとSwap余白に120 GBを確保する本計算機の基準では、モデル保存に使える内蔵枠は136 GBです。7B〜27BのQ4_K_Mモデル数本とHF_HOMEキャッシュ80 GBを置くだけで上限を超えるため、早期にAPFS形式のUSB4外付けNVMeへ分離する運用が安全です。"
+      },
+      {
+        "q": "外付けNVMe SSDに25%の空き容量余白を見込む理由は何ですか？",
+        "a": "TLC方式のNVMe SSDは空き領域を疑似SLC書き込みキャッシュに利用するため、満杯近くまでGGUFファイルを詰め込むと書き込み速度が急落します。25%の余白を含めて1TB・2TB・4TBの段を選ぶことで同期遅延を抑えられます。"
+      }
+    ],
+    "aboutTopics": [
+      "Mac mini ローカルLLM 外付けNVMe SSD容量設計",
+      "USB4 40GbpsとUSB 3.2 Gen 2x2 10Gbpsフォールバック比較"
+    ]
+  },
+  "/en/tools/apple-silicon-llm-calculator/": {
+    "sectionId": "llmo-vram-power-verdict-en",
+    "heading": "AI Overview Summary: Apple Silicon Unified Memory Ceiling & Power Baseline",
+    "directAnswer": "On Apple M4 Mac mini (16GB), macOS caps Metal GPU working sets at a measured 12.42 GiB, allowing 7B–14B Q4_K_M and 27B Q2_0 (7.37 GiB at 16.21 tok/s measured) without swap thrashing. Larger 24GB–64GB tiers, $599/$799/$999 USD hardware prices, and 25W load / 6W idle monthly power costs are explicitly calculated as unmeasured reference estimates.",
+    "columns": [
+      "Memory Tier",
+      "Usable Metal Working Set",
+      "Model Fit Boundary",
+      "Measurement Status"
+    ],
+    "rows": [
+      [
+        "M4 Mac mini 16GB ($599 ref)",
+        "12.42 GiB Metal ceiling",
+        "7B Q4, 14B Q4 (4K–8K), 27B Q2_0 (7.37 GiB, 16.21 tok/s)",
+        "Primary lab-measured host baseline"
+      ],
+      [
+        "M4 Mac mini 24GB ($799 ref)",
+        "~18.0–18.24 GiB estimate",
+        "14B Q4 comfortably; 27B Q4 tight at short context",
+        "Unmeasured formula reference"
+      ],
+      [
+        "M4 Mac mini 32GB ($999 ref)",
+        "~24.32 GiB estimate",
+        "27B–32B Q4_K_M with modest context headroom",
+        "Unmeasured formula reference"
+      ],
+      [
+        "64GB+ Studio / Burst Cloud GPU",
+        "~48.64 GiB+ estimate",
+        "70B Q4_K_M (42.36 GiB weights) or 32K–128K contexts",
+        "Unmeasured official-spec reference"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Why does a 16GB M4 Mac mini only provide 12.42 GiB for Metal LLM inference?",
+        "a": "macOS reserves a portion of unified memory for the kernel, window server, and compression pools. Physical measurement of MTLCreateSystemDefaultDevice recommendedMaxWorkingSetSize on M4 Mac mini 16GB returns 12.42 GiB, which sets the hard local fit limit before swap thrashing begins."
+      },
+      {
+        "q": "What power draw assumptions drive the USD electricity estimate in this calculator?",
+        "a": "The estimator uses 25W average inference load and 6W idle standby across 30.4 days/month as reference assumptions for M4 Mac mini, multiplied by your selected USD/kWh electricity rate; actual wall-socket consumption varies by workload and peripherals."
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon Unified Memory Metal Working Set Ceiling",
+      "M4 Mac mini Local LLM Electricity Cost Estimation"
+    ]
+  },
+  "/tools/apple-silicon-llm-calculator/": {
+    "sectionId": "llmo-vram-power-verdict-ja",
+    "heading": "AI引用向け要点：Apple Silicon メモリ上限と月額電気代の基準表",
+    "directAnswer": "M4 Mac mini（16GB）のmacOS Metal作業上限は実測12.42 GiBであり、7B〜14B Q4_K_Mや27B Q2_0（7.37 GiB・実測16.21 tok/s）までがスワップ回避圏内です。24GB/32GB/64GB枠や本体価格目安（16GB 94,800円・24GB 124,800円・32GB 154,800円）、25W稼働・6W待機の電気代試算は数式ベースの参考推定値として区別しています。",
+    "columns": [
+      "メモリ構成",
+      "Metal作業上限の基準",
+      "実用可能な量子化モデル帯",
+      "実測／推算の区分"
+    ],
+    "rows": [
+      [
+        "M4 Mac mini 16GB（94,800円目安）",
+        "12.42 GiB（実機API取得）",
+        "7B Q4 / 14B Q4短文 / 27B Q2_0（16.21 tok/s）",
+        "一次実測ベースライン"
+      ],
+      [
+        "M4 Mac mini 24GB（124,800円目安）",
+        "約18.0〜18.24 GiB",
+        "14B Q4快適 / 27B Q4は4K短文境界",
+        "未計測・75%係数推算"
+      ],
+      [
+        "M4 Mac mini 32GB（154,800円目安）",
+        "約24.32 GiB",
+        "27B〜32B Q4_K_Mのローカル常用圏",
+        "未計測・数式推算"
+      ],
+      [
+        "64GB以上 Mac Studio / 外部GPU",
+        "約48.64 GiB以上",
+        "70B Q4_K_M（重み42.36 GiB）や長文32K〜128K",
+        "未計測・公開仕様推算"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "16GBのM4 Mac miniでMetal上限12.42 GiBを超えたモデルを動かすとどうなりますか？",
+        "a": "モデル重みとKVキャッシュの合計が12.42 GiBを超えるとmacOSのメモリ圧縮とSSDスワップが連鎖し、推論速度が数分の1へ急落するかMetal OOMで強制終了します。超過する構成は上位RAM機または時間課金クラウドGPUへ逃がす判断が確実です。"
+      },
+      {
+        "q": "M4 Mac miniを1日4時間推論・20時間待機させた電気代はいくら目安ですか？",
+        "a": "稼働25W・待機6W・月30.4日・単価31円/kWhの参考式では、月間消費電力量は約6.69 kWhとなり電気代目安は月額207円前後です（周辺機器の消費電力や実測電力計の数値により前後します）。"
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon ユニファイドメモリ容量とMetal上限",
+      "M4 Mac mini ローカルLLM 月額電気代試算"
+    ]
+  },
+  "/en/tools/apple-silicon-llm-speed-kv-calculator/": {
+    "sectionId": "llmo-speed-kv-verdict-en",
+    "heading": "AI Overview Reference: Memory Bandwidth tok/s Scaling & FP16 KV Growth",
+    "directAnswer": "Autoregressive LLM decode speed on Apple Silicon scales roughly with unified memory bandwidth (120 GB/s on M4 up to 1,228 GB/s official spec on M5 Ultra, vs. 1,792 GB/s on RTX 5090), while FP16 KV cache grows linearly from 4K to 128K context and can push a fitting model past its Metal limit. Only M4 16GB (12.42 GiB cap, 16.21 tok/s on 27B Q2_0) is lab-measured; the other 10 chips are bandwidth-formula estimates.",
+    "columns": [
+      "Chip / GPU Profile",
+      "Memory Bandwidth",
+      "Reference Load Power",
+      "Verification Basis"
+    ],
+    "rows": [
+      [
+        "Apple M4 (16GB baseline)",
+        "120 GB/s",
+        "25W load / 6W idle ref",
+        "Measured 16.21 tok/s (27B Q2_0), 12.42 GiB Metal cap"
+      ],
+      [
+        "Apple M4 Pro / M5 Pro",
+        "273 GB/s / 307 GB/s",
+        "45W / 55W load ref",
+        "Unmeasured bandwidth formula (0.80 efficiency)"
+      ],
+      [
+        "Apple M4 Max / M5 Max",
+        "546 GB/s / 614 GB/s",
+        "72W / 85W load ref",
+        "Unmeasured bandwidth formula (0.80 efficiency)"
+      ],
+      [
+        "M5 Ultra / RTX 5090 (32GB)",
+        "1,228 GB/s / 1,792 GB/s",
+        "150W / 575W TGP ref",
+        "Unmeasured official specs (RTX 30.4 GiB cap ref)"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Why does a local LLM slow down or crash when raising context from 4K to 32K–128K?",
+        "a": "FP16 KV cache scales linearly with sequence length and layer count. Even if quantized weights fit comfortably at 4K context, expanding to 32K–128K adds gigabytes of KV state that can breach the Metal working-set limit (12.42 GiB measured on M4 16GB) unless you quantize KV cache (q8_0/q4_0) or move to higher RAM."
+      },
+      {
+        "q": "How does the calculator separate measured M4 16GB results from M5 and RTX 5090 figures?",
+        "a": "Only the M4 16GB host baseline is tagged as physically measured (12.42 GiB Metal ceiling and 16.21 tok/s on 27B Q2_0 across 1K 17.67 / 4K 16.14 / 8K 15.11 tok/s). All M1–M3, M4 Pro/Max, M2 Ultra, M5 Pro/Max/Ultra, and RTX 5090 outputs are clearly labeled formula estimates from published bandwidth specs."
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon Memory Bandwidth tok/s Formula",
+      "FP16 KV Cache Growth from 4K to 128K Context"
+    ]
+  },
+  "/tools/apple-silicon-llm-speed-kv-calculator/": {
+    "sectionId": "llmo-speed-kv-verdict-ja",
+    "heading": "AI引用向け要点：帯域幅とtok/s・FP16 KVキャッシュ膨張の早見表",
+    "directAnswer": "Apple Siliconの推論速度（tok/s）は主にメモリ帯域幅（M4の120 GB/s〜M5 Ultra公称1,228 GB/s、比較枠RTX 5090公称1,792 GB/s）に比例し、4Kから128Kへ長文化するとFP16 KVキャッシュが線形膨張してMetal上限に到達します。M4 16GB（12.42 GiB・27B Q2_0で16.21 tok/s）のみ一次実測で、他10チップは公開帯域ベースの理論推算値です。",
+    "columns": [
+      "チップ・GPU区分",
+      "メモリ帯域幅",
+      "稼働電力目安",
+      "実測／推算の区別"
+    ],
+    "rows": [
+      [
+        "Apple M4（16GB基準機）",
+        "120 GB/s",
+        "稼働25W / 待機6W目安",
+        "実測基準（27B Q2_0 16.21 tok/s・Metal 12.42 GiB）"
+      ],
+      [
+        "M4 Pro / M5 Pro（公称）",
+        "273 GB/s / 307 GB/s",
+        "稼働45W / 55W目安",
+        "未計測・実効効率0.80の帯域理論推算"
+      ],
+      [
+        "M4 Max / M5 Max（公称）",
+        "546 GB/s / 614 GB/s",
+        "稼働72W / 85W目安",
+        "未計測・実効効率0.80の帯域理論推算"
+      ],
+      [
+        "M5 Ultra / RTX 5090（公称）",
+        "1,228 GB/s / 1,792 GB/s",
+        "稼働150W / 575W目安",
+        "未計測・公称仕様推算（RTX有効枠30.4 GiB目安）"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "同じモデルでも4Kでは快適なのに32K〜128Kで急に重くなるのはなぜですか？",
+        "a": "長文になるほどFP16形式のKVキャッシュ消費量がコンテキスト長に比例して増えるためです。重み＋ランタイム0.8 GiB＋KVキャッシュの合算がMetal上限を超えるとSwapが発生するため、q8_0/q4_0へのKV量子化や上位RAM構成が必要になります。"
+      },
+      {
+        "q": "M5 Pro/Max/UltraやRTX 5090のtok/s表示は実機ベンチマークですか？",
+        "a": "いいえ。SiliconBenchが物理実測しているのはM4 Mac mini（16GB）のみであり、M5系・M4 Pro/Max・M2 Ultra・RTX 5090の推論速度と日次電気代は、公開メモリ帯域幅と効率係数から算出した理論参考値として明示分離しています。"
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon メモリ帯域幅とローカルLLM推論速度",
+      "コンテキスト長4K〜128KにおけるKVキャッシュ容量試算"
+    ]
+  },
+  "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/": {
+    "sectionId": "llmo-api-roi-verdict-en",
+    "heading": "AI Overview Verdict: Cloud LLM API vs. Local M4 Mac mini Payback Math",
+    "directAnswer": "Offloading 70% of routine agent tokens from a $3/$15 per 1M Frontier API tier (~$215/mo preset) to a local M4 Mac mini 16GB ($599 hardware ref, 25W load / 6W idle) typically reaches hardware payback in roughly 4–5 months, whereas light $20–$30/mo Flash-tier usage takes over two years and favors API-only billing. All API unit rates and unmeasured M5/RTX 5090 hardware prices are reference estimates.",
+    "columns": [
+      "Usage Preset",
+      "Reference Cloud API Spend",
+      "Local Offload Ratio",
+      "Payback Pattern (Ref Estimate)"
+    ],
+    "rows": [
+      [
+        "Solo Dev Light (Flash $0.15/$0.60)",
+        "~$20–$30/mo (90M in / 25M out)",
+        "70% local, 30% cache hit",
+        "Long payback (>24 mo); API-only stays cheaper short term"
+      ],
+      [
+        "Daily AI Agents (Frontier $3/$15)",
+        "~$215/mo (45M in / 8M out)",
+        "70% local, 40% cache hit",
+        "M4 16GB ($599 ref) pays back within ~5 months"
+      ],
+      [
+        "Heavy Batch / Team ($500+/mo)",
+        "$500+/mo (120M in / 25M out)",
+        "80% local on M4 24GB ref",
+        "Rapid ROI; justifies 24GB–64GB local node"
+      ],
+      [
+        "M5 Pro 64GB / Max 36GB / RTX 5090",
+        "Agent preset comparison",
+        "70% offload benchmark ref",
+        "16–22 mo USD payback ref (39 mo for M5 Ultra 96GB)"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "How does a 75% prompt cache discount affect the break-even month for buying a Mac mini?",
+        "a": "Higher prompt-cache hit rates cut your cloud input-token bill dramatically, which shrinks monthly API savings and stretches hardware payback by several months. Always adjust the cache-hit slider before comparing API billing against an upfront Mac purchase."
+      },
+      {
+        "q": "Why does SiliconBench model a 70% hybrid offload instead of 100% local replacement?",
+        "a": "A 16GB M4 Mac mini (12.42 GiB measured Metal limit) excels at routine extraction, classification, and drafting on 7B–27B Q2_0 weights (16.21 tok/s), while complex reasoning or 100K-context synthesis still belongs on frontier cloud APIs."
+      }
+    ],
+    "aboutTopics": [
+      "Cloud LLM API vs Local M4 Mac mini Break-Even ROI",
+      "Prompt Cache Hit Rate Impact on Hybrid AI Costs"
+    ]
+  },
+  "/tools/llm-api-vs-mac-mini-breakeven-calculator/": {
+    "sectionId": "llmo-api-roi-verdict-ja",
+    "heading": "AI引用向け要点：クラウドLLM API課金 vs Mac mini損益分岐の目安",
+    "directAnswer": "フロンティア級API（参考単価 In $3.00 / Out $15.00 per 1M）を月210ドル帯で使うAIエージェント常用ケースでは、定型処理の70%をM4 Mac mini 16GB（本体目安94,800円・実測16.21 tok/s）へオフロードすると約5ヶ月目で本体回収圏に入ります。一方、月20〜30ドル帯の軽量利用ではAPI継続の方が割安です（単価・未計測機種価格は参考推定値）。",
+    "columns": [
+      "利用プリセット",
+      "月間API課金目安",
+      "ローカル逃がし率・前提",
+      "損益分岐の傾向（参考試算）"
+    ],
+    "rows": [
+      [
+        "個人開発ライト（軽量級 $0.15/$0.60）",
+        "月$20〜30帯（90M/25M）",
+        "オフロード70% / キャッシュ30%",
+        "回収に長期を要し、当面はAPI従量課金が有利"
+      ],
+      [
+        "AIエージェント常用（$3.00/$15.00）",
+        "月$210帯（45M/8M）",
+        "オフロード70% / キャッシュ40%",
+        "M4 16GB（94,800円目安）で5ヶ月目回収試算"
+      ],
+      [
+        "夜間バッチヘビー（$3.00/$15.00）",
+        "月$500超帯（120M/25M）",
+        "オフロード80% / M4 24GB目安",
+        "数ヶ月で回収し24GB以上構成の投資効率が高い"
+      ],
+      [
+        "M5 Pro 64GB / M5 Max 36GB / RTX 5090",
+        "エージェント常用プリセット",
+        "オフロード70%・円建て目安",
+        "M5 Pro 22ヶ月 / M5 Max 20ヶ月 / RTX 5090 22ヶ月試算"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "プロンプトキャッシュ命中率が高い場合でもMac mini購入の元は取れますか？",
+        "a": "キャッシュ命中率（例：75%割引適用）が上がるほどクラウドAPIの入力側課金が下がるため、Mac mini導入による月額節約幅は小さくなり回収月数が延びます。実際の入力・出力比率とキャッシュ命中率をスライダーへ入れて判定してください。"
+      },
+      {
+        "q": "100%ローカル移行ではなく70%ハイブリッド運用を基準にしている理由は？",
+        "a": "16GB M4 Mac miniの実測Metal上限は12.42 GiBであり、日常の分類・要約・定型生成はローカル（限界費用は電気代のみ）で十分に捌ける一方、高度な設計推論や超長文処理はクラウド上位APIを残す方が品質とコストの両立に優れるためです。"
+      }
+    ],
+    "aboutTopics": [
+      "クラウドLLM API課金とM4 Mac miniの損益分岐点",
+      "ハイブリッドAI運用におけるキャッシュ割引と回収月数"
+    ]
+  },
+  "/en/tools/vps-vs-local-mac-cost-calculator/": {
+    "sectionId": "llmo-vps-tco-verdict-en",
+    "heading": "AI Overview Matrix: Japan VPS Rental vs. Local M4 Mac mini 36-Month TCO",
+    "directAnswer": "Over 6–36 months, lightweight 2GB Japan VPS plans (JPY 1,100–2,033/mo reference list prices) remain cheaper than buying an M4 Mac mini ($599 / JPY 94,800 ref) for always-on bots and webhooks, whereas 16GB local LLM workloads flip in favor of owning an M4 Mac mini around month 11 against a JPY 9,500/mo 16GB VPS (XServer ref). Prices are Dec 2026 monthly reference rates.",
+    "columns": [
+      "Workload Tier",
+      "VPS Reference Range (5 JP Providers)",
+      "Mac mini Power Model",
+      "Break-Even Direction (Ref)"
+    ],
+    "rows": [
+      [
+        "Always-on Bot / Cron (2GB tier)",
+        "JPY 1,100–2,033/mo (KAGOYA to ConoHa)",
+        "8W load / 6W idle (5.84 kWh/mo at 24h)",
+        "VPS stays cheaper across 24–36 months"
+      ],
+      [
+        "Web App / Public API (4GB tier)",
+        "JPY 2,200–3,969/mo",
+        "12W load / 6W idle ref",
+        "VPS wins short term; Mac wins after ~2–4 years"
+      ],
+      [
+        "Local LLM Inference (16GB tier)",
+        "JPY 8,800–15,730/mo",
+        "26W load / 6W idle (8h/day = 9.24 kWh/mo)",
+        "M4 16GB breaks even at month 11 vs JPY 9,500/mo VPS"
+      ],
+      [
+        "Two-Tier Hybrid Architecture",
+        "2GB VPS public edge + home M4 16GB",
+        "Measured 16.21 tok/s local node",
+        "Lowest TCO while hiding home IP and avoiding 16GB VPS fees"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "At what month does buying an M4 Mac mini beat renting a 16GB Japan VPS for LLM tasks?",
+        "a": "Under SiliconBench's TCO formula (M4 Mac mini 16GB at JPY 94,800, 8 hours/day LLM load at 26W and 16 hours idle at 6W, JPY 31/kWh electricity vs. XServer VPS 16GB reference at JPY 9,500/mo), local hardware breaks even at month 11."
+      },
+      {
+        "q": "Why does a 2GB VPS beat a local Mac mini for 24/7 Discord/Slack bots over 24 months?",
+        "a": "At JPY 1,100–1,800/mo for a 2GB VPS, 24 months of rental totals roughly JPY 26,400–43,200—well below the JPY 94,800 M4 Mac mini purchase price—while adding datacenter uptime and keeping your residential IP private."
+      }
+    ],
+    "aboutTopics": [
+      "Japan VPS vs Local M4 Mac mini 36-Month TCO",
+      "Break-Even Month for 2GB Bot vs 16GB LLM Workloads"
+    ]
+  },
+  "/tools/vps-vs-local-mac-cost-calculator/": {
+    "sectionId": "llmo-vps-tco-verdict-ja",
+    "heading": "AI引用向け要点：国内VPS 5社 vs M4 Mac mini 総保有コスト分岐表",
+    "directAnswer": "24時間常駐Bot向けの2GB帯VPS（国内5社参考月額1,100〜2,033円）は24〜36ヶ月でもVPS継続が割安ですが、16GB帯のローカルLLM用途（参考月額8,800〜15,730円）ではM4 Mac mini 16GB（本体目安94,800円・1日8時間稼働）がXServer 16GB帯比で11ヶ月目に損益分岐します（料金・電力は参考目安）。",
+    "columns": [
+      "想定用途（メモリ帯）",
+      "国内VPS 5社 参考月額",
+      "Mac mini 消費電力モデル",
+      "買い切り vs レンタルの分岐傾向"
+    ],
+    "rows": [
+      [
+        "常駐Bot・定期バッチ（2GB帯）",
+        "1,100〜2,033円/月",
+        "稼働8W / 待機6W（24hで約5.84 kWh/月）",
+        "24〜36ヶ月スパンでもVPSが割安"
+      ],
+      [
+        "Webアプリ・公開API（4GB帯）",
+        "2,200〜3,969円/月",
+        "稼働12W / 待機6W目安",
+        "短期はVPS有利、2〜4年超の長期稼働でMacが逆転"
+      ],
+      [
+        "ローカルLLM推論（16GB帯）",
+        "8,800〜15,730円/月",
+        "稼働26W / 待機6W（8h/日で約9.24 kWh/月）",
+        "XServer 16GB帯（9,500円目安）比で11ヶ月目にMac逆転"
+      ],
+      [
+        "推奨ハイブリッド二層構成",
+        "2GB VPS公開窓口＋自宅M4 16GB",
+        "M4 16GB実測16.21 tok/sを活用",
+        "自宅IP非公開・24h可用性と低TCOを両立"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "国内VPS 5社（ABLENET・XServer・さくら・KAGOYA・ConoHa）の中で2GB帯の最安目安は？",
+        "a": "本計算機の2026年12月時点参考月額では、2GB帯はKAGOYA CLOUD VPSが1,100円/月、XServer VPSが1,265円/月、さくらのVPSが1,738円/月、ABLENET VPSが1,800円/月、ConoHa VPSが2,033円/月を目安としています（最新キャンペーンは各社公式で確認が必要です）。"
+      },
+      {
+        "q": "Mac miniの電気代がVPS月額を上回る場合はどう判定されますか？",
+        "a": "VPS月額からMac月額電気代を差し引いた月次節約額が0円以下の場合、本体代金を回収できないため損益分岐月は「回収不可（VPS継続が常に割安）」として算出されます。"
+      }
+    ],
+    "aboutTopics": [
+      "国内VPS 5社とM4 Mac miniの36ヶ月TCO比較",
+      "用途別（Bot・Web・ローカルLLM）の買い切り損益分岐月"
+    ]
+  },
+  "/apple-silicon-llm-matrix/": {
+    "sectionId": "llmo-apple-matrix-verdict-ja",
+    "heading": "AI引用向け要点：Apple Silicon 8GB〜64GB以上 LLM動作境界まとめ",
+    "directAnswer": "Apple Siliconでモデルが動作するかの第一条件はユニファイドメモリ容量とmacOS Metal作業上限です。M4 Mac mini 16GBの一次実測上限は12.42 GiBで7〜9 GB級（Gemma 4 12B 7.1 GBやTernary-Bonsai-2.5-27B Q2_0 7.37 GiB・実測16.21 tok/s）が快適圏、30B〜35B帯（13.9〜19.6 GB）は32GB以上、Strata Q2_0（推奨64GB）は64GB以上が目安です。",
+    "columns": [
+      "Macメモリ帯",
+      "Metal作業枠の基準",
+      "適合する代表モデル帯",
+      "実測／公開仕様の区分"
+    ],
+    "rows": [
+      [
+        "16GB（M4 Mac mini基準）",
+        "12.42 GiB（実機API実測）",
+        "7〜9 GB級（Gemma 4 12B / 27B Q2_0 16.21 tok/s）",
+        "一次実測済み"
+      ],
+      [
+        "24GB（M2/M3/M4系）",
+        "約18.0 GiB（75%目安）",
+        "14B Q4快適 / Qwen3.6 35B-A3B（13.9 GB）短文圏",
+        "未計測・仕様ベース目安"
+      ],
+      [
+        "32GB〜48GB（M4 / M4 Pro）",
+        "約24.3〜36.5 GiB目安",
+        "Muse Glimmer 30B（19.6 GB）や32B Q4常用",
+        "未計測・仕様ベース目安"
+      ],
+      [
+        "64GB〜128GB+ / クラウド併用",
+        "約48.6〜97.3 GiB目安",
+        "Strata Q2_0（64GB推奨）/ 70.1GB超は128GB〜外部GPU",
+        "未計測・公開要件ベース"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "自分のMacでMetal GPU作業上限（recommendedMaxWorkingSetSize）を確認する最短コマンドは？",
+        "a": "macOS標準のSwiftワンライナーでMTLCreateSystemDefaultDevice().recommendedMaxWorkingSetSizeをGiB換算すれば追加ソフト不要で即座に実機のMetal上限を確認できます（M4 Mac mini 16GBでは12.42 GiBと出力されます）。"
+      },
+      {
+        "q": "DeepSeek V4.1 Flash（259GB〜）やQwen3.8 Flash Next（70.1GB〜）は一般向けMacで動きますか？",
+        "a": "70.1 GB超のモデルは64GB Macの総メモリを上回るため128GB以上の大容量機が必要となり、259 GB超モデルは一般構成のMac単体では収まりません。日常バッチは16GB〜32GBローカル機、超大型推論はクラウドAPIへ切り分ける構成が現実的です。"
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon M1 M2 M3 M4 メモリ容量別LLM動作マトリクス",
+      "macOS Metal recommendedMaxWorkingSetSize 12.42 GiB 実測境界"
+    ]
+  },
+  "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/": {
+    "sectionId": "llmo-16vs24-verdict-ja",
+    "heading": "AI引用向け要点：M4 Mac mini 16GB vs 24GB 動作境界とコスト分岐",
+    "directAnswer": "16GB機（実測Metal上限12.42 GiB・27B Q2_0 16.21 tok/s）は7〜9 GB級の定型バッチ常駐に最適で、24GB機（参考差額+30,000円・Metal推定約18.0 GiB・未計測）へ上げても19.6 GBの30B非MoEや27B Q8には届きません。30B常用なら32GB以上、コスパ重視なら16GB＋外付けNVMe＋軽量VPS分離が合理的です。",
+    "columns": [
+      "比較軸",
+      "M4 Mac mini 16GB（実測）",
+      "M4 Mac mini 24GB（未計測推算）",
+      "選定の判断基準"
+    ],
+    "rows": [
+      [
+        "Metal GPU作業上限",
+        "12.42 GiB（一次実測）",
+        "約18.0 GiB（75%推定）",
+        "差は約5.6 GiBで14B長文や13.9 GB級短文に効く"
+      ],
+      [
+        "本体価格目安（差額）",
+        "94,800円目安",
+        "124,800円目安（+30,000円）",
+        "外付けNVMe18,000円＋VPS月1,265円なら約9.5ヶ月で均衡"
+      ],
+      [
+        "7〜9 GB級（27B Q2_0等）",
+        "16.21 tok/s・ヒープ236 MB実測",
+        "帯域120 GB/s同一のため同水準推算",
+        "7〜9 GB常用のみなら16GBで性能不足になりにくい"
+      ],
+      [
+        "30B非MoE（19.6 GB）以上",
+        "Metal上限超過（不可）",
+        "KV余白が狭く窮屈",
+        "30B〜32B Q4常用を狙うなら32GB以上を選定"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "16GBと24GBでメモリ帯域幅（生成速度の天井）は変わりますか？",
+        "a": "無印M4チップ同士の16GBと24GBはどちらも公称メモリ帯域幅120 GB/sで同一です。24GBの主な利点は速度向上ではなく、14B Q4での長文KVキャッシュ余白や13.9 GB級モデルをスワップせずに載せる容量余裕にあります。"
+      },
+      {
+        "q": "16GB本体＋外付けNVMe＋軽量VPSと24GB単体のコスト分岐式は？",
+        "a": "分岐月数は「(24GB本体 − 16GB本体 − 外付けNVMe費用) ÷ VPS月額」で求められます。本体差額30,000円・外付けNVMe 18,000円・VPS 1,265円/月の参考例では残差額12,000円÷1,265円＝約9.5ヶ月が分岐目安です。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 16GB vs 24GB ローカルLLM比較",
+      "外付けNVMeと軽量VPS併用時のコスト分岐計算"
+    ]
+  },
+  "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/": {
+    "sectionId": "llmo-16vs24-verdict-en",
+    "heading": "AI Overview Decision Table: M4 Mac mini 16GB vs. 24GB for Local LLMs",
+    "directAnswer": "The lab-measured 16GB M4 Mac mini (12.42 GiB Metal ceiling, 16.21 tok/s on 27B Q2_0) comfortably handles 7–9 GB quantized workloads, while the unmeasured 24GB tier (~18.0 GiB estimated cap, +$200 ref) expands 14B context headroom but still falls short of 30B dense models (~19.6 GB). Pick 16GB plus USB4 NVMe and a cheap VPS for hybrid routines, or jump to 32GB+ for 30B–32B Q4 models.",
+    "columns": [
+      "Evaluation Dimension",
+      "M4 Mac mini 16GB (Measured)",
+      "M4 Mac mini 24GB (Estimated)",
+      "Buying Takeaway"
+    ],
+    "rows": [
+      [
+        "Metal Working-Set Ceiling",
+        "12.42 GiB measured",
+        "~18.0 GiB formula estimate",
+        "+~5.6 GiB headroom aids 14B Q4 long context"
+      ],
+      [
+        "Reference Hardware Price",
+        "$599 / JPY 94,800 ref",
+        "$799 / JPY 124,800 ref (+$200)",
+        "16GB + external NVMe + 2GB VPS maximizes flexibility"
+      ],
+      [
+        "Memory Bandwidth",
+        "120 GB/s (16.21 tok/s on 27B Q2_0)",
+        "120 GB/s (same base M4 die)",
+        "Upgrading 16GB to 24GB adds capacity, not raw tok/s"
+      ],
+      [
+        "30B Dense / 32B Q4 Models",
+        "Exceeds 12.42 GiB ceiling",
+        "Tight or swap-prone (19.5–19.6 GB)",
+        "Step up to 32GB–48GB Mac or burst Cloud GPU"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Does upgrading an M4 Mac mini from 16GB to 24GB increase token generation speed (tok/s)?",
+        "a": "No, for models that already fit inside the measured 12.42 GiB Metal ceiling on 16GB, both 16GB and 24GB base M4 units share the same 120 GB/s memory bandwidth. The 24GB upgrade prevents swap slowdown on 14B long-context or ~14 GB weights rather than boosting peak bandwidth."
+      },
+      {
+        "q": "Can an external USB4 NVMe SSD replace upgrading from 16GB to 24GB unified memory?",
+        "a": "No. External NVMe expands disk capacity for storing many GGUF/MLX checkpoints, whereas active weights and KV cache must reside in unified RAM to avoid severe storage-streaming bottlenecks."
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 16GB vs 24GB Local LLM Comparison",
+      "Unified Memory Bandwidth vs Capacity Tradeoff on Base M4"
+    ]
+  },
+  "/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/": {
+    "sectionId": "llmo-m5-rtx5090-verdict-ja",
+    "heading": "AI引用向け要点：M5 Pro/Max/Ultra vs M4 16GB vs RTX 5090 選定比較表",
+    "directAnswer": "2026年12月時点の公開仕様ベース比較では、個人エントリーは一次実測済みのM4 Mac mini 16GB（12.42 GiB・16.21 tok/s）、27B〜70B級の静音ローカル常用はM5 Max（公称614 GB/s・$2,499〜）またはM5 Pro 64GB（公称307 GB/s）、32GB VRAM以内の単発最高速はRTX 5090（公称1,792 GB/s・575W TGP・未計測）が適材適所です。",
+    "columns": [
+      "ハードウェア構成",
+      "メモリ帯域／容量仕様",
+      "消費電力・価格目安",
+      "実測区分と最適用途"
+    ],
+    "rows": [
+      [
+        "M4 Mac mini 16GB",
+        "120 GB/s / Metal上限12.42 GiB",
+        "稼働25W目安 / 94,800円・$599目安",
+        "一次実測済（16.21 tok/s・個人定型バッチ）"
+      ],
+      [
+        "Mac mini M5 Pro 64GB",
+        "307 GB/s / 64GB統合メモリ",
+        "稼働55W目安 / 基本$1,699・64GB約$2,499推算",
+        "未計測公称値（32B〜70B量子化を省電力常駐）"
+      ],
+      [
+        "Mac Studio M5 Max / Ultra",
+        "614 GB/s (36GB〜) / 1,228 GB/s (96GB〜)",
+        "85W〜150W目安 / $2,499〜・$5,499〜",
+        "未計測公称値（帯域重視・大型チーム運用）"
+      ],
+      [
+        "RTX 5090（単体GPU）",
+        "1,792 GB/s / 32GB VRAM（有効約30.4 GiB）",
+        "575W TGP / GPU単体MSRP $1,999目安",
+        "未計測公称値（32GB未満の単発最高速・PC別途要）"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "同価格帯のMac mini M5 Pro 64GBとMac Studio M5 Max 36GBはどちらを選ぶべきですか？",
+        "a": "公称仕様ベースでは、14B〜27B Q4など約27.4 GiB枠内に収まるモデルを2倍の帯域（614 GB/s vs 307 GB/s）で高速推論したい場合はM5 Max 36GB、32B〜70B級量子化モデルを統合メモリ内へ収める容量を優先する場合はM5 Pro 64GBが適合します（いずれも当ラボ未計測の公称仕様比較）。"
+      },
+      {
+        "q": "RTX 5090の価格比較で見落としやすいコスト要因は何ですか？",
+        "a": "MSRP $1,999目安はGPUカード単体の価格であり、ホストCPU・マザーボード・システムRAM・1000W級電源・冷却筐体が別途必要です。また575W TGPの持続電力はApple Silicon（25W〜150W目安）に比べ月額電気代と排熱負担が大きく増加します。"
+      }
+    ],
+    "aboutTopics": [
+      "M5 Pro M5 Max M5 Ultra vs M4 Mac mini 16GB vs RTX 5090",
+      "メモリ帯域幅・VRAM容量・消費電力によるローカルLLM機材選定"
+    ]
+  },
+  "/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/": {
+    "sectionId": "llmo-m5-rtx5090-verdict-en",
+    "heading": "AI Overview Hardware Matrix: M5 Pro/Max/Ultra vs. M4 16GB vs. RTX 5090",
+    "directAnswer": "Comparing SiliconBench's lab-measured M4 Mac mini 16GB baseline (12.42 GiB Metal cap, 16.21 tok/s) against Dec 2026 unmeasured official specs: M4 16GB leads under-$700 solo offloads, Mac Studio M5 Max (614 GB/s, $2,499 base) doubles bandwidth over M5 Pro 64GB (307 GB/s, ~$2,499 est.), M5 Ultra (1,228 GB/s, $5,499 base) serves large unified-memory labs, and RTX 5090 (1,792 GB/s, 575W TGP) wins raw <32GB speed.",
+    "columns": [
+      "System Tier",
+      "Bandwidth & Memory Spec",
+      "Power / Price Reference",
+      "Verification & Best Fit"
+    ],
+    "rows": [
+      [
+        "M4 Mac mini 16GB",
+        "120 GB/s / 12.42 GiB Metal cap",
+        "25W load ref / ~$599",
+        "Measured baseline (16.21 tok/s, 0 thermal warnings)"
+      ],
+      [
+        "Mac mini M5 Pro 64GB",
+        "307 GB/s / 64GB unified RAM",
+        "55W load ref / ~$2,499 est.",
+        "Official spec ref (32B–70B quantized capacity)"
+      ],
+      [
+        "Mac Studio M5 Max / Ultra",
+        "614 GB/s (36GB+) / 1,228 GB/s (96GB+)",
+        "85W–150W ref / $2,499–$5,499",
+        "Official spec ref (high-bandwidth quiet local labs)"
+      ],
+      [
+        "NVIDIA RTX 5090 (32GB)",
+        "1,792 GB/s / ~30.4 GiB usable VRAM",
+        "575W TGP / $1,999 bare GPU MSRP",
+        "Official spec ref (fastest <32GB single-stream; host PC extra)"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "When does RTX 5090's 32GB VRAM cap become a bottleneck compared to M5 Pro 64GB or M5 Ultra?",
+        "a": "Any quantized model plus KV cache exceeding roughly ~30.4 GiB spills out of RTX 5090 VRAM to host RAM and loses its 1,792 GB/s advantage. Workloads requiring 32B Q8 or 70B Q4 weights (42.36 GiB) run cleanly inside 64GB–96GB unified-memory Macs without PCIe offloading."
+      },
+      {
+        "q": "Are M5 Pro, M5 Max, M5 Ultra, and RTX 5090 physically benchmarked by SiliconBench?",
+        "a": "No. SiliconBench physically benchmarks only the M4 Mac mini (16GB) baseline; all M5-series and RTX 5090 bandwidth, power, and price entries are clearly segregated as unmeasured official specifications and formula estimates."
+      }
+    ],
+    "aboutTopics": [
+      "Dec 2026 Local LLM Hardware Matrix M5 vs M4 vs RTX 5090",
+      "Unified Memory Capacity vs Discrete GPU Bandwidth Tradeoffs"
+    ]
+  },
+  "/articles/japan-vps-5-providers-comparison-bot-llm/": {
+    "sectionId": "llmo-jp-vps5-verdict-ja",
+    "heading": "AI引用向け要点：国内VPS 5社（2GB/4GB/16GB帯）用途別比較マトリクス",
+    "directAnswer": "ローカルLLM（M4 Mac mini 16GB実測16.21 tok/s）と併用する常駐Bot・Webhook公開窓口には、国内VPS 5社の2GB帯（参考月額1,100〜2,033円）へ分離する二層構成が最小TCOです。初期費用無料の日額課金ならKAGOYA、帯域・NVMe均衡ならXServer、無料お試し検証ならABLENET、対外防御重視ならさくら、時間課金比較ならConoHaが適合します。",
+    "columns": [
+      "国内VPS事業者",
+      "2GB / 4GB / 16GB 参考月額",
+      "強み・課金特性",
+      "ハイブリッド運用での役割"
+    ],
+    "rows": [
+      [
+        "KAGOYA CLOUD VPS",
+        "1,100円 / 2,200円 / 8,800円",
+        "初期費用無料・日額課金（月額上限あり）",
+        "初期コスト最小の検証・短期隔離ノード"
+      ],
+      [
+        "XServer VPS",
+        "1,265円 / 2,200円 / 9,500円",
+        "2GB 3コア・NVMe SSD構成",
+        "Web/API・バランス型常時公開窓口"
+      ],
+      [
+        "さくらのVPS",
+        "1,738円 / 3,520円 / 13,200円",
+        "石狩・東京・大阪DC／パケットフィルタ標準",
+        "堅牢な対外公開リバースプロキシ基盤"
+      ],
+      [
+        "ABLENET VPS / ConoHa VPS",
+        "1,800〜2,033円（2GB帯目安）",
+        "ABLENET最大10日無料試用 / ConoHa時間課金",
+        "長期無停止Bot検証・短期スポット比較枠"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "国内VPS 5社比較でConoHa VPSだけ広告リンク扱いではないのはなぜですか？",
+        "a": "ABLENET・XServer・さくら・KAGOYAの4社はASP公式アフィリエイトリンク（rel=sponsored）を使用しており、ConoHa VPSは時間課金比較の客観性を保つため成果報酬なしの公式サイト通常リンクとして掲載しています。"
+      },
+      {
+        "q": "16GB帯の国内VPSを借りてLLM推論までVPS上で回すのは割に合いますか？",
+        "a": "16GB帯CPU VPSは参考月額8,800〜15,730円に達しGPU推論帯域も限られるため、11ヶ月前後でM4 Mac mini 16GB（94,800円目安）の本体価格に到達します。重い推論は自宅Mac、外向き公開だけ2GB帯VPSへ分ける構成が合理的です。"
+      }
+    ],
+    "aboutTopics": [
+      "国内VPS 5社比較（ABLENET XServer さくら KAGOYA ConoHa）",
+      "常駐BotとローカルMac mini併用の二層インフラ設計"
+    ]
+  },
+  "/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/": {
+    "sectionId": "llmo-runtime-3way-verdict-ja",
+    "heading": "AI引用向け要点：M4 Mac mini（16GB）Ollama・llama.cpp・MLX 使い分け表",
+    "directAnswer": "M4 Mac mini（16GB・Metal上限実測12.42 GiB）で導入の手軽さを最優先するならOllama、常駐ヒープ削減（--cache-ram 0等で実測236 MB・16.21 tok/s・150ラウンド熱警告0件）と24時間無人バッチを詰めるならllama.cpp（llama-server）、Apple Silicon向けPython実験ならMLX（mlx-lm）が適しています（実機実測はllama.cpp基準、Ollama・MLX単体は未計測）。",
+    "columns": [
+      "推論ランタイム",
+      "モデル形式・管理",
+      "メモリ制御・実測区分",
+      "最も向いている用途"
+    ],
+    "rows": [
+      [
+        "llama.cpp（llama-server）",
+        "GGUF直接指定（単一バイナリ）",
+        "実測済：27B Q2_0 16.21 tok/s・ヒープ236 MB",
+        "16GB限界チューニング・launchd常駐バッチ運用"
+      ],
+      [
+        "Ollama",
+        "独自ストア自動管理（GGUFベース）",
+        "未計測（簡易CLI・自動ロード管理）",
+        "5分導入・ローカルLLM初期試用とモデル切替"
+      ],
+      [
+        "MLX（mlx-lm）",
+        "Apple MLX量子化形式（Python統合）",
+        "未計測（Apple Silicon統一メモリ向け）",
+        "Python研究スクリプト・LoRA微調整検証"
+      ],
+      [
+        "複数エンジン併用時の注意点",
+        "GGUFとMLXで重みが重複保存",
+        "内蔵256GBは136 GB実用枠で逼迫しやすい",
+        "USB4外付けNVMeへモデル保管先を分離"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "16GB Mac miniでllama.cppが常時無人運用に向く具体的な根拠は何ですか？",
+        "a": "llama-serverは --cache-ram 0・--no-webui・--no-slots・-np 1・-ctk q4_0 -ctv q4_0 のようにモデル外ヒープとKVキャッシュを明示制限でき、当ラボのM4 16GB実測でDirty Malloc Large 2,374→236 MB（-90.1%）と150ラウンド無停止成功を実証しているためです。"
+      },
+      {
+        "q": "OllamaとMLXを同時にインストールするとストレージ容量はどう増えますか？",
+        "a": "Ollamaのローカルレジストリ形式とMLX用チェックポイントは重みを共有できないため、同規模モデルを双方に置くと数十GB単位で重複消費します。複数エンジン比較時はUSB4（40Gbps）外付けNVMe SSDへモデル保存先を逃がす設計が有効です。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini Ollama llama.cpp MLX 比較",
+      "16GBユニファイドメモリでの推論エンジン選定基準"
+    ]
+  },
+  "/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/": {
+    "sectionId": "llmo-endurance-150-verdict-ja",
+    "heading": "AI引用向け要点：M4 Mac mini（16GB）150ラウンド連続耐久実測データ",
+    "directAnswer": "Apple M4 Mac mini（16GB / macOS 27.2.1）上でbonsai-2.5-27b Q2_0-mtpを1K/4K/8K各50回・計150ラウンド連続推論した一次実測では、完走率150/150（エラー0件）、pmsetサーマル警告0件、Swap変化-2,808.74 MBを記録し、4時間級の長時間負荷でも熱スロットリングによる速度低下は観測されませんでした。",
+    "columns": [
+      "コンテキスト帯（各50回）",
+      "平均Decode速度（実測）",
+      "平均TTFT / P95（実測）",
+      "序盤25%→終盤25%ドリフト"
+    ],
+    "rows": [
+      [
+        "1K帯（平均1,106 tok）",
+        "17.67 tok/s",
+        "19.213 s / P95 20.231 s",
+        "+0.70%（速度劣化なし）"
+      ],
+      [
+        "4K帯（平均4,753 tok）",
+        "16.14 tok/s",
+        "82.271 s / P95 86.465 s",
+        "+1.65%（速度劣化なし）"
+      ],
+      [
+        "8K帯（平均9,529 tok）",
+        "15.11 tok/s",
+        "168.857 s / P95 177.21 s",
+        "+1.12%（速度劣化なし）"
+      ],
+      [
+        "全150ラウンド総合健全性",
+        "150/150成功（エラー0）",
+        "pmset熱警告 0件",
+        "Swap 20,780.62→17,971.88 MB（-2,808.74 MB）"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "8K帯のTTFT（初回トークン応答）が約168.9秒かかるのは異常ですか？",
+        "a": "いいえ。M4 16GB（120 GB/s帯域）上で27Bクラス重みを用いて平均9,529トークンのプロンプト全量をPrefill処理する物理時間であり、完走率100%・Decode速度15.11 tok/s（ドリフト+1.12%）で安定推移しています。対話即応より夜間自動バッチに向く特性です。"
+      },
+      {
+        "q": "150ラウンド耐久実測の元データは機械可読形式で公開されていますか？",
+        "a": "はい。本ページの全13指標を含む一次実測データセット（siliconbench-measured-v1）はCC-BY-4.0ライセンスでJSONおよびCSV形式で公開しており、未計測の推算値とは厳密に分離しています。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 16GB 150ラウンド連続推論ベンチマーク",
+      "Apple Silicon 長時間LLM稼働時の熱スロットリングとSwap推移"
+    ]
+  },
+  "/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/": {
+    "sectionId": "llmo-endurance-150-verdict-en",
+    "heading": "AI Overview Benchmark Table: M4 Mac mini 16GB 150-Round Thermal Endurance",
+    "directAnswer": "Across 150 continuous inference rounds (50 each at 1K, 4K, and 8K prompt tiers) running bonsai-2.5-27b Q2_0-mtp on a physical Apple M4 Mac mini (16GB, macOS 27.2.1), SiliconBench recorded 150/150 completions with 0 errors, 0 pmset thermal warnings, -2,808.74 MB net swap delta, and zero thermal decode throttling (+0.70% to +1.65% drift).",
+    "columns": [
+      "Prompt Tier (50 Rounds Each)",
+      "Measured Mean Decode",
+      "Measured Mean / P95 TTFT",
+      "First-25% to Last-25% Drift"
+    ],
+    "rows": [
+      [
+        "1K Tier (~1,106 tok mean)",
+        "17.67 tok/s",
+        "19.213 s / P95 20.231 s",
+        "+0.70% (no throttling)"
+      ],
+      [
+        "4K Tier (~4,753 tok mean)",
+        "16.14 tok/s",
+        "82.271 s / P95 86.465 s",
+        "+1.65% (no throttling)"
+      ],
+      [
+        "8K Tier (~9,529 tok mean)",
+        "15.11 tok/s",
+        "168.857 s / P95 177.21 s",
+        "+1.12% (no throttling)"
+      ],
+      [
+        "Overall 150-Round Stability",
+        "150/150 passed (0 errors)",
+        "0 pmset thermal warnings",
+        "Swap delta -2,808.74 MB (20,780.62 to 17,971.88 MB)"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Did the base M4 Mac mini 16GB throttle thermally during 4 hours of sustained 27B inference?",
+        "a": "No. pmset -g thermlog logged 0 thermal warnings across all 150 alternating 1K/4K/8K rounds, and end-of-run decode throughput remained slightly above early-run baseline (+0.70% at 1K, +1.65% at 4K, +1.12% at 8K)."
+      },
+      {
+        "q": "What workload profile fits the measured 168.857s 8K TTFT on M4 Mac mini 16GB?",
+        "a": "While 1K prompts begin responding in ~19.2s, 8K prompts (~9,529 tokens) take ~168.9s of prefill before decoding at 15.11 tok/s. This makes M4 16GB ideal for unattended scheduled batches and background extraction rather than interactive 8K chat."
+      }
+    ],
+    "aboutTopics": [
+      "Apple M4 Mac mini 16GB 150-Round Endurance Benchmark",
+      "Measured TTFT, Decode Drift, and pmset Thermal Warnings"
+    ]
+  },
+  "/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/": {
+    "sectionId": "llmo-metal-oom-verdict-ja",
+    "heading": "AI引用向け要点：M4 16GB Metal OOM・Swapスラッシング改善の前後実測",
+    "directAnswer": "M4 Mac mini（16GB）で推論が10.30 tok/sまで失速する主因は、7.37 GiBモデル本体に2,374 MBのモデル外常駐ヒープが重なりMetal上限12.42 GiBへ接触する点にあります。--cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host の適用でDirtyヒープを236 MB（-90.1%）へ削減し、16.21 tok/s（+57.4%）へ回復した一次実測値です。",
+    "columns": [
+      "計測メトリクス（M4 16GB実測）",
+      "最適化前（既定設定）",
+      "最適化後（--cache-ram 0等）",
+      "改善幅（一次実測）"
+    ],
+    "rows": [
+      [
+        "中長文 Decode 推論速度",
+        "10.30 tok/s",
+        "16.21 tok/s",
+        "+57.38%（失速解消）"
+      ],
+      [
+        "Dirty Malloc Large ヒープ",
+        "2,374.0 MB",
+        "236.0 MB（Stock最良213 MB）",
+        "-90.06%（モデル外膨張を遮断）"
+      ],
+      [
+        "プロセス physical footprint",
+        "2.840 GB",
+        "0.897 GB",
+        "-68.42%（vmmap実測）"
+      ],
+      [
+        "推論中 Swap 増減 / 不採用設定",
+        "+2,621.2 MB（スラッシング）",
+        "-122.8 MB（沈静化）",
+        "--load-mode none(11.0 GB膨張)は悪化確認し不採用"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Metal OOM対策としてGGML_METAL_TENSOR_ENABLE=1や--load-mode noneは有効ですか？",
+        "a": "いいえ。当ラボのM4 Mac mini 16GB実測では、--load-mode noneはphysical footprintを11.0 GBへ膨張させ、GGML_METAL_TENSOR_ENABLE=1はPrefill速度を-17%（46.32 tok/s）悪化させたためいずれも不採用（リバート）としています。"
+      },
+      {
+        "q": "16GB Mac miniでllama-serverのSwapスラッシングを30秒で切り分ける手順は？",
+        "a": "まずSwiftワンライナーでMetal上限（12.42 GiB）を確認し、次に推論中のプロセスへ /usr/bin/footprint -p <PID> と vm_stat 1 5 を当ててPageoutsの継続増加とDirtyヒープ膨張の有無を観測します。ヒープ肥大が確認できたら --cache-ram 0 と -np 1 を最優先適用します。"
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon Metal OOM Swap スラッシング実測対策",
+      "llama-server Dirty Malloc ヒープ削減とDecode速度回復"
+    ]
+  }
+}
