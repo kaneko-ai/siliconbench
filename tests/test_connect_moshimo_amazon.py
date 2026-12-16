@@ -18,7 +18,7 @@ import seo_audit  # noqa: E402
 def _stage_isolated_repo(tmp_path: Path) -> Path:
     """本番ファイルへ一切触れずに tmp_path へ設定ファイル群を複製する。"""
     files = [
-        "src/data/affiliateLinks.json",
+        "src/data/affiliates.json",
         "src/data/compatibilityMatrix.json",
         "src/lib/affiliateI18n.js",
         "src/lib/sidebarConfig.js",
@@ -51,7 +51,7 @@ def test_status_mode_is_readonly_and_matches_live_counts() -> None:
 def test_rejects_placeholder_raw_amazon_and_wrong_affiliate_ids(tmp_path: Path) -> None:
     """プレースホルダ・生Amazon URL・別a_id・非Amazon URLを拒否し、ファイルを無変更のまま保つこと。"""
     staged = _stage_isolated_repo(tmp_path)
-    before_aff = (staged / "src/data/affiliateLinks.json").read_text(encoding="utf-8")
+    before_aff = (staged / "src/data/affiliates.json").read_text(encoding="utf-8")
     before_redir = (staged / "worker/redirects.js").read_text(encoding="utf-8")
 
     bad_urls = [
@@ -66,14 +66,14 @@ def test_rejects_placeholder_raw_amazon_and_wrong_affiliate_ids(tmp_path: Path) 
         rc = cma.main(["--repo-root", str(staged), "--m4-mac-mini", bad])
         assert rc == 1, f"不正URLが通過しました: {bad}"
 
-    assert (staged / "src/data/affiliateLinks.json").read_text(encoding="utf-8") == before_aff
+    assert (staged / "src/data/affiliates.json").read_text(encoding="utf-8") == before_aff
     assert (staged / "worker/redirects.js").read_text(encoding="utf-8") == before_redir
 
 
 def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: Path) -> None:
     """既存の実在承認済みもしもURLを用いて tmp_path で4商品接続＋主力昇格の同期・JS構文・規約監査を検証する。"""
     staged = _stage_isolated_repo(tmp_path)
-    live_aff = json.loads((ROOT / "src/data/affiliateLinks.json").read_text(encoding="utf-8"))
+    live_aff = json.loads((ROOT / "src/data/affiliates.json").read_text(encoding="utf-8"))
 
     # 架空ASINを使わず、既存リポジトリ内の承認済みもしもAmazon URLのみをテスト入力に流用する
     u1 = live_aff["mac-mini-m4-refurb"]["url"]
@@ -82,7 +82,7 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
     u4 = live_aff["tapo-p110m-plug"]["url"]
 
     # dry-run はファイル無変更
-    before_aff = (staged / "src/data/affiliateLinks.json").read_text(encoding="utf-8")
+    before_aff = (staged / "src/data/affiliates.json").read_text(encoding="utf-8")
     rc_dry = cma.main(
         [
             "--repo-root",
@@ -100,7 +100,7 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
         ]
     )
     assert rc_dry == 0
-    assert (staged / "src/data/affiliateLinks.json").read_text(encoding="utf-8") == before_aff
+    assert (staged / "src/data/affiliates.json").read_text(encoding="utf-8") == before_aff
 
     # 本適用（tmp_path内）
     rc_apply = cma.main(
@@ -120,7 +120,7 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
     )
     assert rc_apply == 0
 
-    aff_after = json.loads((staged / "src/data/affiliateLinks.json").read_text(encoding="utf-8"))
+    aff_after = json.loads((staged / "src/data/affiliates.json").read_text(encoding="utf-8"))
     assert len(aff_after) == 26
     for slug, exp_url in [
         ("m4-mac-mini", u1),
@@ -132,11 +132,14 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
         assert aff_after[slug]["useGoRedirect"] is False
         assert aff_after[slug]["url"] == exp_url
         assert aff_after[slug]["trackingPixelUrl"] == cma.MOSHIMO_AMAZON_PIXEL
+        assert aff_after[slug]["asp"] == "moshimo-amazon"
+        assert aff_after[slug]["params"] == live_aff["mac-mini-m4-refurb"]["params"]
+        assert aff_after[slug]["rel"] == "nofollow sponsored noopener"
 
     # worker/redirects.js 1対1整合チェック
     violations = seo_audit.audit_worker_redirects(
         staged / "worker/redirects.js",
-        staged / "src/data/affiliateLinks.json",
+        staged / "src/data/affiliates.json",
     )
     assert violations == []
 

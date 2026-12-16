@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import { inlineNumericRuntime } from '../../../lib/numericInput.js';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 
 const pageTitle = 'Apple Silicon Local LLM VRAM, Speed & Cost Calculator';
@@ -307,8 +308,10 @@ const jsonLd = [
     ))}
   </article>
 
+  <script is:inline set:html={inlineNumericRuntime()}></script>
   <script is:inline>
     (function () {
+      const SBN = window.SBNumeric;
       const elRam = document.getElementById('en-calc-ram');
       const elParams = document.getElementById('en-calc-params');
       const elQuant = document.getElementById('en-calc-quant');
@@ -361,12 +364,12 @@ const jsonLd = [
       });
 
       function update() {
-        const ram = Number(elRam.value);
-        const params = Number(elParams.value);
+        const ram = METAL_LIMITS[Number(elRam.value)] ? Number(elRam.value) : 16;
+        const params = WEIGHT_GIB[Number(elParams.value)] ? Number(elParams.value) : 27;
         const quant = elQuant.value;
-        const monthlyM = Math.max(1, Number(elTokens.value) || 20);
-        const usdPerKwh = Math.max(0.01, Number(elKwh.value) || 0.16);
-        const apiRatePerM = Math.max(0.01, Number(elApiRate.value) || 2.0);
+        const monthlyM = SBN.sanitizeNumber(elTokens.value, { min: 1, max: 500, fallback: 20 });
+        const usdPerKwh = SBN.sanitizeNumber(elKwh.value, { min: 0.01, max: 10, fallback: 0.16 });
+        const apiRatePerM = SBN.sanitizeNumber(elApiRate.value, { min: 0.01, max: 1000, fallback: 2.0 });
 
         const metal = METAL_LIMITS[ram];
         const weight = WEIGHT_GIB[params][quant];
@@ -378,7 +381,7 @@ const jsonLd = [
         const baseSpeed = EST_SPEED[params][quant];
         const speed = needed <= metal.limit ? baseSpeed : Math.max(0.8, baseSpeed * 0.18);
 
-        const genHours = (monthlyM * 1_000_000) / (speed * 3600);
+        const genHours = SBN.safeDivide(monthlyM * 1_000_000, speed * 3600, 720);
         const totalHours = 720;
         const activeHours = Math.min(totalHours, genHours);
         const idleHours = Math.max(0, totalHours - activeHours);
@@ -388,6 +391,8 @@ const jsonLd = [
         const diff = apiCost - powerCost;
 
         const statusBanner = document.getElementById('en-calc-status-banner');
+        // Auto-switch to the swap warning above the Metal limit (12.42 GiB measured on 16GB)
+        statusBanner.dataset.memoryState = SBN.memoryPressureState(needed, metal.limit);
         const verdictTitle = document.getElementById('en-calc-verdict-title');
         const verdictDetail = document.getElementById('en-calc-verdict-detail');
 

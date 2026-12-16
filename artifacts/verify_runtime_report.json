@@ -1,0 +1,4064 @@
+{
+  "pages": [
+    "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+    "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+    "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+    "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+    "/articles/japan-vps-5-providers-comparison-bot-llm/",
+    "/tools/vps-vs-local-mac-cost-calculator/",
+    "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+    "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+    "/tools/apple-silicon-llm-calculator/",
+    "/en/tools/apple-silicon-llm-calculator/"
+  ],
+  "viewports": [
+    "375x667",
+    "390x844",
+    "844x390",
+    "1280x800"
+  ],
+  "total": 760,
+  "failed": 0,
+  "results": [
+    {
+      "path": "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/vps-vs-local-mac-cost-calculator/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/vps-vs-local-mac-cost-calculator/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/vps-vs-local-mac-cost-calculator/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/vps-vs-local-mac-cost-calculator/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/apple-silicon-llm-calculator/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/apple-silicon-llm-calculator/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/apple-silicon-llm-calculator/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/tools/apple-silicon-llm-calculator/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/apple-silicon-llm-calculator/",
+      "viewport": "375x667",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/apple-silicon-llm-calculator/",
+      "viewport": "390x844",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/apple-silicon-llm-calculator/",
+      "viewport": "844x390",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "/en/tools/apple-silicon-llm-calculator/",
+      "viewport": "1280x800",
+      "checks": [
+        {
+          "name": "http-200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-table-truncation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-disclosure-in-first-view",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-links-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "affiliate-rel-nofollow-sponsored-no-noreferrer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tracking-pixels-present",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-single-block",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-no-duplicate-questions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "faqpage-matches-dom-text",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cro-faq-visible-and-in-jsonld",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "single-primary-offer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-min-44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-initial",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-mid-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no-horizontal-overflow-with-fixed-bar",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-bottom",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calculator-output-finite-after-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cta-clickable-after-calc-change",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "console-errors-0",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

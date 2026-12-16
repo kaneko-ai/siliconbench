@@ -2,6 +2,7 @@
  * Apple Silicon 推論速度（tok/s）・KV キャッシュシミュレーターのブラウザ UI コントローラ。
  * 日本語版 (JPY) と英語版 (USD) で共通の DOM / SVG / URL 共有ロジックを利用する。
  */
+import { sanitizeNumber, memoryPressureState } from './numericInput.js';
 import {
   CHIPS,
   CONTEXTS,
@@ -172,11 +173,11 @@ export function initSpeedKvCalculator(cfg) {
       elContext.value = params.get('ctx');
     }
     if (params.has('hours')) {
-      const h = Number(params.get('hours'));
+      const h = sanitizeNumber(params.get('hours'), { min: 0, max: 24, fallback: 4 });
       if (Number.isFinite(h) && h >= 0 && h <= 24 && elHours) elHours.value = String(h);
     }
     if (params.has('rate')) {
-      const r = Number(params.get('rate'));
+      const r = sanitizeNumber(params.get('rate'), { min: 0, max: 100, fallback: isEn ? 0.17 : 31 });
       if (Number.isFinite(r) && r >= 0 && elRate) elRate.value = String(r);
     }
   }
@@ -184,12 +185,12 @@ export function initSpeedKvCalculator(cfg) {
   function currentInput() {
     return {
       chipId: elChip.value,
-      ramGb: Number(elRam.value),
+      ramGb: sanitizeNumber(elRam.value, { min: 8, max: 512, fallback: 16 }),
       modelB: elModel.value,
       quantId: elQuant.value,
-      contextK: Number(elContext.value),
-      hoursPerDay: elHours ? Number(elHours.value) : 4,
-      rate: elRate ? Number(elRate.value) : isEn ? 0.17 : 31,
+      contextK: sanitizeNumber(elContext.value, { min: 1, max: 1024, fallback: 4 }),
+      hoursPerDay: elHours ? sanitizeNumber(elHours.value, { min: 0, max: 24, fallback: 4 }) : 4,
+      rate: elRate ? sanitizeNumber(elRate.value, { min: 0, max: 100, fallback: isEn ? 0.17 : 31 }) : isEn ? 0.17 : 31,
       currency,
     };
   }
@@ -483,6 +484,9 @@ export function initSpeedKvCalculator(cfg) {
       elVerdictTitle.textContent = isEn
         ? `${res.chipName} (${res.ramGb}GB) + ${res.modelB}B ${res.quantLabel} @ ${res.contextK}k: ${meta.label}`
         : `${res.chipName} (${res.ramGb}GB) × ${res.modelB}B ${res.quantLabel}（${res.contextK}k）：${meta.label}`;
+    }
+    if (elVerdictBox) {
+      elVerdictBox.dataset.memoryState = memoryPressureState(res.totalRequiredGb, res.metalLimitGb);
     }
     if (elVerdictBody) {
       if (res.status === 'oom') {

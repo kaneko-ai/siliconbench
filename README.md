@@ -22,7 +22,7 @@ npm run build
 
 ## アフィリエイトリンクの一元管理
 
-リンク先は `src/data/affiliateLinks.json` に集約しています。ASP（Amazonアソシエイト・A8.net・もしもアフィリエイト等）の審査通過後、該当キーの `url` をアフィリエイトリンクへ差し替え、`isAffiliate` を `true` に変更して再デプロイしてください。
+リンク先は `src/data/affiliates.json` に集約しています。ASP（Amazonアソシエイト・A8.net・もしもアフィリエイト等）の審査通過後、該当キーの `url` をアフィリエイトリンクへ差し替え、`isAffiliate` を `true` に変更して再デプロイしてください。
 
 ## Cloudflare Pages 設定
 
@@ -30,3 +30,11 @@ npm run build
 - **Build command**: `npm run build`
 - **Build output directory**: `dist`
 - **Root directory**: `/`
+
+## GA4 (optional)
+
+`gtag.js` is emitted on every page only when `PUBLIC_GA_ID` is set to a GA4 measurement ID (`G-XXXXXXXX`) at build time. When it is unset or malformed, no GA4 code is output.
+
+```bash
+PUBLIC_GA_ID=G-XXXXXXXX npm run build
+```

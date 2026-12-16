@@ -1,0 +1,766 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/": {
+      "kind": "hardware",
+      "primary": "ugreen-usb4-nvme-case",
+      "support": "rakuten-usb4-nvme-case",
+      "evidence": [
+        "usb4-link-rate",
+        "usb32-gen2x2-on-mac-link-rate",
+        "m4-16gb-metal-limit"
+      ],
+      "gauge": {
+        "rows": [
+          "usb4-link-rate",
+          "usb32-gen2x2-on-mac-link-rate",
+          "usb32-gen1-link-rate"
+        ],
+        "winner": "usb4-link-rate"
+      },
+      "lang": "en",
+      "heading": "Bottom line: one USB4 enclosure cuts transfer waits",
+      "cta": "View the UGREEN USB4 enclosure on Amazon",
+      "microcopy": "Check the latest price and stock on the product page",
+      "supportText": "Prefer Rakuten?",
+      "gaugeTitle": "Nominal link rate by interface (Gbps)",
+      "gaugeNote": "Reference values from published specs. Real throughput depends on the SSD and heat.",
+      "pratfall": [
+        "Skip it if every model already fits on the internal SSD",
+        "Syncing less than weekly? A 10 Gbps drive is enough"
+      ],
+      "table": {
+        "cols": [
+          "Budget",
+          "Our pick",
+          "Premium"
+        ],
+        "names": [
+          "USB 3.2 Gen 2 enclosure",
+          "USB4 NVMe enclosure",
+          "Prebuilt USB4 SSD"
+        ],
+        "rows": [
+          [
+            "Nominal link rate",
+            "10 Gbps",
+            "40 Gbps",
+            "40 Gbps"
+          ],
+          [
+            "Best for",
+            "A few backups a month",
+            "Daily multi-model library",
+            "No-assembly setups"
+          ],
+          [
+            "Watch out",
+            "Slow loads for large models",
+            "SSD sold separately",
+            "Higher cost per GB"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "Do 20 Gbps SSDs reach 20 Gbps on a Mac?",
+          "a": "No. Macs do not support USB 3.2 Gen 2x2, so those drives link at 10 Gbps. You need a USB4 enclosure to use 40 Gbps."
+        },
+        {
+          "q": "Does an external SSD speed up inference?",
+          "a": "No. It speeds up model loading and transfers. Generation speed is set by memory bandwidth, not storage."
+        },
+        {
+          "q": "Where can I check price and stock?",
+          "a": "Check the latest price and stock on the official product page. This page does not list fixed prices."
+        }
+      ],
+      "calculator": true
+    },
+    "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/": {
+      "kind": "hardware",
+      "primary": "ugreen-usb4-nvme-case",
+      "support": "rakuten-usb4-nvme-case",
+      "evidence": [
+        "usb4-link-rate",
+        "usb32-gen2x2-on-mac-link-rate",
+        "m4-16gb-metal-limit"
+      ],
+      "gauge": {
+        "rows": [
+          "usb4-link-rate",
+          "usb32-gen2x2-on-mac-link-rate",
+          "usb32-gen1-link-rate"
+        ],
+        "winner": "usb4-link-rate"
+      },
+      "lang": "ja",
+      "heading": "結論：USB4ケース1台で転送待ちを減らす",
+      "cta": "UGREEN USB4ケースをAmazonで見る",
+      "microcopy": "最新価格・在庫は公式商品ページで確認",
+      "supportText": "楽天市場で探す場合：",
+      "gaugeTitle": "接続規格ごとの公称リンク速度（Gbps）",
+      "gaugeNote": "公開仕様ベースの参考値です。実効速度はSSDと発熱で変わります。",
+      "pratfall": [
+        "内蔵SSDに全モデルが収まる人は不要",
+        "週1回未満の同期なら10Gbpsで足りる"
+      ],
+      "table": {
+        "cols": [
+          "廉価",
+          "本命",
+          "高価"
+        ],
+        "names": [
+          "USB 3.2 Gen 2 ケース",
+          "USB4 NVMe ケース",
+          "組立済み USB4 SSD"
+        ],
+        "rows": [
+          [
+            "公称リンク速度",
+            "10 Gbps",
+            "40 Gbps",
+            "40 Gbps"
+          ],
+          [
+            "向く使い方",
+            "月数回のバックアップ",
+            "複数モデルの常用置き場",
+            "組立てを避けたい人"
+          ],
+          [
+            "注意点",
+            "大型モデルの読込が遅い",
+            "SSD本体は別途用意",
+            "容量あたりは割高"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "20Gbps対応SSDはMacで20Gbps出ますか？",
+          "a": "出ません。MacはGen 2x2非対応のため10Gbps接続になります。40Gbpsを使うにはUSB4対応ケースが必要です。"
+        },
+        {
+          "q": "外付けSSDで推論速度は上がりますか？",
+          "a": "上がりません。速くなるのはモデルの読込と転送です。生成速度はメモリ帯域で決まります。"
+        },
+        {
+          "q": "価格と在庫はどこで確認できますか？",
+          "a": "最新価格・在庫は公式商品ページで確認してください。本ページは固定価格を掲載しません。"
+        }
+      ],
+      "calculator": true
+    },
+    "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/": {
+      "kind": "hardware",
+      "primary": "ugreen-usb4-nvme-case",
+      "support": "rakuten-usb4-nvme-case",
+      "evidence": [
+        "usb4-link-rate",
+        "usb32-gen2x2-on-mac-link-rate",
+        "m4-16gb-metal-limit"
+      ],
+      "gauge": {
+        "rows": [
+          "usb4-link-rate",
+          "usb32-gen2x2-on-mac-link-rate",
+          "usb32-gen1-link-rate"
+        ],
+        "winner": "usb4-link-rate"
+      },
+      "lang": "ja",
+      "heading": "結論：USB4ケース1台で転送待ちを減らす",
+      "cta": "UGREEN USB4ケースをAmazonで見る",
+      "microcopy": "最新価格・在庫は公式商品ページで確認",
+      "supportText": "楽天市場で探す場合：",
+      "gaugeTitle": "接続規格ごとの公称リンク速度（Gbps）",
+      "gaugeNote": "公開仕様ベースの参考値です。実効速度はSSDと発熱で変わります。",
+      "pratfall": [
+        "内蔵SSDに全モデルが収まる人は不要",
+        "週1回未満の同期なら10Gbpsで足りる"
+      ],
+      "table": {
+        "cols": [
+          "廉価",
+          "本命",
+          "高価"
+        ],
+        "names": [
+          "USB 3.2 Gen 2 ケース",
+          "USB4 NVMe ケース",
+          "組立済み USB4 SSD"
+        ],
+        "rows": [
+          [
+            "公称リンク速度",
+            "10 Gbps",
+            "40 Gbps",
+            "40 Gbps"
+          ],
+          [
+            "向く使い方",
+            "月数回のバックアップ",
+            "複数モデルの常用置き場",
+            "組立てを避けたい人"
+          ],
+          [
+            "注意点",
+            "大型モデルの読込が遅い",
+            "SSD本体は別途用意",
+            "容量あたりは割高"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "20Gbps対応SSDはMacで20Gbps出ますか？",
+          "a": "出ません。MacはGen 2x2非対応のため10Gbps接続になります。40Gbpsを使うにはUSB4対応ケースが必要です。"
+        },
+        {
+          "q": "外付けSSDで推論速度は上がりますか？",
+          "a": "上がりません。速くなるのはモデルの読込と転送です。生成速度はメモリ帯域で決まります。"
+        },
+        {
+          "q": "価格と在庫はどこで確認できますか？",
+          "a": "最新価格・在庫は公式商品ページで確認してください。本ページは固定価格を掲載しません。"
+        }
+      ]
+    },
+    "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/": {
+      "kind": "hardware",
+      "primary": "ugreen-usb4-nvme-case",
+      "support": "rakuten-usb4-nvme-case",
+      "evidence": [
+        "usb4-link-rate",
+        "usb32-gen2x2-on-mac-link-rate",
+        "m4-16gb-metal-limit"
+      ],
+      "gauge": {
+        "rows": [
+          "usb4-link-rate",
+          "usb32-gen2x2-on-mac-link-rate",
+          "usb32-gen1-link-rate"
+        ],
+        "winner": "usb4-link-rate"
+      },
+      "lang": "en",
+      "heading": "Bottom line: one USB4 enclosure cuts transfer waits",
+      "cta": "View the UGREEN USB4 enclosure on Amazon",
+      "microcopy": "Check the latest price and stock on the product page",
+      "supportText": "Prefer Rakuten?",
+      "gaugeTitle": "Nominal link rate by interface (Gbps)",
+      "gaugeNote": "Reference values from published specs. Real throughput depends on the SSD and heat.",
+      "pratfall": [
+        "Skip it if every model already fits on the internal SSD",
+        "Syncing less than weekly? A 10 Gbps drive is enough"
+      ],
+      "table": {
+        "cols": [
+          "Budget",
+          "Our pick",
+          "Premium"
+        ],
+        "names": [
+          "USB 3.2 Gen 2 enclosure",
+          "USB4 NVMe enclosure",
+          "Prebuilt USB4 SSD"
+        ],
+        "rows": [
+          [
+            "Nominal link rate",
+            "10 Gbps",
+            "40 Gbps",
+            "40 Gbps"
+          ],
+          [
+            "Best for",
+            "A few backups a month",
+            "Daily multi-model library",
+            "No-assembly setups"
+          ],
+          [
+            "Watch out",
+            "Slow loads for large models",
+            "SSD sold separately",
+            "Higher cost per GB"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "Do 20 Gbps SSDs reach 20 Gbps on a Mac?",
+          "a": "No. Macs do not support USB 3.2 Gen 2x2, so those drives link at 10 Gbps. You need a USB4 enclosure to use 40 Gbps."
+        },
+        {
+          "q": "Does an external SSD speed up inference?",
+          "a": "No. It speeds up model loading and transfers. Generation speed is set by memory bandwidth, not storage."
+        },
+        {
+          "q": "Where can I check price and stock?",
+          "a": "Check the latest price and stock on the official product page. This page does not list fixed prices."
+        }
+      ]
+    },
+    "/articles/japan-vps-5-providers-comparison-bot-llm/": {
+      "kind": "vps",
+      "primary": "ablenet-vps",
+      "outline": "xserver-vps",
+      "text": "sakura-vps",
+      "evidence": [
+        "vps-4gb-monthly-ablenet-vps",
+        "vps-4gb-monthly-xserver-vps",
+        "m4-16gb-thermal-warnings"
+      ],
+      "gauge": {
+        "rows": [
+          "vps-4gb-monthly-xserver-vps",
+          "vps-4gb-monthly-ablenet-vps",
+          "vps-4gb-monthly-sakura-vps"
+        ],
+        "winner": "vps-4gb-monthly-xserver-vps",
+        "lowerIsBetter": true
+      },
+      "lang": "ja",
+      "heading": "結論：常駐Botは無料お試しで先に動作確認",
+      "cta": "ABLENET VPSの無料お試しを見る",
+      "microcopy": "最大10日間の無料お試しで動作確認",
+      "outlineText": "XServer VPS のプランを見る",
+      "supportText": "国内DCの選択肢を重視するなら：",
+      "gaugeTitle": "4GB帯の参考月額（円・低いほど有利）",
+      "gaugeNote": "各社公開の月払い参考額です。最新料金は各公式サイトで確認してください。",
+      "pratfall": [
+        "夜間バッチだけなら自宅Macで足りる",
+        "外部公開しない検証ならVPSは不要"
+      ],
+      "table": {
+        "cols": [
+          "廉価",
+          "本命",
+          "高価"
+        ],
+        "names": [
+          "XServer VPS",
+          "ABLENET VPS",
+          "さくらのVPS"
+        ],
+        "rows": [
+          [
+            "4GB帯の参考月額",
+            "2,200円",
+            "3,500円",
+            "3,520円"
+          ],
+          [
+            "向く使い方",
+            "費用を抑えたWeb/API公開",
+            "止めたくない常駐Bot",
+            "国内DCを選びたい運用"
+          ],
+          [
+            "確認ポイント",
+            "契約期間ごとの料金差",
+            "無料お試し中に負荷を確認",
+            "パケットフィルタの設定"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "ローカルLLMとVPSはどう使い分けますか？",
+          "a": "推論は自宅のMac、外部公開と24時間常駐はVPSに分けます。VPSはBotやAPIの入口だけを担当します。"
+        },
+        {
+          "q": "ABLENET VPSは契約前に試せますか？",
+          "a": "最大10日間の無料お試しがあります。常駐Botや定期スクリプトを実際に動かして確認できます。"
+        },
+        {
+          "q": "表の月額はいつの情報ですか？",
+          "a": "2026-12-13時点の公開料金に基づく参考値です。最新料金は各公式サイトで確認してください。"
+        }
+      ]
+    },
+    "/tools/vps-vs-local-mac-cost-calculator/": {
+      "kind": "vps",
+      "primary": "ablenet-vps",
+      "outline": "xserver-vps",
+      "text": "sakura-vps",
+      "evidence": [
+        "vps-4gb-monthly-ablenet-vps",
+        "vps-4gb-monthly-xserver-vps",
+        "m4-16gb-thermal-warnings"
+      ],
+      "gauge": {
+        "rows": [
+          "vps-4gb-monthly-xserver-vps",
+          "vps-4gb-monthly-ablenet-vps",
+          "vps-4gb-monthly-sakura-vps"
+        ],
+        "winner": "vps-4gb-monthly-xserver-vps",
+        "lowerIsBetter": true
+      },
+      "lang": "ja",
+      "heading": "結論：常駐Botは無料お試しで先に動作確認",
+      "cta": "ABLENET VPSの無料お試しを見る",
+      "microcopy": "最大10日間の無料お試しで動作確認",
+      "outlineText": "XServer VPS のプランを見る",
+      "supportText": "国内DCの選択肢を重視するなら：",
+      "gaugeTitle": "4GB帯の参考月額（円・低いほど有利）",
+      "gaugeNote": "各社公開の月払い参考額です。最新料金は各公式サイトで確認してください。",
+      "pratfall": [
+        "夜間バッチだけなら自宅Macで足りる",
+        "外部公開しない検証ならVPSは不要"
+      ],
+      "table": {
+        "cols": [
+          "廉価",
+          "本命",
+          "高価"
+        ],
+        "names": [
+          "XServer VPS",
+          "ABLENET VPS",
+          "さくらのVPS"
+        ],
+        "rows": [
+          [
+            "4GB帯の参考月額",
+            "2,200円",
+            "3,500円",
+            "3,520円"
+          ],
+          [
+            "向く使い方",
+            "費用を抑えたWeb/API公開",
+            "止めたくない常駐Bot",
+            "国内DCを選びたい運用"
+          ],
+          [
+            "確認ポイント",
+            "契約期間ごとの料金差",
+            "無料お試し中に負荷を確認",
+            "パケットフィルタの設定"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "ローカルLLMとVPSはどう使い分けますか？",
+          "a": "推論は自宅のMac、外部公開と24時間常駐はVPSに分けます。VPSはBotやAPIの入口だけを担当します。"
+        },
+        {
+          "q": "ABLENET VPSは契約前に試せますか？",
+          "a": "最大10日間の無料お試しがあります。常駐Botや定期スクリプトを実際に動かして確認できます。"
+        },
+        {
+          "q": "表の月額はいつの情報ですか？",
+          "a": "2026-12-13時点の公開料金に基づく参考値です。最新料金は各公式サイトで確認してください。"
+        }
+      ],
+      "calculator": true
+    },
+    "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/": {
+      "kind": "hardware",
+      "primary": "mac-mini-m4-refurb",
+      "support": "rakuten-m4-mac-mini",
+      "evidence": [
+        "m4-16gb-metal-limit",
+        "m4-16gb-decode-speed",
+        "m4-16gb-thermal-warnings"
+      ],
+      "gauge": {
+        "rows": [
+          "m4-24gb-unified-memory",
+          "m4-16gb-unified-memory",
+          "m4-16gb-metal-limit"
+        ],
+        "winner": "m4-24gb-unified-memory"
+      },
+      "lang": "ja",
+      "heading": "結論：16GBの実測上限は12.42 GiB",
+      "cta": "M4 Mac mini整備済み品をAmazonで見る",
+      "microcopy": "最新価格・在庫は公式商品ページで確認",
+      "supportText": "楽天市場で探す場合：",
+      "gaugeTitle": "統合メモリとMetal実測上限（GB / GiB）",
+      "gaugeNote": "12.42 GiBのみ実測値です。16GB・24GBは公称仕様です。",
+      "pratfall": [
+        "7B〜14B中心なら今の16GB機で足りる",
+        "月数回の利用ならクラウドAPIで十分"
+      ],
+      "table": {
+        "cols": [
+          "廉価",
+          "本命",
+          "高価"
+        ],
+        "names": [
+          "M4 Mac mini 16GB",
+          "M4 Mac mini 24GB",
+          "M4 Mac mini 32GB"
+        ],
+        "rows": [
+          [
+            "統合メモリ（公称）",
+            "16 GB",
+            "24 GB",
+            "32 GB"
+          ],
+          [
+            "向く使い方",
+            "27B Q2_0までの常用",
+            "14B Q4と27B Q2_0の長文",
+            "複数モデルの同時常駐"
+          ],
+          [
+            "注意点",
+            "実測上限は12.42 GiB",
+            "上限は公開仕様からの推定",
+            "上限は公開仕様からの推定"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "16GB機でGPUに使えるメモリは何GiBですか？",
+          "a": "実測で12.42 GiBです。これを超えるとスワップが発生し、生成速度が大きく落ちます。"
+        },
+        {
+          "q": "16GB機で27Bモデルは動きますか？",
+          "a": "27B Q2_0は16.21 tok/sで動作しました。150ラウンド連続推論で熱警告は0件でした。"
+        },
+        {
+          "q": "価格と在庫はどこで確認できますか？",
+          "a": "最新価格・在庫は公式商品ページで確認してください。本ページは固定価格を掲載しません。"
+        }
+      ]
+    },
+    "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/": {
+      "kind": "hardware",
+      "primary": "mac-mini-m4-refurb",
+      "support": "rakuten-m4-mac-mini",
+      "evidence": [
+        "m4-16gb-metal-limit",
+        "m4-16gb-decode-speed",
+        "m4-16gb-thermal-warnings"
+      ],
+      "gauge": {
+        "rows": [
+          "m4-24gb-unified-memory",
+          "m4-16gb-unified-memory",
+          "m4-16gb-metal-limit"
+        ],
+        "winner": "m4-24gb-unified-memory"
+      },
+      "lang": "en",
+      "heading": "Bottom line: 16GB tops out at a measured 12.42 GiB",
+      "cta": "View the refurbished M4 Mac mini on Amazon",
+      "microcopy": "Check the latest price and stock on the product page",
+      "supportText": "Prefer Rakuten?",
+      "gaugeTitle": "Unified memory vs. measured Metal limit (GB / GiB)",
+      "gaugeNote": "Only 12.42 GiB is measured. The 16 GB and 24 GB figures are nominal specs.",
+      "pratfall": [
+        "Mostly running 7B to 14B models? Your 16GB Mac is enough",
+        "A few prompts a month? A cloud API costs less"
+      ],
+      "table": {
+        "cols": [
+          "Budget",
+          "Our pick",
+          "Premium"
+        ],
+        "names": [
+          "M4 Mac mini 16GB",
+          "M4 Mac mini 24GB",
+          "M4 Mac mini 32GB"
+        ],
+        "rows": [
+          [
+            "Unified memory (nominal)",
+            "16 GB",
+            "24 GB",
+            "32 GB"
+          ],
+          [
+            "Best for",
+            "Daily use up to 27B Q2_0",
+            "14B Q4 and long-context 27B Q2_0",
+            "Several models loaded at once"
+          ],
+          [
+            "Watch out",
+            "Measured limit is 12.42 GiB",
+            "Limit estimated from specs",
+            "Limit estimated from specs"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "How much memory can the GPU use on a 16GB Mac mini?",
+          "a": "12.42 GiB, measured. Above that macOS starts swapping and generation speed drops sharply."
+        },
+        {
+          "q": "Can a 16GB Mac mini run a 27B model?",
+          "a": "Yes. 27B Q2_0 ran at 16.21 tok/s, with 0 thermal warnings across 150 consecutive rounds."
+        },
+        {
+          "q": "Where can I check price and stock?",
+          "a": "Check the latest price and stock on the official product page. This page does not list fixed prices."
+        }
+      ]
+    },
+    "/tools/apple-silicon-llm-calculator/": {
+      "kind": "hardware",
+      "primary": "mac-mini-m4-refurb",
+      "support": "rakuten-m4-mac-mini",
+      "evidence": [
+        "m4-16gb-metal-limit",
+        "m4-16gb-decode-speed",
+        "m4-16gb-thermal-warnings"
+      ],
+      "gauge": {
+        "rows": [
+          "m4-24gb-unified-memory",
+          "m4-16gb-unified-memory",
+          "m4-16gb-metal-limit"
+        ],
+        "winner": "m4-24gb-unified-memory"
+      },
+      "lang": "ja",
+      "heading": "結論：16GBの実測上限は12.42 GiB",
+      "cta": "M4 Mac mini整備済み品をAmazonで見る",
+      "microcopy": "最新価格・在庫は公式商品ページで確認",
+      "supportText": "楽天市場で探す場合：",
+      "gaugeTitle": "統合メモリとMetal実測上限（GB / GiB）",
+      "gaugeNote": "12.42 GiBのみ実測値です。16GB・24GBは公称仕様です。",
+      "pratfall": [
+        "7B〜14B中心なら今の16GB機で足りる",
+        "月数回の利用ならクラウドAPIで十分"
+      ],
+      "table": {
+        "cols": [
+          "廉価",
+          "本命",
+          "高価"
+        ],
+        "names": [
+          "M4 Mac mini 16GB",
+          "M4 Mac mini 24GB",
+          "M4 Mac mini 32GB"
+        ],
+        "rows": [
+          [
+            "統合メモリ（公称）",
+            "16 GB",
+            "24 GB",
+            "32 GB"
+          ],
+          [
+            "向く使い方",
+            "27B Q2_0までの常用",
+            "14B Q4と27B Q2_0の長文",
+            "複数モデルの同時常駐"
+          ],
+          [
+            "注意点",
+            "実測上限は12.42 GiB",
+            "上限は公開仕様からの推定",
+            "上限は公開仕様からの推定"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "16GB機でGPUに使えるメモリは何GiBですか？",
+          "a": "実測で12.42 GiBです。これを超えるとスワップが発生し、生成速度が大きく落ちます。"
+        },
+        {
+          "q": "16GB機で27Bモデルは動きますか？",
+          "a": "27B Q2_0は16.21 tok/sで動作しました。150ラウンド連続推論で熱警告は0件でした。"
+        },
+        {
+          "q": "価格と在庫はどこで確認できますか？",
+          "a": "最新価格・在庫は公式商品ページで確認してください。本ページは固定価格を掲載しません。"
+        }
+      ],
+      "calculator": true
+    },
+    "/en/tools/apple-silicon-llm-calculator/": {
+      "kind": "hardware",
+      "primary": "mac-mini-m4-refurb",
+      "support": "rakuten-m4-mac-mini",
+      "evidence": [
+        "m4-16gb-metal-limit",
+        "m4-16gb-decode-speed",
+        "m4-16gb-thermal-warnings"
+      ],
+      "gauge": {
+        "rows": [
+          "m4-24gb-unified-memory",
+          "m4-16gb-unified-memory",
+          "m4-16gb-metal-limit"
+        ],
+        "winner": "m4-24gb-unified-memory"
+      },
+      "lang": "en",
+      "heading": "Bottom line: 16GB tops out at a measured 12.42 GiB",
+      "cta": "View the refurbished M4 Mac mini on Amazon",
+      "microcopy": "Check the latest price and stock on the product page",
+      "supportText": "Prefer Rakuten?",
+      "gaugeTitle": "Unified memory vs. measured Metal limit (GB / GiB)",
+      "gaugeNote": "Only 12.42 GiB is measured. The 16 GB and 24 GB figures are nominal specs.",
+      "pratfall": [
+        "Mostly running 7B to 14B models? Your 16GB Mac is enough",
+        "A few prompts a month? A cloud API costs less"
+      ],
+      "table": {
+        "cols": [
+          "Budget",
+          "Our pick",
+          "Premium"
+        ],
+        "names": [
+          "M4 Mac mini 16GB",
+          "M4 Mac mini 24GB",
+          "M4 Mac mini 32GB"
+        ],
+        "rows": [
+          [
+            "Unified memory (nominal)",
+            "16 GB",
+            "24 GB",
+            "32 GB"
+          ],
+          [
+            "Best for",
+            "Daily use up to 27B Q2_0",
+            "14B Q4 and long-context 27B Q2_0",
+            "Several models loaded at once"
+          ],
+          [
+            "Watch out",
+            "Measured limit is 12.42 GiB",
+            "Limit estimated from specs",
+            "Limit estimated from specs"
+          ]
+        ]
+      },
+      "faqs": [
+        {
+          "q": "How much memory can the GPU use on a 16GB Mac mini?",
+          "a": "12.42 GiB, measured. Above that macOS starts swapping and generation speed drops sharply."
+        },
+        {
+          "q": "Can a 16GB Mac mini run a 27B model?",
+          "a": "Yes. 27B Q2_0 ran at 16.21 tok/s, with 0 thermal warnings across 150 consecutive rounds."
+        },
+        {
+          "q": "Where can I check price and stock?",
+          "a": "Check the latest price and stock on the official product page. This page does not list fixed prices."
+        }
+      ],
+      "calculator": true
+    }
+  }
+}
