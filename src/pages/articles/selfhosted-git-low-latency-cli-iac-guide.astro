@@ -147,16 +147,16 @@ const jsonLd = [
     </p>
     <ul>
       <li>
-        <strong>繰り返される GitHub 大規模障害とセルフホスト回帰</strong>：有料プランを契約していても大規模障害のたびにデプロイやチーム開発が止まるため、自己ホスト型 Git プラットフォームへの分散を検討する声が増えています（参考：<a href="https://news.ycombinator.com/item?id=50429551" target="_blank" rel="noopener noreferrer">Tell HN: GitHub 大規模障害に関する議論</a>）。
+        <strong>繰り返される GitHub 大規模障害とセルフホスト回帰</strong>：有料プランを契約していても大規模障害のたびにデプロイやチーム開発が止まるため、自己ホスト型 Git プラットフォームへの分散を検討する声が増えています（参考：<a href="https://news.ycombinator.com/item?id=50429551" target="_blank" rel="noopener">Tell HN: GitHub 大規模障害に関する議論</a>）。
       </li>
       <li>
-        <strong>tmux ＋ SSH の煩雑さからの脱却ニーズ</strong>：複数のリモートセッションやエージェント端末を管理する際、tmux と SSH の手動設定が複雑になりすぎ、よりクリーンでセルフホスト可能な管理基盤を求める動きが出ています（参考：<a href="https://news.ycombinator.com/item?id=50657965" target="_blank" rel="noopener noreferrer">Ask HN: セルフホスト端末管理ツールに関する議論</a>）。
+        <strong>tmux ＋ SSH の煩雑さからの脱却ニーズ</strong>：複数のリモートセッションやエージェント端末を管理する際、tmux と SSH の手動設定が複雑になりすぎ、よりクリーンでセルフホスト可能な管理基盤を求める動きが出ています（参考：<a href="https://news.ycombinator.com/item?id=50657965" target="_blank" rel="noopener">Ask HN: セルフホスト端末管理ツールに関する議論</a>）。
       </li>
       <li>
-        <strong>ポーリング実装によるフルスクリーン TUI の約 1 秒遅延</strong>：実在の GitHub Issue では、4 秒ごとに履歴を再読み込み（<code>hc read --lines 200</code>）するポーリング処理が原因で、フルスクリーン TUI アプリのキー入力と描画に約 1 秒のラグが生じることが具体的に報告されています（参考：<a href="https://github.com/herunan/herdr-over9k/issues/14" target="_blank" rel="noopener noreferrer">GitHub Issue: ポーリングによる TUI 入力遅延のバグ報告</a>）。
+        <strong>ポーリング実装によるフルスクリーン TUI の約 1 秒遅延</strong>：実在の GitHub Issue では、4 秒ごとに履歴を再読み込み（<code>hc read --lines 200</code>）するポーリング処理が原因で、フルスクリーン TUI アプリのキー入力と描画に約 1 秒のラグが生じることが具体的に報告されています（参考：<a href="https://github.com/herunan/herdr-over9k/issues/14" target="_blank" rel="noopener">GitHub Issue: ポーリングによる TUI 入力遅延のバグ報告</a>）。
       </li>
       <li>
-        <strong>AWS コンソール手作業から CDK 移行時の設計迷子</strong>：手作業インフラを CDK でコード化しようとしたものの、「スタックとコンストラクトをどう分割し、マルチ環境をどうリリースすべきか」の判断基準がなく停滞する現場課題が共有されています（参考：<a href="https://qiita.com/yasu1109/items/d2069ceeb1b8192dc7f3" target="_blank" rel="noopener noreferrer">Qiita: AWS CDK のスタック分割・リリース戦略の悩み</a>）。
+        <strong>AWS コンソール手作業から CDK 移行時の設計迷子</strong>：手作業インフラを CDK でコード化しようとしたものの、「スタックとコンストラクトをどう分割し、マルチ環境をどうリリースすべきか」の判断基準がなく停滞する現場課題が共有されています（参考：<a href="https://qiita.com/yasu1109/items/d2069ceeb1b8192dc7f3" target="_blank" rel="noopener">Qiita: AWS CDK のスタック分割・リリース戦略の悩み</a>）。
       </li>
     </ul>
 

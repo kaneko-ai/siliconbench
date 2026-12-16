@@ -30,7 +30,7 @@ const localized = getLocalizedAffiliateMeta(String(linkKey), entry, effectiveLan
 const isAff = Boolean(entry.isAffiliate);
 // ASP規約順守のため独自リダイレクトを通さず公式タグ（直接URL＋1x1計測ピクセル）で配信する
 const targetHref = entry.url;
-const linkRel = isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer';
+const linkRel = isAff ? 'nofollow sponsored noopener' : 'noopener';
 ---
 
 <aside class="affiliate-box">

@@ -123,7 +123,7 @@ const jsonLd = [
         </label>
         <label class="calc-field">
           電気代単価（円 / kWh）
-          <input id="tco-rate" class="calc-input" type="number" min="15" max="60" step="1" value={defaults.rate} />
+          <input id="tco-rate" class="calc-input" type="number" inputmode="decimal" min="15" max="60" step="1" value={defaults.rate} />
         </label>
         <label class="calc-field">
           購入する Mac mini
@@ -135,7 +135,7 @@ const jsonLd = [
         </label>
         <label class="calc-field">
           本体価格（円・手入力で上書き可）
-          <input id="tco-price" class="calc-input" type="number" min="1" step="100" value={defaults.macPrice} />
+          <input id="tco-price" class="calc-input" type="number" inputmode="decimal" min="1" step="100" value={defaults.macPrice} />
         </label>
         <label class="calc-field">
           グラフで比較する VPS
@@ -263,7 +263,7 @@ const jsonLd = [
               class="affiliate-btn"
               href={link.url}
               target="_blank"
-              rel={isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer'}
+              rel={isAff ? 'nofollow sponsored noopener' : 'noopener'}
               data-sb-slug={isAff ? p.slug : undefined}
             >
               公式サイトでプランを見る →
