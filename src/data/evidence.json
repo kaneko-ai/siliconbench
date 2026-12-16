@@ -17,7 +17,7 @@
         "en": "27B Q2_0 decode speed"
       },
       "confirmedAt": "2026-12-13",
-      "reproduce": "llama-server -m bonsai-27b-q2_0.gguf -ngl 99 -c 4096   # timings.predicted_per_second を読む"
+      "reproduce": "llama-server -m bonsai-2.5-27b-q2_0-mtp.gguf -ngl 99 -c 12288 --cache-ram 0 --no-webui --no-slots --spec-type draft-mtp   # timings.predicted_per_second を読む"
     },
     "m4-16gb-metal-limit": {
       "evidence_type": "measured",
