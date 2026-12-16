@@ -1559,6 +1559,12 @@ body {
   overflow-x: clip;
 }
 
+/* viewport-fit=cover 使用時、横向きノッチ端末で本文が隠れないよう左右セーフエリアを確保 */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
 input,
 select,
 textarea {
