@@ -32,7 +32,7 @@ export function createNumeric() {
       n = raw;
     } else {
       const text = normalizeNumericText(raw);
-      n = /^[+-]?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
+      n = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text) ? Number(text) : NaN;
     }
     if (!Number.isFinite(n)) n = fallback;
     return Math.min(max, Math.max(min, n));
