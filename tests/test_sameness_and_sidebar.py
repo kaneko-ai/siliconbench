@@ -234,7 +234,8 @@ def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
             assert unescaped_href == affiliate_data[slug]["url"], f"{rel}: サイドバーURL不一致: {slug}"
             assert url_to_slug.get(unescaped_href) == slug
             rel_tokens = set(rel_attr.split())
-            assert {"sponsored", "noopener", "noreferrer"}.issubset(rel_tokens)
+            assert {"nofollow", "sponsored", "noopener"}.issubset(rel_tokens)
+            assert "noreferrer" not in rel_tokens
             pixel = affiliate_data[slug].get("trackingPixelUrl", "")
             if pixel:
                 assert pixel in aside_html or pixel.replace("&", "&amp;") in aside_html

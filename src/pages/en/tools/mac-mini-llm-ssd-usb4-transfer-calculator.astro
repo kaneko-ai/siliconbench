@@ -37,7 +37,7 @@ const faqItems = [
   },
   {
     q: 'Why do hardware links go to Amazon Japan / Rakuten?',
-    a: 'SiliconBench tests hardware purchased in Japan. The cards below link directly to official Amazon Japan and Rakuten partner listings for specification and pricing reference.',
+    a: 'SiliconBench tests hardware purchased in Japan. The cards below link directly to official Amazon Japan and Rakuten partner listings for specification reference. Check the product page on Amazon for current pricing and availability.',
   },
   {
     q: 'Does external SSD speed affect local LLM inference speed (tok/s) on Apple Silicon?',
@@ -94,6 +94,7 @@ const jsonLd = [
     { lang: 'x-default', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
   ]}
 >
+  <div class="fv-compact">
   <p class="pr-banner">
     Disclosure: Outbound hardware links point directly to official Amazon Japan / Rakuten partner pages (<a href="/about/">Editorial Policy</a>).
   </p>
@@ -109,17 +110,9 @@ const jsonLd = [
     Choosing between a 1TB, 2TB, or 4TB NVMe SSD for 7B–70B GGUF/MLX weights—or wondering whether running models from an external drive slows down Mac mini load times and inference <code>tok/s</code>? Configure your model library below, or jump to our <a href="#en-ssd-quick-answers">quick reference on 1TB–4TB sizing, USB4 vs. internal SSD/HDD/NAS load times, and M4 20Gbps fallback rules</a>.
   </p>
 
-  <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
-    <p class="callout-title">TL;DR: Empirical Baseline vs. Protocol Reference Figures</p>
-    <p class="callout-body">
-      <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>27B Q2_0 = 7.37 GiB / 16.21 tok/s</code>.<br />
-      <strong>Unmeasured Protocol Ref:</strong> Transfer rates (<code>920 MB/s</code> USB 3.2 10Gbps fallback vs. <code>3,100 MB/s</code> USB4) and decimal-GB sizes are reference estimates. Default 256GB starter library needs <strong>{initialRes.totalRequiredGb} GB</strong> (<strong>-{initialRes.internalShortfallGb} GB</strong> overflow → <strong>{initialRes.recommendedExternalTb}TB USB4</strong>, <strong>{initialRes.speedupRatio}x</strong> faster sync). Once weights fit in unified RAM, SSD speed governs cold load / <code>mmap</code> warmup rather than steady-state decode <code>tok/s</code>.
-    </p>
-  </section>
-
-  <section class="card tool-section" aria-labelledby="en-ssd-controls-heading">
+  <section class="card tool-section fv-controls" aria-labelledby="en-ssd-controls-heading">
     <h2 id="en-ssd-controls-heading" class="section-heading">1. Pick a Preset or Configure Your Model Library</h2>
-    <div style="margin-bottom: 1rem;">
+    <div class="fv-presets" style="margin-bottom: 1rem;">
       <span class="share-label">Quick library presets</span>
       <div class="share-actions">
         {Object.values(SSD_PRESETS).map((p) => (
@@ -138,22 +131,22 @@ const jsonLd = [
     <div class="calc-grid">
       <div class="calc-field">
         <label for="en-ssd-m7">7B / 8B Models</label>
-        <input id="en-ssd-m7" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count7b} />
+        <input id="en-ssd-m7" type="number" inputmode="decimal" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count7b} />
       </div>
 
       <div class="calc-field">
         <label for="en-ssd-m14">14B Models</label>
-        <input id="en-ssd-m14" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count14b} />
+        <input id="en-ssd-m14" type="number" inputmode="decimal" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count14b} />
       </div>
 
       <div class="calc-field">
         <label for="en-ssd-m27">27B / 32B Models</label>
-        <input id="en-ssd-m27" type="number" class="calc-input" min="0" max="30" step="1" value={DEFAULT_INPUT.count27b} />
+        <input id="en-ssd-m27" type="number" inputmode="decimal" class="calc-input" min="0" max="30" step="1" value={DEFAULT_INPUT.count27b} />
       </div>
 
       <div class="calc-field">
         <label for="en-ssd-m70">70B Models</label>
-        <input id="en-ssd-m70" type="number" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
+        <input id="en-ssd-m70" type="number" inputmode="decimal" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
       </div>
 
       <div class="calc-field">
@@ -176,17 +169,17 @@ const jsonLd = [
 
       <div class="calc-field">
         <label for="en-ssd-cache">HF_HOME / Docker / RAG Datasets (GB)</label>
-        <input id="en-ssd-cache" type="number" class="calc-input" min="0" max="2000" step="10" value={DEFAULT_INPUT.extraCacheGb} />
+        <input id="en-ssd-cache" type="number" inputmode="decimal" class="calc-input" min="0" max="2000" step="10" value={DEFAULT_INPUT.extraCacheGb} />
       </div>
 
       <div class="calc-field">
         <label for="en-ssd-sync">Library Syncs / Backups per Month</label>
-        <input id="en-ssd-sync" type="number" class="calc-input" min="1" max="60" step="1" value={DEFAULT_INPUT.syncCountPerMonth} />
+        <input id="en-ssd-sync" type="number" inputmode="decimal" class="calc-input" min="1" max="60" step="1" value={DEFAULT_INPUT.syncCountPerMonth} />
       </div>
     </div>
   </section>
 
-  <section class="tool-section" aria-labelledby="en-ssd-result-heading">
+  <section class="tool-section fv-results" aria-labelledby="en-ssd-result-heading">
     <h2 id="en-ssd-result-heading" class="section-heading">2. Capacity Verdict &amp; Transfer Time Savings</h2>
     <div class="kpi-grid kpi-grid-quad">
       <div class="kpi-card">
@@ -261,6 +254,14 @@ const jsonLd = [
 
   <CalculatorThreeTierRoutes lang="en" />
 
+  <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
+    <p class="callout-title">TL;DR: Empirical Baseline vs. Protocol Reference Figures</p>
+    <p class="callout-body">
+      <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>27B Q2_0 = 7.37 GiB / 16.21 tok/s</code>.<br />
+      <strong>Unmeasured Protocol Ref:</strong> Transfer rates (<code>920 MB/s</code> USB 3.2 10Gbps fallback vs. <code>3,100 MB/s</code> USB4) and decimal-GB sizes are reference estimates. Default 256GB starter library needs <strong>{initialRes.totalRequiredGb} GB</strong> (<strong>-{initialRes.internalShortfallGb} GB</strong> overflow → <strong>{initialRes.recommendedExternalTb}TB USB4</strong>, <strong>{initialRes.speedupRatio}x</strong> faster sync). Once weights fit in unified RAM, SSD speed governs cold load / <code>mmap</code> warmup rather than steady-state decode <code>tok/s</code>.
+    </p>
+  </section>
+
   <section class="tool-section" aria-labelledby="en-ssd-cta-heading">
     <h2 id="en-ssd-cta-heading" class="section-heading">3. USB4 External NVMe Solutions (Avoiding 10Gbps Drops)</h2>
 
@@ -270,6 +271,8 @@ const jsonLd = [
         At 1TB scale, Nextorage NX-P4SE 1TB avoids assembly entirely, while UGREEN Dock hides extra storage neatly under your Mac mini.
       </p>
     </div>
+
+    <p class="price-disclaimer">Check the product page on Amazon for current pricing and availability.</p>
 
     <AffiliateBox
       lang="en"
@@ -479,4 +482,5 @@ const jsonLd = [
       pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/',
     });
   </script>
+  </div>
 </BaseLayout>

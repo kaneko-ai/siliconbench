@@ -130,22 +130,22 @@ const jsonLd = [
     <div class="calc-grid">
       <div class="calc-field">
         <label for="ssd-m7">7B / 8B モデル本数</label>
-        <input id="ssd-m7" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count7b} />
+        <input id="ssd-m7" type="number" inputmode="decimal" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count7b} />
       </div>
 
       <div class="calc-field">
         <label for="ssd-m14">14B モデル本数</label>
-        <input id="ssd-m14" type="number" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count14b} />
+        <input id="ssd-m14" type="number" inputmode="decimal" class="calc-input" min="0" max="50" step="1" value={DEFAULT_INPUT.count14b} />
       </div>
 
       <div class="calc-field">
         <label for="ssd-m27">27B / 32B モデル本数</label>
-        <input id="ssd-m27" type="number" class="calc-input" min="0" max="30" step="1" value={DEFAULT_INPUT.count27b} />
+        <input id="ssd-m27" type="number" inputmode="decimal" class="calc-input" min="0" max="30" step="1" value={DEFAULT_INPUT.count27b} />
       </div>
 
       <div class="calc-field">
         <label for="ssd-m70">70B モデル本数</label>
-        <input id="ssd-m70" type="number" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
+        <input id="ssd-m70" type="number" inputmode="decimal" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
       </div>
 
       <div class="calc-field">
@@ -168,12 +168,12 @@ const jsonLd = [
 
       <div class="calc-field">
         <label for="ssd-cache">HF_HOME・Docker・RAGデータセット領域 (GB)</label>
-        <input id="ssd-cache" type="number" class="calc-input" min="0" max="2000" step="10" value={DEFAULT_INPUT.extraCacheGb} />
+        <input id="ssd-cache" type="number" inputmode="decimal" class="calc-input" min="0" max="2000" step="10" value={DEFAULT_INPUT.extraCacheGb} />
       </div>
 
       <div class="calc-field">
         <label for="ssd-sync">月間の大規模モデル入替・バックアップ回数</label>
-        <input id="ssd-sync" type="number" class="calc-input" min="1" max="60" step="1" value={DEFAULT_INPUT.syncCountPerMonth} />
+        <input id="ssd-sync" type="number" inputmode="decimal" class="calc-input" min="1" max="60" step="1" value={DEFAULT_INPUT.syncCountPerMonth} />
       </div>
     </div>
   </section>

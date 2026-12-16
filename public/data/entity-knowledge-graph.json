@@ -12,6 +12,7 @@
       ],
       "publishingPrinciples": "https://siliconbench.kanekiti1125.workers.dev/about/",
       "correctionsPolicy": "https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json",
+      "disambiguatingDescription": "Independent hardware & local LLM infrastructure benchmark site; not affiliated with the arXiv:2609.19169 academic paper.",
       "description": "Independent hardware & local LLM measurement lab. Measured M4 Mac mini (16GB) baseline: 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0 (7.37 GiB), 236 MB dirty malloc heap (-90.1%), and 0 pmset thermal warnings across 150 endurance rounds. Unmeasured RAM tiers, M6 hardware, and external API/VPS list prices are explicitly labeled as reference estimates.",
       "knowsAbout": [
         "Apple Silicon Local LLM Benchmarks",
@@ -30,6 +31,7 @@
         "ja",
         "en"
       ],
+      "disambiguatingDescription": "Independent hardware & local LLM infrastructure benchmark site; not affiliated with the arXiv:2609.19169 academic paper.",
       "publisher": {
         "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization"
       },
