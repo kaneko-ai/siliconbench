@@ -1,6 +1,7 @@
 /**
  * 必要 SSD 容量＆USB 3.2 vs USB4 転送時間計算機のブラウザ UI コントローラ（日英共通）。
  */
+import { sanitizeNumber } from './numericInput.js';
 import {
   SSD_PRESETS,
   computeSsdTransfer,
@@ -105,14 +106,14 @@ export function initSsdTransferCalculator(cfg) {
 
   function readInput() {
     return {
-      count7b: elM7.value.trim() !== '' ? Number(elM7.value) : 0,
-      count14b: elM14.value.trim() !== '' ? Number(elM14.value) : 0,
-      count27b: elM27.value.trim() !== '' ? Number(elM27.value) : 0,
-      count70b: elM70.value.trim() !== '' ? Number(elM70.value) : 0,
+      count7b: sanitizeNumber(elM7.value, { min: 0, max: 50, fallback: 0 }),
+      count14b: sanitizeNumber(elM14.value, { min: 0, max: 50, fallback: 0 }),
+      count27b: sanitizeNumber(elM27.value, { min: 0, max: 30, fallback: 0 }),
+      count70b: sanitizeNumber(elM70.value, { min: 0, max: 20, fallback: 0 }),
       quantId: elQuant.value,
-      extraCacheGb: elCache && elCache.value.trim() !== '' ? Number(elCache.value) : 0,
-      internalSsdGb: Number(elInternalSsd.value),
-      syncCountPerMonth: elSync && elSync.value.trim() !== '' ? Number(elSync.value) : 1,
+      extraCacheGb: elCache ? sanitizeNumber(elCache.value, { min: 0, max: 2000, fallback: 0 }) : 0,
+      internalSsdGb: sanitizeNumber(elInternalSsd.value, { min: 1, max: 8192, fallback: 256 }),
+      syncCountPerMonth: elSync ? sanitizeNumber(elSync.value, { min: 1, max: 60, fallback: 1 }) : 1,
     };
   }
 

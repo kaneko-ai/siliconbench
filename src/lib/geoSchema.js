@@ -171,7 +171,7 @@ export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lan
  * 上位20頁の LLMO/AI Overviews データ（llmoEntry）が渡された場合のみ、既存単一 FAQPage への設問統合と
  * Speakable / Table 構造化メタデータを非破壊的に付与する（未指定ページへは一切影響しない）。
  */
-export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '', llmoEntry = null) {
+export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '', llmoEntry = null, croFaqs = []) {
   const canonicalUrl = new URL(canonicalPath || '/', SITE_ORIGIN).toString();
   const orgRef = {
     '@type': 'Organization',
@@ -274,8 +274,12 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     normalized.push(buildBreadcrumbSchema({ canonicalPath, pageTitle, lang }));
   }
 
-  if (llmoEntry && typeof llmoEntry === 'object') {
-    const extraFaqs = Array.isArray(llmoEntry.faqs) ? llmoEntry.faqs : [];
+  // Visible FAQ sources (LLMO brief + CRO block) merge into the single FAQPage block, deduped by question.
+  {
+    const extraFaqs = [
+      ...(llmoEntry && Array.isArray(llmoEntry.faqs) ? llmoEntry.faqs : []),
+      ...(Array.isArray(croFaqs) ? croFaqs : []),
+    ];
     if (extraFaqs.length > 0) {
       let faqObj = normalized.find((item) => item && item['@type'] === 'FAQPage');
       if (!faqObj) {
@@ -308,6 +312,9 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
       }
       faqObj.mainEntity = existingEntities;
     }
+  }
+
+  if (llmoEntry && typeof llmoEntry === 'object') {
 
     const primaryEntity = normalized.find(
       (item) =>

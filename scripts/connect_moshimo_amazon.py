@@ -4,11 +4,11 @@ SiliconBench もしもアフィリエイト（Amazon）公式タグ直接リン�
 
 Python 3 標準ライブラリのみで動作し、以下の2機能を提供する：
 1. `--status`（既定・完全読み取り専用）:
-   `affiliateLinks.json`・`worker/redirects.js`・`dist/` の接続状況と参照ページ数（JA/EN）を一覧表示する。
+   `affiliates.json`・`worker/redirects.js`・`dist/` の接続状況と参照ページ数（JA/EN）を一覧表示する。
 2. 4商品接続モード（`--m4-mac-mini` / `--nvme-ssd-2tb` / `--external-nvme-ssd` / `--watt-power-strip` / `--set`）:
    もしもアフィリエイト管理画面「どこでもリンク」（Amazon.co.jp `a_id=5931195`）で発行した確定URLのみを受け付け、
    プレースホルダや未承認URLを厳格に拒否したうえで、
-   `src/data/affiliateLinks.json`・`worker/redirects.js`・`src/lib/affiliateI18n.js`
+   `src/data/affiliates.json`・`worker/redirects.js`・`src/lib/affiliateI18n.js`
    （および `--promote-primary` 指定時はサイドバー・互換性マトリクス）を安全に1対1同期する。
 """
 
@@ -22,7 +22,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
-# 承認済み もしもアフィリエイト（Amazon.co.jp）共通パラメータ（affiliateLinks.json と一致）
+# 承認済み もしもアフィリエイト（Amazon.co.jp）共通パラメータ（affiliates.json と一致）
 EXPECTED_MOSHIMO_HOST = "af.moshimo.com"
 EXPECTED_MOSHIMO_PATH = "/af/c/click"
 EXPECTED_AMAZON_PARAMS = {
@@ -34,6 +34,19 @@ EXPECTED_AMAZON_PARAMS = {
 MOSHIMO_AMAZON_PIXEL = (
     "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062"
 )
+
+# affiliates.json (SSOT) が全アフィリエイト項目に要求する ASP 種別・計測パラメータ・rel
+MOSHIMO_AMAZON_SSOT_FIELDS: dict[str, Any] = {
+    "asp": "moshimo-amazon",
+    "params": {
+        "a_id": "5931195",
+        "promotion_id": "170",
+        "pc_id": "185",
+        "pl_id": "4062",
+        "shop_site_id": "702363",
+    },
+    "rel": "nofollow sponsored noopener",
+}
 
 # プレースホルダ・ダミーURL誤投入を防ぐ拒否パターン
 FORBIDDEN_URL_TOKENS = (
@@ -143,7 +156,7 @@ def validate_moshimo_amazon_url(raw_url: str) -> str:
 
 
 def classify_entry(entry: dict[str, Any]) -> str:
-    """affiliateLinks.json の各エントリを種別分類する。"""
+    """affiliates.json の各エントリを種別分類する。"""
     url = str(entry.get("url", ""))
     is_go = bool(entry.get("isAffiliate") or entry.get("useGoRedirect"))
     if not is_go:
@@ -159,7 +172,7 @@ def classify_entry(entry: dict[str, Any]) -> str:
 
 def collect_status(repo_root: Path) -> dict[str, Any]:
     """現在の公式アフィリエイトリンク接続状態・worker許可リスト同期状態・dist参照ページ数（JA/EN）を読み取り専用で集計する。"""
-    aff_path = repo_root / "src" / "data" / "affiliateLinks.json"
+    aff_path = repo_root / "src" / "data" / "affiliates.json"
     redir_path = repo_root / "worker" / "redirects.js"
     dist_dir = repo_root / "dist"
 
@@ -216,7 +229,7 @@ def collect_status(repo_root: Path) -> dict[str, Any]:
 
 
 def render_worker_redirects_js(aff: dict[str, dict[str, Any]]) -> str:
-    """affiliateLinks.json から worker/redirects.js を決定論的に生成する。"""
+    """affiliates.json から worker/redirects.js を決定論的に生成する。"""
     a8_items: list[tuple[str, str]] = []
     rakuten_items: list[tuple[str, str]] = []
     amazon_items: list[tuple[str, str]] = []
@@ -237,7 +250,7 @@ def render_worker_redirects_js(aff: dict[str, dict[str, Any]]) -> str:
             other_items.append((slug, url))
 
     lines = [
-        "// 受動クリック計測用アフィリエイト許可リスト（src/data/affiliateLinks.json と同期管理）",
+        "// 受動クリック計測用アフィリエイト許可リスト（src/data/affiliates.json と同期管理）",
         "export const REDIRECT_MAP = Object.freeze({",
     ]
     if a8_items:
@@ -335,7 +348,7 @@ def apply_updates(
             raise ValueError(f"不正なスラグ形式です: {slug}")
         validated[slug] = validate_moshimo_amazon_url(raw_url)
 
-    aff_path = repo_root / "src" / "data" / "affiliateLinks.json"
+    aff_path = repo_root / "src" / "data" / "affiliates.json"
     redir_path = repo_root / "worker" / "redirects.js"
     i18n_path = repo_root / "src" / "lib" / "affiliateI18n.js"
     sidebar_path = repo_root / "src" / "lib" / "sidebarConfig.js"
@@ -353,6 +366,7 @@ def apply_updates(
                 entry["buttonText"] = preset["buttonText"]
             entry["isAffiliate"] = True
             entry["useGoRedirect"] = False
+            entry.update(MOSHIMO_AMAZON_SSOT_FIELDS)
         elif preset:
             aff[slug] = {
                 "name": preset["name"],
@@ -361,6 +375,7 @@ def apply_updates(
                 "buttonText": preset["buttonText"],
                 "isAffiliate": True,
                 "useGoRedirect": False,
+                **MOSHIMO_AMAZON_SSOT_FIELDS,
             }
         else:
             raise ValueError(

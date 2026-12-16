@@ -1,0 +1,183 @@
+---
+// Rendering rules: docs/cro_playbook.md. Data: croPages.json + affiliates.json + evidence.json.
+import { getCroPage } from '../lib/cro.js';
+
+interface Props {
+  canonicalPath: string;
+}
+
+const cro = getCroPage(Astro.props.canonicalPath);
+const isEn = cro?.lang === 'en';
+const t = isEn
+  ? {
+      measured: 'Measured',
+      estimated: 'Spec estimate',
+      confirmed: 'Checked',
+      method: 'Reproduction command / formula',
+      evidence: 'Evidence behind this recommendation',
+      skip: 'Who can skip this purchase',
+      compare: 'Three ways to go',
+      faq: 'Quick questions',
+      best: 'Best',
+      stickyLabel: 'Recommended pick',
+    }
+  : {
+      measured: '実測',
+      estimated: '仕様ベース推定',
+      confirmed: '確認日',
+      method: '再現コマンド・算出式',
+      evidence: 'この推奨の根拠データ',
+      skip: '買わなくていい人',
+      compare: '3つの選択肢',
+      faq: 'よくある質問',
+      best: '最良',
+      stickyLabel: '本ページの推奨',
+    };
+---
+
+{cro && (
+  <section class="cro-block" id="cro-block" lang={cro.lang} aria-labelledby="cro-heading">
+    <h2 id="cro-heading" class="section-heading">{cro.heading}</h2>
+
+    <div class="cro-cta-wrap" id="cro-primary-cta">
+      <a
+        class="cro-cta"
+        data-cta="primary"
+        data-cta-slot="inline"
+        href={cro.primary.url}
+        target="_blank"
+        rel={cro.primary.rel}
+        data-sb-slug={cro.primary.slug}
+      >{cro.cta}</a>
+      <img border="0" width="1" height="1" src={cro.primary.trackingPixelUrl} class="affiliate-pixel" alt="" />
+      <p class="cro-microcopy">{cro.microcopy}</p>
+      {cro.outline && (
+        <p class="cro-secondary">
+          <a class="cro-outline-btn" href={cro.outline.url} target="_blank" rel={cro.outline.rel} data-sb-slug={cro.outline.slug}>{cro.outlineText}</a>
+          <img border="0" width="1" height="1" src={cro.outline.trackingPixelUrl} class="affiliate-pixel" alt="" />
+        </p>
+      )}
+      {(cro.support || cro.text) && (
+        <p class="cro-support">
+          {cro.supportText}{' '}
+          <a href={(cro.support ?? cro.text).url} target="_blank" rel={(cro.support ?? cro.text).rel} data-sb-slug={(cro.support ?? cro.text).slug}>{(cro.support ?? cro.text).buttonText}</a>
+          <img border="0" width="1" height="1" src={(cro.support ?? cro.text).trackingPixelUrl} class="affiliate-pixel" alt="" />
+        </p>
+      )}
+    </div>
+
+    <div class="cro-gauge" role="group" aria-label={cro.gaugeTitle}>
+      <h3 class="cro-subheading">{cro.gaugeTitle}</h3>
+      {cro.gauge.rows.map((row) => (
+        <div class:list={['cro-gauge-row', { 'is-winner': row.winner }]}>
+          <div class="cro-gauge-head">
+            <span class="cro-gauge-label">{row.label}{row.winner && <span class="cro-gauge-best">{t.best}</span>}</span>
+            <span class="cro-gauge-value">{row.display}</span>
+          </div>
+          <div class="cro-gauge-track" aria-hidden="true">
+            <div class="cro-gauge-bar" style={`width:${row.pct}%`}></div>
+          </div>
+        </div>
+      ))}
+      <p class="cro-note">{cro.gaugeNote}</p>
+    </div>
+
+    <div class="cro-table-wrap">
+      <h3 class="cro-subheading">{t.compare}</h3>
+      <div class="table-scroll">
+        <table class="cro-compare">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              {cro.table.cols.map((col, i) => (
+                <th scope="col" class:list={[{ 'is-center': i === 1 }]}>
+                  <span class="cro-tier">{col}</span>
+                  <span class="cro-tier-name">{cro.table.names[i]}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {cro.table.rows.map((r) => (
+              <tr>
+                <th scope="row">{r[0]}</th>
+                <td>{r[1]}</td>
+                <td class="is-center">{r[2]}</td>
+                <td>{r[3]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="cro-evidence" aria-labelledby="cro-evidence-heading">
+      <h3 id="cro-evidence-heading" class="cro-subheading">{t.evidence}</h3>
+      <ul class="cro-evidence-list">
+        {cro.evidence.map((ev) => (
+          <li>
+            <div class="cro-evidence-line">
+              <span class:list={['cro-badge', `cro-badge-${ev.type}`]} data-evidence-type={ev.type}>{ev.type === 'measured' ? t.measured : t.estimated}</span>
+              <span class="cro-evidence-label">{ev.label}</span>
+              <strong class="cro-evidence-value">{ev.display}</strong>
+              <span class="cro-evidence-date">{t.confirmed}: <time datetime={ev.confirmedAt}>{ev.confirmedAt}</time></span>
+            </div>
+            <details class="cro-method">
+              <summary>{t.method}</summary>
+              <pre><code>{ev.method}</code></pre>
+            </details>
+          </li>
+        ))}
+      </ul>
+      <h3 class="cro-subheading">{t.skip}</h3>
+      <ul class="cro-pratfall">
+        {cro.pratfall.map((p) => <li>{p}</li>)}
+      </ul>
+    </aside>
+
+    <div class="cro-faq" aria-labelledby="cro-faq-heading">
+      <h3 id="cro-faq-heading" class="cro-subheading">{t.faq}</h3>
+      <dl>
+        {cro.faqs.map((f) => (
+          <div class="cro-faq-item">
+            <dt>{f.q}</dt>
+            <dd>{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="cro-sticky" id="cro-sticky" hidden>
+      <span class="cro-sticky-label">{t.stickyLabel}</span>
+      <a
+        class="cro-cta cro-cta-dark"
+        data-cta="primary"
+        data-cta-slot="sticky"
+        href={cro.primary.url}
+        target="_blank"
+        rel={cro.primary.rel}
+        data-sb-slug={cro.primary.slug}
+      >{cro.cta}</a>
+      <img border="0" width="1" height="1" src={cro.primary.trackingPixelUrl} class="affiliate-pixel" alt="" />
+    </div>
+
+    <script is:inline>
+      (function () {
+        var bar = document.getElementById('cro-sticky');
+        var block = document.getElementById('cro-block');
+        if (!bar || !block) return;
+        // Fixed bar shows mid-page only: after the first screen and until the inline CTA block arrives.
+        function sync() {
+          var past = window.scrollY > window.innerHeight * 0.6;
+          var reached = block.getBoundingClientRect().top < window.innerHeight;
+          var show = past && !reached;
+          bar.hidden = !show;
+          document.body.classList.toggle('has-cro-sticky', show);
+        }
+        window.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('resize', sync);
+        sync();
+      })();
+    </script>
+  </section>
+)}

@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import TopicClusterNav from '../components/TopicClusterNav.astro';
 import RevenueSidebar from '../components/RevenueSidebar.astro';
+import CroBlock from '../components/CroBlock.astro';
+import { getCroPage } from '../lib/cro.js';
 import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
 import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
@@ -41,7 +43,11 @@ const isEn = lang === 'en';
 const llmoMap = llmoTop20 as Record<string, LlmoBriefEntry>;
 const activeLlmo: LlmoBriefEntry | null = llmoBrief ?? llmoMap[canonicalPath] ?? null;
 const llmoCollapsible = canonicalPath === '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
-const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo);
+const croPage = getCroPage(canonicalPath);
+// GA4 は PUBLIC_GA_ID（G-XXXXXXXX 形式）が設定されたビルドでのみ出力する
+const rawGaId = String(import.meta.env.PUBLIC_GA_ID ?? '').trim();
+const gaId = /^G-[A-Z0-9]{4,20}$/.test(rawGaId) ? rawGaId : '';
+const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo, croPage ? croPage.faqs : []);
 const sidebarConfig = getSidebarConfig(canonicalPath, lang);
 
 // <h2> へ静的 id を付与しつつページ内目次を SSR 抽出する（CLS 0・JS依存なし）
@@ -124,6 +130,17 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
     {enrichedJsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
+    {gaId && (
+      <Fragment>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </Fragment>
+    )}
   </head>
   <body>
     <header class="site-header">
@@ -174,6 +191,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
             </span>
           </aside>
           <Fragment set:html={processedHtml} />
+          {croPage && <CroBlock canonicalPath={canonicalPath} />}
           {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
         </main>
@@ -197,6 +215,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
           </span>
         </aside>
         <Fragment set:html={processedHtml} />
+        {croPage && <CroBlock canonicalPath={canonicalPath} />}
         {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
       </main>

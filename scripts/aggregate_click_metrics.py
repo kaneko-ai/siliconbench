@@ -268,7 +268,7 @@ def main() -> int:
     parser.add_argument(
         "--affiliate-json",
         type=Path,
-        default=repo_root / "src" / "data" / "affiliateLinks.json",
+        default=repo_root / "src" / "data" / "affiliates.json",
     )
     parser.add_argument(
         "--out",

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "evidenceTypes": [
+    "measured",
+    "spec_estimated"
+  ],
+  "measuredDevice": "m4-mac-mini-16gb",
+  "records": {
+    "m4-16gb-decode-speed": {
+      "evidence_type": "measured",
+      "device": "m4-mac-mini-16gb",
+      "value": 16.21,
+      "unit": "tok/s",
+      "display": "16.21 tok/s",
+      "label": {
+        "ja": "27B Q2_0 デコード速度",
+        "en": "27B Q2_0 decode speed"
+      },
+      "confirmedAt": "2026-12-13",
+      "reproduce": "llama-server -m bonsai-2.5-27b-q2_0-mtp.gguf -ngl 99 -c 12288 --cache-ram 0 --no-webui --no-slots --spec-type draft-mtp   # timings.predicted_per_second を読む"
+    },
+    "m4-16gb-metal-limit": {
+      "evidence_type": "measured",
+      "device": "m4-mac-mini-16gb",
+      "value": 12.42,
+      "unit": "GiB",
+      "display": "12.42 GiB",
+      "label": {
+        "ja": "Metal 作業上限",
+        "en": "Metal working-set limit"
+      },
+      "confirmedAt": "2026-12-13",
+      "reproduce": "swift -e 'import Metal; print(Double(MTLCreateSystemDefaultDevice()!.recommendedMaxWorkingSetSize) / 1073741824)'"
+    },
+    "m4-16gb-thermal-warnings": {
+      "evidence_type": "measured",
+      "device": "m4-mac-mini-16gb",
+      "value": 0,
+      "unit": "warnings",
+      "display": "0/150",
+      "label": {
+        "ja": "150ラウンド連続推論の熱警告",
+        "en": "Thermal warnings over 150 rounds"
+      },
+      "confirmedAt": "2026-12-13",
+      "reproduce": "pmset -g thermlog   # 150ラウンド連続推論の間に記録された警告数"
+    },
+    "usb4-link-rate": {
+      "evidence_type": "spec_estimated",
+      "value": 40,
+      "unit": "Gbps",
+      "display": "40 Gbps",
+      "label": {
+        "ja": "USB4 公称リンク速度",
+        "en": "USB4 nominal link rate"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "USB4 Gen 3x2 nominal link rate = 40 Gbps (interface specification)"
+    },
+    "usb32-gen2x2-on-mac-link-rate": {
+      "evidence_type": "spec_estimated",
+      "value": 10,
+      "unit": "Gbps",
+      "display": "10 Gbps",
+      "label": {
+        "ja": "USB 3.2 Gen 2x2（Mac接続時）",
+        "en": "USB 3.2 Gen 2x2 on a Mac"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "Mac ports do not negotiate Gen 2x2, so a 20 Gbps enclosure links at USB 3.2 Gen 2 = 10 Gbps"
+    },
+    "usb32-gen1-link-rate": {
+      "evidence_type": "spec_estimated",
+      "value": 5,
+      "unit": "Gbps",
+      "display": "5 Gbps",
+      "label": {
+        "ja": "USB 3.2 Gen 1",
+        "en": "USB 3.2 Gen 1"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "USB 3.2 Gen 1 nominal link rate = 5 Gbps (interface specification)"
+    },
+    "m4-24gb-unified-memory": {
+      "evidence_type": "spec_estimated",
+      "value": 24,
+      "unit": "GB",
+      "display": "24 GB",
+      "label": {
+        "ja": "24GB機の統合メモリ（公称）",
+        "en": "24GB model unified memory (nominal)"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "Apple published specification: 24 GB unified memory"
+    },
+    "m4-16gb-unified-memory": {
+      "evidence_type": "spec_estimated",
+      "value": 16,
+      "unit": "GB",
+      "display": "16 GB",
+      "label": {
+        "ja": "16GB機の統合メモリ（公称）",
+        "en": "16GB model unified memory (nominal)"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "Apple published specification: 16 GB unified memory"
+    },
+    "vps-4gb-monthly-ablenet-vps": {
+      "evidence_type": "spec_estimated",
+      "value": 3500,
+      "unit": "JPY/month",
+      "display": "3,500 JPY",
+      "label": {
+        "ja": "ABLENET VPS 4GB 参考月額",
+        "en": "ABLENET VPS 4GB reference monthly fee"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "Provider public list price, 4GB tier, monthly billing reference (src/lib/vpsTco.js VPS_PROVIDERS)"
+    },
+    "vps-4gb-monthly-xserver-vps": {
+      "evidence_type": "spec_estimated",
+      "value": 2200,
+      "unit": "JPY/month",
+      "display": "2,200 JPY",
+      "label": {
+        "ja": "XServer VPS 4GB 参考月額",
+        "en": "XServer VPS 4GB reference monthly fee"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "Provider public list price, 4GB tier, monthly billing reference (src/lib/vpsTco.js VPS_PROVIDERS)"
+    },
+    "vps-4gb-monthly-sakura-vps": {
+      "evidence_type": "spec_estimated",
+      "value": 3520,
+      "unit": "JPY/month",
+      "display": "3,520 JPY",
+      "label": {
+        "ja": "さくらのVPS 4GB 参考月額",
+        "en": "Sakura VPS 4GB reference monthly fee"
+      },
+      "confirmedAt": "2026-12-13",
+      "formula": "Provider public list price, 4GB tier, monthly billing reference (src/lib/vpsTco.js VPS_PROVIDERS)"
+    }
+  }
+}
