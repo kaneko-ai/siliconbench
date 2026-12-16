@@ -28,6 +28,10 @@ def test_fullwidth_digits_and_commas_are_normalized():
     ]""") == [123, 1234, 1234.5, 12, 3.5, "12345"]
 
 
+def test_exponent_notation_accepted_by_number_inputs_is_kept():
+    assert numeric("[n.sanitizeNumber('1e2', { min: 1, fallback: 20 }), n.sanitizeNumber('2.5E-1'), n.sanitizeNumber('1e', { fallback: 7 })]") == [100, 0.25, 7]
+
+
 def test_zero_negative_nan_infinity_never_escape():
     opts = "{ min: 1, max: 60, fallback: 24 }"
     assert numeric(f"""[
