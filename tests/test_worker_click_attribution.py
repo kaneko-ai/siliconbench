@@ -311,7 +311,7 @@ def test_aggregator_parses_jsonl_and_wrangler_tail_logs_and_drops_pii() -> None:
             ),
         ]
     )
-    allowed = aggregate_click_metrics.load_allowed_slugs(ROOT / "src" / "data" / "affiliateLinks.json")
+    allowed = aggregate_click_metrics.load_allowed_slugs(ROOT / "src" / "data" / "affiliates.json")
     events = aggregate_click_metrics.parse_log_text(mixed_log, allowed)
     agg = aggregate_click_metrics.aggregate_events(events, generated_at="2026-12-02T03:00:00Z")
 
@@ -333,7 +333,7 @@ def test_aggregator_imports_kv_export_json() -> None:
             "clicks:2026-12-02|rakuten-m4-mac-mini|en|/en/compatibility/": "2",
         }
     )
-    allowed = aggregate_click_metrics.load_allowed_slugs(ROOT / "src" / "data" / "affiliateLinks.json")
+    allowed = aggregate_click_metrics.load_allowed_slugs(ROOT / "src" / "data" / "affiliates.json")
     events = aggregate_click_metrics.parse_log_text(kv_json, allowed)
     agg = aggregate_click_metrics.aggregate_events(events, generated_at="2026-12-02T05:00:00Z")
 

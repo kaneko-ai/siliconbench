@@ -1,6 +1,7 @@
 /**
  * API 課金 vs Mac mini 月額損益分岐点計算機の UI・SVG・URL 共有コントローラ（日英共通）。
  */
+import { sanitizeNumber } from './numericInput.js';
 import {
   API_PRESETS,
   API_TIERS,
@@ -126,16 +127,16 @@ export function initApiVsMacCalculator(cfg) {
   function readInput() {
     return {
       tierId: elTier.value,
-      inputUsdPer1M: elInPrice && elInPrice.value.trim() !== '' ? Number(elInPrice.value) : 3.0,
-      outputUsdPer1M: elOutPrice && elOutPrice.value.trim() !== '' ? Number(elOutPrice.value) : 15.0,
-      inputMPerMonth: elInM.value.trim() !== '' ? Number(elInM.value) : 0,
-      outputMPerMonth: elOutM.value.trim() !== '' ? Number(elOutM.value) : 0,
-      cacheHitPct: elCache ? Number(elCache.value) : 40,
-      offloadPct: elOffload ? Number(elOffload.value) : 70,
+      inputUsdPer1M: elInPrice ? sanitizeNumber(elInPrice.value, { min: 0, max: 200, fallback: 3.0 }) : 3.0,
+      outputUsdPer1M: elOutPrice ? sanitizeNumber(elOutPrice.value, { min: 0, max: 500, fallback: 15.0 }) : 15.0,
+      inputMPerMonth: sanitizeNumber(elInM.value, { min: 0, max: 2000, fallback: 0 }),
+      outputMPerMonth: sanitizeNumber(elOutM.value, { min: 0, max: 500, fallback: 0 }),
+      cacheHitPct: elCache ? sanitizeNumber(elCache.value, { min: 0, max: 100, fallback: 40 }) : 40,
+      offloadPct: elOffload ? sanitizeNumber(elOffload.value, { min: 0, max: 100, fallback: 70 }) : 70,
       macId: elMac.value,
-      hoursPerDay: elHours ? Number(elHours.value) : 6,
-      months: elMonths ? Number(elMonths.value) : 24,
-      rate: elRate && elRate.value.trim() !== '' ? Number(elRate.value) : (isEn ? 0.17 : 31),
+      hoursPerDay: elHours ? sanitizeNumber(elHours.value, { min: 0, max: 24, fallback: 6 }) : 6,
+      months: elMonths ? sanitizeNumber(elMonths.value, { min: 1, max: 120, fallback: 24 }) : 24,
+      rate: elRate ? sanitizeNumber(elRate.value, { min: 0, max: 120, fallback: isEn ? 0.17 : 31 }) : (isEn ? 0.17 : 31),
       currency,
     };
   }
