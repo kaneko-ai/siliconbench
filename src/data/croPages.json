@@ -509,7 +509,7 @@
           [
             "向く使い方",
             "27B Q2_0までの常用",
-            "27B Q4と長いコンテキスト",
+            "14B Q4と27B Q2_0の長文",
             "複数モデルの同時常駐"
           ],
           [
@@ -584,7 +584,7 @@
           [
             "Best for",
             "Daily use up to 27B Q2_0",
-            "27B Q4 and longer context",
+            "14B Q4 and long-context 27B Q2_0",
             "Several models loaded at once"
           ],
           [
@@ -659,7 +659,7 @@
           [
             "向く使い方",
             "27B Q2_0までの常用",
-            "27B Q4と長いコンテキスト",
+            "14B Q4と27B Q2_0の長文",
             "複数モデルの同時常駐"
           ],
           [
@@ -735,7 +735,7 @@
           [
             "Best for",
             "Daily use up to 27B Q2_0",
-            "27B Q4 and longer context",
+            "14B Q4 and long-context 27B Q2_0",
             "Several models loaded at once"
           ],
           [
