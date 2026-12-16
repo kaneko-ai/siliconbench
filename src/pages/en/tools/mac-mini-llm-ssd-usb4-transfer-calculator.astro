@@ -94,6 +94,7 @@ const jsonLd = [
     { lang: 'x-default', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
   ]}
 >
+  <div class="fv-compact">
   <p class="pr-banner">
     Disclosure: Outbound hardware links point directly to official Amazon Japan / Rakuten partner pages (<a href="/about/">Editorial Policy</a>).
   </p>
@@ -109,9 +110,9 @@ const jsonLd = [
     Choosing between a 1TB, 2TB, or 4TB NVMe SSD for 7B–70B GGUF/MLX weights—or wondering whether running models from an external drive slows down Mac mini load times and inference <code>tok/s</code>? Configure your model library below, or jump to our <a href="#en-ssd-quick-answers">quick reference on 1TB–4TB sizing, USB4 vs. internal SSD/HDD/NAS load times, and M4 20Gbps fallback rules</a>.
   </p>
 
-  <section class="card tool-section" aria-labelledby="en-ssd-controls-heading">
+  <section class="card tool-section fv-controls" aria-labelledby="en-ssd-controls-heading">
     <h2 id="en-ssd-controls-heading" class="section-heading">1. Pick a Preset or Configure Your Model Library</h2>
-    <div style="margin-bottom: 1rem;">
+    <div class="fv-presets" style="margin-bottom: 1rem;">
       <span class="share-label">Quick library presets</span>
       <div class="share-actions">
         {Object.values(SSD_PRESETS).map((p) => (
@@ -178,7 +179,7 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="tool-section" aria-labelledby="en-ssd-result-heading">
+  <section class="tool-section fv-results" aria-labelledby="en-ssd-result-heading">
     <h2 id="en-ssd-result-heading" class="section-heading">2. Capacity Verdict &amp; Transfer Time Savings</h2>
     <div class="kpi-grid kpi-grid-quad">
       <div class="kpi-card">
@@ -481,4 +482,5 @@ const jsonLd = [
       pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/',
     });
   </script>
+  </div>
 </BaseLayout>
