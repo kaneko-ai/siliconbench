@@ -906,7 +906,7 @@ def audit_affiliates(
             if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
                 if href not in registered_affiliate_urls:
                     violations.append(
-                        f"[affiliate:unregistered_url] {rel_path} に affiliateLinks.json 未登録のASP URLがあります: {href}"
+                        f"[affiliate:unregistered_url] {rel_path} に affiliates.json 未登録のASP URLがあります: {href}"
                     )
                     continue
                 rel_tokens = set(link["rel"].lower().split())
@@ -924,7 +924,7 @@ def audit_affiliates(
 
 
 def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Path) -> list[str]:
-    """worker/redirects.js の許可リストと affiliateLinks.json の整合性・禁止語不在を検証する。"""
+    """worker/redirects.js の許可リストと affiliates.json の整合性・禁止語不在を検証する。"""
     violations: list[str] = []
     if not worker_redirects_path.exists():
         return [f"[worker] リダイレクト定義ファイルが見つかりません: {worker_redirects_path}"]
@@ -1187,7 +1187,7 @@ def main() -> int:
     parser.add_argument(
         "--affiliate-json",
         type=Path,
-        default=repo_root / "src" / "data" / "affiliateLinks.json",
+        default=repo_root / "src" / "data" / "affiliates.json",
     )
     parser.add_argument(
         "--articles-dir",

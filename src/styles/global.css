@@ -1813,3 +1813,363 @@ body:has(.fixed-bar, .sticky-cta-bar) main {
     line-height: 1.3;
   }
 }
+
+/* ===== CRO block (docs/cro_playbook.md) ===== */
+/* --cro-accent* is the isolated Von Restorff color: CTA elements only. */
+:root {
+  --cro-accent: #C2410C;
+  --cro-accent-hover: #9A3412;
+  --cro-accent-on: #FFFFFF;
+  --cro-accent-dark: #F97316;
+  --cro-accent-dark-on: #0F172A;
+  --cro-gauge-bar: #2563EB;
+  --cro-gauge-track: #E2E8F0;
+}
+
+.cro-block {
+  margin: 2.5rem 0;
+}
+
+.cro-cta-wrap {
+  margin: 1rem 0 1.5rem;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.cro-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.7rem 1.4rem;
+  border-radius: 10px;
+  background: var(--cro-accent);
+  color: var(--cro-accent-on);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.cro-cta:hover {
+  background: var(--cro-accent-hover);
+  color: var(--cro-accent-on);
+}
+
+.cro-cta:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.cro-cta-dark,
+.cro-cta-dark:hover {
+  background: var(--cro-accent-dark);
+  color: var(--cro-accent-dark-on);
+}
+
+.cro-microcopy {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.cro-secondary {
+  margin: 0.9rem 0 0;
+}
+
+.cro-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--text-muted);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.cro-support {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.cro-subheading {
+  margin: 1.4rem 0 0.6rem;
+  font-size: 1rem;
+}
+
+.cro-gauge-row {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+}
+
+.cro-gauge-row.is-winner {
+  background: var(--accent-soft);
+}
+
+.cro-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  min-width: 0;
+}
+
+.cro-gauge-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cro-gauge-row.is-winner .cro-gauge-label {
+  font-weight: 700;
+}
+
+.cro-gauge-best {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+  background: var(--text);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.cro-gauge-value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.cro-gauge-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--cro-gauge-track);
+  overflow: hidden;
+}
+
+.cro-gauge-bar {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--cro-gauge-bar);
+}
+
+@media (max-width: 639.98px) {
+  .cro-gauge-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cro-gauge-track {
+    width: 100%;
+  }
+}
+
+.cro-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.cro-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  table-layout: fixed;
+}
+
+.cro-compare th,
+.cro-compare td {
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cro-compare .is-center {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.cro-tier {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.cro-tier-name {
+  display: block;
+}
+
+.cro-evidence {
+  margin-top: 1.5rem;
+  padding: 0.4rem 1.1rem 1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cro-evidence-list,
+.cro-pratfall {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cro-evidence-list > li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cro-evidence-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.cro-badge {
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cro-badge-measured {
+  background: var(--emerald-soft);
+  color: #065f46;
+}
+
+.cro-badge-spec_estimated {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.cro-evidence-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.cro-evidence-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.cro-method {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.cro-method summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.cro-method pre {
+  margin: 0.4rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cro-pratfall li {
+  position: relative;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.cro-pratfall li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+}
+
+.cro-faq dl {
+  margin: 0;
+}
+
+.cro-faq-item {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cro-faq-item dt {
+  font-weight: 700;
+  font-size: 0.93rem;
+}
+
+.cro-faq-item dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.cro-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0.5rem 0.8rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: #0f172a;
+  box-sizing: border-box;
+}
+
+.cro-sticky[hidden] {
+  display: none;
+}
+
+.cro-sticky-label {
+  color: #e2e8f0;
+  font-size: 0.8rem;
+}
+
+.cro-sticky .cro-cta {
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 639.98px) {
+  .cro-sticky-label {
+    display: none;
+  }
+}
+
+body.has-cro-sticky {
+  padding-bottom: 64px;
+}
+
+.cro-block .table-scroll {
+  overflow-x: auto;
+}
+
+.cro-gauge,
+.cro-table-wrap {
+  margin-top: 1.5rem;
+}
+
+.cro-evidence-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -191,7 +191,7 @@ def test_sameness_extractor_strips_header_footer_aside_and_cluster_nav() -> None
 
 def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
     """全160ページのPC右サイドバー（計算機・公式ASP比較・SSR目次・重複なし）と法定表記・CSS変数整合性を検証する。"""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     url_to_slug = {
         v["url"].strip(): k
         for k, v in affiliate_data.items()

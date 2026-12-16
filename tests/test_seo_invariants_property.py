@@ -110,7 +110,7 @@ def _has_href(html: str, url: str) -> bool:
 
 def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
     """Verify worker/index.js retires /go/* with 410 (zero 403/302) and validates POST /api/click-event allowlist."""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     assert affiliate_data["xserver-vps"]["isAffiliate"] is True
     assert affiliate_data["sakura-vps"]["isAffiliate"] is True
     assert affiliate_data["kagoya-vps"]["isAffiliate"] is True
@@ -203,7 +203,7 @@ def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
 
 def test_wave5_ui_calculators_robots_and_vps_slots():
     """Verify robots.txt disallows /go/, 5 direct A8 VPS slots with pixels, 3-tier funnel on all 10 calculators, and JA/EN share controls."""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     robots_txt = (ROOT / "dist" / "robots.txt").read_text(encoding="utf-8")
     assert "Disallow: /go/" in robots_txt
 
@@ -254,7 +254,7 @@ def test_wave5_ui_calculators_robots_and_vps_slots():
 
 def test_vps_vs_mac_tco_calculator_pages_share_and_affiliate_cards():
     """VPS vs Mac TCO 計算機（日英）が共有URL・Markdownコピー・5社公式リンク・Pixel・相互 hreflang を出力していること。"""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     aff_slugs = ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps")
     pages = {
         "tco": ROOT / "dist" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
@@ -347,7 +347,7 @@ def test_vps_vs_mac_tco_calculation_logic():
 
 def test_moshimo_amazon_products_direct_tags_and_pixels():
     """もしも Amazon 9商品が公式直接URL・共通 Pixel 付きで指定ページに出力され、英語版 32GB 価格が $999 に統一されていること。"""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     pixel = "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062"
     placements = {
         ("mac-mini-2026-m6", "mac-mini-m4-refurb", "ugreen-mac-mini-dock"): [
@@ -386,7 +386,7 @@ def test_moshimo_amazon_products_direct_tags_and_pixels():
 
 def test_speed_kv_calculator_pages_share_and_affiliate_links() -> None:
     """日英 Speed & KV キャッシュ計算機の出力 HTML・共有 UI・公式ASPリンク・ピクセルを検証する。"""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     pages = [
         ("tools/apple-silicon-llm-speed-kv-calculator", "kv"),
         ("en/tools/apple-silicon-llm-speed-kv-calculator", "en-kv"),
@@ -536,7 +536,7 @@ def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
     """周辺機器9選ガイド(日/英)と国内VPS 5社比較ガイド(日)の公式ASP直接導線・Pixel・ConoHa直リンクを検証する。"""
     import re
 
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     amazon_9 = [
         "mac-mini-m4-refurb",
         "mac-mini-2026-m6",
@@ -589,7 +589,7 @@ def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
 
 def test_longtail_engine_and_kv_guides_invariants() -> None:
     """高成約ロングテール記事2本（推論エンジン比較・KVキャッシュ量子化）の公式ASP導線・計測ピクセル・未計測明記を検証する。"""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
 
     cases = [
         (
@@ -833,7 +833,7 @@ console.log(JSON.stringify({ sampleIn, restored, res, smallRes, archiveRes, huge
     assert res["monthlySavedMinutes"] > 0 and res["speedupRatio"] > 3.0
     assert small["fitsInternal"] is True and small["internalShortfallGb"] == 0 and small["recommendedExternalTb"] == 0
 
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     for rel, prefix in [
         ("tools/mac-mini-llm-ssd-usb4-transfer-calculator", "ssd"),
         ("en/tools/mac-mini-llm-ssd-usb4-transfer-calculator", "en-ssd"),
@@ -850,7 +850,7 @@ def test_dec2_trend_articles_invariants() -> None:
     """12/2トレンド速報2本（nvdriver vs Apple Silicon / Laravel Rust × VPS 5社）の不変条件を検証する。"""
     import re
 
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
 
     nv_html = (
         ROOT / "dist" / "articles" / "quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide" / "index.html"
@@ -916,7 +916,7 @@ def test_geo_organization_sameas_and_schema_enrichment() -> None:
 
 def test_lane6_m5_and_looped_articles_invariants() -> None:
     """Lane 6 新規4記事（M5/RTX 5090比較・Looped Transformer/Yasakani検証 日英）の境界表記・/go/・計算機リンクを検証する。"""
-    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
+    affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     cases = [
         (
             "articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",

@@ -29,7 +29,7 @@ export const MAC_MODELS = {
 };
 
 // 国内 VPS 5社のメモリ帯別・参考月額（円 / 税込・月払い目安）
-// slug は src/data/affiliateLinks.json のキーと一致させる（ConoHa は非アフィリエイトの vps-hosting）
+// slug は src/data/affiliates.json のキーと一致させる（ConoHa は非アフィリエイトの vps-hosting）
 export const VPS_PROVIDERS = [
   {
     slug: 'ablenet-vps',

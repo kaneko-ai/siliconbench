@@ -22,7 +22,7 @@ npm run build
 
 ## アフィリエイトリンクの一元管理
 
-リンク先は `src/data/affiliateLinks.json` に集約しています。ASP（Amazonアソシエイト・A8.net・もしもアフィリエイト等）の審査通過後、該当キーの `url` をアフィリエイトリンクへ差し替え、`isAffiliate` を `true` に変更して再デプロイしてください。
+リンク先は `src/data/affiliates.json` に集約しています。ASP（Amazonアソシエイト・A8.net・もしもアフィリエイト等）の審査通過後、該当キーの `url` をアフィリエイトリンクへ差し替え、`isAffiliate` を `true` に変更して再デプロイしてください。
 
 ## Cloudflare Pages 設定
 

@@ -1,5 +1,6 @@
 // VPS vs ローカル Mac mini TCO 計算機のブラウザ側コントローラー（日英共通）
 // 各ページの <script> から initTcoCalculator() を呼び出して使う。
+import { sanitizeNumber } from './numericInput.js';
 import {
   MAC_MODELS,
   USE_CASES,
@@ -48,11 +49,11 @@ export function initTcoCalculator(cfg) {
   let priceEdited = false;
 
   function readInput() {
-    const months = Math.min(36, Math.max(6, Number(elMonths.value) || 24));
-    const hoursPerDay = Math.min(24, Math.max(1, Number(elHours.value) || 24));
-    const rate = Math.min(cfg.rateMax, Math.max(cfg.rateMin, Number(elRate.value) || cfg.rateMin));
+    const months = sanitizeNumber(elMonths.value, { min: 6, max: 36, fallback: 24 });
+    const hoursPerDay = sanitizeNumber(elHours.value, { min: 1, max: 24, fallback: 24 });
+    const rate = sanitizeNumber(elRate.value, { min: cfg.rateMin, max: cfg.rateMax, fallback: cfg.rateMin });
     const mac = elMac.value;
-    const macPrice = Math.max(1, Number(elPrice.value) || MAC_MODELS[mac][currency === 'USD' ? 'usd' : 'jpy']);
+    const macPrice = sanitizeNumber(elPrice.value, { min: 1, fallback: MAC_MODELS[mac][currency === 'USD' ? 'usd' : 'jpy'] });
     return { months, hoursPerDay, useCase: getUse(), rate, mac, macPrice, currency, vpsSlug: elVps.value };
   }
 

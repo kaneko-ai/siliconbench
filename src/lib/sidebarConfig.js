@@ -2,7 +2,7 @@
  * SiliconBench 右サイドバー（PCスティッキー / モバイル下配置）向け収益・計算機ルーティング設定。
  * すべてのアフィリエイト導線は ASP 正規URL + trackingPixelUrl を直接配信する。
  */
-import affiliateLinks from '../data/affiliateLinks.json' with { type: 'json' };
+import affiliateLinks from '../data/affiliates.json' with { type: 'json' };
 import { getLocalizedAffiliateMeta } from './affiliateI18n.js';
 
 const NO_SIDEBAR_PATHS = new Set([
