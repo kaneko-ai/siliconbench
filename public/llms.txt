@@ -2,6 +2,8 @@
 
 > Independent Apple Silicon local LLM benchmark, unified memory compatibility, and hybrid VPS/API TCO laboratory. Primary physical measurements are strictly separated from formula-based theoretical estimates.
 
+Independent hardware & local LLM infrastructure benchmark site; not affiliated with the arXiv:2609.19169 academic paper.
+
 Base URL: https://siliconbench.kanekiti1125.workers.dev
 
 ## Empirical Baseline & Strict Data Separation Policy

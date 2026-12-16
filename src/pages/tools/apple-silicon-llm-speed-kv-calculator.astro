@@ -50,7 +50,7 @@ const vpsCards = VPS_SLUGS.map((slug) => {
     name: entry.name,
     buttonText: entry.buttonText,
     href: entry.url,
-    rel: isAff ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer',
+    rel: isAff ? 'nofollow sponsored noopener' : 'noopener',
     isAffiliate: isAff,
     pixel: isAff ? entry.trackingPixelUrl || '' : '',
   };
@@ -212,7 +212,7 @@ const jsonLd = [
 
       <div class="calc-field">
         <label for="kv-rate">電力単価（円 / kWh）</label>
-        <input id="kv-rate" type="number" class="calc-input" min="0" max="100" step="1" value={DEFAULT_INPUT.rate} />
+        <input id="kv-rate" type="number" inputmode="decimal" class="calc-input" min="0" max="100" step="1" value={DEFAULT_INPUT.rate} />
       </div>
     </div>
 

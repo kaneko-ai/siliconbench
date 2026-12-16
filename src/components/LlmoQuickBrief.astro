@@ -22,15 +22,23 @@ export interface LlmoBriefEntry {
 interface Props {
   entry: LlmoBriefEntry | null;
   lang?: 'ja' | 'en';
+  collapsible?: boolean;
 }
 
-const { entry, lang = 'ja' } = Astro.props;
+const { entry, lang = 'ja', collapsible = false } = Astro.props;
+// 768px未満で初期閉（JS不使用）。768px以上はCSSで常時展開する
+const Wrap = collapsible ? 'details' : 'div';
 const isEn = lang === 'en';
 ---
 
 {entry && (
   <section class="card tool-section llmo-brief-card" aria-labelledby={entry.sectionId}>
-    <h2 id={entry.sectionId} class="section-heading">{entry.heading}</h2>
+    <Wrap class={collapsible ? 'llmo-brief-details' : undefined}>
+    {collapsible ? (
+      <summary><h2 id={entry.sectionId} class="section-heading">{entry.heading}</h2></summary>
+    ) : (
+      <h2 id={entry.sectionId} class="section-heading">{entry.heading}</h2>
+    )}
 
     <div class="callout callout-info llmo-direct-answer">
       <span class="callout-title">
@@ -70,5 +78,6 @@ const isEn = lang === 'en';
         ))}
       </div>
     )}
+    </Wrap>
   </section>
 )}

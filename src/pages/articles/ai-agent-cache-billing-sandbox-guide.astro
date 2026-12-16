@@ -128,16 +128,16 @@ const jsonLd = [
     </p>
     <ul>
       <li>
-        <strong>キャッシュ失効頻度で API 請求額が一変する問題</strong>：Claude Code 等の API 課金はプロンプトキャッシュの維持率に大きく依存しており、長いビルドやテスト待ちでキャッシュ TTL が切れるとプレフィックス全体が再書き込み課金される点が議論されています（参考：<a href="https://news.ycombinator.com/item?id=50467233" target="_blank" rel="noopener noreferrer">Hacker News: Claude Code の API 課金とキャッシュ失効の議論</a>）。
+        <strong>キャッシュ失効頻度で API 請求額が一変する問題</strong>：Claude Code 等の API 課金はプロンプトキャッシュの維持率に大きく依存しており、長いビルドやテスト待ちでキャッシュ TTL が切れるとプレフィックス全体が再書き込み課金される点が議論されています（参考：<a href="https://news.ycombinator.com/item?id=50467233" target="_blank" rel="noopener">Hacker News: Claude Code の API 課金とキャッシュ失効の議論</a>）。
       </li>
       <li>
-        <strong>一晩のトークン暴走への警戒と月20ドルプラン運用</strong>：API キーを繋いだエージェントが意図せず一晩で巨額トークンを消費するリスクを避けるため、あえて月20ドル定額枠の中で4つの C/C++ ライブラリを pure managed .NET へ移植した実例が共有されています（参考：<a href="https://news.ycombinator.com/item?id=50635452" target="_blank" rel="noopener noreferrer">Hacker News: $20プランでのライブラリ移植スレッド</a>）。
+        <strong>一晩のトークン暴走への警戒と月20ドルプラン運用</strong>：API キーを繋いだエージェントが意図せず一晩で巨額トークンを消費するリスクを避けるため、あえて月20ドル定額枠の中で4つの C/C++ ライブラリを pure managed .NET へ移植した実例が共有されています（参考：<a href="https://news.ycombinator.com/item?id=50635452" target="_blank" rel="noopener">Hacker News: $20プランでのライブラリ移植スレッド</a>）。
       </li>
       <li>
-        <strong>Docker コンテナの「安全神話」への警鐘</strong>：エージェントが外部リポジトリや Web ページを読む際、間接プロンプトインジェクションによってコンテナ内からホスト側・ネットワーク側の権限を悪用される懸念から、Docker より強い隔離（サンドボックス）設計の必要性が解説されています（参考：<a href="https://qiita.com/KanonNiwa/items/754d592c1b3fa8c66956" target="_blank" rel="noopener noreferrer">Qiita: Dockerコンテナは"安全"じゃない：AIエージェント時代のサンドボックス設計</a>）。
+        <strong>Docker コンテナの「安全神話」への警鐘</strong>：エージェントが外部リポジトリや Web ページを読む際、間接プロンプトインジェクションによってコンテナ内からホスト側・ネットワーク側の権限を悪用される懸念から、Docker より強い隔離（サンドボックス）設計の必要性が解説されています（参考：<a href="https://qiita.com/KanonNiwa/items/754d592c1b3fa8c66956" target="_blank" rel="noopener">Qiita: Dockerコンテナは"安全"じゃない：AIエージェント時代のサンドボックス設計</a>）。
       </li>
       <li>
-        <strong>プライバシー保護型AIへの需要と無料枠の制約</strong>：会話を暗号化して保存するオープンソース公開型チャット（Proton Lumo）が注目される一方、無料プランではメッセージ数や画像生成回数の上限があり、課金設計の見極めが求められています（参考：<a href="https://qiita.com/kirancom1011/items/28800dd9d11a80c31e37" target="_blank" rel="noopener noreferrer">Qiita: Proton Lumo 解説と無料プランの制限</a>）。
+        <strong>プライバシー保護型AIへの需要と無料枠の制約</strong>：会話を暗号化して保存するオープンソース公開型チャット（Proton Lumo）が注目される一方、無料プランではメッセージ数や画像生成回数の上限があり、課金設計の見極めが求められています（参考：<a href="https://qiita.com/kirancom1011/items/28800dd9d11a80c31e37" target="_blank" rel="noopener">Qiita: Proton Lumo 解説と無料プランの制限</a>）。
       </li>
     </ul>
 

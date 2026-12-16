@@ -256,6 +256,7 @@ h3 {
 
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 1.25rem 0 1.75rem;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -1551,3 +1552,119 @@ p code, li code, td code {
 
 
 
+
+/* ===== P0-A1: モバイルUX最小パッチ ===== */
+html,
+body {
+  overflow-x: clip;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+.btn,
+.cta-btn,
+.calc-action,
+.affiliate-btn,
+.share-btn,
+.sb-offer-btn,
+summary {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+
+.btn,
+.cta-btn,
+.calc-action,
+.affiliate-btn,
+.share-btn,
+.sb-offer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+summary {
+  display: list-item;
+  align-content: center;
+}
+
+.share-actions,
+.btn-row {
+  gap: 8px;
+}
+
+.page-shell > *,
+.calc-grid > *,
+.kpi-grid > *,
+.share-actions > *,
+.calc-field > * {
+  min-width: 0;
+}
+
+table,
+.num,
+.kpi-value,
+.calc-result {
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result,
+.kpi-grid {
+  min-height: 120px;
+}
+
+.price-disclaimer {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* 固定バー（導入時）: 横画面・キーボード表示時は隠し、通常時は本文末尾を逃がす */
+@media (max-height: 500px) {
+  .fixed-bar,
+  .sticky-cta-bar {
+    display: none;
+  }
+}
+
+body:has(.fixed-bar, .sticky-cta-bar) main {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-height: 500px) {
+  body:has(.fixed-bar, .sticky-cta-bar) main {
+    padding-bottom: 0;
+  }
+}
+
+/* LLMO要約カード: 768px未満は初期閉の <details>、768px以上は常時展開 */
+.llmo-brief-details > summary {
+  cursor: pointer;
+}
+
+.llmo-brief-details > summary .section-heading {
+  display: inline;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  @supports selector(::details-content) {
+    .llmo-brief-details > summary {
+      list-style: none;
+      pointer-events: none;
+    }
+
+    .llmo-brief-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .llmo-brief-details::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
+}
