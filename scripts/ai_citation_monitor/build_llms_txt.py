@@ -157,6 +157,8 @@ def render_llms_txt(repo_root: Path, dist_dir: Path) -> tuple[str, list[str]]:
         "> Independent Apple Silicon local LLM benchmark, unified memory compatibility, and hybrid VPS/API TCO laboratory. "
         "Primary physical measurements are strictly separated from formula-based theoretical estimates.",
         "",
+        "Independent hardware & local LLM infrastructure benchmark site; not affiliated with the arXiv:2609.19169 academic paper.",
+        "",
         f"Base URL: {SITE_ORIGIN}",
         "",
         "## Empirical Baseline & Strict Data Separation Policy",

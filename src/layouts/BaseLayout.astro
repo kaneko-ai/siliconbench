@@ -40,6 +40,7 @@ const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
 const llmoMap = llmoTop20 as Record<string, LlmoBriefEntry>;
 const activeLlmo: LlmoBriefEntry | null = llmoBrief ?? llmoMap[canonicalPath] ?? null;
+const llmoCollapsible = canonicalPath === '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
 const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo);
 const sidebarConfig = getSidebarConfig(canonicalPath, lang);
 
@@ -104,7 +105,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -168,12 +169,12 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
             <span class="site-pr-badge">PR</span>
             <span>
               {isEn
-                ? 'Disclosure: This page contains affiliate links (promotions). Empirical benchmark figures and conclusions remain strictly independent.'
-                : '※本ページはプロモーション（広告）を含みます。掲載している実測ベンチマーク数値や評価は広告の有無に左右されません。'}
+                ? 'Disclosure: This page contains affiliate links.'
+                : '※当ページはアフィリエイト広告を含みます'}
             </span>
           </aside>
           <Fragment set:html={processedHtml} />
-          {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} />}
+          {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
         </main>
         <aside class="sidebar-col" aria-label={isEn ? 'Calculators, picks & contents' : '計算機・比較・目次サイドバー'}>
@@ -191,12 +192,12 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
           <span class="site-pr-badge">PR</span>
           <span>
             {isEn
-              ? 'Disclosure: This page contains affiliate links (promotions). Empirical benchmark figures and conclusions remain strictly independent.'
-              : '※本ページはプロモーション（広告）を含みます。掲載している実測ベンチマーク数値や評価は広告の有無に左右されません。'}
+              ? 'Disclosure: This page contains affiliate links.'
+              : '※当ページはアフィリエイト広告を含みます'}
           </span>
         </aside>
         <Fragment set:html={processedHtml} />
-        {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} />}
+        {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
       </main>
     )}

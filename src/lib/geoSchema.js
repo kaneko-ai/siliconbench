@@ -25,6 +25,9 @@ export const EMPIRICAL_BASELINE_SUMMARY = {
 /**
  * 全ページ共通の Organization スキーマを生成する。
  */
+export const DISAMBIGUATING_DESCRIPTION =
+  'Independent hardware & local LLM infrastructure benchmark site; not affiliated with the arXiv:2609.19169 academic paper.';
+
 export function buildOrganizationSchema(lang = 'ja') {
   const isEn = lang === 'en';
   return {
@@ -37,6 +40,7 @@ export function buildOrganizationSchema(lang = 'ja') {
     sameAs: ORG_SAME_AS,
     publishingPrinciples: `${SITE_ORIGIN}/about/`,
     correctionsPolicy: CORRECTION_POLICY_URL,
+    disambiguatingDescription: DISAMBIGUATING_DESCRIPTION,
     description: isEn
       ? `Independent hardware & local LLM measurement lab. ${EMPIRICAL_BASELINE_SUMMARY.en}`
       : `ローカルAI・Apple Silicon・VPS基盤の独立実測メディア。${EMPIRICAL_BASELINE_SUMMARY.ja}`,
@@ -368,6 +372,7 @@ export function buildEntityKnowledgeGraph() {
         name: 'SiliconBench',
         url: `${SITE_ORIGIN}/`,
         inLanguage: ['ja', 'en'],
+        disambiguatingDescription: DISAMBIGUATING_DESCRIPTION,
         publisher: { '@id': ORG_ID },
         sameAs: ORG_SAME_AS,
         significantLink: [

@@ -202,10 +202,10 @@ def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
 
 
 def test_wave5_ui_calculators_robots_and_vps_slots():
-    """Verify robots.txt has no Disallow /go/, 5 direct A8 VPS slots with pixels, 3-tier funnel on all 10 calculators, and JA/EN share controls."""
+    """Verify robots.txt disallows /go/, 5 direct A8 VPS slots with pixels, 3-tier funnel on all 10 calculators, and JA/EN share controls."""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliateLinks.json").read_text(encoding="utf-8"))
     robots_txt = (ROOT / "dist" / "robots.txt").read_text(encoding="utf-8")
-    assert "Disallow: /go/" not in robots_txt
+    assert "Disallow: /go/" in robots_txt
 
     index_html = (ROOT / "dist" / "index.html").read_text(encoding="utf-8")
     assert "誰向け" in index_html

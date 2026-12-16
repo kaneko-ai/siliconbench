@@ -279,6 +279,9 @@ def audit_sitemaps(dist_dir: Path) -> tuple[dict[str, Any], list[str]]:
         if OLD_URL_SUBSTRING in xml_text.lower():
             facts["old_url_hits"].append(rel)
             violations.append(f"{rel} に旧 URL ({OLD_URL_SUBSTRING}) が含まれています。")
+        go_hits = re.findall(r"<loc>[^<]*/go/[^<]*</loc>", xml_text)
+        if go_hits:
+            violations.append(f"{rel} に /go/ URL が {len(go_hits)} 件含まれています。")
         brand_hits = find_forbidden_terms(xml_text)
         if brand_hits:
             facts["brand_hits"].append({"file": rel, "terms": brand_hits})
@@ -468,8 +471,8 @@ def audit_robots_txt(dist_dir: Path) -> tuple[dict[str, Any], list[str]]:
     facts["disallow_go"] = has_disallow_go
     if not has_sitemap:
         violations.append(f"robots.txt に正規 Sitemap ({expected_sitemap}) の記載がありません。")
-    if has_disallow_go:
-        violations.append("robots.txt に廃止済みの Disallow: /go/ が残っています。")
+    if not has_disallow_go:
+        violations.append("robots.txt に Disallow: /go/ の記載がありません。")
     if OLD_URL_SUBSTRING in text.lower():
         facts["old_url_hit"] = True
         violations.append(f"robots.txt に旧 URL ({OLD_URL_SUBSTRING}) が含まれています。")
@@ -840,15 +843,16 @@ def audit_affiliates(
 
             matched_pages.append(rel_path)
 
-            # rel 属性に sponsored, noopener, noreferrer が含まれるか
+            # rel 属性に nofollow, sponsored, noopener が含まれ noreferrer を含まないか
             all_rel_valid = all(
-                {"sponsored", "noopener", "noreferrer"}.issubset(set(link["rel"].lower().split()))
+                {"nofollow", "sponsored", "noopener"}.issubset(set(link["rel"].lower().split()))
+                and "noreferrer" not in link["rel"].lower().split()
                 for link in matching_links
             )
             if all_rel_valid:
                 rel_ok_pages.append(rel_path)
             else:
-                entry_errors.append(f"{rel_path}: rel 属性に sponsored noopener noreferrer が不足")
+                entry_errors.append(f"{rel_path}: rel 属性に nofollow sponsored noopener が不足、または noreferrer が残存")
 
             # trackingPixelUrl が定義されていれば <img> src の一致も確認
             if not expected_pixel or expected_pixel in parser.img_srcs:
@@ -906,9 +910,9 @@ def audit_affiliates(
                     )
                     continue
                 rel_tokens = set(link["rel"].lower().split())
-                if not {"sponsored", "noopener", "noreferrer"}.issubset(rel_tokens):
+                if not {"nofollow", "sponsored", "noopener"}.issubset(rel_tokens) or "noreferrer" in rel_tokens:
                     violations.append(
-                        f"[affiliate:rel] {rel_path} のアフィリエイトリンクに sponsored noopener noreferrer がありません: {href}"
+                        f"[affiliate:rel] {rel_path} のアフィリエイトリンクに nofollow sponsored noopener がない、または noreferrer が残っています: {href}"
                     )
                 slug, exp_pixel = registered_affiliate_urls[href]
                 if exp_pixel and exp_pixel not in parser.img_srcs:
