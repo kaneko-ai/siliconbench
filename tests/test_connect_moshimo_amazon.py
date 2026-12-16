@@ -132,6 +132,9 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
         assert aff_after[slug]["useGoRedirect"] is False
         assert aff_after[slug]["url"] == exp_url
         assert aff_after[slug]["trackingPixelUrl"] == cma.MOSHIMO_AMAZON_PIXEL
+        assert aff_after[slug]["asp"] == "moshimo-amazon"
+        assert aff_after[slug]["params"] == live_aff["mac-mini-m4-refurb"]["params"]
+        assert aff_after[slug]["rel"] == "nofollow sponsored noopener"
 
     # worker/redirects.js 1対1整合チェック
     violations = seo_audit.audit_worker_redirects(

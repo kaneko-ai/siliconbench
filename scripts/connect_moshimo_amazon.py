@@ -35,6 +35,19 @@ MOSHIMO_AMAZON_PIXEL = (
     "https://i.moshimo.com/af/i/impression?a_id=5931195&p_id=170&pc_id=185&pl_id=4062"
 )
 
+# affiliates.json (SSOT) が全アフィリエイト項目に要求する ASP 種別・計測パラメータ・rel
+MOSHIMO_AMAZON_SSOT_FIELDS: dict[str, Any] = {
+    "asp": "moshimo-amazon",
+    "params": {
+        "a_id": "5931195",
+        "promotion_id": "170",
+        "pc_id": "185",
+        "pl_id": "4062",
+        "shop_site_id": "702363",
+    },
+    "rel": "nofollow sponsored noopener",
+}
+
 # プレースホルダ・ダミーURL誤投入を防ぐ拒否パターン
 FORBIDDEN_URL_TOKENS = (
     "<",
@@ -353,6 +366,7 @@ def apply_updates(
                 entry["buttonText"] = preset["buttonText"]
             entry["isAffiliate"] = True
             entry["useGoRedirect"] = False
+            entry.update(MOSHIMO_AMAZON_SSOT_FIELDS)
         elif preset:
             aff[slug] = {
                 "name": preset["name"],
@@ -361,6 +375,7 @@ def apply_updates(
                 "buttonText": preset["buttonText"],
                 "isAffiliate": True,
                 "useGoRedirect": False,
+                **MOSHIMO_AMAZON_SSOT_FIELDS,
             }
         else:
             raise ValueError(
