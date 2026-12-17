@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "placement": { "min": 0.27, "max": 0.37 },
+  "pages": {
+    "/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/": {
+      "kind": "vps",
+      "offer": "sakura-vps",
+      "lead": "オリジンを置く国内VPSの転送量と料金体系を先に確認",
+      "button": "さくらVPSを見る"
+    },
+    "/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/": {
+      "kind": "vps",
+      "offer": "xserver-vps",
+      "lead": "単一バイナリ運用を試すなら2GBプランの仕様から確認",
+      "button": "XServerを見る"
+    },
+    "/articles/selfhosted-git-low-latency-cli-iac-guide/": {
+      "kind": "vps",
+      "offer": "xserver-vps-cloud",
+      "lead": "セルフホストGitの置き場は日次バックアップ付きVPSが候補",
+      "button": "VPSクラウドを見る"
+    },
+    "/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/": {
+      "kind": "mac",
+      "offer": "mac-mini-m4-refurb",
+      "lead": "比較の基準機にしたM4 Mac mini 16GBの現在価格",
+      "button": "整備済み品を見る"
+    },
+    "/articles/m4-mac-mini-16gb-hybrid-llm-guide/": {
+      "kind": "mac",
+      "offer": "rakuten-m4-mac-mini",
+      "lead": "この実測に使ったM4 Mac miniの在庫と価格を確認",
+      "button": "楽天で価格を見る"
+    },
+    "/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/": {
+      "kind": "mac",
+      "offer": "apc-br550s-ups",
+      "lead": "瞬停で止めたくない常時稼働機には正弦波UPSが候補",
+      "button": "UPSの仕様を見る"
+    },
+    "/articles/ai-agent-cache-billing-sandbox-guide/": {
+      "kind": "tool",
+      "tool": "/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+      "lead": "キャッシュ失効後のAPI月額とMac買い切りの回収月を比べる",
+      "button": "損益分岐を試算"
+    },
+    "/articles/rtk-rust-token-killer-m4-benchmark-guide/": {
+      "kind": "tool",
+      "tool": "/tools/apple-silicon-llm-calculator/",
+      "lead": "トークン削減後に載せたいモデルが16GBに収まるか確認",
+      "button": "必要メモリを試算"
+    },
+    "/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/": {
+      "kind": "tool",
+      "tool": "/tools/apple-silicon-llm-speed-kv-calculator/",
+      "lead": "切り分け前に、文脈長ごとのKVキャッシュ量を数値で把握",
+      "button": "KV容量を試算"
+    },
+    "/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/": {
+      "kind": "tool",
+      "tool": "/tools/apple-silicon-llm-calculator/",
+      "lead": "モデルと量子化を入れてMetal上限12.42 GiBとの差を見る",
+      "button": "VRAM残量を試算"
+    }
+  }
+}
