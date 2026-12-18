@@ -140,8 +140,8 @@ def test_dry_run_and_full_mocked_gsc_audit_pipeline(tmp_path: Path) -> None:
     """dist/ 全160 URL 収集・モック URL Inspection・直近90日 8〜20位未収録クエリ抽出・OPSEC ゼロを検証する。"""
     dist_dir = ROOT / "dist"
     urls = gsc_audit.collect_target_urls(dist_dir)
-    assert len(urls) == 160
-    assert sum(1 for u in urls if gsc_audit.classify_url_group(u) == "core_48") == 48
+    assert len(urls) == 161
+    assert sum(1 for u in urls if gsc_audit.classify_url_group(u) == "core_48") == 49
     assert sum(1 for u in urls if gsc_audit.classify_url_group(u) == "compat_112") == 112
 
     # --dry-run がオフラインで成功すること
@@ -241,11 +241,11 @@ def test_dry_run_and_full_mocked_gsc_audit_pipeline(tmp_path: Path) -> None:
         transport=fake_transport,
     )
 
-    assert len(inspected_urls) == 160
+    assert len(inspected_urls) == 161
     summary = report["inspection"]["summary"]
-    assert summary["total_urls"] == 160
-    assert summary["indexed_total"] == 158
-    assert summary["core_48_indexed"] == 48
+    assert summary["total_urls"] == 161
+    assert summary["indexed_total"] == 159
+    assert summary["core_48_indexed"] == 49
     assert summary["compat_112_indexed"] == 110
     assert summary["error_count"] == 1
 

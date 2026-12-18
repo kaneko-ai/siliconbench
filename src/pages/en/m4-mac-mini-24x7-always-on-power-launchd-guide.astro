@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'M4 Mac mini 24/7 Home Server Setup: Power, Sleep & launchd';
-const pageDesc = 'Practical architecture for operating an Apple M4 Mac mini (16GB) around the clock: caffeinate -s vs -i, pmset verification, non-overlapping launchd schedules for single-slot (-np 1) servers, Dirty heap hygiene, FileVault tradeoffs, and VPS isolation.';
+const pageTitle = 'Mac mini 24/7 LLM Server: ~6W Idle / 26W Load Cost, Sleep & launchd';
+const pageDesc = 'Run an M4 Mac mini 24/7 safely (no internal battery to swell): ~6W idle / ~26W load power (~$0.75–$3/mo ref), -90.1% llama-server heap, launchd & sine UPS.';
 const canonicalPath = '/en/m4-mac-mini-24x7-always-on-power-launchd-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -89,7 +89,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={pageTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -113,6 +113,34 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+
+    <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="24/7 Mac mini Server Readiness Verdict">
+      <div class="fv-verdict-head">
+        <p class="fv-verdict-title">24/7 Server Verdict: Battery Safety, Wall Watts &amp; Unattended Uptime</p>
+        <span class="pill">M4 16GB Measured + Power Ref</span>
+      </div>
+      <div class="fv-verdict-grid">
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">Internal Battery Risk</span>
+          <span class="fv-verdict-val">None (AC Desktop)</span>
+          <span class="fv-verdict-note">No Li-ion battery to swell in a server rack; pair with a 550VA pure sine-wave UPS for brownouts.</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">Reference Power Profile</span>
+          <span class="fv-verdict-val">~6W Idle / ~26W Load</span>
+          <span class="fv-verdict-note">Illustrative ref: ~$0.75–$3.00/mo at $0.16/kWh (4h active/day) vs. laptop thermal soak; verify with smart plug.</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">Heap Stability (Measured)</span>
+          <span class="fv-verdict-val">236 MB (-90.1%)</span>
+          <span class="fv-verdict-note"><code>--cache-ram 0 --no-webui --no-slots</code> + <code>caffeinate -s</code> + staggered <code>launchd</code> plists.</span>
+        </div>
+      </div>
+      <div class="fv-verdict-actions">
+        <a class="fv-verdict-link" href="/en/tools/apple-silicon-llm-calculator/">Calculate Your 24/7 Power Cost →</a>
+        <a class="fv-verdict-link fv-verdict-link-secondary" href="#power-gear">Watt Meter &amp; 550VA Sine UPS Picks ↓</a>
+      </div>
+    </aside>
 
     <div class="callout callout-info">
       <span class="callout-title">Key Takeaways</span>
