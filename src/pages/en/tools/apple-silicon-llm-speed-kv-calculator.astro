@@ -58,11 +58,13 @@ const vpsCards = VPS_SLUGS.map((slug) => {
   };
 });
 
+const pageTitle = 'Apple Silicon LLM KV Cache and tok/s Calculator (4k–128k)';
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Apple Silicon LLM KV Cache & tok/s Calculator (2026): 4k–128k FP16 vs Q8',
+    name: pageTitle,
     url: PAGE_URL,
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'macOS, Web',
@@ -128,7 +130,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Apple Silicon LLM KV Cache & tok/s Calculator (2026): 4k–128k FP16 vs Q8"
+  title={pageTitle}
   description="2026 Apple Silicon unified memory KV cache formula & tok/s calculator: check 4k–128k context RAM (FP16 vs Q8_0/Q4_0) & speed drops across 16GB–192GB Macs."
   canonicalPath="/en/tools/apple-silicon-llm-speed-kv-calculator/"
   ogType="website"
@@ -150,7 +152,7 @@ const jsonLd = [
     <span class="pill">JP Edition (JPY): <a href="/tools/apple-silicon-llm-speed-kv-calculator/">日本語版シミュレーター →</a></span>
   </div>
 
-  <h1>Apple Silicon Unified Memory LLM KV Cache &amp; Speed (tok/s) Calculator (2026)</h1>
+  <h1>{pageTitle}</h1>
   <p class="tool-lede">
     Calculate exact 4k–128k KV cache memory consumption, compare FP16 vs. Q8_0 / Q4_0 quantized KV cache on llama.cpp and MLX, and see why long-context decode <code>tok/s</code> drops across 16GB–192GB Apple Silicon Macs.
   </p>

@@ -137,6 +137,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
     <meta property="og:site_name" content="SiliconBench" />
     <meta property="og:image" content={DEFAULT_IMAGE_URL} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
     <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
     {enrichedJsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
