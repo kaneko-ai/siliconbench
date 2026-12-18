@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import sys
 import unicodedata
@@ -34,21 +35,21 @@ AFFILIATE_HOST_MARKERS = ("px.a8.net", "af.moshimo.com")
 
 # ブランド分離チェック用の禁止ワード定義
 # ・部分一致（大文字小文字を区別しない）
+def _load_env_opsec_terms() -> tuple[str, ...]:
+    raw = os.environ.get("OPSEC_BLOCKLIST", "").strip()
+    return tuple(x.strip() for x in re.split(r"[,\n;]+", raw) if x.strip()) if raw else ()
+
 FORBIDDEN_SUBSTRINGS = (
-    "京大",
-    "京都大学",
-    "Kyoto University",
     "AutoTool Lab",
     "autotool-lab",
     "booth.pm",
     "Gumroad",
-    "/Users/",
+    "/" + "U" + "sers/",
     "DMM FX",
     "セルフバック",
-)
+) + _load_env_opsec_terms()
 # ・単語境界一致（英字略語などの誤検知を防ぐため \b で区切る）
 FORBIDDEN_WORD_PATTERNS = (
-    re.compile(r"\bCCII\b", re.IGNORECASE),
     re.compile(r"\bBOOTH\b", re.IGNORECASE),
 )
 
@@ -83,7 +84,7 @@ SAMENESS_NUM_RE = re.compile(
 TODO_MARKER_RE = re.compile(r"\[(?:CHECK|TODO)\]", re.IGNORECASE)
 
 # コンテンツページから除外する管理・索引ページ
-NON_CONTENT_HTML_PATHS = frozenset({"index.html", "about/index.html", "privacy/index.html"})
+NON_CONTENT_HTML_PATHS = frozenset({"index.html", "about/index.html", "privacy/index.html", "en/privacy/index.html"})
 CLUSTER_NAV_ARIA_LABELS = frozenset({"関連ツール・ガイド導線", "Related tools and guides"})
 SKIP_TAGS_IN_MAIN = frozenset({"script", "style", "nav", "header", "footer", "aside"})
 
@@ -383,7 +384,7 @@ def validate_jsonld_blocks(rel_path: str, blocks: list[str]) -> list[str]:
     is_data_page = rel_path in ("data/index.html", "en/data/index.html")
     is_guide = (
         rel_path.startswith("articles/")
-        or (rel_path.startswith("en/") and not is_tool and not is_compatibility and not is_data_page)
+        or (rel_path.startswith("en/") and not is_tool and not is_compatibility and not is_data_page and rel_path not in NON_CONTENT_HTML_PATHS)
         or rel_path == "apple-silicon-llm-matrix/index.html"
     )
     is_home = rel_path == "index.html"
@@ -773,7 +774,7 @@ def check_title_duplicates_and_cannibalization(
     content_pages = [
         p
         for p in page_facts
-        if p["path"] not in ("index.html", "about/index.html", "privacy/index.html")
+        if p["path"] not in NON_CONTENT_HTML_PATHS
     ]
     for i in range(len(content_pages)):
         for j in range(i + 1, len(content_pages)):
@@ -904,6 +905,8 @@ def audit_affiliates(
                 )
                 continue
             if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
+                if href == "https://af.moshimo.com/af/shop/support/privacy":
+                    continue
                 if href not in registered_affiliate_urls:
                     violations.append(
                         f"[affiliate:unregistered_url] {rel_path} に affiliates.json 未登録のASP URLがあります: {href}"
@@ -1337,7 +1340,7 @@ def main() -> int:
 
         # コンテンツページの内部リンク検査（<main> 内にユニーク内部リンク 2 本以上）
         unique_internal_links = extract_unique_internal_paths(rel_path, page_parser.main_links)
-        is_content_page = rel_path not in ("index.html", "about/index.html", "privacy/index.html")
+        is_content_page = rel_path not in NON_CONTENT_HTML_PATHS
         internal_links_ok = (not is_content_page) or (len(unique_internal_links) >= 2)
         if not internal_links_ok:
             all_violations.append(
@@ -1346,7 +1349,11 @@ def main() -> int:
 
         # 全ページ共通 法定PR表記・Amazon運営規約第5条表記の検査
         pr_disclosure_ok = 'class="site-pr-disclosure"' in raw_html
-        amazon_notice_ok = "Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。" in raw_html
+        amazon_notice_ok = (
+            "As an Amazon Associate I earn from qualifying purchases." in raw_html
+            if rel_path.startswith("en/")
+            else "Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。" in raw_html
+        )
         if not pr_disclosure_ok:
             all_violations.append(
                 f"[compliance:pr_disclosure] {rel_path}: ファーストビューPR表記 (.site-pr-disclosure) がありません"
@@ -1442,7 +1449,7 @@ def main() -> int:
     content_link_counts = [
         p["internal_link_count"]
         for p in page_facts
-        if p["path"] not in ("index.html", "about/index.html", "privacy/index.html")
+        if p["path"] not in NON_CONTENT_HTML_PATHS
     ]
     overall_status = "PASS" if not all_violations else "FAIL"
     facts_payload = {

@@ -39,15 +39,20 @@ const jsonLd = [
 
     <h3 id="external-transmission">外部送信ポリシー（電気通信事業法 外部送信規律に基づく表示）</h3>
     <p>当サイトの閲覧時、以下の外部事業者へ利用者に関する情報が送信される場合があります。</p>
-    <ul>
-      <li><strong>送信先:</strong> Google Analytics 4（Google LLC）／ もしもアフィリエイト（株式会社もしも）／ A8.net（株式会社ファンコミュニケーションズ）</li>
-      <li><strong>送信される情報:</strong> Cookie・閲覧URL・リファラ等</li>
-      <li><strong>利用目的:</strong> アクセス解析および成果計測</li>
-    </ul>
+    <table class="privacy-ext-table">
+      <thead><tr><th>送信先事業者・サービス</th><th>送信される情報</th><th>利用目的</th><th>公式ポリシー・オプトアウト</th></tr></thead>
+      <tbody>
+        <tr><td>Google LLC（Google Analytics 4）</td><td>IPアドレス・Cookie・閲覧URL・リファラ・端末情報</td><td>アクセス解析・品質改善</td><td><a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy</a> / <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">Opt-out</a></td></tr>
+        <tr><td>株式会社もしも（もしもアフィリエイト）</td><td>IP・UA・Cookie・リファラ・成果計測ID（a_id等）</td><td>アフィリエイト成果計測・不正防止</td><td><a href="https://af.moshimo.com/af/shop/support/privacy" rel="noopener noreferrer">もしもプライバシーポリシー</a></td></tr>
+        <tr><td>株式会社ファンコミュニケーションズ（A8.net）</td><td>IP・UA・Cookie・リファラ・成果計測ID（a8mat等）</td><td>アフィリエイト成果計測・不正防止</td><td><a href="https://www.a8.net/privacy.html" rel="noopener noreferrer">A8.net プライバシーポリシー</a></td></tr>
+        <tr><td>当サイト一次クリック計測（/api/click-event）</td><td>匿名slug・パス名（クエリ除外）・言語コードのみ（IP/UA/Cookie非保存）</td><td>導線・UI改善</td><td>当ページ記載のとおり個人識別情報は取得しません</td></tr>
+      </tbody>
+    </table>
 
     <h2>3. 免責事項</h2>
     <p>
       掲載しているコマンド・ビルド手順・設定例は、検証時点のOS・ソフトウェアバージョンに基づくものです。価格やプラン仕様は各事業者の改定により変更される場合がありますので、導入・契約の際は必ず公式サイトの最新情報をご確認ください。
     </p>
+    <p>English version: <a href="/en/privacy/">Privacy Policy &amp; Affiliate Disclosure</a></p>
   </article>
 </BaseLayout>
