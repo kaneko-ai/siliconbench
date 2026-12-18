@@ -4,6 +4,7 @@ import TopicClusterNav from '../components/TopicClusterNav.astro';
 import RevenueSidebar from '../components/RevenueSidebar.astro';
 import CroBlock from '../components/CroBlock.astro';
 import { getCroPage } from '../lib/cro.js';
+import { applyCompactCta } from '../lib/compactCta.js';
 import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
 import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
@@ -96,10 +97,12 @@ const withIdsHtml = protectedHtml.replace(
   },
 );
 
-const processedHtml = withIdsHtml.replace(
+const restoredHtml = withIdsHtml.replace(
   /<!--__SB_PROTECT_(\d+)__-->/g,
   (_m, idxStr: string) => protectedBlocks[Number(idxStr)] ?? '',
 );
+// 対象記事のみ、導入直後にコンパクトCTAを静的HTMLとして差し込む（src/data/compactCta.json）
+const processedHtml = applyCompactCta(restoredHtml, canonicalPath);
 
 if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sectionId)) {
   tocItems.push({ id: activeLlmo.sectionId, text: activeLlmo.heading });
