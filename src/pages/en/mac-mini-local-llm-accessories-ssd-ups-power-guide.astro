@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'Mac mini 24/7 Server Gear: USB4 SSD, Power Meter & UPS Guide';
-const pageDesc = 'Grounded in our measured 16GB M4 Mac mini baseline, this step-by-step hardware guide covers M4 refurbished vs. unmeasured M6 Mac mini picks, USB4 40Gbps NVMe docks/enclosures, smart power monitoring, and pure sine-wave UPS backups (9 Amazon Japan links).';
+const pageTitle = 'Mac mini M4/M6 24/7 LLM Gear: 40Gbps USB4 SSD, Watt Plug & 550VA UPS';
+const pageDesc = 'Essential 24/7 Mac mini (M4 measured / 2026 M6 ref) local LLM gear: 40Gbps USB4 NVMe docks avoiding 10Gbps drops, Matter watt plug & 550VA pure sine UPS.';
 const canonicalPath = '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -56,7 +56,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={pageTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -80,6 +80,34 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+
+    <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="24/7 Gear and UPS Sizing Verdict">
+      <div class="fv-verdict-head">
+        <p class="fv-verdict-title">Quick Spec Checklist: Mac mini M4/M6 External SSD &amp; Pure Sine-Wave UPS Sizing</p>
+        <span class="pill">M4 Measured + M6 / Gear Ref</span>
+      </div>
+      <div class="fv-verdict-grid">
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">Required UPS Spec</span>
+          <span class="fv-verdict-val">500–550VA Pure Sine</span>
+          <span class="fv-verdict-note">Active-PFC Mac mini PSUs require pure sine-wave output (300–330W ceiling covers Mac + NVMe + router).</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">External SSD Link</span>
+          <span class="fv-verdict-val">True USB4 (40Gbps)</span>
+          <span class="fv-verdict-note">Avoids Apple Silicon's 20Gbps Gen 2x2 → 10Gbps fallback (~3.4x faster cold model loads).</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">Wall Power Verification</span>
+          <span class="fv-verdict-val">Matter Smart Plug</span>
+          <span class="fv-verdict-note">Measure real idle vs. continuous LLM draw (~6W / ~26W ref) instead of guessing monthly kWh.</span>
+        </div>
+      </div>
+      <div class="fv-verdict-actions">
+        <a class="fv-verdict-link" href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Size 1TB–4TB USB4 SSD →</a>
+        <a class="fv-verdict-link fv-verdict-link-secondary" href="/en/tools/apple-silicon-llm-calculator/">Calculate 24/7 Power ROI →</a>
+      </div>
+    </aside>
 
     <div class="guide-intro">
       <p>

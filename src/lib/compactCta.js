@@ -49,7 +49,7 @@ export function renderCompactCta(cta) {
     ? `<img border="0" width="1" height="1" src="${esc(cta.trackingPixelUrl)}" class="affiliate-pixel" alt="" />`
     : '';
   return (
-    `<aside class="compact-cta" data-compact-cta="${esc(cta.kind)}" aria-label="${cta.sponsored ? '広告リンク' : '関連計算ツール'}">` +
+    `<aside class="compact-cta" data-compact-cta="${esc(cta.kind)}" data-cta-zone="compact_cta" aria-label="${cta.sponsored ? '広告リンク' : '関連計算ツール'}">` +
     `<p class="compact-cta-lead">${pr}<span>${esc(cta.lead)}</span></p>` +
     `<a class="compact-cta-btn" data-cta="compact" href="${esc(cta.href)}"${linkAttrs}>${esc(cta.button)}</a>${pixel}` +
     `</aside>`

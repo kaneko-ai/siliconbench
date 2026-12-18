@@ -72,7 +72,7 @@ def test_llms_txt_covers_all_156_sitemap_urls_and_data_endpoints() -> None:
         for elem in root.iter():
             if elem.tag.endswith("loc") and elem.text:
                 sitemap_urls.append(elem.text.strip())
-    assert len(sitemap_urls) == 160
+    assert len(sitemap_urls) == 161
     for url in sitemap_urls:
         assert url in llms_public, f"llms.txt に URL が欠落しています: {url}"
 

@@ -9,7 +9,7 @@ const { primaryKey, label, summaryNote = '' } = Astro.props;
 const entry = (affiliates as Record<string, any>)[primaryKey];
 ---
 {entry && entry.url && (
-  <aside class="early-summary-cta" data-cta-slot="early-summary">
+  <aside class="early-summary-cta" data-cta-slot="early-summary" data-cta-zone="early_summary">
     <span class="cro-pr-inline">PR / Affiliate</span>
     {summaryNote && <p>{summaryNote}</p>}
     <a class="cro-cta" href={entry.url} data-sb-slug={primaryKey} rel="nofollow sponsored noopener" target="_blank">{label}</a>

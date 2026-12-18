@@ -53,13 +53,13 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'NVMe SSD Size for Local LLMs: Mac mini Load Time Calculator',
+    name: 'What Size NVMe for Local LLMs? 1TB–4TB & USB4 5.3s vs Internal Load',
     url: PAGE_URL,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
     description:
-      'What size NVMe drive for local LLMs? Calculate 1TB–4TB Mac mini storage, compare external USB4 vs internal SSD/HDD/NAS load time, and check tok/s impact.',
+      '1TB (~740GB safe) vs 2TB/4TB NVMe sizing for 7B–70B LLMs: USB4/TB4 loads 27B in ~5.3s vs ~5.0s internal, 17.9s 10Gbps, 53s+ SMB NAS, and 0% tok/s drop in RAM.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [
       '3-persona storage presets (256GB Base Mac, 512GB Multi-Model Lab, 70B Research Archive)',
@@ -82,8 +82,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="NVMe SSD Size for Local LLMs: Mac mini Load Time Calculator"
-  description="What size NVMe drive for local LLMs? Calculate 1TB–4TB Mac mini storage, compare external USB4 vs internal SSD/HDD/NAS load time, and check tok/s impact."
+  title="What Size NVMe for Local LLMs? 1TB–4TB & USB4 5.3s vs Internal Load"
+  description="1TB (~740GB safe) vs 2TB/4TB NVMe sizing for 7B–70B LLMs: USB4/TB4 loads 27B in ~5.3s vs ~5.0s internal, 17.9s 10Gbps, 53s+ SMB NAS, and 0% tok/s drop in RAM."
   canonicalPath="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -105,10 +105,39 @@ const jsonLd = [
     <span class="pill">JP Edition: <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">日本語版計算機 →</a></span>
   </div>
 
-  <h1>NVMe SSD Size for Local LLMs: Mac mini External USB4 vs. Internal SSD Load Time Calculator</h1>
+  <h1>What Size NVMe Drive for Local LLMs? Mac mini USB4 vs. Internal SSD Load Time Calculator</h1>
   <p class="tool-lede">
-    Choosing between a 1TB, 2TB, or 4TB NVMe SSD for 7B–70B GGUF/MLX weights—or wondering whether running models from an external drive slows down Mac mini load times and inference <code>tok/s</code>? Configure your model library below, or jump to our <a href="#en-ssd-quick-answers">quick reference on 1TB–4TB sizing, USB4 vs. internal SSD/HDD/NAS load times, and M4 20Gbps fallback rules</a>.
+    Deciding between 1TB, 2TB, or 4TB NVMe storage for 7B–70B GGUF/MLX weights—or checking whether an external USB4 SSD or SMB network share slows Mac mini <code>tok/s</code>? Get the quick verdict below or calculate your exact library capacity.
   </p>
+
+  <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Quick Storage and Speed Verdict">
+    <div class="fv-verdict-head">
+      <p class="fv-verdict-title">Quick Verdict: 2026 Mac mini Local LLM NVMe Size, Load Time &amp; tok/s Impact</p>
+      <span class="pill">M4 16GB Measured + Protocol Ref</span>
+    </div>
+    <div class="fv-verdict-grid">
+      <div class="fv-verdict-item">
+        <span class="fv-verdict-label">Inference Speed (tok/s)</span>
+        <span class="fv-verdict-val">0% Drop in RAM</span>
+        <span class="fv-verdict-note">16.21 tok/s measured on M4 16GB (27B Q2_0) inside 12.42 GiB Metal cap; SSD only governs cold load &amp; mmap warmup.</span>
+      </div>
+      <div class="fv-verdict-item">
+        <span class="fv-verdict-label">27B Q4 (16.5 GB) Cold Load</span>
+        <span class="fv-verdict-val">~5.3s USB4 vs ~5.0s Int</span>
+        <span class="fv-verdict-note">Protocol ref: 3,100 MB/s USB4/TB4 vs 17.9s 10Gbps fallback (920 MB/s), 53s–132s+ SMB NAS, 3+ min USB HDD.</span>
+      </div>
+      <div class="fv-verdict-item">
+        <span class="fv-verdict-label">NVMe Capacity (25% SLC)</span>
+        <span class="fv-verdict-val">1TB / 2TB / 4TB</span>
+        <span class="fv-verdict-note">1TB (~740 GB safe: 10–25 models), 2TB (~1.48 TB: multi-quant + 70B), 4TB (~2.97 TB: FP16 + RAG).</span>
+      </div>
+    </div>
+    <div class="fv-verdict-actions">
+      <a class="fv-verdict-link" href="#en-ssd-controls-heading">Calculate My NVMe Size ↓</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#en-ssd-quick-answers">USB4 vs Internal vs NAS Table ↓</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#en-ssd-cta-heading">40Gbps USB4 Enclosures ↓</a>
+    </div>
+  </aside>
 
   <section class="card tool-section fv-controls" aria-labelledby="en-ssd-controls-heading">
     <h2 id="en-ssd-controls-heading" class="section-heading">1. Pick a Preset or Configure Your Model Library</h2>

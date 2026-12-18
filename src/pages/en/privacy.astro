@@ -13,13 +13,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <p>PR / Affiliate Disclosure: This page contains affiliate links; we may earn a commission from qualifying purchases at no additional cost to you.</p>
     <p>As an Amazon Associate I earn from qualifying purchases.</p>
     <h2>2. External Transmission Disclosure</h2>
+    <p>When browsing the production host (siliconbench.kanekiti1125.workers.dev), the following services may receive technical and anonymized interaction signals. Calculator numeric inputs are processed locally in your browser and are never transmitted.</p>
     <table class="privacy-ext-table">
-      <thead><tr><th>Recipient</th><th>Data Transmitted</th><th>Purpose</th></tr></thead>
+      <thead><tr><th>Recipient</th><th>Data Transmitted</th><th>Purpose</th><th>Opt-Out &amp; Policy</th></tr></thead>
       <tbody>
-        <tr><td>Google LLC (Google Analytics 4)</td><td>IP, cookies, URL, referrer, device info</td><td>Site analytics</td></tr>
-        <tr><td>Moshimo Co., Ltd. (Moshimo Affiliate)</td><td>IP, UA, cookies, referrer, attribution IDs</td><td>Affiliate attribution</td></tr>
-        <tr><td>F@N Communications, Inc. (A8.net)</td><td>IP, UA, cookies, referrer, attribution IDs</td><td>Affiliate attribution</td></tr>
-        <tr><td>First-party click telemetry (/api/click-event)</td><td>Anonymous slug, pathname (no query strings), language only</td><td>UI improvement</td></tr>
+        <tr><td>Google LLC (Google Analytics 4: G-CFVEXTXQFZ / www.googletagmanager.com, www.google-analytics.com)</td><td>Page URL (query/hash stripped), referrer, device/browser info, IP address, cookies, section dwell seconds (section_dwell), calculator start/completion events (sim_start, sim_complete — input numbers never sent), scroll depth milestones (scroll_depth: 25/50/75/90%), outbound partner zone clicks (outbound_affiliate_click)</td><td>Production-host site analytics and UX/content quality improvement</td><td><a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy</a> / <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">GA Opt-out</a></td></tr>
+        <tr><td>Moshimo Co., Ltd. (Moshimo Affiliate)</td><td>IP, UA, cookies, referrer, attribution IDs (a_id)</td><td>Affiliate attribution and fraud prevention</td><td><a href="https://af.moshimo.com/af/shop/support/privacy" rel="noopener noreferrer">Moshimo Privacy Policy</a></td></tr>
+        <tr><td>F@N Communications, Inc. (A8.net)</td><td>IP, UA, cookies, referrer, attribution IDs (a8mat)</td><td>Affiliate attribution and fraud prevention</td><td><a href="https://www.a8.net/privacy.html" rel="noopener noreferrer">A8.net Privacy Policy</a></td></tr>
+        <tr><td>Cloudflare, Inc. (Cloudflare Workers / siliconbench.kanekiti1125.workers.dev)</td><td>Source IP address, HTTP request headers, access timestamp, request path, TLS metadata</td><td>Static page delivery, DDoS mitigation, and infrastructure availability</td><td><a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">Cloudflare Privacy Policy</a></td></tr>
+        <tr><td>First-party click telemetry (/api/click-event)</td><td>Anonymous slug, pathname (no query strings), language only (no IP/UA/cookies stored)</td><td>UI and navigation improvement</td><td>Zero-PII first-party counter</td></tr>
       </tbody>
     </table>
     <p>Japanese version: <a href="/privacy/">プライバシーポリシー・広告開示（日本語版）</a></p>

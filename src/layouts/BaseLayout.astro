@@ -10,6 +10,7 @@ import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
 import { getSidebarConfig } from '../lib/sidebarConfig.js';
 import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
+import { buildTelemetryInlineScript, resolveGa4Id } from '../lib/telemetry.js';
 
 interface AlternateLink {
   lang: string;
@@ -45,9 +46,16 @@ const llmoMap = llmoTop20 as Record<string, LlmoBriefEntry>;
 const activeLlmo: LlmoBriefEntry | null = llmoBrief ?? llmoMap[canonicalPath] ?? null;
 const llmoCollapsible = canonicalPath === '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
 const croPage = getCroPage(canonicalPath);
-// GA4 は PUBLIC_GA_ID（G-XXXXXXXX 形式）が設定されたビルドでのみ出力する
-const rawGaId = String(import.meta.env.PUBLIC_GA_ID ?? '').trim();
-const gaId = /^G-[A-Z0-9]{4,20}$/.test(rawGaId) ? rawGaId : '';
+// GA4 は標準ビルドで本番ID (G-CFVEXTXQFZ) を出力し、明示的な空文字・無効値指定時のみ無効化する
+const gaId = resolveGa4Id(import.meta.env.PUBLIC_GA_ID);
+const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? '').trim();
+const telemetryScript = (gaId || clarityId)
+  ? buildTelemetryInlineScript({
+      ga4Id: gaId || null,
+      clarityProjectId: clarityId,
+      prodHostname: new URL(String(siteOrigin)).hostname,
+    })
+  : '';
 const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo, croPage ? croPage.faqs : []);
 const sidebarConfig = getSidebarConfig(canonicalPath, lang);
 
@@ -133,16 +141,8 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
     {enrichedJsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
-    {gaId && (
-      <Fragment>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
-        <script is:inline define:vars={{ gaId }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
-          gtag('js', new Date());
-          gtag('config', gaId);
-        </script>
-      </Fragment>
+    {telemetryScript && (
+      <script is:inline set:html={telemetryScript} />
     )}
   </head>
   <body>

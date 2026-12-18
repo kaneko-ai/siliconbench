@@ -132,7 +132,7 @@ def test_live_dist_sameness_zero_and_all_156_pages_preserved(tmp_path: Path) -> 
 
     assert DIST_DIR.exists()
     all_html = sorted(DIST_DIR.rglob("index.html"))
-    assert len(all_html) == 160, f"既存ページ数不変条件違反: {len(all_html)} != 160"
+    assert len(all_html) == 161, f"既存ページ数不変条件違反: {len(all_html)} != 161"
 
     facts_out = tmp_path / "seo_facts.json"
     proc = subprocess.run(
@@ -197,19 +197,22 @@ def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
         for k, v in affiliate_data.items()
         if v.get("isAffiliate") and v.get("url")
     }
-    legal_rels = {"about/index.html", "privacy/index.html"}
+    legal_rels = {"about/index.html", "privacy/index.html", "en/privacy/index.html"}
 
     all_pages = sorted(DIST_DIR.rglob("index.html"))
-    assert len(all_pages) == 160
+    assert len(all_pages) == 161
 
     for path in all_pages:
         rel = path.relative_to(DIST_DIR).as_posix()
         html = path.read_text(encoding="utf-8")
         assert 'href="/go/' not in html, f"{rel}: 廃止済み /go/ リンクが残存"
         assert 'class="site-pr-disclosure"' in html, f"{rel}: ファーストビューPR表記がありません"
-        assert (
-            "Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。" in html
-        ), f"{rel}: フッターAmazon第5条表記がありません"
+        expected_amazon = (
+            "As an Amazon Associate I earn from qualifying purchases."
+            if rel.startswith("en/")
+            else "Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。"
+        )
+        assert expected_amazon in html, f"{rel}: フッターAmazon第5条表記がありません"
 
         if rel in legal_rels:
             assert '<aside class="sidebar-col"' not in html, f"{rel}: 法務ページにサイドバーが出ています"

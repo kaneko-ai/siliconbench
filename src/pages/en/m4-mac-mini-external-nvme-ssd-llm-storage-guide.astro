@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
-const pageTitle = 'External NVMe SSD Storage Guide for M4 Mac mini (16GB) LLMs';
-const pageDesc = 'How to choose an external NVMe SSD that prevents 256GB or 512GB Mac mini drives from filling up with GGUF models and Hugging Face caches. Covers the USB 3.2 Gen 2x2 10Gbps fallback on Apple Silicon, USB4 40Gbps enclosures, APFS formatting, and mmap safety.';
+const pageTitle = 'Mac mini LLM Storage: USB4 40Gbps vs Internal SSD vs NAS & 10Gbps Trap';
+const pageDesc = 'Offload GGUF/MLX models from a 256GB Mac mini with 0 tok/s loss: APFS USB4 (3,100 MB/s, ~5.3s 27B load) vs internal SSD (~5.0s), SMB NAS stalls & 10Gbps drop.';
 const canonicalPath = '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -70,7 +70,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={pageTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -95,11 +95,45 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
+    <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Storage Verdict Summary">
+      <div class="fv-verdict-head">
+        <p class="fv-verdict-title">Bottom Line: External USB4 NVMe vs. Internal SSD vs. Network Share (NAS)</p>
+        <span class="pill">M4 16GB Measured + Protocol Ref</span>
+      </div>
+      <div class="fv-verdict-grid">
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">Steady-State Decode Speed</span>
+          <span class="fv-verdict-val">0% tok/s Penalty</span>
+          <span class="fv-verdict-note">Once weights + KV fit in Unified RAM (12.42 GiB Metal cap, 16.21 tok/s measured on 27B Q2_0).</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">27B Q4 (16.5 GB) Cold Load</span>
+          <span class="fv-verdict-val">~5.3s vs ~5.0s</span>
+          <span class="fv-verdict-note">USB4/TB4 APFS (~3,100 MB/s ref) nearly matches internal SSD (~3,300 MB/s ref).</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">USB 3.2 Gen 2x2 (20Gbps)</span>
+          <span class="fv-verdict-val">Drops to 10Gbps</span>
+          <span class="fv-verdict-note">Apple Silicon lacks Gen 2x2 lanes (~920 MB/s ref, ~17.9s load — 3.4x slower).</span>
+        </div>
+        <div class="fv-verdict-item">
+          <span class="fv-verdict-label">SMB/NFS Network Share</span>
+          <span class="fv-verdict-val">53s–132s+ Stalls</span>
+          <span class="fv-verdict-note">Per-page mmap faults over 1GbE/2.5GbE stall warmup; archive on NAS, serve from local APFS SSD.</span>
+        </div>
+      </div>
+      <div class="fv-verdict-actions">
+        <a class="fv-verdict-link" href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Size 1TB / 2TB / 4TB NVMe Calculator →</a>
+        <a class="fv-verdict-link fv-verdict-link-secondary" href="#storage-5way">5-Tier Storage Comparison ↓</a>
+        <a class="fv-verdict-link fv-verdict-link-secondary" href="#ssd-gear">40Gbps USB4 Hardware Picks ↓</a>
+      </div>
+    </aside>
+
     <div class="callout callout-info">
       <span class="callout-title">Key Takeaways</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li>On a 256GB or 512GB Mac mini, 7–15 GB quantized weights and <code>~/.cache/huggingface</code> duplicates quickly starve the free internal space macOS needs for swap.</li>
-        <li>Apple Silicon does <strong>not</strong> support USB 3.2 Gen 2x2 (20Gbps); 20Gbps enclosures silently fall back to <strong>10Gbps</strong>. Buy USB4 / Thunderbolt 4 (40Gbps) if you switch models often.</li>
+        <li>On a 256GB or 512GB Mac mini, 7–15 GB quantized weights and <code>~/.cache/huggingface</code> duplicates quickly starve the <strong>50 GB+ internal free space</strong> macOS needs for swap.</li>
+        <li>Apple Silicon does <strong>not</strong> support USB 3.2 Gen 2x2 (20Gbps); 20Gbps enclosures silently fall back to <strong>10Gbps (~920 MB/s ref)</strong>. Buy USB4 / Thunderbolt 4 (40Gbps) if you switch models often.</li>
         <li>Keep macOS, swap, SQLite WAL files, and Python/Node toolchains on the internal SSD; offload GGUF/MLX weights, <code>HF_HOME</code>, and archived logs onto an APFS-formatted external NVMe drive.</li>
       </ul>
     </div>
@@ -143,34 +177,56 @@ const jsonLd = [
     </div>
     <pre><code set:text={envSnippet} /></pre>
 
-    <h2>3. Avoiding the USB 3.2 Gen 2x2 (10Gbps) Trap</h2>
+    <h2 id="storage-5way">3. Internal SSD vs. USB4 vs. 10Gbps Fallback vs. Network Share (NAS) vs. mmap Streaming</h2>
     <p>
-      Many portable SSDs advertise "up to 2,000 MB/s" over USB 3.2 Gen 2x2 (20Gbps). However, Apple Silicon Macs (M1 through M4) do not support the dual-lane Gen 2x2 specification and silently negotiate down to <strong>USB 3.2 Gen 2 (10Gbps)</strong>.
+      Many portable SSDs advertise "up to 2,000 MB/s" over USB 3.2 Gen 2x2 (20Gbps). However, Apple Silicon Macs (M1 through M4) do not support the dual-lane Gen 2x2 specification and silently negotiate down to <strong>USB 3.2 Gen 2 (10Gbps, ~920 MB/s ref)</strong>. Meanwhile, serving <code>llama.cpp</code> weights directly from an SMB/NFS network share introduces network round-trip latency on every <code>mmap</code> page fault, and streaming weights larger than unified RAM from any SSD hits a ~35–40x bandwidth cliff versus M4's 120 GB/s unified memory.
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap" data-telemetry-section="comparison_table">
       <table>
         <thead>
           <tr>
-            <th>Enclosure / Interface Spec</th>
-            <th>Real Link Ceiling on Mac</th>
-            <th>Best Fit for Local LLMs</th>
+            <th>Storage Architecture (Protocol Ref — Unmeasured)</th>
+            <th class="num">Effective Rate Ref</th>
+            <th class="num">27B Q4 (16.5 GB) Load</th>
+            <th><code>mmap</code> &amp; Steady-State <code>tok/s</code></th>
+            <th>Recommended Role</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>USB 3.2 Gen 2 (10Gbps)</td>
-            <td>10 Gbps</td>
-            <td>Budget archival storage and occasional single-model use</td>
-          </tr>
-          <tr>
-            <td>USB 3.2 Gen 2x2 (20Gbps)</td>
-            <td><strong>10 Gbps (Fallback)</strong></td>
-            <td>Avoid for Mac-only workflows; you pay for unused 20Gbps lanes</td>
+            <td><strong>Internal Apple SSD (512GB+ ref)</strong></td>
+            <td class="num"><code>~3,300 MB/s</code></td>
+            <td class="num"><code>~5.0s</code></td>
+            <td>Fastest cold load; 0% <code>tok/s</code> difference once loaded in RAM.</td>
+            <td>macOS, swap reserve (50 GB+), SQLite WAL, Python/Node envs.</td>
           </tr>
           <tr class="highlight-row">
-            <td><strong>USB4 / Thunderbolt 4 (40Gbps)</strong></td>
-            <td><strong>40 Gbps</strong></td>
-            <td>Recommended when swapping 7–15 GB models frequently</td>
+            <td><strong>External USB4 / TB4 NVMe (40Gbps, APFS)</strong></td>
+            <td class="num"><code>~3,100 MB/s</code></td>
+            <td class="num"><code>~5.3s</code></td>
+            <td>Near-internal load times; 0% steady-state <code>tok/s</code> penalty inside RAM.</td>
+            <td>Primary active GGUF/MLX library &amp; <code>HF_HOME</code> cache (1TB–4TB).</td>
+          </tr>
+          <tr>
+            <td><strong>USB 3.2 Gen 2x2 SSD on Mac (10Gbps fallback)</strong></td>
+            <td class="num"><code>~920 MB/s</code></td>
+            <td class="num"><code>~17.9s</code></td>
+            <td>~3.4x slower cold loads; unchanged <code>tok/s</code> once resident in RAM.</td>
+            <td>Avoid paying for 20Gbps enclosures on Mac; budget archive only.</td>
+          </tr>
+          <tr>
+            <td><strong>Network Share — SMB / NFS NAS (1–2.5GbE)</strong></td>
+            <td class="num"><code>125–312 MB/s</code> max</td>
+            <td class="num"><code>53s–132s+</code></td>
+            <td><code>mmap</code> page faults stall on LAN latency; prone to timeout drops.</td>
+            <td>Cold model backup/archive only; copy to local APFS SSD before serving.</td>
+          </tr>
+          <tr>
+            <td><strong>Over-RAM SSD Weight Streaming (<code>&gt;12.42 GiB</code>)</strong></td>
+            <td class="num"><code>~3.1 GB/s</code> vs <code>120 GB/s</code> RAM</td>
+            <td class="num">Every token</td>
+            <td>~35–40x slower than unified RAM; triggers severe swap thrashing.</td>
+            <td>Do not use SSD to substitute for RAM; quantize or upgrade RAM/VPS.</td>
           </tr>
         </tbody>
       </table>
@@ -189,34 +245,55 @@ const jsonLd = [
       </ul>
     </div>
 
+    <div class="kv-triage-grid">
+      <div class="kv-triage-card">
+        <strong>1. Size Your 1TB / 2TB / 4TB NVMe Drive</strong>
+        <p>Enter your 7B–70B GGUF/MLX counts to compute exact 25% TLC/SLC headroom and USB4 vs. 10Gbps sync times.</p>
+        <a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Open NVMe Size &amp; Load Calculator →</a>
+      </div>
+      <div class="kv-triage-card">
+        <strong>2. Check RAM &amp; KV Cache Fit First</strong>
+        <p>Verify your model + 4k–128k KV cache fits inside Metal unified memory so you never fall into SSD streaming.</p>
+        <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Open 2026 KV Cache &amp; tok/s Calculator →</a>
+      </div>
+    </div>
+
     <h2 id="ssd-gear">Recommended USB4 / 40Gbps Storage (Amazon Japan)</h2>
     <p class="price-disclaimer">Check the product page on Amazon for current pricing and availability.</p>
     <p>
-      If you are torn between building an enclosure yourself and buying a finished drive: choose a portable SSD for convenience, or a USB4 enclosure to reuse an M.2 SSD or pick your own capacity. All three are USB4 / 40Gbps products, not the 10Gbps-limited USB 3.2 Gen 2x2 type.
+      All four options below avoid the Mac USB 3.2 Gen 2x2 (10Gbps) fallback: pick the pre-assembled 1TB drive for zero assembly, the under-chassis dock for single-footprint Mac mini desks, or a 40Gbps USB4 enclosure to install your own 2TB/4TB PCIe Gen4 M.2 SSD.
     </p>
     <AffiliateBox
       lang="en"
       buttonLabel="View on Amazon Japan"
       linkKey="ugreen-usb4-nvme-case"
-      categoryLabel="USB4 enclosure"
-      summary="A 40Gbps M.2 NVMe enclosure. Drop in any SSD capacity you like and use it for GGUF models and the HF_HOME cache."
-      recommendedFor="Choosing your own SSD capacity and brand at a lower cost"
+      categoryLabel="Value USB4 40Gbps Case"
+      summary="A 40Gbps M.2 NVMe enclosure. Drop in any 1TB–4TB Gen4 SSD for GGUF weights and HF_HOME caches without the 10Gbps Gen 2x2 bottleneck."
+      recommendedFor="Choosing your own 2TB/4TB NVMe capacity at lower cost per TB"
     />
     <AffiliateBox
       lang="en"
       buttonLabel="View on Amazon Japan"
       linkKey="owc-express-1m2"
-      categoryLabel="USB4 enclosure (thermal)"
-      summary="A USB4 40Gbps enclosure from Mac accessory maker OWC, designed to shed heat during long model transfers."
-      recommendedFor="Frequent large model conversions where thermal slowdown matters"
+      categoryLabel="Heatsink USB4 40Gbps"
+      summary="Passive aluminum finned USB4 40Gbps enclosure from Mac accessory maker OWC, built to prevent thermal throttling during sustained model copies."
+      recommendedFor="Frequent 20–70 GB model transfers where sustained cooling matters"
+    />
+    <AffiliateBox
+      lang="en"
+      buttonLabel="View on Amazon Japan"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Stackable Mac mini Dock"
+      summary="Under-chassis Mac mini dock integrating an M.2 NVMe expansion slot and clean rear cable routing for 24/7 desks."
+      recommendedFor="Single-footprint Mac mini setups adding dedicated model storage"
     />
     <AffiliateBox
       lang="en"
       buttonLabel="View on Amazon Japan"
       linkKey="nextorage-nx-p4se-1tb"
-      categoryLabel="USB4 portable SSD"
-      summary="A ready-to-use USB4 portable SSD (1TB). Format it as APFS and start storing models right away."
-      recommendedFor="Getting external storage running without assembling an enclosure"
+      categoryLabel="Ready USB4 1TB SSD"
+      summary="Pre-assembled 1TB USB4 portable NVMe SSD (~740 GB safe usable budget with 25% SLC margin). Format as APFS and load models immediately."
+      recommendedFor="Zero-assembly external model offload for 10–25 quantized models"
     />
 
     <h2>5. Frequently Asked Questions (FAQ)</h2>
