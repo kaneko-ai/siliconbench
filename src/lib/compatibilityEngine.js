@@ -403,24 +403,24 @@ export function buildAllCompatibilityEntries() {
   }
 
   const HW_TITLE_TAGS = {
-    'm4-16gb': { ja: 'M4-16G(実12.4G枠)', en: 'M4-16G(12.4G)' },
-    'm4-24gb': { ja: 'M4-24G(18.2G枠)', en: 'M4-24G(18.2G)' },
-    'm4-32gb': { ja: 'M4-32G(24.3G枠)', en: 'M4-32G(24.3G)' },
-    'm4-pro-24gb': { ja: 'Pro24G(273帯域)', en: 'Pro24(273GBs)' },
-    'm4-pro-48gb': { ja: 'Pro48G(36.5G枠)', en: 'Pro48(36.5G)' },
-    'm4-max-64gb': { ja: 'Max64G(546帯域)', en: 'Max64(546GBs)' },
-    'm4-max-128gb': { ja: 'Max128G(97.3G枠)', en: 'Max128(97.3G)' },
-  };
+  'm4-16gb': { ja: 'M4 16GB', en: 'M4 16GB' },
+  'm4-24gb': { ja: 'M4 24GB', en: 'M4 24GB' },
+  'm4-32gb': { ja: 'M4 32GB', en: 'M4 32GB' },
+  'm4-pro-24gb': { ja: 'M4 Pro 24GB', en: 'M4 Pro 24GB' },
+  'm4-pro-48gb': { ja: 'M4 Pro 48GB', en: 'M4 Pro 48GB' },
+  'm4-max-64gb': { ja: 'M4 Max 64GB', en: 'M4 Max 64GB' },
+  'm4-max-128gb': { ja: 'M4 Max 128GB', en: 'M4 Max 128GB' },
+};
   const MODEL_TITLE_TAGS = {
-    'bonsai-25-27b-q2-0-mtp': { ja: 'Bonsai27B(Q2)', en: 'Bonsai27B-Q2' },
-    'qwen25-7b-q4-k-m': { ja: 'Qwen7B(Q4)', en: 'Qwen7B-Q4' },
-    'qwen25-14b-q4-k-m': { ja: 'Qwen14B(Q4)', en: 'Qwen14B-Q4' },
-    'deepseek-r1-14b-q4-k-m': { ja: 'R1-14B(推論)', en: 'R1-14B-Distill' },
-    'gemma-3-27b-q4-k-m': { ja: 'Gemma27B(Q4)', en: 'Gemma27B-Q4' },
-    'qwen25-32b-q4-k-m': { ja: 'Coder32B(Q4)', en: 'Coder32B-Q4' },
-    'deepseek-r1-32b-q8-0': { ja: 'R1-32B(Q8)', en: 'R1-32B-Q8' },
-    'llama-33-70b-q4-k-m': { ja: 'Llama70B(Q4)', en: 'Llama70B-Q4' },
-  };
+  'bonsai-25-27b-q2-0-mtp': { ja: 'Bonsai 27B Q2', en: 'Bonsai 27B Q2' },
+  'qwen25-7b-q4-k-m': { ja: 'Qwen 2.5 7B Q4', en: 'Qwen 2.5 7B Q4' },
+  'qwen25-14b-q4-k-m': { ja: 'Qwen 2.5 14B Q4', en: 'Qwen 2.5 14B Q4' },
+  'deepseek-r1-14b-q4-k-m': { ja: 'R1 14B Q4', en: 'R1 14B Q4' },
+  'gemma-3-27b-q4-k-m': { ja: 'Gemma 3 27B Q4', en: 'Gemma 3 27B Q4' },
+  'qwen25-32b-q4-k-m': { ja: 'Qwen 2.5 Coder 32B', en: 'Qwen 2.5 Coder 32B' },
+  'deepseek-r1-32b-q8-0': { ja: 'R1 32B Q8', en: 'R1 32B Q8' },
+  'llama-33-70b-q4-k-m': { ja: 'Llama 3.3 70B Q4', en: 'Llama 3.3 70B Q4' },
+};
 
   // 全 56 件へ相互リンク・代替案・固有タイトル・FAQ を付与
   const enriched = preliminary.map((item, idx) => {

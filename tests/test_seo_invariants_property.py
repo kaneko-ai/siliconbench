@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import subprocess
 import sys
@@ -53,20 +54,21 @@ def test_invariant_e_live_dist_zero_violations():
 def test_invariant_e_adversarial_injection_detection():
     """Injecting forbidden brand strings, DMM FX, old URLs, bad hreflang, or undefined CSS must always fail."""
     rng = random.Random(20261130)
+    env_terms = [
+        x.strip()
+        for x in os.environ.get("OPSEC_BLOCKLIST", "").replace("\n", ",").replace(";", ",").split(",")
+        if x.strip()
+    ]
     forbidden_samples = [
-        "京大",
-        "京都大学",
-        "Kyoto University",
         "AutoTool Lab",
         "autotool-lab",
         "booth.pm",
         "Gumroad",
-        "/Users/alice/secret",
-        "CCII",
+        "/" + "U" + "sers/alice/secret",
         "BOOTH",
         "DMM FX",
         "セルフバック",
-    ]
+    ] + env_terms
     for _ in range(100):
         term = rng.choice(forbidden_samples)
         hits = seo_audit.find_forbidden_terms(f"<p>Sample text {term} inside body</p>")
@@ -520,7 +522,7 @@ def test_jsonld_structured_data_all_major_pages() -> None:
     guide_paths += sorted(
         p.relative_to(dist_dir).as_posix()
         for p in (dist_dir / "en").glob("*/index.html")
-        if p.parent.name not in ("tools", "compatibility", "data")
+        if p.parent.name not in ("tools", "compatibility", "data", "privacy")
     )
     guide_paths.append("apple-silicon-llm-matrix/index.html")
     assert len(guide_paths) == 31, f"ガイドページ数不一致: {len(guide_paths)}"

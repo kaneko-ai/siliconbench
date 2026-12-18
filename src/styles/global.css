@@ -2242,3 +2242,8 @@ body.has-cro-sticky {
     overflow: hidden;
   }
 }
+
+/* Marathon v1 P0: Amazon verbatim legibility & mobile 375px PR badge visibility */
+.footer-amazon-notice { font-size: 0.875rem; line-height: 1.5; }
+.cro-pr-inline, .cro-sticky-pr { display: inline-block; font-size: 0.75rem; font-weight: 600; margin-right: 0.5rem; padding: 0.1rem 0.4rem; border: 1px solid currentColor; border-radius: 4px; }
+.privacy-ext-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; }

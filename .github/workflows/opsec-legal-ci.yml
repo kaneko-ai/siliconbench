@@ -1,0 +1,21 @@
+name: OPSEC and Legal P0 Gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  opsec-legal-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - name: Run OPSEC Legal P0 Gate
+        env:
+          OPSEC_BLOCKLIST: ${{ secrets.OPSEC_BLOCKLIST }}
+        run: python3 scripts/opsec_legal_ci.py --repo . --dist dist
