@@ -49,11 +49,13 @@ const faqItems = [
   },
 ];
 
+const pageTitle = 'What Size NVMe for Local LLMs? 1–4TB USB4 Load Calculator';
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'What Size NVMe for Local LLMs? 1TB–4TB & USB4 5.3s vs Internal Load',
+    name: pageTitle,
     url: PAGE_URL,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'macOS, Web',
@@ -82,7 +84,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="What Size NVMe for Local LLMs? 1TB–4TB & USB4 5.3s vs Internal Load"
+  title={pageTitle}
   description="1TB (~740GB safe) vs 2TB/4TB NVMe sizing for 7B–70B LLMs: USB4/TB4 loads 27B in ~5.3s vs ~5.0s internal, 17.9s 10Gbps, 53s+ SMB NAS, and 0% tok/s drop in RAM."
   canonicalPath="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
@@ -105,7 +107,7 @@ const jsonLd = [
     <span class="pill">JP Edition: <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">日本語版計算機 →</a></span>
   </div>
 
-  <h1>What Size NVMe Drive for Local LLMs? Mac mini USB4 vs. Internal SSD Load Time Calculator</h1>
+  <h1>{pageTitle}</h1>
   <p class="tool-lede">
     Deciding between 1TB, 2TB, or 4TB NVMe storage for 7B–70B GGUF/MLX weights—or checking whether an external USB4 SSD or SMB network share slows Mac mini <code>tok/s</code>? Get the quick verdict below or calculate your exact library capacity.
   </p>
