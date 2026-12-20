@@ -2384,12 +2384,15 @@ body.has-cro-sticky {
     min-height: 44px;
   }
 
-  /* 本文中のインラインリンクは行送りを変えずにヒット領域だけ広げる */
+  /* 本文中のインラインリンクは折り返しを保ったままヒット領域を広げる。
+     リンクを含む行の行送りも同じだけ広げ、上下の行のリンクと領域が重ならないようにする */
   main :is(p, li, td, .pill, .article-meta span, .pr-banner) > a:not([class]) {
     padding-block: 0.875rem;
+    line-height: calc(1.25em + 1.75rem);
   }
 
   main article.card > .article-meta ~ p > a:only-child {
     padding-block: 0;
+    line-height: inherit;
   }
 }
