@@ -14,9 +14,6 @@ export const ENTITY_KG_URL = `${SITE_ORIGIN}/data/entity-knowledge-graph.json`;
 export const LLMS_TXT_URL = `${SITE_ORIGIN}/llms.txt`;
 export const DEFAULT_IMAGE_URL = `${SITE_ORIGIN}/og-siliconbench.png`;
 
-// sameAs は外部の権威ある公式エンティティリンクのみに限定する（自ドメイン /about/ は publishingPrinciples へ設定）
-export const ORG_SAME_AS = ['https://github.com/kaneko-ai/siliconbench'];
-
 export const EMPIRICAL_BASELINE_SUMMARY = {
   ja: 'M4 Mac mini (16GB) 実測基準：Metal 上限 12.42 GiB、27B Q2_0（7.37 GiB）で 16.21 tok/s、Dirty ヒープ 236 MB（-90.1%）、150ラウンド連続推論で pmset 熱警告 0 件。未計測モデル・未計測世代（24GB/32GB/M6/他チップ・外部単価）は公開仕様ベースの参考推定値として区別公開。',
   en: 'Measured M4 Mac mini (16GB) baseline: 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0 (7.37 GiB), 236 MB dirty malloc heap (-90.1%), and 0 pmset thermal warnings across 150 endurance rounds. Unmeasured RAM tiers, M6 hardware, and external API/VPS list prices are explicitly labeled as reference estimates.',
@@ -37,7 +34,6 @@ export function buildOrganizationSchema(lang = 'ja') {
     name: 'SiliconBench',
     url: `${SITE_ORIGIN}/`,
     logo: DEFAULT_IMAGE_URL,
-    sameAs: ORG_SAME_AS,
     publishingPrinciples: `${SITE_ORIGIN}/about/`,
     correctionsPolicy: CORRECTION_POLICY_URL,
     disambiguatingDescription: DISAMBIGUATING_DESCRIPTION,
@@ -167,7 +163,7 @@ export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lan
 }
 
 /**
- * 各ページが渡す JSON-LD 配列へ Organization / Dataset / BreadcrumbList / @id / sameAs / image を補完する。
+ * 各ページが渡す JSON-LD 配列へ Organization / Dataset / BreadcrumbList / @id / image を補完する。
  * 上位20頁の LLMO/AI Overviews データ（llmoEntry）が渡された場合のみ、既存単一 FAQPage への設問統合と
  * Speakable / Table 構造化メタデータを非破壊的に付与する（未指定ページへは一切影響しない）。
  */
@@ -178,7 +174,6 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     '@id': ORG_ID,
     name: 'SiliconBench',
     url: `${SITE_ORIGIN}/`,
-    sameAs: ORG_SAME_AS,
   };
 
   const normalized = [];
@@ -194,7 +189,6 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     if (schemaType === 'Organization') {
       hasOrganization = true;
       item['@id'] = item['@id'] || ORG_ID;
-      item.sameAs = ORG_SAME_AS;
       item.publishingPrinciples = item.publishingPrinciples || `${SITE_ORIGIN}/about/`;
       normalized.push(item);
       continue;
@@ -216,7 +210,6 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     if (schemaType === 'WebSite') {
       item['@id'] = item['@id'] || WEBSITE_ID;
       item.inLanguage = item.inLanguage || lang;
-      item.sameAs = ORG_SAME_AS;
     } else if (schemaType === 'WebApplication') {
       item['@id'] = item['@id'] || `${canonicalUrl}#webapp`;
       item.inLanguage = item.inLanguage || lang;
@@ -381,7 +374,6 @@ export function buildEntityKnowledgeGraph() {
         inLanguage: ['ja', 'en'],
         disambiguatingDescription: DISAMBIGUATING_DESCRIPTION,
         publisher: { '@id': ORG_ID },
-        sameAs: ORG_SAME_AS,
         significantLink: [
           `${SITE_ORIGIN}/compatibility/`,
           `${SITE_ORIGIN}/en/compatibility/`,

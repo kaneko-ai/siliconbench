@@ -877,14 +877,11 @@ def test_dec2_trend_articles_invariants() -> None:
 
 
 def test_geo_organization_sameas_and_schema_enrichment() -> None:
-    """全ページへ GEO 用 Organization JSON-LD（外部 sameAs・publishingPrinciples・Dataset・BreadcrumbList・@id 紐付け）が出力されることを検証する。"""
+    """全ページへ GEO 用 Organization JSON-LD（publishingPrinciples・Dataset・BreadcrumbList・@id 紐付け）が出力され、sameAs が一切出力されないことを検証する。"""
     import re
 
     dist_dir = ROOT / "dist"
     ld_pattern = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.DOTALL)
-    expected_same_as = {
-        "https://github.com/kaneko-ai/siliconbench",
-    }
     html_files = sorted(dist_dir.rglob("index.html"))
     assert len(html_files) >= 140
     for html_path in html_files:
@@ -897,8 +894,7 @@ def test_geo_organization_sameas_and_schema_enrichment() -> None:
             items.extend(parsed if isinstance(parsed, list) else [parsed])
         orgs = [x for x in items if x.get("@type") == "Organization"]
         assert len(orgs) >= 1, f"{html_path}: Organization JSON-LD がありません"
-        assert expected_same_as.issubset(set(orgs[0].get("sameAs", []))), f"{html_path}: sameAs 不足"
-        assert "/about/" not in orgs[0].get("sameAs", []), f"{html_path}: sameAs に内部URL /about/ が残っています"
+        assert '"sameAs"' not in raw_html, f"{rel}: JSON-LD に sameAs が残っています"
         assert orgs[0].get("publishingPrinciples") == "https://siliconbench.kanekiti1125.workers.dev/about/"
         assert "12.42 GiB" in orgs[0].get("description", "")
         if rel in ("index.html", "about/index.html"):
@@ -911,9 +907,6 @@ def test_geo_organization_sameas_and_schema_enrichment() -> None:
         for x in items:
             if x.get("@type") in ("WebApplication", "TechArticle", "WebSite", "AboutPage", "WebPage"):
                 assert x.get("inLanguage") in ("ja", "en"), f"{rel}: {x.get('@type')} に inLanguage がありません"
-            if x.get("@type") in ("WebApplication", "TechArticle", "WebSite"):
-                pub = x.get("publisher") or {}
-                assert expected_same_as.issubset(set(pub.get("sameAs", []))), f"{html_path}: publisher.sameAs 不足"
 
 
 def test_lane6_m5_and_looped_articles_invariants() -> None:

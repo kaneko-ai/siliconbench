@@ -209,4 +209,3 @@ Base URL: https://siliconbench.kanekiti1125.workers.dev
 - `https://siliconbench.kanekiti1125.workers.dev/#hardware-m4-mac-mini-16gb` (`Product`): Apple M4 Mac mini (16GB Unified Memory)
 - `https://siliconbench.kanekiti1125.workers.dev/#mcp-server` (`SoftwareApplication`): siliconbench-mcp
 - `https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json#guide` (`WebPage`): SiliconBench Data Correction & Benchmark Request Guide
-- **Organization `sameAs`**: https://github.com/kaneko-ai/siliconbench
