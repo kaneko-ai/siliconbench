@@ -7,9 +7,6 @@
       "name": "SiliconBench",
       "url": "https://siliconbench.kanekiti1125.workers.dev/",
       "logo": "https://siliconbench.kanekiti1125.workers.dev/og-siliconbench.png",
-      "sameAs": [
-        "https://github.com/kaneko-ai/siliconbench"
-      ],
       "publishingPrinciples": "https://siliconbench.kanekiti1125.workers.dev/about/",
       "correctionsPolicy": "https://siliconbench.kanekiti1125.workers.dev/data/correction-and-benchmark-request.json",
       "disambiguatingDescription": "Independent hardware & local LLM infrastructure benchmark site; not affiliated with the arXiv:2609.19169 academic paper.",
@@ -35,9 +32,6 @@
       "publisher": {
         "@id": "https://siliconbench.kanekiti1125.workers.dev/#organization"
       },
-      "sameAs": [
-        "https://github.com/kaneko-ai/siliconbench"
-      ],
       "significantLink": [
         "https://siliconbench.kanekiti1125.workers.dev/compatibility/",
         "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/",

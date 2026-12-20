@@ -1271,7 +1271,7 @@ p code, li code, td code {
 .sb-calc-badge {
   display: inline-block;
   align-self: flex-start;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #0369a1;
   background: #e0f2fe;
@@ -1319,7 +1319,7 @@ p code, li code, td code {
 .sb-offer-badge {
   display: inline-block;
   align-self: flex-start;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #065f46;
   background: #d1fae5;
@@ -1948,7 +1948,7 @@ body:has(.fixed-bar, .sticky-cta-bar) main {
   border-radius: 4px;
   background: var(--text);
   color: #ffffff;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -2363,4 +2363,36 @@ body.has-cro-sticky {
 .kv-triage-card a {
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+/* ===== スマホ（768px未満）タップ領域の確保: ナビ・単独リンクは 44px、本文中リンクは上下パディングで 40px 以上 ===== */
+@media (max-width: 767.98px) {
+  .nav-links {
+    row-gap: 0;
+  }
+
+  .brand,
+  .nav-links a,
+  .site-footer a,
+  .sb-toc-link,
+  .tier-route-link,
+  .vps-card > a,
+  .kv-triage-card > a,
+  article.card > .article-meta ~ p > a:only-child {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* 本文中のインラインリンクは折り返しを保ったままヒット領域を広げる。
+     リンクを含む行の行送りも同じだけ広げ、上下の行のリンクと領域が重ならないようにする */
+  main :is(p, li, td, .pill, .article-meta span, .pr-banner) > a:not([class]) {
+    padding-block: 0.875rem;
+    line-height: calc(1.25em + 1.75rem);
+  }
+
+  main article.card > .article-meta ~ p > a:only-child {
+    padding-block: 0;
+    line-height: inherit;
+  }
 }
