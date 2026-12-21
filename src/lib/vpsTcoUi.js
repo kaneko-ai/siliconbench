@@ -13,11 +13,47 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const SHARE_ORIGIN = 'https://siliconbench.kanekiti1125.workers.dev';
 
 /**
- * @param {{prefix:string, currency:'JPY'|'USD', locale:string, t:Record<string, Function|string>, rateMin:number, rateMax:number}} cfg
+ * 通貨・グラフ目盛り用フォーマッタを生成する（Number.isFinite 防御＋負数 ▲ 表記を強制）。
+ * @param {'JPY'|'USD'} currency
+ * @param {string} locale
+ * @param {string} [yenSuffix]
+ */
+export function createTcoFormatters(currency, locale, yenSuffix = '') {
+  // 判定文・KPI・表・差額用（本番ビルド m 相当）
+  const fmt = (v) => {
+    if (!Number.isFinite(v)) return '—';
+    const absVal = Math.abs(v);
+    if (currency === 'USD') {
+      const digits = absVal < 100 ? 2 : 0;
+      const text = '$' + absVal.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      return v < 0 ? `▲${text}` : text;
+    }
+    const rounded = Math.round(v);
+    const text = Math.abs(rounded).toLocaleString(locale) + yenSuffix;
+    return rounded < 0 ? `▲${text}` : text;
+  };
+
+  // SVG Y軸目盛り用（本番ビルド j 相当）
+  const fmtAxis = (v) => {
+    if (!Number.isFinite(v)) return '—';
+    const rounded = Math.round(v);
+    const absText = Math.abs(rounded).toLocaleString(locale);
+    if (currency === 'USD') {
+      return rounded < 0 ? `▲$${absText}` : `$${absText}`;
+    }
+    return rounded < 0 ? `▲${absText}${yenSuffix}` : `${absText}${yenSuffix}`;
+  };
+
+  return { fmt, fmtAxis };
+}
+
+/**
+ * @param {{prefix:string, currency:'JPY'|'USD', locale:string, t:Record<string, Function|string>, rateMin:number, rateMax:number, offers?:Record<string, {url:string, isAffiliate:boolean}>}} cfg
  */
 export function initTcoCalculator(cfg) {
-  const { prefix, currency, locale, t } = cfg;
+  const { prefix, currency, locale, t, offers } = cfg;
   const $ = (id) => document.getElementById(`${prefix}-${id}`);
+  const maxMacPrice = currency === 'USD' ? 50000 : 5000000;
 
   const elMonths = $('months');
   const elHours = $('hours');
@@ -28,15 +64,8 @@ export function initTcoCalculator(cfg) {
   const useRadios = Array.from(document.querySelectorAll(`input[name="${prefix}-use"]`));
   if (!elMonths || !elHours || !elRate || !elMac || !elPrice || !elVps) return;
 
-  // 通貨表記フォーマッタ
-  const fmt = (v) =>
-    currency === 'USD'
-      ? '$' + v.toLocaleString(locale, { minimumFractionDigits: v < 100 ? 2 : 0, maximumFractionDigits: v < 100 ? 2 : 0 })
-      : Math.round(v).toLocaleString(locale) + t.yen;
-
-  // グラフ目盛り用（小数点なしの簡潔表記）
-  const fmtAxis = (v) =>
-    currency === 'USD' ? '$' + Math.round(v).toLocaleString(locale) : Math.round(v).toLocaleString(locale) + t.yen;
+  // 通貨表記・グラフ目盛りフォーマッタ（m / j 両関数で有限値検証と負数 ▲ を強制）
+  const { fmt, fmtAxis } = createTcoFormatters(currency, locale, t.yen);
 
   const providerName = (slug) => {
     const p = VPS_PROVIDERS.find((x) => x.slug === slug);
@@ -53,7 +82,11 @@ export function initTcoCalculator(cfg) {
     const hoursPerDay = sanitizeNumber(elHours.value, { min: 1, max: 24, fallback: 24 });
     const rate = sanitizeNumber(elRate.value, { min: cfg.rateMin, max: cfg.rateMax, fallback: cfg.rateMin });
     const mac = elMac.value;
-    const macPrice = sanitizeNumber(elPrice.value, { min: 1, fallback: MAC_MODELS[mac][currency === 'USD' ? 'usd' : 'jpy'] });
+    const macPrice = sanitizeNumber(elPrice.value, {
+      min: 1,
+      max: maxMacPrice,
+      fallback: MAC_MODELS[mac][currency === 'USD' ? 'usd' : 'jpy'],
+    });
     return { months, hoursPerDay, useCase: getUse(), rate, mac, macPrice, currency, vpsSlug: elVps.value };
   }
 
@@ -131,6 +164,35 @@ export function initTcoCalculator(cfg) {
       box.className = 'callout callout-success';
       title.textContent = t.verdictMacTitle(input.months);
       detail.textContent = t.verdictMacDetail(fmt(sel.diff), sel.breakEven, selName);
+    }
+
+    // 判定結果に応じて直結プライマリ CTA の遷移先と文言を同期（INS-R2-04）
+    const primaryCta = $('verdict-primary-cta');
+    if (primaryCta && offers) {
+      if (r.verdict === 'vps') {
+        const offer = offers[sel.slug];
+        if (offer) {
+          primaryCta.href = offer.url;
+          if (offer.isAffiliate) {
+            primaryCta.rel = 'nofollow sponsored noopener';
+            primaryCta.setAttribute('data-sb-slug', sel.slug);
+            const prefixLabel = sel.slug === r.cheapest.slug ? '最安候補 ' : '割安候補 ';
+            primaryCta.textContent = `【PR】${prefixLabel}${selName} 公式プランを見る →`;
+          } else {
+            primaryCta.rel = 'noopener';
+            primaryCta.removeAttribute('data-sb-slug');
+            primaryCta.textContent = `${selName} 公式サイトを見る →`;
+          }
+        }
+      } else {
+        const macOffer = offers['mac-mini-m4-refurb'];
+        if (macOffer) {
+          primaryCta.href = macOffer.url;
+          primaryCta.rel = 'nofollow sponsored noopener';
+          primaryCta.setAttribute('data-sb-slug', 'mac-mini-m4-refurb');
+          primaryCta.textContent = '【PR】M4 Mac mini 整備済み品を Amazon で見る →';
+        }
+      }
     }
 
     // KPI カード
@@ -228,7 +290,7 @@ export function initTcoCalculator(cfg) {
     if (rate !== null) elRate.value = String(rate);
     const mac = q.get('mac');
     if (mac && MAC_MODELS[mac]) elMac.value = mac;
-    const p = num('p', 1, 10000000);
+    const p = num('p', 1, maxMacPrice);
     if (p !== null) {
       elPrice.value = String(Math.round(p));
       priceEdited = true;

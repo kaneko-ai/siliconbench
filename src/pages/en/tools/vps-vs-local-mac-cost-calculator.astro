@@ -137,7 +137,7 @@ const jsonLd = [
         </label>
         <label class="calc-field">
           Hardware price (USD, editable)
-          <input id="en-tco-price" class="calc-input" type="number" inputmode="decimal" min="1" step="1" value={defaults.macPrice} />
+          <input id="en-tco-price" class="calc-input" type="number" inputmode="decimal" min="1" max="50000" step="1" value={defaults.macPrice} />
         </label>
         <label class="calc-field">
           VPS shown in the chart
@@ -191,7 +191,7 @@ const jsonLd = [
 
       <h3>All five VPS providers (selected memory tier)</h3>
       <div class="table-wrap">
-        <table>
+        <table data-comparison-table="true">
           <thead>
             <tr>
               <th>VPS</th>

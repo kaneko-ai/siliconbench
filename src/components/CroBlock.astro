@@ -86,7 +86,7 @@ const t = isEn
     <div class="cro-table-wrap">
       <h3 class="cro-subheading">{t.compare}</h3>
       <div class="table-scroll">
-        <table class="cro-compare">
+        <table class="cro-compare" data-comparison-table="true">
           <thead>
             <tr>
               <th scope="col"></th>
@@ -107,6 +107,23 @@ const t = isEn
                 <td>{r[3]}</td>
               </tr>
             ))}
+            {cro.kind === 'vps' && cro.outline && cro.primary && cro.text && (
+              <tr data-cta-zone="cro_compare_direct">
+                <th scope="row">公式申込（PR）</th>
+                <td>
+                  <a class="sb-offer-btn" href={cro.outline.url} target="_blank" rel={cro.outline.rel} data-sb-slug={cro.outline.slug}>XServer VPS を見る →</a>
+                  <img border="0" width="1" height="1" src={cro.outline.trackingPixelUrl} class="affiliate-pixel" alt="" />
+                </td>
+                <td class="is-center">
+                  <a class="sb-offer-btn" href={cro.primary.url} target="_blank" rel={cro.primary.rel} data-sb-slug={cro.primary.slug}>ABLENET VPS を見る →</a>
+                  <img border="0" width="1" height="1" src={cro.primary.trackingPixelUrl} class="affiliate-pixel" alt="" />
+                </td>
+                <td>
+                  <a class="sb-offer-btn" href={cro.text.url} target="_blank" rel={cro.text.rel} data-sb-slug={cro.text.slug}>さくらのVPS を見る →</a>
+                  <img border="0" width="1" height="1" src={cro.text.trackingPixelUrl} class="affiliate-pixel" alt="" />
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
