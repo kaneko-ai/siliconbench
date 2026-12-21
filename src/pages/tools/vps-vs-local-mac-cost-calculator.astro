@@ -135,7 +135,7 @@ const jsonLd = [
         </label>
         <label class="calc-field">
           本体価格（円・手入力で上書き可）
-          <input id="tco-price" class="calc-input" type="number" inputmode="decimal" min="1" step="100" value={defaults.macPrice} />
+          <input id="tco-price" class="calc-input" type="number" inputmode="decimal" min="1" max="5000000" step="100" value={defaults.macPrice} />
         </label>
         <label class="calc-field">
           グラフで比較する VPS
@@ -153,6 +153,24 @@ const jsonLd = [
       <div id="tco-verdict-box" class="callout callout-info" role="status" aria-live="polite">
         <span class="callout-title" id="tco-verdict-title">判定: {defaults.months}ヶ月なら XServer VPS の方が {yen(-initial.selected.diff)} お得</span>
         <p id="tco-verdict-detail" class="callout-body">初期条件（常駐Bot・24時間・31円/kWh・16GB）での試算です。条件を動かすと再計算します。</p>
+        <div id="tco-verdict-cta" class="tco-verdict-cta" data-cta-zone="calc_result_direct">
+          <a
+            class="sb-offer-btn"
+            id="tco-verdict-primary-cta"
+            href={linkOf('xserver-vps').url}
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            data-sb-slug="xserver-vps"
+          >【PR】割安候補 XServer VPS 公式プランを見る →</a>
+          <a
+            class="sb-offer-btn"
+            id="tco-verdict-mac-cta"
+            href={linkOf('rakuten-m4-mac-mini').url}
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            data-sb-slug="rakuten-m4-mac-mini"
+          >【PR】M4 Mac mini を楽天市場で見る →</a>
+        </div>
       </div>
 
       <div class="kpi-grid kpi-grid-quad">
@@ -189,7 +207,7 @@ const jsonLd = [
 
       <h3>VPS 5社との比較（選択した用途のメモリ帯）</h3>
       <div class="table-wrap">
-        <table>
+        <table data-comparison-table="true">
           <thead>
             <tr>
               <th>VPS</th>
@@ -332,6 +350,27 @@ const jsonLd = [
 
   <script>
     import { initTcoCalculator } from '../../lib/vpsTcoUi.js';
+    import affiliateLinks from '../../data/affiliates.json';
+
+    // 判定結果連動 CTA 用に affiliates.json から正規リンク情報のみを抽出
+    const ctaSlugs = [
+      'ablenet-vps',
+      'xserver-vps',
+      'sakura-vps',
+      'kagoya-vps',
+      'vps-hosting',
+      'mac-mini-m4-refurb',
+      'rakuten-m4-mac-mini',
+    ] as const;
+    const tcoOffers = Object.fromEntries(
+      ctaSlugs.map((slug) => [
+        slug,
+        {
+          url: affiliateLinks[slug].url,
+          isAffiliate: Boolean(affiliateLinks[slug].isAffiliate),
+        },
+      ]),
+    );
 
     // 日本語版の表示文言
     initTcoCalculator({
@@ -340,6 +379,7 @@ const jsonLd = [
       locale: 'ja-JP',
       rateMin: 15,
       rateMax: 60,
+      offers: tcoOffers,
       t: {
         yen: ' 円',
         perMonth: '/月',

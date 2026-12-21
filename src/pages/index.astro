@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import affiliateLinks from '../data/affiliates.json';
 import radarSnapshot from '../data/radarSnapshot.json';
+
+const fvXserver = affiliateLinks['xserver-vps'];
+const fvRakutenMac = affiliateLinks['rakuten-m4-mac-mini'];
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -39,7 +43,7 @@ const jsonLd = [
         SiliconBench は、Apple Silicon Mac・ローカルLLM・外付けストレージ・VPS を実際に動かして測った数字と、まだ測れていない推定値をきちんと分けて記録している独立技術メディアです。うまくいかなかった設定や、16GB 機で届かない領域も隠さずに書いています。
       </p>
       <p>
-        「何から読めばいいか分からない」という方は、下の4つの入り口から、いまの悩みに近いものを選んでみてください。
+        「何から読めばいいか分からない」という方は、下の3つの入り口から、いまの悩みに近いものを選んでみてください。
       </p>
     </div>
     <div class="proof-strip" aria-label="サイト設計と実測基準">
@@ -58,32 +62,50 @@ const jsonLd = [
     </div>
     <div class="vps-card-grid" aria-label="迷ったときの入り口">
       <div class="vps-card">
-        <strong>まず費用感をつかみたい</strong>
-        <p class="vps-card-note">Mac mini を買う場合と VPS 5社を借り続ける場合の総額を並べ、何ヶ月で元が取れるかを試算できます。</p>
+        <strong>① 国内VPS 5社比較・最安構築</strong>
+        <p class="vps-card-note">24時間Bot・Web公開向けの国内主要VPS 5社の月額・耐久性を比較して選べます。</p>
+        <a href="/articles/japan-vps-5-providers-comparison-bot-llm/"><strong>国内VPS 5社徹底比較ガイド →</strong></a>
+      </div>
+      <div class="vps-card">
+        <strong>② Mac mini 推奨構成・周辺機器</strong>
+        <p class="vps-card-note">16GB vs 24GBの動作実績と、24時間運用に必要な外付けUSB4 SSD・UPS構成を確認できます。</p>
+        <a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini 周辺機器完全ガイド →</strong></a>
+      </div>
+      <div class="vps-card">
+        <strong>③ 30秒 TCO / API 損益計算機</strong>
+        <p class="vps-card-note">VPSとMac mini購入の総額比較、およびクラウドAPI課金の損益分岐月を即時試算できます。</p>
         <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac 総保有コスト計算機 →</strong></a>
       </div>
-      <div class="vps-card">
-        <strong>API 課金から乗り換えたい</strong>
-        <p class="vps-card-note">クラウド API の入出力トークン額とキャッシュ命中率から、Mac mini 購入の損益分岐月を計算できます。</p>
-        <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/"><strong>API課金 vs Mac 損益分岐点計算機 →</strong></a>
-      </div>
-      <div class="vps-card">
-        <strong>Mac でローカルLLMを動かしたい</strong>
-        <p class="vps-card-note">メモリ容量ごとに「そのモデルが乗るか」「電気代はいくらか」を確かめてから、16GB と 24GB を比べられます。</p>
-        <a href="/tools/apple-silicon-llm-calculator/"><strong>ローカルLLM メモリ・電気代計算機 →</strong></a>
-      </div>
-      <div class="vps-card">
-        <strong>外部公開用の VPS を選びたい</strong>
-        <p class="vps-card-note">ボット対策の考え方と、国内主要 VPS 5社の強み・向いている用途を一つの表で整理しています。</p>
-        <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>VPS 5社比較と防御設計ガイド →</strong></a>
-      </div>
     </div>
-    <p style="margin: 0; font-size: 0.94rem;">
-      <strong>構成データベース＆一次データ:</strong> <a href="/compatibility/"><strong>Apple Silicon × LLM 56構成 互換性・速度・電気代マトリクス（日英112ページ） →</strong></a> ・ <a href="/data/"><strong>一次実測データ公開 JSON / CSV（v1） →</strong></a><br />
-      <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/"><strong>Apple Silicon（8GB〜64GB）× 主要ローカルLLM 動作早見マトリクス →</strong></a> ・ <a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini 周辺機器完全ガイド（USB4 SSD / UPS / 電力計） →</strong></a> ・ <a href="/articles/japan-vps-5-providers-comparison-bot-llm/"><strong>国内VPS 5社徹底比較ガイド →</strong></a> ・ <a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/"><strong>nvdriver vs Apple Silicon →</strong></a> ・ <a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/"><strong>Laravel Rust × VPS 5社 →</strong></a><br />
-      <strong>対話ツール:</strong> <a href="/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon ローカルLLM メモリ容量・電気代シミュレーター（日本語 JPY / EN USD） →</strong></a> ・ <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs ローカル Mac mini 総保有コスト計算機（JPY / <span lang="en">USD</span>） →</strong></a> ・ <a href="/tools/apple-silicon-llm-speed-kv-calculator/"><strong>推論速度（tok/s）・KVキャッシュ計算機（JPY / <span lang="en">USD</span>） →</strong></a> ・ <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/"><strong>LLM API課金 vs Mac mini 損益分岐点計算機 →</strong></a> ・ <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"><strong>必要 SSD 容量＆USB4 転送時間計算機 →</strong></a><br />
-      <strong>English Editions:</strong> <a href="/en/compatibility/"><strong>56-Config Matrix (EN)</strong></a> ・ <a href="/en/data/"><strong>Open Data JSON/CSV</strong></a> ・ <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>Hybrid LLM</strong></a> ・ <a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>16GB vs 24GB</strong></a> ・ <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Swap / Metal OOM Fix</strong></a> ・ <a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>RTK Benchmark</strong></a> ・ <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>NVMe Storage</strong></a> ・ <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>24/7 launchd</strong></a> ・ <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Defense</strong></a> ・ <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>4h Thermal Endurance</strong></a> ・ <a href="/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>24/7 Hardware &amp; UPS Gear</strong></a> ・ <a href="/en/tools/apple-silicon-llm-calculator/"><strong>EN Calculator (USD)</strong></a> ・ <a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac TCO (USD)</strong></a> ・ <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/"><strong>Speed &amp; KV Simulator (USD)</strong></a> ・ <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"><strong>API vs Mac ROI (USD)</strong></a> ・ <a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"><strong>SSD &amp; USB4 Calc</strong></a>
-    </p>
+    <div class="sb-fv-cta-row" data-cta-zone="fv_direct_offers">
+      <a
+        class="sb-offer-btn"
+        href={fvXserver.url}
+        target="_blank"
+        rel={fvXserver.rel}
+        data-sb-slug="xserver-vps"
+      >【PR】XServer VPS 公式サイトでプランを見る →</a>
+      <img border="0" width="1" height="1" src={fvXserver.trackingPixelUrl} class="affiliate-pixel" alt="" />
+      <a
+        class="sb-offer-btn"
+        href={fvRakutenMac.url}
+        target="_blank"
+        rel={fvRakutenMac.rel}
+        data-sb-slug="rakuten-m4-mac-mini"
+      >【PR】M4 Mac mini を楽天市場で見る →</a>
+      <img border="0" width="1" height="1" src={fvRakutenMac.trackingPixelUrl} class="affiliate-pixel" alt="" />
+    </div>
+    <div class="sb-fv-more-row">
+      <a class="sb-fv-en-link" href="/en/compatibility/"><strong>English Edition (EN) →</strong></a>
+      <details class="sb-fv-details">
+        <summary>すべての計算機・検証データベース・特設ガイドを開く（14件）</summary>
+        <p class="sb-fv-details-body">
+          <strong>構成DB・一次データ:</strong> <a href="/compatibility/">56構成マトリクス</a> ・ <a href="/data/">一次実測データ JSON/CSV</a> ・ <a href="/about/">検証ポリシー</a><br />
+          <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/">動作早見マトリクス</a> ・ <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS防御設計</a> ・ <a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/">nvdriver vs Apple Silicon</a> ・ <a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/">Laravel Rust × VPS 5社</a><br />
+          <strong>対話ツール・EN:</strong> <a href="/tools/apple-silicon-llm-calculator/">メモリ・電気代</a> ・ <a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度・KVキャッシュ</a> ・ <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">API損益分岐点</a> ・ <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD＆USB4転送</a> ・ <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid LLM (EN)</a> ・ <a href="/en/data/">Open Data (EN)</a> ・ <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac TCO (EN)</a>
+        </p>
+      </details>
+    </div>
   </section>
 
   <h2 style="margin-top: 0;">検証ピラー記事一覧（全17本）</h2>

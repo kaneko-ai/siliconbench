@@ -116,3 +116,41 @@ def test_speed_kv_calculator_flags_swap_above_measured_limit():
             assert status in ("swap_risk", "oom")
         else:
             assert status not in ("swap_risk", "oom")
+
+
+def test_vps_tco_formatters_and_price_clamp_handle_extremes_and_negatives():
+    """TCO フォーマッタ両関数（fmt/fmtAxis）の有限値防御・負数 ▲ 表示・本体価格上限クランプ（1e99対策）を検証する。"""
+    res = run_node("""
+      import { createTcoFormatters } from './src/lib/vpsTcoUi.js';
+      import { sanitizeNumber } from './src/lib/numericInput.js';
+      const jp = createTcoFormatters('JPY', 'ja-JP', ' 円');
+      const us = createTcoFormatters('USD', 'en-US', '');
+      console.log(JSON.stringify({
+        jpFmtNeg: jp.fmt(-12000),
+        jpAxisNeg: jp.fmtAxis(-12000),
+        jpFmtNan: jp.fmt(NaN),
+        jpAxisInf: jp.fmtAxis(Infinity),
+        jpFmtZero: jp.fmt(0),
+        usFmtNeg: us.fmt(-120),
+        usFmtSmallNeg: us.fmt(-12.5),
+        usAxisNeg: us.fmtAxis(-120),
+        usFmtInf: us.fmt(-Infinity),
+        clampedJpy: sanitizeNumber('1e99', { min: 1, max: 5000000, fallback: 94800 }),
+        clampedUsd: sanitizeNumber('1e99', { min: 1, max: 50000, fallback: 599 }),
+        clampedNeg: sanitizeNumber('-1', { min: 1, max: 5000000, fallback: 94800 }),
+        clampedNan: sanitizeNumber('NaN', { min: 1, max: 5000000, fallback: 94800 }),
+      }));
+    """)
+    assert res["jpFmtNeg"] == "▲12,000 円"
+    assert res["jpAxisNeg"] == "▲12,000 円"
+    assert res["jpFmtNan"] == "—"
+    assert res["jpAxisInf"] == "—"
+    assert res["jpFmtZero"] == "0 円"
+    assert res["usFmtNeg"] == "▲$120"
+    assert res["usFmtSmallNeg"] == "▲$12.50"
+    assert res["usAxisNeg"] == "▲$120"
+    assert res["usFmtInf"] == "—"
+    assert res["clampedJpy"] == 5000000
+    assert res["clampedUsd"] == 50000
+    assert res["clampedNeg"] == 1
+    assert res["clampedNan"] == 94800
