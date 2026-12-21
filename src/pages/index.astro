@@ -1,10 +1,101 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/global.css';
 import affiliateLinks from '../data/affiliates.json';
-import radarSnapshot from '../data/radarSnapshot.json';
+import arenaSnapshot from '../data/heroArenaSnapshot.json';
+import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
+import { buildTelemetryInlineScript, resolveGa4Id } from '../lib/telemetry.js';
+import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../lib/vpsTco.js';
+
+const pageTitle = 'SiliconBench｜ローカルAI・Apple Silicon・開発基盤の実測検証';
+const pageDesc =
+  'Apple Silicon Mac（M4 16GB実測基点）と国内VPS 5社の総保有コスト・推論速度・API損益分岐・USB4 SSD転送を比較試算できる独立検証メディア。実測値と未検証推定値を厳密分離して公開しています。';
+const canonicalPath = '/';
+const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 
 const fvXserver = affiliateLinks['xserver-vps'];
 const fvRakutenMac = affiliateLinks['rakuten-m4-mac-mini'];
+
+const vpsSlugs3 = ['xserver-vps', 'ablenet-vps', 'sakura-vps'] as const;
+const vpsProviders3 = vpsSlugs3.map((slug) => ({
+  provider: VPS_PROVIDERS.find((p) => p.slug === slug)!,
+  affiliate: affiliateLinks[slug],
+}));
+
+// 3年間（36ヶ月）の初期TCO試算値をSSR出力
+const tcoDefaults = {
+  months: 36,
+  hoursPerDay: 24,
+  useCase: 'bot',
+  rate: 31,
+  mac: '16',
+  macPrice: MAC_MODELS[16].jpy,
+  currency: 'JPY' as const,
+  vpsSlug: 'xserver-vps',
+};
+const tcoInitial = computeTco(tcoDefaults);
+const fmtYen = (v: number) => {
+  if (!Number.isFinite(v)) return '—';
+  const rounded = Math.round(v);
+  const absText = Math.abs(rounded).toLocaleString('ja-JP') + ' 円';
+  return rounded < 0 ? `▲${absText}` : absText;
+};
+const initialRow = (slug: string) => tcoInitial.providers.find((p) => p.slug === slug)!;
+
+// 実測SSOTに基づく総合パフォーマンス指数（厳密な欠損・2軸再正規化契約）
+interface ArenaRecord {
+  buildId: string;
+  tokPerSec: number;
+  avgScore: number;
+  rssGb: number | null;
+  swapMb: number | null;
+  ctxTokens: number | null;
+}
+
+const isFinitePos = (v: number | null | undefined): v is number =>
+  v !== null && v !== undefined && typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+function calcCompositeIndex(target: ArenaRecord, base: ArenaRecord) {
+  if (!isFinitePos(base.tokPerSec) || !isFinitePos(base.avgScore) || !isFinitePos(target.tokPerSec) || !isFinitePos(target.avgScore)) {
+    return { value: null as number | null, provisional: false, display: '—（算出不可）' };
+  }
+  const rTok = target.tokPerSec / base.tokPerSec;
+  const rAvg = target.avgScore / base.avgScore;
+  if (isFinitePos(target.rssGb) && isFinitePos(base.rssGb)) {
+    const rMem = base.rssGb / target.rssGb;
+    const idx = Math.round(100 * (0.4 * rTok + 0.35 * rAvg + 0.25 * rMem) * 10) / 10;
+    return { value: idx, provisional: false, display: idx.toFixed(1) };
+  }
+  const idx = Math.round(100 * ((40 / 75) * rTok + (35 / 75) * rAvg) * 10) / 10;
+  return { value: idx, provisional: true, display: idx.toFixed(1) };
+}
+
+const fmtTok = (v: number | null) => (v == null || !Number.isFinite(v) ? '—（ログ未記録）' : `${v.toFixed(2)} tok/s`);
+const fmtRss = (v: number | null) => (v == null || !Number.isFinite(v) ? '—（ログ未記録）' : `${v.toFixed(2)} GB`);
+const fmtSwap = (v: number | null) => (v == null || !Number.isFinite(v) ? '—（ログ未記録）' : `${v.toFixed(1)} MB`);
+const fmtCtx = (v: number | null) => {
+  if (v == null || !Number.isFinite(v)) return '—（ログ未記録）';
+  const kLabel = v === 65536 ? '（64K）' : v === 32768 ? '（32K）' : v === 8192 ? '（8K）' : '';
+  return `${Math.round(v).toLocaleString('ja-JP')} tokens${kLabel}`;
+};
+const fmtScore = (v: number | null) => (v == null || !Number.isFinite(v) ? '—（ログ未記録）' : `${v.toFixed(2)} / 100`);
+const clampScale = (ratio: number) => (Number.isFinite(ratio) ? Math.min(1, Math.max(0, ratio)).toFixed(4) : '0');
+
+const defaultProfile = arenaSnapshot.profiles[0];
+const defaultIndex = calcCompositeIndex(defaultProfile, arenaSnapshot.baseline);
+const defaultCharsPerSec = (defaultProfile.tokPerSec * 0.65).toFixed(1);
+
+const DEMO_SAMPLE_TEXT =
+  'M4 Mac mini（16GB）でローカルLLMを動かすと、手元で静音・月額0円のまま検証できます。一方、24時間稼働や外部公開、16GBを超えるメモリが必要な用途は国内VPSと使い分けることで無理なく運用できます。';
+const demoBaseSec = (DEMO_SAMPLE_TEXT.length / (arenaSnapshot.baseline.tokPerSec * 0.65)).toFixed(2);
+const demoOptSec = (DEMO_SAMPLE_TEXT.length / (defaultProfile.tokPerSec * 0.65)).toFixed(2);
+
+const profileDescriptions: Record<string, string> = {
+  '01': '長文65,536 tokens・Swap 0.0 MB・連続5回安定性を揃えた常用バランス構成。精度と応答速度の両立を優先したい場合に向いています。',
+  '02': '当サイト検証 全129ビルド中で5軸平均スコア 88.91 を記録。速度は 47.63 tok/s で、01構成との差は ±1% 未満の僅差です。',
+  '03': 'コンテキストを 32,768 tokens に抑えて KV 非圧縮 FP16 とし、出力速度 49.65 tok/s を実測した応答重視構成です。',
+};
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -21,497 +112,1382 @@ const jsonLd = [
     },
   },
 ];
+const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, 'ja', canonicalPath, pageTitle, null, []);
+
+const gaId = resolveGa4Id(import.meta.env.PUBLIC_GA_ID);
+const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? '').trim();
+const telemetryScript =
+  gaId || clarityId
+    ? buildTelemetryInlineScript({
+        ga4Id: gaId || null,
+        clarityProjectId: clarityId,
+        prodHostname: new URL(String(siteOrigin)).hostname,
+      })
+    : '';
+
+// 下層161ページ回遊ディレクトリ（aabb88d トップページ全44内部リンクを100%保持）
+const jaPillarLinks = [
+  { href: '/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/', label: 'QuixiAI nvdriver vs M4 Mac mini 比較（16GB実測基点）' },
+  { href: '/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/', label: 'Laravel for Rust × 国内VPS 5社比較ガイド' },
+  { href: '/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/', label: '推論エンジン比較：Ollama・llama.cpp・MLXの選び方' },
+  { href: '/articles/apple-silicon-llm-kv-cache-quantization-context-guide/', label: 'KVキャッシュ量子化（q8_0/q4_0）とコンテキスト長最適化' },
+  { href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/', label: 'Mac mini 24/7運用のおすすめ周辺機器（USB4 SSD・UPS）' },
+  { href: '/articles/japan-vps-5-providers-comparison-bot-llm/', label: '常駐Bot・ローカルLLM併用向け 国内VPS 5社比較ガイド' },
+  { href: '/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/', label: 'M4 Mac mini (16GB) 150ラウンド連続推論・熱耐久実測' },
+  { href: '/articles/m4-mac-mini-16gb-hybrid-llm-guide/', label: 'M4 Mac mini (16GB) ローカルLLM × クラウドAPI 常時稼働ガイド' },
+  { href: '/articles/ai-agent-cache-billing-sandbox-guide/', label: 'AIエージェントのキャッシュ失効課金と隔離サンドボックス設計' },
+  { href: '/articles/selfhosted-git-low-latency-cli-iac-guide/', label: '軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用' },
+  { href: '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/', label: '外付けNVMe SSD選びとモデル保管設計（10Gbps低下回避）' },
+  { href: '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/', label: '自宅M4 Mac mini 24時間無停止運用（電源・launchd設計）' },
+  { href: '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/', label: 'Cloudflare Radar実測で見るAIボット防御と軽量VPS分離' },
+  { href: '/articles/rtk-rust-token-killer-m4-benchmark-guide/', label: 'rtk (Rust Token Killer) M4 Mac mini 実測検証レポート' },
+  { href: '/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/', label: 'M4 Mac mini (16GB) 自律LLMエージェント障害復旧ハブ' },
+  { href: '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/', label: 'M4 Mac mini 16GB vs 24GB 購入比較とVPS併用分岐点' },
+  { href: '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/', label: 'Apple Silicon Metal OOM・Swapスラッシング解消ガイド' },
+];
+
+const jaToolAndDbLinks = [
+  { href: '/tools/vps-vs-local-mac-cost-calculator/', label: 'VPS vs ローカル Mac mini 総保有コスト（TCO）計算機' },
+  { href: '/tools/apple-silicon-llm-calculator/', label: 'Apple Silicon VRAM容量・電気代シミュレーター' },
+  { href: '/tools/apple-silicon-llm-speed-kv-calculator/', label: '推論速度（tok/s）・KVキャッシュ計算機' },
+  { href: '/tools/llm-api-vs-mac-mini-breakeven-calculator/', label: 'クラウドAPI課金 vs Mac mini 損益分岐点計算機' },
+  { href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/', label: '外付けSSD容量・USB4転送時間計算機' },
+  { href: '/compatibility/', label: '56構成 互換性マトリクス（日本語）' },
+  { href: '/data/', label: '一次実測データ公開ページ（JSON / CSV）' },
+  { href: '/apple-silicon-llm-matrix/', label: 'Apple Silicon ローカルLLM 動作早見マトリクス' },
+  { href: '/about/', label: '運営・検証ポリシー（実測と推定の分離基準）' },
+  { href: '/privacy/', label: 'プライバシーポリシー・広告（PR）表記' },
+];
+
+const enDirectoryLinks = [
+  { href: '/en/compatibility/', label: '56-Config Apple Silicon Compatibility Matrix (EN)' },
+  { href: '/en/data/', label: 'Open Empirical Benchmark Dataset v1 (EN)' },
+  { href: '/en/tools/apple-silicon-llm-calculator/', label: 'Apple Silicon Local LLM VRAM, Speed & Electricity Calculator (USD)' },
+  { href: '/en/tools/vps-vs-local-mac-cost-calculator/', label: 'VPS vs Local Mac mini (M4) TCO & Break-Even Calculator (USD)' },
+  { href: '/en/tools/apple-silicon-llm-speed-kv-calculator/', label: 'Apple Silicon LLM Speed (tok/s) & KV Cache Simulator (USD)' },
+  { href: '/en/tools/llm-api-vs-mac-mini-breakeven-calculator/', label: 'Cloud LLM API Spend vs. Mac mini Break-Even Calculator (USD)' },
+  { href: '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/', label: 'Mac mini LLM SSD Capacity & USB 3.2 vs USB4 Transfer Calculator' },
+  { href: '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/', label: 'Mac mini 24/7 Local LLM Hardware: USB4 SSD, Power Meter & UPS Guide' },
+  { href: '/en/rtk-rust-token-killer-m4-benchmark-guide/', label: 'rtk (Rust Token Killer) M4 Mac mini Benchmark Report' },
+  { href: '/en/m4-mac-mini-16gb-hybrid-llm-guide/', label: 'M4 Mac mini (16GB) Hybrid Local LLM Guide' },
+  { href: '/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/', label: 'M4 Mac mini 16GB vs 24GB for Local LLMs: Quantization & VPS Break-Even' },
+  { href: '/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/', label: 'Fixing Apple Silicon Metal OOM & Swap Thrashing' },
+  { href: '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/', label: 'Setting Up External NVMe Storage for Local LLMs on M4 Mac mini' },
+  { href: '/en/m4-mac-mini-24x7-always-on-power-launchd-guide/', label: 'Running a Home M4 Mac mini 24/7 for Local LLMs and Agents' },
+  { href: '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/', label: 'AI Bot Traffic on Small VPS (Cloudflare Radar Data)' },
+  { href: '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/', label: 'M4 Mac mini (16GB) 150-Round Endurance Test' },
+];
 ---
 
-<BaseLayout
-  title="SiliconBench｜ローカルAI・Apple Silicon・開発基盤の実測検証"
-  description="Apple Silicon Mac（M4 16GB実測基点）と国内VPS 5社の総保有コスト・推論速度・API損益分岐・USB4 SSD転送を比較試算できる独立検証メディア。実測値と未検証推定値を厳密分離して公開しています。"
-  canonicalPath="/"
-  jsonLd={jsonLd}
->
-  <section class="card" style="margin-bottom: 1.75rem;">
-    <span class="pill">実測データ・一次証拠重視の技術検証メディア</span>
-    <h1 style="margin-top: 0.6rem;">Mac mini を買うか、VPS を借りるか。迷ったときに、実測データで一緒に考える場所です。</h1>
-    <div class="guide-intro">
-      <p>
-        「AI の利用料が毎月じわじわ増えている」「Bot を24時間動かしたいけれど、自宅の Mac で大丈夫なのか、VPS を借りるべきなのか分からない」——そんなふうに立ち止まっていませんか。
-      </p>
-      <p style="color: var(--text-muted);">
-        調べ始めると、スペック表や「おすすめ○選」はたくさん見つかります。けれど、自分の用途ならいくらかかって、どこで限界が来るのかまでは、なかなか教えてくれません。
-      </p>
-      <p style="color: var(--text-muted);">
-        SiliconBench は、Apple Silicon Mac・ローカルLLM・外付けストレージ・VPS を実際に動かして測った数字と、まだ測れていない推定値をきちんと分けて記録している独立技術メディアです。うまくいかなかった設定や、16GB 機で届かない領域も隠さずに書いています。
-      </p>
-      <p>
-        「何から読めばいいか分からない」という方は、下の3つの入り口から、いまの悩みに近いものを選んでみてください。
-      </p>
-    </div>
-    <div class="proof-strip" aria-label="サイト設計と実測基準">
-      <div class="proof-row">
-        <span class="proof-kicker">誰向け</span>
-        <span class="proof-text">API課金高騰や24時間稼働停止を抑えたい個人開発者・ローカルAI運用者向け</span>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="SiliconBench" />
+    <meta property="og:image" content={DEFAULT_IMAGE_URL} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
+    {enrichedJsonLd.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+    {telemetryScript && <script is:inline set:html={telemetryScript} />}
+  </head>
+  <body class="sb-home-2d">
+    <a class="sb-skip-link" href="#main-content">本文へスキップ</a>
+
+    <aside class="site-pr-disclosure" aria-label="プロモーション（広告）表記">
+      <span class="site-pr-badge">PR</span>
+      <span class="sb-home-pr-text">｜本ページはアフィリエイト広告を含みます</span>
+    </aside>
+
+    <header class="site-header sb-home-header" id="sb-sticky-header">
+      <div class="header-inner">
+        <a class="brand" href="/" data-fv-slot="1">
+          <span>SiliconBench</span>
+          <span class="brand-badge">実測検証ラボ</span>
+        </a>
+        <nav class="nav-links" aria-label="メインナビゲーション">
+          <a href="/" data-fv-slot="2">記事一覧</a>
+          <a href="/tools/apple-silicon-llm-calculator/" data-fv-slot="3">VRAM計算</a>
+          <a href="/tools/vps-vs-local-mac-cost-calculator/" data-fv-slot="4">VPS vs Mac</a>
+          <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/" data-fv-slot="5">API損益</a>
+        </nav>
       </div>
-      <div class="proof-row">
-        <span class="proof-kicker">検証基準</span>
-        <span class="proof-text">実測値（Apple Silicon 実機計測＋決定論ベンチ）と未検証推定値を全記事で厳密分離</span>
+    </header>
+
+    <main id="main-content" class="sb-home-main">
+      <!-- Section 01: Hero（Obsidian #0a0a0b） -->
+      <section class="sb-sec-dark sb-hero" data-telemetry-section="hero">
+        <div class="sb-sec-inner">
+          <div class="sb-hero-head">
+            <span class="sb-sec-kicker">01 / M4 MAC MINI 2D LAYER INSPECTION &amp; MEASURED BENCHMARK</span>
+            <h1 class="sb-hero-title">M4 Mac miniのローカルAIを実測し、VPSと比べる。</h1>
+            <p class="sb-hero-sub">
+              手元で動くAIの速さと消費メモリを実測。自宅運用の限界は、月額制の仮想サーバー（VPS）と並べて判断できます。
+            </p>
+          </div>
+
+          <div class="sb-hero-grid">
+            <!-- 左カラム：2Dレイヤー分解ステージ -->
+            <div class="sb-hero-col-stage">
+              <div class="sb-stage-shell" id="macmini-stage">
+                <div class="sb-stage-box">
+                  <div class="sb-stage-grid">
+                    <div class="sb-anno-rail sb-anno-rail-left" aria-hidden="true">
+                      <div class="sb-anno-card">
+                        <span class="sb-anno-num">01</span>
+                        <strong class="sb-anno-title">外装（アルミボディ）</strong>
+                        <span class="sb-anno-desc">省スペース筐体で静音運用</span>
+                      </div>
+                      <div class="sb-anno-card">
+                        <span class="sb-anno-num">03</span>
+                        <strong class="sb-anno-title">底面の冷却ベース</strong>
+                        <span class="sb-anno-desc">吸気・排気の連続熱制御</span>
+                      </div>
+                    </div>
+
+                    <div class="sb-layer-viewport" id="sb-layer-viewport">
+                      <div class="sb-layer sb-layer-base">
+                        <img
+                          class="sb-layer-img"
+                          src="/assets/macmini-layers/base_foot.webp"
+                          width="760"
+                          height="579"
+                          alt="M4 Mac mini 底面の冷却ベース（吸気・排気）"
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </div>
+                      <div class="sb-layer sb-layer-core">
+                        <img
+                          class="sb-layer-img"
+                          src="/assets/macmini-layers/m4_core.webp"
+                          width="760"
+                          height="569"
+                          alt="M4 Mac mini 内部のM4チップと16GBメモリ・冷却構造"
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </div>
+                      <div class="sb-layer sb-layer-top">
+                        <img
+                          class="sb-layer-img"
+                          src="/assets/macmini-layers/top_shell.webp"
+                          width="759"
+                          height="550"
+                          alt="M4 Mac mini 外装（アルミボディ）"
+                          loading="eager"
+                          decoding="async"
+                          fetchpriority="high"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="sb-anno-rail sb-anno-rail-right" aria-hidden="true">
+                      <div class="sb-anno-card">
+                        <span class="sb-anno-num">02</span>
+                        <strong class="sb-anno-title">M4チップと16GBメモリ</strong>
+                        <span class="sb-anno-desc">統合メモリ実測 {defaultProfile.tokPerSec.toFixed(2)} tok/s</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sb-stage-fallback" id="sb-stage-fallback" hidden role="status">
+                    <p class="sb-stage-fallback-title">M4 Mac mini 3層構造（代替テキスト表示）</p>
+                    <ol class="sb-stage-fallback-list">
+                      <li><strong>01 外装（アルミボディ）</strong>：小型筐体で手元設置に適した静音アルミ外装</li>
+                      <li><strong>02 M4チップと16GBメモリ</strong>：統合メモリ上でローカルLLMを実測稼働</li>
+                      <li><strong>03 底面の冷却ベース（吸気・排気）</strong>：底面吸排気で連続推論時の熱上昇を抑制</li>
+                    </ol>
+                  </div>
+                </div>
+
+                <!-- 同期フォールバック監視（画像abortがモジュール読み込みより先に起きても取りこぼさず捕捉） -->
+                <script is:inline>
+                  (function () {
+                    var shell = document.getElementById('macmini-stage');
+                    var fb = document.getElementById('sb-stage-fallback');
+                    if (!shell || !fb) return;
+                    var showFb = function () {
+                      shell.classList.add('is-fallback');
+                      fb.hidden = false;
+                    };
+                    var imgs = shell.querySelectorAll('.sb-layer-img');
+                    for (var i = 0; i < imgs.length; i++) {
+                      var im = imgs[i];
+                      im.addEventListener('error', showFb);
+                      if (im.complete && im.naturalWidth === 0) showFb();
+                    }
+                  })();
+                </script>
+
+                <!-- 390px〜639px 通常フロー縦リスト注釈（--explode >= 0.45 で表示） -->
+                <ul class="sb-anno-mobile-list" id="sb-anno-mobile-list" hidden aria-label="M4 Mac mini 3層構造の注釈">
+                  <li class="sb-anno-mobile-item">
+                    <span class="sb-anno-num">01</span>
+                    <span><strong>外装（アルミボディ）</strong>：省スペース筐体・静音運用</span>
+                  </li>
+                  <li class="sb-anno-mobile-item">
+                    <span class="sb-anno-num">02</span>
+                    <span><strong>M4チップと16GBメモリ</strong>：統合メモリ実測 {defaultProfile.tokPerSec.toFixed(2)} tok/s</span>
+                  </li>
+                  <li class="sb-anno-mobile-item">
+                    <span class="sb-anno-num">03</span>
+                    <span><strong>底面の冷却ベース（吸気・排気）</strong>：連続稼働の吸排気冷却</span>
+                  </li>
+                </ul>
+
+                <div class="sb-stage-controls">
+                  <div class="sb-range-row">
+                    <label for="explode-range">レイヤー分解度</label>
+                    <output id="explode-range-out" class="sb-range-out" for="explode-range">0%</output>
+                  </div>
+                  <input
+                    id="explode-range"
+                    class="sb-explode-range"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value="0"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-valuetext="0%（組み立て状態）"
+                  />
+                  <div class="sb-stage-btn-row">
+                    <button type="button" id="explode-btn-full" class="sb-btn-dark-primary" aria-pressed="false">
+                      中身を開いて見る
+                    </button>
+                    <button type="button" id="explode-btn-half" class="sb-btn-dark-secondary" aria-pressed="false">
+                      半分開く（50%）
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右カラム：標準と最適化後の実測比較 -->
+            <div class="sb-hero-col-metrics">
+              <div class="sb-metrics-panel" aria-live="polite">
+                <div class="sb-cmp-switch" role="group" aria-label="実測プロファイル比較切替">
+                  <button type="button" id="cmp-btn-base" class="sb-btn-dark-secondary" aria-pressed="false">
+                    標準（実測基準）
+                  </button>
+                  <button type="button" id="cmp-btn-opt" class="sb-btn-dark-primary" aria-pressed="true">
+                    最適化後（実測）
+                  </button>
+                </div>
+
+                <div class="sb-cmp-summary">
+                  <div class="sb-cmp-label-group">
+                    <span class="sb-cmp-active-tag" id="cmp-active-label">
+                      {defaultProfile.id} {defaultProfile.label}（{defaultProfile.buildId}）
+                    </span>
+                    <span class="sb-cmp-index-label">
+                      総合パフォーマンス指数（速度40%＋精度35%＋メモリ効率25%、標準＝100.0）
+                    </span>
+                  </div>
+                  <div class="sb-cmp-index-readout">
+                    <strong class="sb-cmp-index-num" id="cmp-index-value">{defaultIndex.display}</strong>
+                    <span class="sb-provisional-badge" id="cmp-provisional-badge" hidden>暫定（参考）</span>
+                  </div>
+                </div>
+
+                <p class="sb-provisional-note" id="cmp-provisional-note" hidden>
+                  ※メモリ使用量の記録がないため、この総合指数は『速度』と『回答精度』の2項目から参考値として算出しています。
+                </p>
+
+                <div class="sb-metric-list">
+                  <div class="sb-metric-item">
+                    <div class="sb-metric-head">
+                      <span class="sb-metric-name">出力速度（tok/s）</span>
+                      <span class="sb-metric-val" id="val-tok">{fmtTok(defaultProfile.tokPerSec)}</span>
+                    </div>
+                    <div class="sb-metric-track" aria-hidden="true">
+                      <div class="sb-metric-fill" id="bar-tok" style={`transform: scaleX(${clampScale(defaultProfile.tokPerSec / 60)});`}></div>
+                    </div>
+                    <p class="sb-metric-desc" id="desc-tok">
+                      1秒あたりにAIが出力できる文字の速さ（1 tok≒約0.65文字・日本語で約{defaultCharsPerSec}文字/秒目安）
+                    </p>
+                  </div>
+
+                  <div class="sb-metric-item">
+                    <div class="sb-metric-head">
+                      <span class="sb-metric-name">占有メモリ（RSS）</span>
+                      <span class="sb-metric-val" id="val-rss">{fmtRss(defaultProfile.rssGb)}</span>
+                    </div>
+                    <div class="sb-metric-track" aria-hidden="true">
+                      <div class="sb-metric-fill" id="bar-rss" style={`transform: scaleX(${clampScale((defaultProfile.rssGb ?? 0) / 16)});`}></div>
+                    </div>
+                    <p class="sb-metric-desc" id="desc-rss">
+                      AIが実際に占有しているメモリ量（Swap＝メモリ不足でSSDへ一時退避した量：{fmtSwap(defaultProfile.swapMb)}・余裕あり）
+                    </p>
+                  </div>
+
+                  <div class="sb-metric-item">
+                    <div class="sb-metric-head">
+                      <span class="sb-metric-name">コンテキスト長（Context）</span>
+                      <span class="sb-metric-val" id="val-ctx">{fmtCtx(defaultProfile.ctxTokens)}</span>
+                    </div>
+                    <div class="sb-metric-track" aria-hidden="true">
+                      <div class="sb-metric-fill" id="bar-ctx" style={`transform: scaleX(${clampScale((defaultProfile.ctxTokens ?? 0) / 65536)});`}></div>
+                    </div>
+                    <p class="sb-metric-desc" id="desc-ctx">
+                      AIが一度に覚えておける文章の長さの目安（実測 {fmtCtx(defaultProfile.ctxTokens)}）
+                    </p>
+                  </div>
+
+                  <div class="sb-metric-item">
+                    <div class="sb-metric-head">
+                      <span class="sb-metric-name">回答精度・安定性スコア</span>
+                      <span class="sb-metric-val" id="val-avg">{fmtScore(defaultProfile.avgScore)}</span>
+                    </div>
+                    <div class="sb-metric-track" aria-hidden="true">
+                      <div class="sb-metric-fill" id="bar-avg" style={`transform: scaleX(${clampScale(defaultProfile.avgScore / 100)});`}></div>
+                    </div>
+                    <p class="sb-metric-desc" id="desc-avg">
+                      {defaultProfile.label}（{defaultProfile.buildId}）の5軸平均スコア（JSON構文・長文抽出・連続5回安定性の実測評価）
+                    </p>
+                  </div>
+                </div>
+
+                <div class="sb-meta-box">
+                  <p>
+                    <strong>総合指数算出式（独自参考値）:</strong> 100 × (0.40 × 速度比 + 0.35 × 精度比 + 0.25 × メモリ効率比)／基準 {arenaSnapshot.baseline.buildId} = 100.0
+                  </p>
+                  <p>
+                    <strong>測定環境:</strong> Apple M4 Mac mini (16GB) / {arenaSnapshot.meta.model}（{arenaSnapshot.meta.params}・量子化 {arenaSnapshot.meta.quantization}＝モデルの容量を軽くする圧縮方式）/ {arenaSnapshot.meta.engine} / {arenaSnapshot.meta.osVersion} / 計測日 {arenaSnapshot.meta.measuredAt} / 総検証 {arenaSnapshot.meta.totalBuilds} ビルド
+                  </p>
+                  <p>※単発実測値（環境・熱条件により変動）。条件が異なる構成間は原単位で並記しています。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 既存FV 11リンク枠の残り6リンク（ヘッダー5＋ここ6＝厳密11枠・増分0） -->
+          <div class="sb-fv-strip">
+            <div class="sb-fv-cards" aria-label="目的別の検証ガイド">
+              <div class="sb-fv-card">
+                <strong class="sb-fv-card-title">01 国内VPS 5社比較・料金確認</strong>
+                <p class="sb-fv-card-note">24時間Bot・Web公開向けの国内主要VPS 5社の月額・耐久性を比較できます。</p>
+                <a class="sb-fv-card-link" href="/articles/japan-vps-5-providers-comparison-bot-llm/" data-fv-slot="6">
+                  国内VPS 5社比較ガイドを見る →
+                </a>
+              </div>
+              <div class="sb-fv-card">
+                <strong class="sb-fv-card-title">02 Mac mini 推奨構成・周辺機器</strong>
+                <p class="sb-fv-card-note">16GB vs 24GBの動作実績と、24時間運用に必要な外付けUSB4 SSD・UPS構成を確認できます。</p>
+                <a class="sb-fv-card-link" href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/" data-fv-slot="7">
+                  Mac mini 周辺機器ガイドを見る →
+                </a>
+              </div>
+              <div class="sb-fv-card">
+                <strong class="sb-fv-card-title">03 30秒 TCO / API 損益計算機</strong>
+                <p class="sb-fv-card-note">VPSとMac mini購入の総額比較、およびクラウドAPI課金の損益分岐月を即時試算できます。</p>
+                <a class="sb-fv-card-link" href="/tools/vps-vs-local-mac-cost-calculator/" data-fv-slot="8">
+                  VPS vs Mac 総保有コスト計算機 →
+                </a>
+              </div>
+            </div>
+
+            <div class="sb-fv-actions-bar" data-cta-zone="fv_direct_offers">
+              <a
+                class="sb-fv-offer-link"
+                href={fvXserver.url}
+                target="_blank"
+                rel={fvXserver.rel}
+                data-sb-slug="xserver-vps"
+                data-fv-slot="9"
+              >【PR】XServer VPS 公式サイトでプランを見る →</a>
+              <img border="0" width="1" height="1" src={fvXserver.trackingPixelUrl} class="affiliate-pixel" alt="" />
+
+              <a
+                class="sb-fv-offer-link"
+                href={fvRakutenMac.url}
+                target="_blank"
+                rel={fvRakutenMac.rel}
+                data-sb-slug="rakuten-m4-mac-mini"
+                data-fv-slot="10"
+              >【PR】M4 Mac mini を楽天市場で見る →</a>
+              <img border="0" width="1" height="1" src={fvRakutenMac.trackingPixelUrl} class="affiliate-pixel" alt="" />
+
+              <a class="sb-fv-en-anchor" href="/en/compatibility/" data-fv-slot="11">English Edition (EN) →</a>
+            </div>
+
+            <details class="sb-fv-aux-details">
+              <summary>すべての計算機・検証データベース・特設ガイドを開く（14件）</summary>
+              <p class="sb-fv-aux-body">
+                <strong>構成DB・一次データ:</strong>
+                <a href="/compatibility/">56構成マトリクス</a>
+                <a href="/data/">一次実測データ JSON/CSV</a>
+                <a href="/about/">検証ポリシー</a>
+                <br />
+                <strong>特設ガイド:</strong>
+                <a href="/apple-silicon-llm-matrix/">動作早見マトリクス</a>
+                <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS防御設計</a>
+                <a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/">nvdriver vs Apple Silicon</a>
+                <a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/">Laravel Rust × VPS 5社</a>
+                <br />
+                <strong>対話ツール・EN:</strong>
+                <a href="/tools/apple-silicon-llm-calculator/">メモリ・電気代</a>
+                <a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度・KVキャッシュ</a>
+                <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">API損益分岐点</a>
+                <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD＆USB4転送</a>
+                <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid LLM (EN)</a>
+                <a href="/en/data/">Open Data (EN)</a>
+                <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac TCO (EN)</a>
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 02: 応答スピード体感シミュレーション（純白 #ffffff） -->
+      <section class="sb-sec-light sb-speed-sec" aria-labelledby="sec-speed-title">
+        <div class="sb-sec-inner">
+          <span class="sb-sec-kicker">02 / OUTPUT SPEED SIMULATION</span>
+          <h2 id="sec-speed-title" class="sb-sec-title">応答スピード体感シミュレーション</h2>
+          <p class="sb-sec-lead">
+            標準設定（{arenaSnapshot.baseline.tokPerSec.toFixed(2)} tok/s）と選択中の最適化プロファイル（初期：{defaultProfile.tokPerSec.toFixed(2)} tok/s）の出力テンポを左右同時に再現します。
+          </p>
+
+          <div class="sb-demo-controls">
+            <button type="button" id="speed-demo-play" class="sb-btn-light-primary">
+              同時にタイピング再生する
+            </button>
+            <span class="sb-demo-status" id="speed-demo-status" role="status" aria-live="polite">
+              標準 {demoBaseSec}秒 vs 最適化後 {demoOptSec}秒（待機中）
+            </span>
+          </div>
+
+          <div class="sb-demo-grid">
+            <div class="sb-demo-pane">
+              <div class="sb-demo-pane-head">
+                <strong class="sb-demo-pane-title">標準（実測基準：{arenaSnapshot.baseline.buildId}）</strong>
+                <span class="sb-demo-pane-rate" id="demo-base-rate">{arenaSnapshot.baseline.tokPerSec.toFixed(2)} tok/s</span>
+              </div>
+              <div class="sb-demo-track" aria-hidden="true">
+                <div class="sb-demo-bar" id="demo-base-bar"></div>
+              </div>
+              <p class="sb-demo-output" id="demo-base-text">{DEMO_SAMPLE_TEXT}</p>
+              <span class="sb-demo-time" id="demo-base-time">完了目安: {demoBaseSec} 秒</span>
+            </div>
+
+            <div class="sb-demo-pane sb-demo-pane-opt">
+              <div class="sb-demo-pane-head">
+                <strong class="sb-demo-pane-title" id="demo-opt-title">
+                  {defaultProfile.id} {defaultProfile.label}（{defaultProfile.buildId}）
+                </strong>
+                <span class="sb-demo-pane-rate" id="demo-opt-rate">{defaultProfile.tokPerSec.toFixed(2)} tok/s</span>
+              </div>
+              <div class="sb-demo-track" aria-hidden="true">
+                <div class="sb-demo-bar" id="demo-opt-bar"></div>
+              </div>
+              <p class="sb-demo-output" id="demo-opt-text">{DEMO_SAMPLE_TEXT}</p>
+              <span class="sb-demo-time" id="demo-opt-time">完了目安: {demoOptSec} 秒</span>
+            </div>
+          </div>
+
+          <p class="sb-light-note">
+            ※本デモは実測 tok/s 値をもとに 1 token≒0.65文字（日本語の目安）で描画した視覚シミュレーションであり、実際の応答速度はプロンプト内容・モデル・量子化・トークナイザ・通信環境により変動します。
+          </p>
+
+          <div class="sb-vps-bridge">
+            <p class="sb-vps-bridge-copy">
+              手元で試す・短時間で集中作業するなら、静音でネット不要のMac miniが快適です。一方で、初期費用10万円超（税込・Apple公式確認）を抑えたい、24時間止めずに動かしたい、外出先から安全につなぎたい、メモリ16GBの壁を超えたい――この4つの用途は、月額制でいつでも拡張できるVPS（仮想専用サーバー）で補うと無理なく運用できます。
+            </p>
+            <button type="button" class="sb-home-scroll-btn" data-scroll-target="vps-compare">
+              自宅Mac miniとVPSの使い分けを見る
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 03: 用途別トップ3プロファイル（純白 #ffffff・SSR静的HTML出力） -->
+      <section class="sb-sec-light sb-profiles-sec" aria-labelledby="sec-profiles-title">
+        <div class="sb-sec-inner">
+          <span class="sb-sec-kicker">03 / TOP 3 MEASURED PROFILES</span>
+          <h2 id="sec-profiles-title" class="sb-sec-title">用途別トップ3プロファイル（全{arenaSnapshot.meta.totalBuilds}ビルド実測）</h2>
+          <p class="sb-sec-lead">
+            M4 Mac mini（16GB）実機で計測した上位3構成です。ボタンを押すと上部の実測比較パネルおよび応答スピードデモへ反映されます。
+          </p>
+
+          <div class="sb-profile-grid">
+            {arenaSnapshot.profiles.map((prof, idx) => {
+              const idxInfo = calcCompositeIndex(prof, arenaSnapshot.baseline);
+              const isDefault = idx === 0;
+              const headingLabel =
+                prof.id === '02'
+                  ? `${prof.id} ${prof.label}（当サイト検証 全${arenaSnapshot.meta.totalBuilds}ビルド中）`
+                  : `${prof.id} ${prof.label}`;
+              return (
+                <article class={isDefault ? 'sb-profile-card is-selected' : 'sb-profile-card'} data-profile-card={prof.id}>
+                  <div class="sb-profile-id-row">
+                    <span class="sb-profile-id">PROFILE {prof.id}</span>
+                    <span class="sb-profile-build">{prof.buildId}</span>
+                  </div>
+                  <h3 class="sb-profile-title">{headingLabel}</h3>
+                  <p class="sb-profile-desc">{profileDescriptions[prof.id]}</p>
+
+                  <dl class="sb-profile-stats">
+                    <div>
+                      <dt class="sb-profile-stat-dt">出力速度</dt>
+                      <dd class="sb-profile-stat-dd">{fmtTok(prof.tokPerSec)}</dd>
+                    </div>
+                    <div>
+                      <dt class="sb-profile-stat-dt">回答精度スコア</dt>
+                      <dd class="sb-profile-stat-dd">{fmtScore(prof.avgScore)}</dd>
+                    </div>
+                    <div>
+                      <dt class="sb-profile-stat-dt">占有メモリ（RSS）</dt>
+                      <dd class="sb-profile-stat-dd">{fmtRss(prof.rssGb)}</dd>
+                    </div>
+                    <div>
+                      <dt class="sb-profile-stat-dt">コンテキスト長</dt>
+                      <dd class="sb-profile-stat-dd">{fmtCtx(prof.ctxTokens)}</dd>
+                    </div>
+                  </dl>
+
+                  <p class="sb-profile-cond">
+                    <strong>必須前提条件:</strong> {arenaSnapshot.meta.model}（{arenaSnapshot.meta.quantization}）/ {arenaSnapshot.meta.engine} / 総合指数 {idxInfo.display}
+                  </p>
+
+                  {idxInfo.provisional && (
+                    <p class="sb-profile-provisional">
+                      <span class="sb-profile-provisional-tag">暫定（参考）</span>
+                      ※メモリ使用量の記録がないため、この総合指数は『速度』と『回答精度』の2項目から参考値として算出しています。
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    class="sb-profile-select-btn"
+                    data-profile-id={prof.id}
+                    aria-pressed={isDefault ? 'true' : 'false'}
+                  >
+                    この実測値で比較する
+                  </button>
+
+                  <details class="sb-profile-details">
+                    <summary>詳細ログを表示</summary>
+                    <p class="sb-profile-log-text">
+                      Swap退避量: {fmtSwap(prof.swapMb)} / 構成パラメータ: {prof.paramsSummary}
+                    </p>
+                  </details>
+                </article>
+              );
+            })}
+          </div>
+
+          <p class="sb-light-note">
+            ※コンテキスト長条件が異なる・または未記録のビルドを含みます。単発実測値（n=1）のため環境・熱条件により変動します。
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 04: 自宅Mac miniの4つの制約をVPSで補う（Obsidian #0a0a0b、id="vps-compare"） -->
+      <section id="vps-compare" class="sb-sec-dark sb-vps-sec" aria-labelledby="sec-vps-title">
+        <div class="sb-sec-inner">
+          <span class="sb-sec-kicker">04 / MAC MINI LIMITATIONS &amp; VPS 3-PROVIDER COMPARISON</span>
+          <h2 id="sec-vps-title" class="sb-sec-title">自宅Mac miniの4つの制約を、VPSでどう補えるか（3社比較）</h2>
+          <p class="sb-vps-pr-inline">※以下のVPS紹介リンクはアフィリエイト広告（PR）です。</p>
+
+          <div class="sb-matrix-wrap">
+            <table class="sb-matrix-table" data-reference-table="true">
+              <thead>
+                <tr>
+                  <th scope="col">確認ポイント</th>
+                  <th scope="col">自宅Mac mini (16GB)</th>
+                  <th scope="col">クラウドVPSで補えること</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">初期費用</th>
+                  <td>本体一括 94,800円〜（税込・24GB構成は124,800円税込、2026年12月21日時点・Apple公式）＋周辺機器費</td>
+                  <td>月額 1,265円〜（税込・2GB帯参考目安）で初期投資を抑えて小さく始められる</td>
+                </tr>
+                <tr>
+                  <th scope="row">24時間稼働</th>
+                  <td>自宅回線・停電・OS再起動・スリープ設定（launchd / UPS）を自己管理する必要がある</td>
+                  <td>データセンター電源・冗長回線で24時間365日の常駐Bot・Webhook受付を分離運用できる</td>
+                </tr>
+                <tr>
+                  <th scope="row">外出先からの接続</th>
+                  <td>自宅ルーター開放やVPN構成が必要で、宅内ネットワークへの露出設計に手間がかかる</td>
+                  <td>固定グローバルIP・パケットフィルタ標準装備のVPS（月額で借りられるネット上の専用パソコン）へ安全に接続できる</td>
+                </tr>
+                <tr>
+                  <th scope="row">メモリ上限</th>
+                  <td>購入後の増設不可。16GB機ではMetal実測上限 12.42 GiB を超えるとSwap低下やOOMが発生</td>
+                  <td>用途に応じて2GB / 4GB / 16GB帯プランへ月額単位でスケール変更できる</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="sb-sec-lead">
+            以下3社は、既存TCO比較データ（3年間の総費用目安）とあわせて確認できる国内VPSです。契約前に各社の料金・メモリ容量を比較してください。
+          </p>
+
+          <!-- ライトカードコンテナ：既存A8 3社CTAとvpsTcoUi.jsを無改変契約で内包 -->
+          <div class="sb-home-tco-light-panel">
+            <h3>国内主要VPS 3社（3年間TCO比較・公式リンク）</h3>
+            <div class="vps-card-grid" data-cta-zone="home_vps_3cards">
+              {vpsProviders3.map(({ provider, affiliate }) => {
+                const row = initialRow(provider.slug);
+                return (
+                  <div id={`tco-card-${provider.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
+                    <div class="vps-card-head">
+                      <strong>{provider.name}</strong>
+                      <span class="affiliate-tag">PR</span>
+                    </div>
+                    <p class="vps-card-note">{provider.noteJa}</p>
+                    <p class="vps-card-price" id={`tco-card-${provider.slug}-price`}>
+                      {tcoInitial.tier.toUpperCase()} 参考 {fmtYen(row.monthly)}/月 ・ {tcoDefaults.months}ヶ月合計 {fmtYen(row.total)}
+                    </p>
+                    <a
+                      class="affiliate-btn"
+                      href={affiliate.url}
+                      target="_blank"
+                      rel={affiliate.rel}
+                      data-sb-slug={provider.slug}
+                    >
+                      {affiliate.buttonText} →
+                    </a>
+                    <img
+                      border="0"
+                      width="1"
+                      height="1"
+                      src={affiliate.trackingPixelUrl}
+                      class="affiliate-pixel"
+                      alt=""
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <hr class="sb-tco-divider" />
+
+            <h3>3年間 総保有コスト（TCO）インタラクティブ試算</h3>
+            <fieldset class="seg-control">
+              <legend class="seg-legend">用途（VPS 側の必要メモリ目安）</legend>
+              {Object.entries(USE_CASES).map(([key, uc]) => (
+                <label class="seg-option">
+                  <input type="radio" name="tco-use" value={key} checked={key === tcoDefaults.useCase} />
+                  <span>
+                    {uc.labelJa}
+                    <small class="seg-sub">VPS {uc.vpsTier.toUpperCase()} / Mac 平均 {uc.loadW}W</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <div class="calc-grid">
+              <label class="calc-field">
+                <span class="range-head">
+                  利用期間 <output id="tco-months-out" class="range-value">{tcoDefaults.months}ヶ月</output>
+                </span>
+                <input id="tco-months" class="calc-range" type="range" min="6" max="36" step="1" value={tcoDefaults.months} />
+              </label>
+              <label class="calc-field">
+                <span class="range-head">
+                  1日の稼働時間 <output id="tco-hours-out" class="range-value">{tcoDefaults.hoursPerDay}時間</output>
+                </span>
+                <input id="tco-hours" class="calc-range" type="range" min="1" max="24" step="1" value={tcoDefaults.hoursPerDay} />
+              </label>
+              <label class="calc-field">
+                電気代単価（円 / kWh）
+                <input id="tco-rate" class="calc-input" type="number" inputmode="decimal" min="15" max="60" step="1" value={tcoDefaults.rate} />
+              </label>
+              <label class="calc-field">
+                比較する Mac mini
+                <select id="tco-mac" class="calc-input">
+                  {Object.entries(MAC_MODELS).map(([gb, m]) => (
+                    <option value={gb} selected={gb === tcoDefaults.mac}>
+                      {m.labelJa}（参考 {m.jpy.toLocaleString('ja-JP')}円）
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label class="calc-field">
+                本体価格（円・税込）
+                <input id="tco-price" class="calc-input" type="number" inputmode="decimal" min="1" max="5000000" step="100" value={tcoDefaults.macPrice} />
+              </label>
+              <label class="calc-field">
+                グラフ比較する VPS
+                <select id="tco-vps" class="calc-input">
+                  {vpsProviders3.map(({ provider }) => (
+                    <option value={provider.slug} selected={provider.slug === tcoDefaults.vpsSlug}>
+                      {provider.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div id="tco-verdict-box" class="callout callout-info" role="status" aria-live="polite">
+              <span class="callout-title" id="tco-verdict-title">
+                判定: {tcoDefaults.months}ヶ月なら XServer VPS の方が {fmtYen(-tcoInitial.selected.diff)} 割安な目安
+              </span>
+              <p id="tco-verdict-detail" class="callout-body">
+                初期条件（常駐Bot・36ヶ月・24時間・31円/kWh・16GB）での参考試算です。条件を動かすと再計算します。
+              </p>
+            </div>
+
+            <div class="kpi-grid kpi-grid-quad">
+              <div class="kpi-card">
+                <div class="kpi-label">Mac mini 総保有コスト</div>
+                <div class="kpi-value" id="tco-kpi-mac-total">{fmtYen(tcoInitial.macTotal)}</div>
+                <div class="kpi-delta kpi-delta-muted" id="tco-kpi-mac-note">
+                  本体 {fmtYen(tcoDefaults.macPrice)} ＋ 電気代 {fmtYen(tcoInitial.macPowerMonthly)}/月
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">VPS 総保有コスト</div>
+                <div class="kpi-value" id="tco-kpi-vps-total">{fmtYen(tcoInitial.selected.total)}</div>
+                <div class="kpi-delta kpi-delta-muted" id="tco-kpi-vps-note">
+                  XServer VPS {fmtYen(tcoInitial.selected.monthly)}/月
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">損益分岐点（Mac 回収月）</div>
+                <div class="kpi-value" id="tco-kpi-breakeven">
+                  {tcoInitial.selected.breakEven === null ? '回収不可' : `${tcoInitial.selected.breakEven}ヶ月目`}
+                </div>
+                <div class="kpi-delta kpi-delta-muted" id="tco-kpi-breakeven-note">選択中 VPS との比較</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Mac の月間電気代目安</div>
+                <div class="kpi-value" id="tco-kpi-power">{fmtYen(tcoInitial.macPowerMonthly)}/月</div>
+                <div class="kpi-delta kpi-delta-muted" id="tco-kpi-power-note">{tcoInitial.kwh.toFixed(1)} kWh/月</div>
+              </div>
+            </div>
+
+            <figure class="chart-card tco-figure">
+              <div id="tco-chart" class="tco-chart" aria-hidden="false"></div>
+              <figcaption class="tco-legend">
+                <span class="tco-key tco-key-mac">Mac mini（本体＋電気代の累計）</span>
+                <span class="tco-key tco-key-vps"><span id="tco-legend-vps">XServer VPS</span>（月額の累計）</span>
+                <span class="tco-key tco-key-be">損益分岐月</span>
+              </figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table data-comparison-table="true">
+                <thead>
+                  <tr>
+                    <th>国内VPS</th>
+                    <th class="num">参考月額（税込）</th>
+                    <th class="num">期間合計（税込）</th>
+                    <th class="num">Mac 回収月</th>
+                    <th>この期間の目安</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vpsProviders3.map(({ provider }) => {
+                    const row = initialRow(provider.slug);
+                    return (
+                      <tr id={`tco-row-${provider.slug}`} class={provider.slug === tcoDefaults.vpsSlug ? 'highlight-row' : ''}>
+                        <td><strong>{provider.name}</strong></td>
+                        <td class="num" id={`tco-row-${provider.slug}-monthly`}>{fmtYen(row.monthly)}/月</td>
+                        <td class="num" id={`tco-row-${provider.slug}-total`}>{fmtYen(row.total)}</td>
+                        <td class="num" id={`tco-row-${provider.slug}-be`}>{row.breakEven === null ? '回収不可' : `${row.breakEven}ヶ月目`}</td>
+                        <td id={`tco-row-${provider.slug}-verdict`}>{row.vpsCheaper ? 'VPS の方が割安' : 'Mac 購入の方が割安'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p class="tool-footnote">
+              前提: Mac は稼働時間中に用途別の平均消費電力、待機時は {IDLE_W}W 想定。VPS は初期費用 0 円・月払い税込の参考目安（推定試算）。
+            </p>
+
+            <div class="share-panel" aria-label="TCO試算の共有と引用コピー">
+              <h3 class="share-heading">このTCO試算を共有・引用する</h3>
+              <div class="share-grid">
+                <div class="share-row">
+                  <input id="tco-share-url" class="share-input" type="text" readonly aria-label="現在設定の共有URL" value={canonicalUrl} />
+                  <button id="tco-copy-url" class="share-btn" type="button">共有URLをコピー</button>
+                </div>
+                <div>
+                  <label for="tco-share-md" class="share-label">Markdown 引用スニペット</label>
+                  <textarea id="tco-share-md" class="share-textarea" readonly></textarea>
+                </div>
+                <div class="share-actions">
+                  <button id="tco-copy-md" class="share-btn share-btn-secondary" type="button">Markdownをコピー</button>
+                  <span id="tco-copy-status" class="share-status" role="status" aria-live="polite"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sb-vps-disclaimers">
+            <p>
+              <strong>価格表記（税込総額表示）:</strong> 掲載金額はすべて税込表示です。価格確認日：2026年12月21日時点（参照元：Apple公式 Mac mini 価格表／XServer VPS公式／ABLENET VPS公式／さくらのVPS公式）。
+            </p>
+            <p>
+              ※契約期間条件・初期費用・最低利用期間・更新時の通常価格変動、および電気代等のTCO試算前提は各社公式条件により異なります。最新の料金・キャンペーンは必ず各社公式サイトでご確認ください。
+            </p>
+            <p>
+              ※ここで紹介するVPSは24時間稼働・外部公開用途向けの比較対象であり、GPU非搭載プラン等は手元Mac miniと同等のローカルLLM推論速度を保証するものではありません。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下層161ページ回遊ディレクトリ（<main>内配置により孤立ページ0件・既存44内部リンク100%保持） -->
+      <section class="sb-sec-dark sb-directory-sec" aria-labelledby="sec-directory-title">
+        <div class="sb-sec-inner">
+          <span class="sb-sec-kicker">05 / FULL BENCHMARK INDEX &amp; 161-PAGE ARCHIVE</span>
+          <h2 id="sec-directory-title" class="sb-sec-title">検証記事・計算機・英語版の全ディレクトリ</h2>
+
+          <div class="sb-dir-meta-grid">
+            <div class="sb-dir-meta-card">
+              <p>
+                <span class="sb-dir-kicker">誰向け</span>
+                API課金高騰や24時間稼働停止を抑えたい個人開発者・ローカルAI運用者向け
+              </p>
+              <p>
+                <span class="sb-dir-kicker">検証基準</span>
+                実測値（Apple Silicon 実機計測＋決定論ベンチ）と未検証推定値を全記事で厳密分離
+              </p>
+            </div>
+            <div class="sb-dir-meta-card">
+              <p>
+                <span class="sb-dir-kicker">Who It's For</span>
+                Solo engineers &amp; local-AI builders comparing Apple Silicon hardware and 24/7 VPS hosting.
+              </p>
+              <p>
+                <span class="sb-dir-kicker">Standard</span>
+                Hardware-measured telemetry is strictly separated from formula-based estimates across all 161 pages.
+              </p>
+            </div>
+          </div>
+
+          <div class="sb-dir-columns">
+            <div class="sb-dir-group">
+              <h3 class="sb-dir-heading">検証ピラー記事一覧（日本語・全17本）</h3>
+              <ul class="sb-dir-list">
+                {jaPillarLinks.map((item) => (
+                  <li>
+                    <a class="sb-dir-link" href={item.href}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="sb-dir-group">
+              <h3 class="sb-dir-heading">計算機・56構成DB・一次データ</h3>
+              <ul class="sb-dir-list">
+                {jaToolAndDbLinks.map((item) => (
+                  <li>
+                    <a class="sb-dir-link" href={item.href}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="sb-dir-group">
+              <h3 class="sb-dir-heading">English Editions &amp; Tools</h3>
+              <ul class="sb-dir-list">
+                {enDirectoryLinks.map((item) => (
+                  <li>
+                    <a class="sb-dir-link" href={item.href}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer sb-home-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>SiliconBench</strong> — ローカルAI・Apple Silicon・クラウド併用環境の実測ベンチマーク検証メディア
+        </div>
+        <div>
+          <a href="/about/">運営・検証ポリシー</a> ・ <a href="/privacy/">プライバシーポリシー / PR表記</a>
+        </div>
       </div>
-      <div class="proof-row">
-        <span class="proof-kicker">実績</span>
-        <span class="proof-text">27B Q2_0 <strong>16.21 tok/s (+57.4%)</strong>・ヒープ <strong>236 MB (-90.1%)</strong>・150ラウンド熱警告 <strong>0件</strong> を実機記録</span>
-      </div>
-    </div>
-    <div class="vps-card-grid" aria-label="迷ったときの入り口">
-      <div class="vps-card">
-        <strong>① 国内VPS 5社比較・最安構築</strong>
-        <p class="vps-card-note">24時間Bot・Web公開向けの国内主要VPS 5社の月額・耐久性を比較して選べます。</p>
-        <a href="/articles/japan-vps-5-providers-comparison-bot-llm/"><strong>国内VPS 5社徹底比較ガイド →</strong></a>
-      </div>
-      <div class="vps-card">
-        <strong>② Mac mini 推奨構成・周辺機器</strong>
-        <p class="vps-card-note">16GB vs 24GBの動作実績と、24時間運用に必要な外付けUSB4 SSD・UPS構成を確認できます。</p>
-        <a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini 周辺機器完全ガイド →</strong></a>
-      </div>
-      <div class="vps-card">
-        <strong>③ 30秒 TCO / API 損益計算機</strong>
-        <p class="vps-card-note">VPSとMac mini購入の総額比較、およびクラウドAPI課金の損益分岐月を即時試算できます。</p>
-        <a href="/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Mac 総保有コスト計算機 →</strong></a>
-      </div>
-    </div>
-    <div class="sb-fv-cta-row" data-cta-zone="fv_direct_offers">
-      <a
-        class="sb-offer-btn"
-        href={fvXserver.url}
-        target="_blank"
-        rel={fvXserver.rel}
-        data-sb-slug="xserver-vps"
-      >【PR】XServer VPS 公式サイトでプランを見る →</a>
-      <img border="0" width="1" height="1" src={fvXserver.trackingPixelUrl} class="affiliate-pixel" alt="" />
-      <a
-        class="sb-offer-btn"
-        href={fvRakutenMac.url}
-        target="_blank"
-        rel={fvRakutenMac.rel}
-        data-sb-slug="rakuten-m4-mac-mini"
-      >【PR】M4 Mac mini を楽天市場で見る →</a>
-      <img border="0" width="1" height="1" src={fvRakutenMac.trackingPixelUrl} class="affiliate-pixel" alt="" />
-    </div>
-    <div class="sb-fv-more-row">
-      <a class="sb-fv-en-link" href="/en/compatibility/"><strong>English Edition (EN) →</strong></a>
-      <details class="sb-fv-details">
-        <summary>すべての計算機・検証データベース・特設ガイドを開く（14件）</summary>
-        <p class="sb-fv-details-body">
-          <strong>構成DB・一次データ:</strong> <a href="/compatibility/">56構成マトリクス</a> ・ <a href="/data/">一次実測データ JSON/CSV</a> ・ <a href="/about/">検証ポリシー</a><br />
-          <strong>特設ガイド:</strong> <a href="/apple-silicon-llm-matrix/">動作早見マトリクス</a> ・ <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS防御設計</a> ・ <a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/">nvdriver vs Apple Silicon</a> ・ <a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/">Laravel Rust × VPS 5社</a><br />
-          <strong>対話ツール・EN:</strong> <a href="/tools/apple-silicon-llm-calculator/">メモリ・電気代</a> ・ <a href="/tools/apple-silicon-llm-speed-kv-calculator/">推論速度・KVキャッシュ</a> ・ <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">API損益分岐点</a> ・ <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD＆USB4転送</a> ・ <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid LLM (EN)</a> ・ <a href="/en/data/">Open Data (EN)</a> ・ <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac TCO (EN)</a>
+
+      <div class="sb-footer-legal">
+        <p>
+          Apple、Mac mini、Apple M4、および macOS は、米国その他の国・地域で登録された Apple Inc. の商標または登録商標です。当サイト（SiliconBench）は独立した技術検証メディアであり、Apple Inc. および各VPS事業者との提携・承認・スポンサー関係はありません。掲載している数値は当サイト独自の環境で計測した非公式ベンチマーク結果です。
         </p>
-      </details>
-    </div>
-  </section>
+        <p>計測値は同一実機・記載条件における実測値であり、環境・モデル・バージョンにより変動します。</p>
+      </div>
 
-  <h2 style="margin-top: 0;">検証ピラー記事一覧（全17本）</h2>
+      <p class="footer-amazon-notice">
+        Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。
+      </p>
+    </footer>
 
-  <div style="display: grid; gap: 1.35rem;">
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">12/2 速報 #16｜QuixiAI nvdriver vs Apple Silicon</span>
-        <span>公開日: 2026-12-02</span>
-        <span>実測基準機: M4 Mac mini (16GB)</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/">
-          QuixiAI「nvdriver」vs M4 Mac mini 比較（公開情報×16GB実測基点）
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        Rust (no_std) 製オープンソースドライバ nvdriver の制限解除点とコミュニティ上のベンチ注意点を整理し、当ラボ実測済み M4 Mac mini 16GB（16.21 tok/s / 150ラウンド熱警告 0件）と冷静に棲み分けを比較します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/"><strong>nvdriver vs Apple Silicon 比較を読む →</strong></a>
-      </p>
-    </article>
+    <!-- 既存の受動クリック計測（BaseLayout.astro と完全同一契約） -->
+    <script is:inline>
+      document.addEventListener(
+        'click',
+        function (ev) {
+          try {
+            var target = ev.target && ev.target.closest ? ev.target.closest('a[data-sb-slug]') : null;
+            if (!target || !navigator.sendBeacon) return;
+            var slug = target.getAttribute('data-sb-slug');
+            if (!slug) return;
+            var lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
+            navigator.sendBeacon(
+              '/api/click-event',
+              JSON.stringify({ slug: slug, ref: location.pathname, lang: lang }),
+            );
+          } catch (_) {}
+        },
+        { passive: true },
+      );
+    </script>
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">12/2 速報 #17｜Laravel for Rust × 国内VPS 5社</span>
-        <span>公開日: 2026-12-02</span>
-        <span>テーマ: 単一バイナリ × VPS コスト比較</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/">
-          Laravel for Rust × 国内 VPS 5社比較：単一バイナリと2GB帯コスト革命
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        2026年12月1日公開の Laravel Rust（Axum＋Tokio・公開ベータ）が PHP-FPM 比の常駐メモリをどう減らし、ABLENET / XServer / さくら / KAGOYA / ConoHa の 2GB〜4GB 帯運用にどう活きるか解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/"><strong>Laravel Rust × VPS 5社ガイドを読む →</strong></a>
-      </p>
-    </article>
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">新着ガイド #14｜推論エンジン比較</span>
-        <span>公開日: 2026-12-02</span>
-        <span>実測基準機: M4 Mac mini (16GB)</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/">
-          M4 Mac mini（16GB）ローカルLLM推論エンジン比較：Ollama・llama.cpp・MLXの選び方
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        <code>llama.cpp</code> 実測基準（<code>16.21 tok/s</code>・Metal 上限 <code>12.42 GiB</code>・常駐ヒープ <code>236 MB</code>）をもとに、Ollama・llama.cpp・MLX の構造差と使い分け、USB4 SSD 保管＆国内 VPS 併用まで整理しています。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/"><strong>エンジン比較ガイドを読む →</strong></a>
-      </p>
-    </article>
+    <!-- トップページ専用インタラクション（2Dレイヤー分解・実測切替・速度デモ・vpsTcoUi.js統合） -->
+    <script>
+      import arenaData from '../data/heroArenaSnapshot.json';
+      import { initTcoCalculator } from '../lib/vpsTcoUi.js';
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">新着ガイド #15｜KVキャッシュ量子化・長文対策</span>
-        <span>公開日: 2026-12-02</span>
-        <span>実測基準機: M4 Mac mini (16GB)</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/">
-          ローカルLLMのKVキャッシュ量子化（q8_0/q4_0）とコンテキスト長最適化ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        4k では速いのに 16k〜32k で急に重くなる FP16 KV キャッシュ膨張の仕組みと、M4 16GB 実測にもとづく <code>q8_0</code> / <code>q4_0</code> 設定・物理限界時の逃げ道を解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/apple-silicon-llm-kv-cache-quantization-context-guide/"><strong>KVキャッシュ最適化ガイドを読む →</strong></a>
-      </p>
-    </article>
+      const JA_CHARS_PER_TOKEN = 0.65;
+      const SAMPLE_TEXT =
+        'M4 Mac mini（16GB）でローカルLLMを動かすと、手元で静音・月額0円のまま検証できます。一方、24時間稼働や外部公開、16GBを超えるメモリが必要な用途は国内VPSと使い分けることで無理なく運用できます。';
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">キラーガイド #1｜周辺機器・USB4 SSD・正弦波UPS</span>
-        <span>公開日: 2026-12-02</span>
-        <span>実測基準機: M4 Mac mini (16GB)</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/">
-          Mac mini（M4/M6）ローカルLLM＆24/7運用のおすすめ周辺機器完全ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        本体選び（M4整備済み vs 未計測 M6）から、Mac 特有の 10Gbps 落ちを避ける USB4 40Gbps 外付け SSD・ドック、電力計測スマートプラグ＆正弦波 UPS まで 9 製品を順番に解説しています。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>周辺機器ガイドを読む →</strong></a>
-      </p>
-    </article>
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isReducedMotion = () => reducedMotionQuery.matches;
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">キラーガイド #2｜国内VPS 5社徹底比較</span>
-        <span>公開日: 2026-12-02</span>
-        <span>テーマ: 常駐Bot・API窓口・TCO比較</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/japan-vps-5-providers-comparison-bot-llm/">
-          常駐Bot・ローカルLLM併用向け 国内VPS 5社徹底比較ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        ABLENET / XServer VPS / さくらのVPS / KAGOYA CLOUD VPS / ConoHa VPS の 5 社を「常駐Bot・Web/API・開発環境」別に比較し、M4 Mac mini 購入との TCO 分岐点を整理しています。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/japan-vps-5-providers-comparison-bot-llm/"><strong>国内VPS 5社比較を読む →</strong></a>
-      </p>
-    </article>
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #11｜長時間熱耐久・連続推論実測</span>
-        <span>公開日: 2026-12-01</span>
-        <span>実測機: M4 Mac mini (16GB)</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/">
-          M4 Mac mini (16GB) 150ラウンド連続推論・熱スロットリング・Swap耐久実測レポート
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        1K / 4K / 8K コンテキスト帯を計 150 ラウンド連続実行し、1K帯 <strong>17.67 tok/s（ドリフト +0.70%）</strong>・8K帯 <strong>15.11 tok/s</strong>、pmset 熱警告 <strong>0件</strong> を検証しました。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>耐久レポートを読む →</strong></a>
-      </p>
-    </article>
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #1｜ローカルLLM最適化</span>
-        <span>公開日: 2026-11-28</span>
-        <span>実測機: M4 Mac mini (16GB)</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">
-          AIエージェントの課金高騰・割り当て枯渇を防ぐ！M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        27Bモデルを M4 Mac mini (16GB) でチューニングし、生成速度 <strong>10.30 → 16.21 tok/s（+57.4%）</strong>、常駐ヒープ <strong>2,374 → 236 MB（-90.1%）</strong> を達成した実測記録をもとに、追加費用0円の常時稼働パイプライン設計と16GB機の明確な限界（StrataやMagnitude上位モデルが乗らない理由）までを徹底解説します。
-      </p>
-      <div class="kpi-grid" style="margin-bottom: 0.5rem;">
-        <div class="kpi-card">
-          <div class="kpi-label">Decode 生成速度</div>
-          <div class="kpi-value">16.21 tok/s</div>
-          <div class="kpi-delta">+57.4%（10.30 → 16.21）</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Dirty ヒープ占有</div>
-          <div class="kpi-value">236 MB</div>
-          <div class="kpi-delta">-90.1%（2,374 → 236 MB）</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">物理フットプリント</div>
-          <div class="kpi-value">0.897 GB</div>
-          <div class="kpi-delta">-68.4%（2.840 → 0.897 GB）</div>
-        </div>
-      </div>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      // 1. Stickyヘッダー実測高さ＋余白を --sticky-header-height へ同期
+      const stickyHeader = document.getElementById('sb-sticky-header');
+      const syncStickyOffset = () => {
+        if (!stickyHeader) return;
+        const h = Math.ceil(stickyHeader.getBoundingClientRect().height + 12);
+        document.body.style.setProperty('--sticky-header-height', `${h}px`);
+        document.documentElement.style.setProperty('--sticky-header-height', `${h}px`);
+      };
+      syncStickyOffset();
+      window.addEventListener('resize', syncStickyOffset, { passive: true });
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #2｜API課金防衛 × セキュリティ</span>
-        <span>公開日: 2026-11-28</span>
-        <span>テーマ: キャッシュ失効対策・サンドボックス設計</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/ai-agent-cache-billing-sandbox-guide/">
-          AIコーディングエージェントのキャッシュ失効課金とDocker隔離リスクを防ぐ！低予算・安全サンドボックス運用ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        プロンプトキャッシュの TTL 失効や履歴改変による再課金ループの仕組みと、ホストカーネルを共有する標準 Docker だけでは防ぎきれない間接プロンプトインジェクション対策を整理。月20ドル枠・暗号化AIチャット・使い捨て隔離VPSの現実的な使い分けを解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/ai-agent-cache-billing-sandbox-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      // 2. 2Dレイヤー分解ステージ制御（CSS変数 --explode 0..1）
+      const stageShell = document.getElementById('macmini-stage');
+      const rangeInput = document.getElementById('explode-range') as HTMLInputElement | null;
+      const rangeOut = document.getElementById('explode-range-out');
+      const btnFull = document.getElementById('explode-btn-full');
+      const btnHalf = document.getElementById('explode-btn-half');
+      const mobileAnnoList = document.getElementById('sb-anno-mobile-list');
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #3｜耐障害インフラ × IaC</span>
-        <span>公開日: 2026-11-28</span>
-        <span>テーマ: セルフホストGit・低遅延CLI・AWS CDK</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/selfhosted-git-low-latency-cli-iac-guide/">
-          GitHub障害で開発を止めない！軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC運用ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        GitHub の大規模障害でも手を止めない二重 Push・VPS ミラー構成、ポーリング処理に起因する TUI 入力遅延や tmux/SSH 迷子を解消するセッション管理、さらに AWS コンソール手作業から迷わず抜け出す CDK 2層スタック設計をまとめて解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/selfhosted-git-low-latency-cli-iac-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      let currentPct = 0;
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #4｜ストレージ設計 × NVMe SSD</span>
-        <span>公開日: 2026-11-28</span>
-        <span>テーマ: USB4 / Thunderbolt 4・モデル保管設計</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">
-          M4 Mac mini (16GB) で複数ローカルLLMを扱うための外付けNVMe SSD選びとストレージ設計ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        256GB / 512GB 内蔵 SSD を GGUF モデルと <code>HF_HOME</code> キャッシュで圧迫しないためのデータ配置設計と、Apple Silicon Mac で「USB 3.2 Gen 2x2（20Gbps）製品が 10Gbps へ低下する罠」を避ける外付け SSD の選定基準を解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      const applyExplode = (pct: number) => {
+        const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+        currentPct = clamped;
+        const ratio = clamped / 100;
+        if (stageShell) {
+          stageShell.style.setProperty('--explode', ratio.toFixed(2));
+          stageShell.classList.toggle('is-annotated', ratio >= 0.45);
+        }
+        if (mobileAnnoList) {
+          mobileAnnoList.hidden = ratio < 0.45;
+        }
+        if (rangeInput) {
+          rangeInput.value = String(clamped);
+          rangeInput.setAttribute('aria-valuenow', String(clamped));
+          const valText =
+            clamped === 0
+              ? '0%（組み立て状態）'
+              : clamped === 50
+                ? '50%（半分展開）'
+                : clamped === 100
+                  ? '100%（全層展開）'
+                  : `${clamped}%展開`;
+          rangeInput.setAttribute('aria-valuetext', valText);
+        }
+        if (rangeOut) rangeOut.textContent = `${clamped}%`;
+        if (btnFull) {
+          const isOpen = clamped === 100;
+          btnFull.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
+          btnFull.textContent = isOpen ? '組み立てに戻す' : '中身を開いて見る';
+        }
+        if (btnHalf) {
+          btnHalf.setAttribute('aria-pressed', clamped === 50 ? 'true' : 'false');
+        }
+      };
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #5｜24時間常駐運用 × 電源・launchd</span>
-        <span>公開日: 2026-11-28</span>
-        <span>テーマ: caffeinate・pmset・電源保護・ログ管理</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/">
-          自宅のM4 Mac miniでローカルLLM・自動Botを24時間365日無停止運用するための電源・スリープ・launchd設計ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        <code>caffeinate -s</code> / <code>-i</code> の使い分け、ポート 8080 競合を防ぐ <code>launchd</code> の時刻ずらし設計、ログ肥大化や FileVault 再起動ロックへの向き合い方、雷サージ・ワットチェッカーによる物理電源防衛までを実践的に整理しました。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      rangeInput?.addEventListener('input', () => {
+        applyExplode(Number(rangeInput.value));
+      });
+      rangeInput?.addEventListener('change', () => {
+        applyExplode(Number(rangeInput.value));
+      });
+      btnFull?.addEventListener('click', () => {
+        applyExplode(currentPct === 100 ? 0 : 100);
+      });
+      btnHalf?.addEventListener('click', () => {
+        applyExplode(50);
+      });
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #6｜AIボット防御 × Cloudflare Radar実測</span>
-        <span>公開日: 2026-11-28</span>
-        <span>一次データ: Cloudflare Radar API（28日間）</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">
-          Cloudflare Radar公式データで見るAIボット・自動トラフィックの実態！個人VPS・ブログの無料枠防御＆低予算運用ガイド
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        Cloudflare Radar API v4 の28日間実測データ（世界トラフィックの <strong>{radarSnapshot.botClass.global.bot}%</strong>・日本の <strong>{radarSnapshot.botClass.jp.bot}%</strong> が自動ボット、AIボットの <strong>{(radarSnapshot.aiBotsCrawlPurpose[0].pct + radarSnapshot.aiBotsCrawlPurpose[1].pct).toFixed(2)}%</strong> が学習・複合目的）をもとに、無料枠の静的配信＋Cloudflare WAF＋<code>robots.txt</code> と軽量 VPS 分離による低予算防御設計を解説します。
-      </p>
-      <div class="kpi-grid" style="margin-bottom: 0.5rem;">
-        <div class="kpi-card">
-          <div class="kpi-label">世界（Global）自動ボット</div>
-          <div class="kpi-value">{radarSnapshot.botClass.global.bot}%</div>
-          <div class="kpi-delta">人間: {radarSnapshot.botClass.global.human}%</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">日本（JP）自動ボット</div>
-          <div class="kpi-value">{radarSnapshot.botClass.jp.bot}%</div>
-          <div class="kpi-delta">ClaudeBot が UA 別首位 (13.39%)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">直近28日の検証済み障害</div>
-          <div class="kpi-value">{radarSnapshot.outages.totalCount} 件</div>
-          <div class="kpi-delta">停電・技術障害・ケーブル切断等</div>
-        </div>
-      </div>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      // fineポインタ＆デスクトップ（>=1024px）＆通常モーション時のみ ±6px パララックス（常時rAFなし）
+      const desktopPointerQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
+      const viewportBox = document.getElementById('sb-layer-viewport');
+      const resetParallax = () => {
+        if (!stageShell) return;
+        for (const k of ['--px-top', '--py-top', '--px-core', '--py-core', '--px-base', '--py-base']) {
+          stageShell.style.setProperty(k, '0px');
+        }
+      };
+      viewportBox?.addEventListener(
+        'pointermove',
+        (ev) => {
+          if (!stageShell || !desktopPointerQuery.matches || isReducedMotion()) return;
+          const rect = viewportBox.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const nx = Math.min(1, Math.max(-1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
+          const ny = Math.min(1, Math.max(-1, ((ev.clientY - rect.top) / rect.height) * 2 - 1));
+          stageShell.style.setProperty('--px-top', `${(nx * 6).toFixed(1)}px`);
+          stageShell.style.setProperty('--py-top', `${(ny * 4).toFixed(1)}px`);
+          stageShell.style.setProperty('--px-core', `${(nx * 2.5).toFixed(1)}px`);
+          stageShell.style.setProperty('--py-core', `${(ny * 1.5).toFixed(1)}px`);
+          stageShell.style.setProperty('--px-base', `${(nx * -4).toFixed(1)}px`);
+          stageShell.style.setProperty('--py-base', `${(ny * -3).toFixed(1)}px`);
+        },
+        { passive: true },
+      );
+      viewportBox?.addEventListener('pointerleave', resetParallax, { passive: true });
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #7｜トークン削減 × CLI 実測</span>
-        <span>公開日: 2026-11-29</span>
-        <span>実測環境: Apple M4 Mac mini / rtk 1.2.1</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/rtk-rust-token-killer-m4-benchmark-guide/">
-          rtk (Rust Token Killer) を M4 Mac mini で実測検証！Claude Code / CLI の出力トークン削減効果と限界
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        <code>rtk 1.2.1</code> を M4 Mac mini に導入し、<code>pytest</code>（<strong>87.3%削減</strong>）・<code>git log -n 20</code>（<strong>39.3%削減</strong>）・<code>git status</code>（6.5%削減）・<code>npm run build</code>（1.7%削減）の圧縮率と情報欠落の有無を実測。グローバルフックを入れずに安全に併用する現実解を解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/rtk-rust-token-killer-m4-benchmark-guide/"><strong>記事を読む →</strong></a>
-      </p>
-    </article>
+      // 3. 実測データ比較＋プロファイル01/02/03切替（厳密null判定＆2軸再正規化）
+      type Rec = {
+        id?: string;
+        label?: string;
+        buildId: string;
+        tokPerSec: number;
+        avgScore: number;
+        rssGb: number | null;
+        swapMb: number | null;
+        ctxTokens: number | null;
+      };
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #8｜運用トラブルシューティングハブ</span>
-        <span>公開日: 2026-11-29</span>
-        <span>対象環境: M4 Mac mini (16GB) / launchd / llama-server</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">
-          M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブルシューティング完全ハブ
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        ポート 8080 競合（<code>-np 1</code>）、Dirty ヒープ／Swap 急増（12.42 GiB 上限）、<code>caffeinate</code> 漏れと FileVault 再起動ロック、外付け SSD の 10Gbps 低下・<code>mmap</code> 切断、API 429 フォールバックまで 5 大障害領域の診断コマンドと復旧チェックリストを1本に集約しました。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/"><strong>トラブルシューティングハブを読む →</strong></a>
-      </p>
-    </article>
+      const isFiniteVal = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+      const isPos = (v: unknown): v is number => isFiniteVal(v) && v > 0;
+      const clamp01 = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #9｜購入・構成比較</span>
-        <span>公開日: 2026-11-29</span>
-        <span>テーマ: 16GB vs 24GB・量子化境界・VPS併用</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">
-          M4 Mac mini 16GB vs 24GB ローカルLLM購入比較：量子化別動作ラインとVPS併用分岐点
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        Metal 作業上限 <code>12.42 GiB</code>（16GB 実測）と <code>24GB</code> 推定域の境界、1-bit/Q2・Q4・Q8 のモデル早見表、さらに「16GB＋外付けNVMe＋VPS併用」と「24GB単体購入」のコスト分岐式を実測と未検証を切り分けて比較します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>購入比較ガイドを読む →</strong></a>
-      </p>
-    </article>
+      const computeIndex = (target: Rec, base: Rec) => {
+        if (!isPos(base.tokPerSec) || !isPos(base.avgScore) || !isPos(target.tokPerSec) || !isPos(target.avgScore)) {
+          return { display: '—（算出不可）', provisional: false };
+        }
+        const rTok = target.tokPerSec / base.tokPerSec;
+        const rAvg = target.avgScore / base.avgScore;
+        if (isPos(target.rssGb) && isPos(base.rssGb)) {
+          const rMem = base.rssGb / target.rssGb;
+          const idx = Math.round(100 * (0.4 * rTok + 0.35 * rAvg + 0.25 * rMem) * 10) / 10;
+          return { display: idx.toFixed(1), provisional: false };
+        }
+        const idx = Math.round(100 * ((40 / 75) * rTok + (35 / 75) * rAvg) * 10) / 10;
+        return { display: idx.toFixed(1), provisional: true };
+      };
 
-    <article class="card">
-      <div class="article-meta">
-        <span class="pill">ピラー記事 #10｜トラブル深掘り解決</span>
-        <span>公開日: 2026-11-29</span>
-        <span>テーマ: Metal OOM・Swapスラッシング実測対策</span>
-      </div>
-      <h3 style="margin-top: 0.25rem; font-size: 1.3rem;">
-        <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">
-          Apple Silicon Metal OOM・Swapスラッシング解消ガイド：メモリ圧縮とヒープ膨張の実測対策
-        </a>
-      </h3>
-      <p style="color: var(--text-muted);">
-        <code>10.30 → 16.21 tok/s</code>・<code>physical footprint 2.840 → 0.897 GB (-68.4%)</code>・<code>Dirty Malloc Large 2,374 → 236 MB (-90.1%)</code>・<code>Swap +2,621.2 → -122.8 MB</code> の一次実測データをもとに、30秒診断コマンドとリバートした NG 設定（<code>--load-mode none</code> 等）を解説します。
-      </p>
-      <p style="margin: 0.85rem 0 0;">
-        <a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>解消ガイドを読む →</strong></a>
-      </p>
-    </article>
-  </div>
+      const fmtTok = (v: number | null) => (!isFiniteVal(v) ? '—（ログ未記録）' : `${v.toFixed(2)} tok/s`);
+      const fmtRss = (v: number | null) => (!isFiniteVal(v) ? '—（ログ未記録）' : `${v.toFixed(2)} GB`);
+      const fmtSwap = (v: number | null) => (!isFiniteVal(v) ? '—（ログ未記録）' : `${v.toFixed(1)} MB`);
+      const fmtCtx = (v: number | null) => {
+        if (!isFiniteVal(v)) return '—（ログ未記録）';
+        const kLabel = v === 65536 ? '（64K）' : v === 32768 ? '（32K）' : v === 8192 ? '（8K）' : '';
+        return `${Math.round(v).toLocaleString('ja-JP')} tokens${kLabel}`;
+      };
+      const fmtScore = (v: number | null) => (!isFiniteVal(v) ? '—（ログ未記録）' : `${v.toFixed(2)} / 100`);
 
-  <section class="guide-wrapup" aria-labelledby="home-wrapup">
-    <h2 id="home-wrapup">迷ったら、この順番で読んでみてください</h2>
-    <p>
-      どの記事も「これを買えば解決」と言い切るためではなく、あなたの用途に合う答えを自分で選べるように書いています。最初の一歩に迷ったら、次の順番がいちばん遠回りになりにくいはずです。
-    </p>
-    <ol>
-      <li><a href="/tools/vps-vs-local-mac-cost-calculator/">総保有コスト計算機</a>で、Mac 購入と VPS のどちらが自分の期間・用途に合うかを確かめる</li>
-      <li>Mac に傾いたら <a href="/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">16GB vs 24GB 購入比較</a>、VPS に傾いたら <a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS 5社比較</a>で候補を絞る</li>
-      <li>動かし始めてつまずいたら <a href="/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/">トラブルシューティングハブ</a>へ戻ってくる</li>
-    </ol>
-    <p>
-      数字はすべて「実測」か「推定」かを明記しています。気になる条件があれば、計算機の共有URLを保存して、あとから見比べてみてください。
-    </p>
-  </section>
+      let viewMode: 'baseline' | 'optimized' = 'optimized';
+      let selectedProfileId = '01';
 
-  <section class="card" style="margin-top: 2rem;">
-    <h2 style="margin-top: 0;">English Editions &amp; Interactive Tools（英語圏向け検証記事・計算機：全14ページ）</h2>
-    <div class="proof-strip" aria-label="Site audience, verification standard, and measured proof">
-      <div class="proof-row">
-        <span class="proof-kicker">Who It's For</span>
-        <span class="proof-text">Solo engineers &amp; local-AI builders cutting cloud API spend and 24/7 Mac + VPS downtime.</span>
-      </div>
-      <div class="proof-row">
-        <span class="proof-kicker">Standard</span>
-        <span class="proof-text">Every guide separates hardware-measured telemetry from modeled estimates and failure rollbacks.</span>
-      </div>
-      <div class="proof-row">
-        <span class="proof-kicker">Proof</span>
-        <span class="proof-text">M4 16GB 27B Q2_0 tuned to <strong>16.21 tok/s (+57.4%)</strong>, <strong>236 MB</strong> dirty heap, and <strong>150/150</strong> rounds with <strong>0</strong> thermal warnings.</span>
-      </div>
-    </div>
-    <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-      <li><a href="/en/tools/apple-silicon-llm-calculator/"><strong>Apple Silicon Local LLM VRAM, Speed &amp; Electricity Calculator (USD / US &amp; EU Presets)</strong></a></li>
-      <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/"><strong>VPS vs Local Mac mini (M4) TCO &amp; Break-Even Calculator (USD)</strong></a></li>
-      <li><a href="/en/tools/apple-silicon-llm-speed-kv-calculator/"><strong>Apple Silicon LLM Speed (tok/s) &amp; KV Cache Simulator (USD)</strong></a></li>
-      <li><a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"><strong>Cloud LLM API Spend vs. Mac mini Break-Even Calculator (USD)</strong></a></li>
-      <li><a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"><strong>Mac mini LLM SSD Capacity &amp; USB 3.2 vs USB4 Transfer Time Calculator</strong></a></li>
-      <li><a href="/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/"><strong>Mac mini (M4/M6) 24/7 Local LLM Hardware: USB4 SSD, Power Meter &amp; UPS Guide</strong></a></li>
-      <li><a href="/en/rtk-rust-token-killer-m4-benchmark-guide/"><strong>rtk (Rust Token Killer) M4 Mac mini Benchmark: Up to 87.3% CLI Token Reduction</strong></a></li>
-      <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/"><strong>M4 Mac mini (16GB) Hybrid Local LLM Guide (+57.4% Speed &amp; -90.1% Heap)</strong></a></li>
-      <li><a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"><strong>M4 Mac mini 16GB vs 24GB for Local LLMs: Quantization Limits &amp; VPS Break-Even</strong></a></li>
-      <li><a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"><strong>Fixing Apple Silicon Metal OOM &amp; Swap Thrashing: Memory Compression &amp; Heap Fixes</strong></a></li>
-      <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"><strong>Setting Up External NVMe Storage for Local LLMs on M4 Mac mini (16GB)</strong></a></li>
-      <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"><strong>Running a Home M4 Mac mini 24/7 for Local LLMs and Scheduled Agents</strong></a></li>
-      <li><a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"><strong>AI Bot Traffic on Small VPS (Cloudflare Radar Data): Free WAF &amp; Static Edge Defense</strong></a></li>
-      <li><a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"><strong>M4 Mac mini (16GB) 150-Round Endurance Test: Thermal Throttling &amp; Swap Drift</strong></a></li>
-    </ul>
-  </section>
-</BaseLayout>
+      const btnBase = document.getElementById('cmp-btn-base');
+      const btnOpt = document.getElementById('cmp-btn-opt');
+      const elActiveLabel = document.getElementById('cmp-active-label');
+      const elIndexVal = document.getElementById('cmp-index-value');
+      const elProvBadge = document.getElementById('cmp-provisional-badge');
+      const elProvNote = document.getElementById('cmp-provisional-note');
+      const elValTok = document.getElementById('val-tok');
+      const elValRss = document.getElementById('val-rss');
+      const elValCtx = document.getElementById('val-ctx');
+      const elValAvg = document.getElementById('val-avg');
+      const elBarTok = document.getElementById('bar-tok');
+      const elBarRss = document.getElementById('bar-rss');
+      const elBarCtx = document.getElementById('bar-ctx');
+      const elBarAvg = document.getElementById('bar-avg');
+      const elDescTok = document.getElementById('desc-tok');
+      const elDescRss = document.getElementById('desc-rss');
+      const elDescCtx = document.getElementById('desc-ctx');
+      const elDescAvg = document.getElementById('desc-avg');
+
+      const getActiveProfile = () =>
+        arenaData.profiles.find((p) => p.id === selectedProfileId) ?? arenaData.profiles[0];
+
+      // 4. 応答スピード体感シミュレーション（ボタン起点のみ・待機時rAFゼロ）
+      const demoPlayBtn = document.getElementById('speed-demo-play') as HTMLButtonElement | null;
+      const demoStatus = document.getElementById('speed-demo-status');
+      const demoBaseRate = document.getElementById('demo-base-rate');
+      const demoOptTitle = document.getElementById('demo-opt-title');
+      const demoOptRate = document.getElementById('demo-opt-rate');
+      const demoBaseBar = document.getElementById('demo-base-bar');
+      const demoOptBar = document.getElementById('demo-opt-bar');
+      const demoBaseText = document.getElementById('demo-base-text');
+      const demoOptText = document.getElementById('demo-opt-text');
+      const demoBaseTime = document.getElementById('demo-base-time');
+      const demoOptTime = document.getElementById('demo-opt-time');
+
+      let demoRafId = 0;
+      const stopDemo = () => {
+        if (demoRafId) {
+          cancelAnimationFrame(demoRafId);
+          demoRafId = 0;
+        }
+      };
+
+      const renderStaticDemo = () => {
+        stopDemo();
+        const baseTok = arenaData.baseline.tokPerSec;
+        const prof = getActiveProfile();
+        const optTok = prof.tokPerSec;
+        if (demoOptTitle) demoOptTitle.textContent = `${prof.id} ${prof.label}（${prof.buildId}）`;
+
+        if (!isPos(baseTok) || !isPos(optTok)) {
+          if (demoPlayBtn) demoPlayBtn.disabled = true;
+          if (demoStatus) demoStatus.textContent = '—（再生不可）';
+          if (demoBaseRate) demoBaseRate.textContent = '—（再生不可）';
+          if (demoOptRate) demoOptRate.textContent = '—（再生不可）';
+          if (demoBaseBar) demoBaseBar.style.transform = 'scaleX(0)';
+          if (demoOptBar) demoOptBar.style.transform = 'scaleX(0)';
+          return;
+        }
+
+        if (demoPlayBtn) demoPlayBtn.disabled = false;
+        const baseSec = SAMPLE_TEXT.length / (baseTok * JA_CHARS_PER_TOKEN);
+        const optSec = SAMPLE_TEXT.length / (optTok * JA_CHARS_PER_TOKEN);
+        if (demoBaseRate) demoBaseRate.textContent = `${baseTok.toFixed(2)} tok/s`;
+        if (demoOptRate) demoOptRate.textContent = `${optTok.toFixed(2)} tok/s`;
+        if (demoBaseText) demoBaseText.textContent = SAMPLE_TEXT;
+        if (demoOptText) demoOptText.textContent = SAMPLE_TEXT;
+        if (demoBaseBar) demoBaseBar.style.transform = 'scaleX(1)';
+        if (demoOptBar) demoOptBar.style.transform = 'scaleX(1)';
+        if (demoBaseTime) demoBaseTime.textContent = `完了目安: ${baseSec.toFixed(2)} 秒`;
+        if (demoOptTime) demoOptTime.textContent = `完了目安: ${optSec.toFixed(2)} 秒`;
+        if (demoStatus) {
+          demoStatus.textContent = isReducedMotion()
+            ? `標準 ${baseSec.toFixed(2)}秒 vs 最適化後 ${optSec.toFixed(2)}秒（動きを減らす設定のため即時表示）`
+            : `標準 ${baseSec.toFixed(2)}秒 vs 最適化後 ${optSec.toFixed(2)}秒（待機中）`;
+        }
+      };
+
+      const startDemo = () => {
+        const baseTok = arenaData.baseline.tokPerSec;
+        const prof = getActiveProfile();
+        const optTok = prof.tokPerSec;
+        if (!isPos(baseTok) || !isPos(optTok)) {
+          renderStaticDemo();
+          return;
+        }
+        if (isReducedMotion()) {
+          renderStaticDemo();
+          return;
+        }
+        stopDemo();
+        const totalChars = SAMPLE_TEXT.length;
+        const baseCps = baseTok * JA_CHARS_PER_TOKEN;
+        const optCps = optTok * JA_CHARS_PER_TOKEN;
+        const baseDur = totalChars / baseCps;
+        const optDur = totalChars / optCps;
+        const startTs = performance.now();
+        if (demoStatus) demoStatus.textContent = '同時シミュレーション再生中...';
+
+        const tick = (now: number) => {
+          const elapsed = (now - startTs) / 1000;
+          const bProg = clamp01(elapsed / baseDur);
+          const oProg = clamp01(elapsed / optDur);
+          const bChars = Math.min(totalChars, Math.floor(bProg * totalChars));
+          const oChars = Math.min(totalChars, Math.floor(oProg * totalChars));
+
+          if (demoBaseText) demoBaseText.textContent = SAMPLE_TEXT.slice(0, bChars);
+          if (demoOptText) demoOptText.textContent = SAMPLE_TEXT.slice(0, oChars);
+          if (demoBaseBar) demoBaseBar.style.transform = `scaleX(${bProg.toFixed(4)})`;
+          if (demoOptBar) demoOptBar.style.transform = `scaleX(${oProg.toFixed(4)})`;
+          if (demoBaseTime) demoBaseTime.textContent = `経過: ${Math.min(elapsed, baseDur).toFixed(2)} 秒`;
+          if (demoOptTime) demoOptTime.textContent = `経過: ${Math.min(elapsed, optDur).toFixed(2)} 秒`;
+
+          if (bProg < 1 || oProg < 1) {
+            demoRafId = requestAnimationFrame(tick);
+          } else {
+            demoRafId = 0;
+            if (demoBaseTime) demoBaseTime.textContent = `完了: ${baseDur.toFixed(2)} 秒`;
+            if (demoOptTime) demoOptTime.textContent = `完了: ${optDur.toFixed(2)} 秒`;
+            if (demoStatus) demoStatus.textContent = `完了：標準 ${baseDur.toFixed(2)}秒 vs 最適化後 ${optDur.toFixed(2)}秒`;
+          }
+        };
+        demoRafId = requestAnimationFrame(tick);
+      };
+
+      demoPlayBtn?.addEventListener('click', startDemo);
+
+      const renderComparison = () => {
+        const base = arenaData.baseline;
+        const prof = getActiveProfile();
+        const rec: Rec = viewMode === 'baseline' ? base : prof;
+        const idxInfo = computeIndex(rec, base);
+
+        if (btnBase) btnBase.setAttribute('aria-pressed', viewMode === 'baseline' ? 'true' : 'false');
+        if (btnOpt) btnOpt.setAttribute('aria-pressed', viewMode === 'optimized' ? 'true' : 'false');
+
+        if (elActiveLabel) {
+          elActiveLabel.textContent =
+            viewMode === 'baseline'
+              ? `標準（実測基準：${base.buildId}）`
+              : `${prof.id} ${prof.label}（${prof.buildId}）`;
+        }
+        if (elIndexVal) elIndexVal.textContent = idxInfo.display;
+        if (elProvBadge) elProvBadge.hidden = !idxInfo.provisional;
+        if (elProvNote) elProvNote.hidden = !idxInfo.provisional;
+
+        if (elValTok) elValTok.textContent = fmtTok(rec.tokPerSec);
+        if (elBarTok) elBarTok.style.transform = `scaleX(${isPos(rec.tokPerSec) ? clamp01(rec.tokPerSec / 60).toFixed(4) : '0'})`;
+        if (elDescTok) {
+          elDescTok.textContent = isPos(rec.tokPerSec)
+            ? `1秒あたりにAIが出力できる文字の速さ（1 tok≒約0.65文字・日本語で約${(rec.tokPerSec * JA_CHARS_PER_TOKEN).toFixed(1)}文字/秒目安）`
+            : '出力速度の記録がありません';
+        }
+
+        if (elValRss) elValRss.textContent = fmtRss(rec.rssGb);
+        if (elBarRss) elBarRss.style.transform = `scaleX(${isPos(rec.rssGb) ? clamp01(rec.rssGb / 16).toFixed(4) : '0'})`;
+        if (elDescRss) {
+          elDescRss.textContent = isPos(rec.rssGb)
+            ? `AIが実際に占有しているメモリ量（Swap＝メモリ不足でSSDへ一時退避した量：${fmtSwap(rec.swapMb)}・余裕あり）`
+            : '元ログにメモリ占有量（RSS）およびSwap退避量の記録がないため未表示です';
+        }
+
+        if (elValCtx) elValCtx.textContent = fmtCtx(rec.ctxTokens);
+        if (elBarCtx) elBarCtx.style.transform = `scaleX(${isPos(rec.ctxTokens) ? clamp01(rec.ctxTokens / 65536).toFixed(4) : '0'})`;
+        if (elDescCtx) {
+          elDescCtx.textContent = isPos(rec.ctxTokens)
+            ? `AIが一度に覚えておける文章の長さの目安（実測 ${fmtCtx(rec.ctxTokens)}）`
+            : '元ログにコンテキスト長の記録がないため未表示です';
+        }
+
+        if (elValAvg) elValAvg.textContent = fmtScore(rec.avgScore);
+        if (elBarAvg) elBarAvg.style.transform = `scaleX(${isPos(rec.avgScore) ? clamp01(rec.avgScore / 100).toFixed(4) : '0'})`;
+        if (elDescAvg) {
+          if (viewMode === 'baseline') {
+            elDescAvg.textContent = `標準設定（${base.buildId}）の5軸平均スコア（JSON構文・長文抽出・連続5回安定性の基準評価）`;
+          } else if (prof.id === '02') {
+            elDescAvg.textContent = `${prof.label}（${prof.buildId}・当サイト検証 全${arenaData.meta.totalBuilds}ビルド中）の5軸平均スコア`;
+          } else {
+            elDescAvg.textContent = `${prof.label}（${prof.buildId}）の5軸平均スコア（JSON構文・長文抽出・連続5回安定性の実測評価）`;
+          }
+        }
+
+        // Section 03 プロファイルカードの選択状態同期
+        document.querySelectorAll<HTMLButtonElement>('.sb-profile-select-btn').forEach((btn) => {
+          const isMatch = btn.dataset.profileId === selectedProfileId;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+        document.querySelectorAll<HTMLElement>('[data-profile-card]').forEach((card) => {
+          card.classList.toggle('is-selected', card.dataset.profileCard === selectedProfileId);
+        });
+
+        renderStaticDemo();
+      };
+
+      btnBase?.addEventListener('click', () => {
+        viewMode = 'baseline';
+        renderComparison();
+      });
+      btnOpt?.addEventListener('click', () => {
+        viewMode = 'optimized';
+        renderComparison();
+      });
+      document.querySelectorAll<HTMLButtonElement>('.sb-profile-select-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.profileId;
+          if (!pid) return;
+          selectedProfileId = pid;
+          viewMode = 'optimized';
+          renderComparison();
+        });
+      });
+
+      // Section 02 -> Section 04 (#vps-compare) スムーズスクロールボタン（FV <a>数へ影響させない）
+      document.querySelectorAll<HTMLButtonElement>('[data-scroll-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.scrollTarget;
+          if (!targetId) return;
+          const targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+          syncStickyOffset();
+          targetEl.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        });
+      });
+
+      applyExplode(0);
+      renderComparison();
+
+      // 5. 既存 vpsTcoUi.js を1文字も改変せず初期化（禁止誇張語を含まない文言マップを供給）
+      initTcoCalculator({
+        prefix: 'tco',
+        currency: 'JPY',
+        locale: 'ja-JP',
+        rateMin: 15,
+        rateMax: 60,
+        t: {
+          yen: ' 円',
+          perMonth: '/月',
+          never: '回収不可',
+          chartAria: 'Mac mini と国内VPSの累計コスト推移グラフ',
+          monthTick: (m: number) => `${m}ヶ月`,
+          beTick: (m: number) => `${m}ヶ月目で逆転`,
+          monthsOut: (m: number) => `${m}ヶ月`,
+          hoursOut: (h: number) => `${h}時間`,
+          verdictVpsTitle: (name: string, m: number) => `判定: ${m}ヶ月なら ${name} の方が割安な目安`,
+          verdictVpsDetail: (gap: string, be: number | null, cheapest: string, cheapestName: string) =>
+            `Mac mini 購入より ${gap} 抑えられる試算です。` +
+            (be === null ? 'この条件では Mac の電気代目安が VPS 月額を上回るため回収対象外です。' : `Mac が本体代を回収する目安は ${be}ヶ月目以降です。`) +
+            `（参考最下限候補：${cheapestName} 期間合計 ${cheapest}）`,
+          verdictMacTitle: (m: number) => `判定: ${m}ヶ月使うなら Mac mini 購入の方が割安な目安`,
+          verdictMacDetail: (gap: string, be: number | null, name: string) =>
+            `${name} を借り続けるより ${gap} 抑えられ、${be}ヶ月目で本体代を回収する試算です。外部公開窓口だけVPSへ分ける併用も選べます。`,
+          macNote: (price: string, power: string) => `本体 ${price} ＋ 電気代 ${power}/月`,
+          vpsNote: (name: string, monthly: string, tier: string) => `${name} ${tier} ${monthly}/月`,
+          beValue: (m: number) => `${m}ヶ月目`,
+          beNeverNote: 'VPS 月額が Mac の電気代以下のため回収対象外',
+          beInside: '選択期間内に本体代を回収する目安',
+          beOutside: (m: number) => `${m}ヶ月以内には回収しない目安`,
+          powerNote: (kwh: string, w: number) => `${kwh} kWh/月（稼働時 ${w}W・待機 6W）`,
+          rowVps: 'VPS の方が割安',
+          rowMac: 'Mac 購入の方が割安',
+          cardPrice: (monthly: string, tier: string, total: string, m: number) => `${tier} 参考 ${monthly}/月 ・ ${m}ヶ月合計 ${total}`,
+          guideVpsTitle: (n: number) => `この条件では ${n}社の VPS が Mac mini 購入より割安な目安です`,
+          guideVpsText: (m: number) => `${m}ヶ月の総額目安で Mac mini を下回る候補を比較できます。`,
+          guideMacTitle: 'この条件では Mac mini 購入の方が長期的に割安な目安です',
+          guideMacText: (mac: string) => `${mac} を手元に置き、24時間稼働や外部公開窓口を VPS で補う構成も選べます。`,
+          copiedUrl: '共有URLをコピーしました',
+          copiedMd: 'Markdown引用スニペットをコピーしました',
+          markdown: (d: Record<string, string | number>) => [
+            '> **VPS vs ローカル Mac mini 総保有コスト試算（SiliconBench）**',
+            `> - **条件**: ${d.use} / 1日 \`${d.hours}h\` / 期間 \`${d.months}ヶ月\` / ${d.macLabel}`,
+            `> - **総保有コスト**: Mac \`${d.macTotal}\` vs ${d.vpsName} \`${d.vpsTotal}\`（Mac 回収: ${d.breakEven}）`,
+            `> - **${d.verdict}**`,
+            `> - **再現リンク**: [同じ条件で再試算する](${d.url})`,
+          ],
+        },
+      });
+    </script>
+  </body>
+</html>

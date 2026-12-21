@@ -11,3 +11,8 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/assets/macmini-layers/*.webp
+  Cache-Control: public, max-age=86400, must-revalidate
+  X-Content-Type-Options: nosniff
+
