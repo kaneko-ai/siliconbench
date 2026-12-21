@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const pageTitle = 'M4 Mac mini 16GB Hybrid Local LLM: +57% Speed & -90% Heap';
-const pageDesc = 'Deterministic Apple M4 Mac mini (16GB) benchmarks tuning Ternary-Bonsai-2.5-27B Q2_0 from 10.30 to 16.21 tok/s (+57.4%), cutting Dirty Malloc heap from 2,374 MB to 236 MB (-90.1%), and defining clear 16GB hardware limits.';
+const seoTitle = 'M4 Mac mini 16GB Hybrid LLM: +57% tok/s Guide | SiliconBench';
+const pageDesc = 'Measured M4 Mac mini (16GB) Ternary-Bonsai-2.5-27B Q2_0 guide: 10.30 to 16.21 tok/s (+57.4%), Dirty Malloc 2,374 to 236 MB (-90.1%) & 16GB limits.';
 const canonicalPath = '/en/m4-mac-mini-16gb-hybrid-llm-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -68,7 +69,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -286,6 +287,9 @@ const jsonLd = [
         <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">External NVMe SSD Storage Guide for M4 Mac mini Local LLMs</a></li>
         <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Always-On M4 Mac mini Server: Power, Sleep &amp; launchd Design</a></li>
         <li><a href="/apple-silicon-llm-matrix/">Apple Silicon (8GB–64GB+) Local LLM Compatibility Matrix (JP)</a></li>
+        <li><a href="/#macmini-stage">Inspect the hybrid host M4 Mac mini 16GB on the 2D stage</a></li>
+        <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">Calculate 3-year TCO for local Mac plus VPS routing (USD)</a></li>
+        <li><a href="/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/">Looped Transformer and Yasakani RTX 5090 architecture notes</a></li>
       </ul>
     </div>
   </article>

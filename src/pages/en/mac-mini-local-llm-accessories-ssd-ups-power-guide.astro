@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini Local LLM Gear — 40Gbps USB4 SSD, Watt Plug, UPS';
+const seoTitle = 'Mac mini LLM Gear: 40Gbps USB4 SSD & Sine UPS | SiliconBench';
 const pageDesc = 'Essential 24/7 Mac mini (M4 measured / 2026 M6 ref) local LLM gear: 40Gbps USB4 NVMe docks avoiding 10Gbps drops, Matter watt plug & 550VA pure sine UPS.';
 const canonicalPath = '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -56,7 +57,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={pageTitle}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -281,5 +282,14 @@ const jsonLd = [
         Starting with verified storage bandwidth and clean power protection eliminates nearly all avoidable friction from a 24/7 local AI workstation.
       </p>
     </section>
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related Reference Guides &amp; Stage</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/#macmini-stage">Explore the M4 16GB host hardware inside the interactive 2D stage</a></li>
+        <li><a href="/#vps-compare">Compare VPS backup endpoints to shield home power outages</a></li>
+        <li><a href="/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/">Weigh M5 Pro, Max, Ultra, and RTX 5090 tiers before upgrading</a></li>
+      </ul>
+    </div>
   </article>
 </BaseLayout>

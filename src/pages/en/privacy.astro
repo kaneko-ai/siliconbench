@@ -1,11 +1,25 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_ORIGIN } from '../../lib/geoSchema.js';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Privacy Policy & Affiliate Disclosure',
+    url: `${SITE_ORIGIN}/en/privacy/`,
+    inLanguage: 'en',
+    description:
+      'FTC affiliate disclosure, Amazon Associates notice, and external transmission policy for SiliconBench.',
+  },
+];
 ---
 <BaseLayout
   title="Privacy Policy & Affiliate Disclosure | SiliconBench"
   description="FTC affiliate disclosure, Amazon Associates notice, and external transmission policy for SiliconBench."
   canonicalPath="/en/privacy/"
   lang="en"
+  jsonLd={jsonLd}
 >
   <article class="card">
     <h1>Privacy Policy &amp; Affiliate Disclosure</h1>

@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const pageTitle = 'rtk (Rust Token Killer) M4 Benchmark: CLI Token Reduction';
-const pageDesc = 'Deterministic Apple M4 Mac mini benchmarks for rtk 1.2.1: pytest -87.3% (726 B to 92 B), git log -n 20 -39.3%, git status -6.5%, and npm run build -1.7%, plus why global rtk init hooks stay disabled.';
+const seoTitle = 'rtk M4 Benchmark: -87.3% CLI Token Reduction | SiliconBench';
+const pageDesc = 'M4 Mac mini rtk 1.2.1 benchmark: pytest -87.3% (726 B to 92 B), git log -n 20 -39.3%, git status -6.5%, npm run build -1.7%; rtk init kept off.';
 const canonicalPath = '/en/rtk-rust-token-killer-m4-benchmark-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -68,7 +69,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -248,6 +249,8 @@ const jsonLd = [
         <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">Setting Up External NVMe Storage for Local LLMs on M4 Mac mini</a></li>
         <li><a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">Running a Home M4 Mac mini 24/7: Power, Sleep &amp; launchd Design</a></li>
         <li><a href="/articles/rtk-rust-token-killer-m4-benchmark-guide/">Original Japanese Article（rtk M4 Mac mini 実測ベンチマーク）</a></li>
+        <li><a href="/#macmini-stage">Review the benchmark host M4 Mac mini 16GB on the 2D stage</a></li>
+        <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">Estimate post-rtk 3-year VPS vs. local Mac mini spending</a></li>
       </ul>
     </div>
   </article>

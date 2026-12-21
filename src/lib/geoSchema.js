@@ -117,7 +117,7 @@ export function buildEmpiricalDatasetSchema(lang = 'ja') {
  */
 export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lang = 'ja' } = {}) {
   const isEn = lang === 'en';
-  const cleanTitle = (pageTitle || '').split('｜')[0].trim() || canonicalPath;
+  const cleanTitle = (pageTitle || '').split('｜')[0].split(' | ')[0].trim() || canonicalPath;
   const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
   const items = [
     {

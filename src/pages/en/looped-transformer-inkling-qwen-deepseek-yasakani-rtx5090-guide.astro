@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Looped Transformers (Inkling 2 Mini, Qwen 3.8, DeepSeek V4.1) & Yasakani RTX 5090 Guide';
-const pageDesc = 'Practical Dec 2026 evaluation of Looped Transformers (Inkling 2 Mini, 132MB Looped-Qwen3.8-Flash-Next adapter, DeepSeek V4.1 Flash) vs. the Japan-built RTX 5090 engine YASAKANI (up to 1,260 tok/s published), focusing on thinking-token savings vs. decode speed.';
+const seoTitle = 'Looped Transformers & Yasakani RTX 5090 Test | SiliconBench';
+const pageDesc = 'Dec 2026 review: Inkling 2 Mini, 132MB Looped-Qwen3.8-Flash-Next & DeepSeek V4.1 Flash vs RTX 5090 YASAKANI (1,260 tok/s published) & thinking ROI.';
 const canonicalPath = '/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
 const jaPath = '/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -65,7 +66,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Looped Transformers & Yasakani RTX 5090 Local LLM Guide | SiliconBench"
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -269,6 +270,14 @@ const jsonLd = [
 
     <div class="citation-box">
       <strong>Verification Boundary Note:</strong> Only the M4 Mac mini (16GB) numbers (<code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on <code>27B Q2_0</code>, <code>236 MB</code> dirty heap, <code>0</code> thermal alerts) are SiliconBench lab measurements. All Inkling 2 Mini, Looped-Qwen3.8-Flash-Next, DeepSeek V4.1 Flash, and YASAKANI (RTX 5090) figures are unmeasured published vendor or community reports.
+    </div>
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related Hardware Baseline &amp; TCO Tools</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/#macmini-stage">View the 12.42 GiB Metal cap baseline on the M4 16GB 2D stage</a></li>
+        <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">Compare large GPU spend against a Mac mini plus VPS split</a></li>
+      </ul>
     </div>
   </article>
 </BaseLayout>

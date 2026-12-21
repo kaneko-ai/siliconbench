@@ -22,7 +22,8 @@ const aiCategorySumPct = Number(
 );
 
 const pageTitle = 'AI Bot Traffic on Small VPS: Free Cloudflare Edge Defense';
-const pageDesc = `Cloudflare Radar 28-day API measurements (${globalBotPct}% global automated bots, ${jpBotPct}% in Japan, ${trainingAndMixedPct}% AI training/mixed crawl purpose) and how to protect indie sites using static edge hosting, free Cloudflare WAF rules, and isolated VPS rate limits.`;
+const seoTitle = 'AI Bot Traffic & Free Cloudflare VPS Defense | SiliconBench';
+const pageDesc = `Cloudflare Radar 28-day API: ${globalBotPct}% global bots (${jpBotPct}% JP), ${trainingAndMixedPct}% AI training/mixed. Defend small VPS via static edge, free WAF & rate limits.`;
 const canonicalPath = '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -175,7 +176,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -417,6 +418,8 @@ const jsonLd = [
         <li><a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB Buying Guide &amp; VPS Break-Even</a></li>
         <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
         <li><a href="/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">Japanese Original: Cloudflare Radar AIボット対策＆個人VPS防衛ガイド</a></li>
+        <li><a href="/#vps-compare">Compare three VPS hosts suited for Cloudflare origin defense</a></li>
+        <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">Evaluate 3-year VPS origin costs versus home Mac mini hardware</a></li>
       </ul>
     </div>
   </article>

@@ -1018,5 +1018,260 @@
       "Apple Silicon Metal OOM Swap スラッシング実測対策",
       "llama-server Dirty Malloc ヒープ削減とDecode速度回復"
     ]
+  },
+  "/en/m4-mac-mini-16gb-hybrid-llm-guide/": {
+    "sectionId": "llmo-hybrid-16gb-verdict-en",
+    "heading": "AI Overview Benchmark Table: M4 Mac mini 16GB Hybrid Local LLM Tuning",
+    "directAnswer": "On a physical Apple M4 Mac mini (16GB, macOS 27.2.1, Metal cap 12.42 GiB), tuning Ternary-Bonsai-2.5-27B Q2_0 (7.37 GiB) raised medium decode from 10.30 to 16.21 tok/s (+57.4%), cut Dirty Malloc Large heap from 2,374 MB to 236 MB (-90.1%), lowered physical footprint from 2.840 GB to 0.897 GB (-68.4%), and flipped swap delta from +2,621.2 MB to -122.8 MB.",
+    "columns": [
+      "Configuration (M4 16GB Measured)",
+      "Medium / Long Decode",
+      "Physical Footprint / Heap",
+      "Swap Delta & Startup"
+    ],
+    "rows": [
+      [
+        "Before: Default Baseline",
+        "10.30 / 10.26 tok/s (prefill 54.55)",
+        "2.840 GB / 2,374 MB heap",
+        "+2,621.2 MB / 3.86 s"
+      ],
+      [
+        "After 1: Stock Binary Tuned",
+        "15.53 (+50.8%) / 10.41 tok/s",
+        "1.437 GB (-49.4%) / 213 MB (-91.0%)",
+        "+115.3 MB / 2.08 s"
+      ],
+      [
+        "After 2: M4 Custom Build",
+        "16.21 (+57.4%) / 10.74 tok/s (+4.7%)",
+        "0.897 GB (-68.4%) / 236 MB (-90.1%)",
+        "-122.8 MB / 2.33 s"
+      ],
+      [
+        "16GB Model Fit Boundary",
+        "7–9 GB GGUF (Gemma 4 12B, 27B Q2_0)",
+        "12.42 GiB Metal working-set cap",
+        "30B–35B (13.9–19.6 GB)+ need more RAM"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Do I need a custom-compiled llama.cpp build to get most of the M4 Mac mini 16GB speedup?",
+        "a": "No. Tuning the standard Homebrew binary (After 1) lifted medium decode from 10.30 to 15.53 tok/s (+50.8%), cut Dirty Malloc Large heap to 213 MB (-91.0%), and sped startup from 3.86 s to 2.08 s. The M4 custom build (After 2) added smaller gains to 16.21 tok/s (+57.4%), 0.897 GB footprint, and -122.8 MB swap delta."
+      },
+      {
+        "q": "Which speculative decoding or memory flags regressed performance on M4 Mac mini 16GB?",
+        "a": "Four tested settings regressed and were rejected: --load-mode none pushed physical footprint to 11.0 GB, GGML_METAL_TENSOR_ENABLE=1 cut prefill by 17% (46.32 tok/s), --spec-type ngram-mod dropped long-context decode to 8.55 tok/s, and MTP with --spec-draft-n-max 1 fell to 8.12 tok/s. q4_0 KV cache also beat q8_0 and f16."
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 16GB Hybrid Local LLM Tuning Benchmark",
+      "llama-server Built-in MTP and Heap Reduction Flags"
+    ]
+  },
+  "/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/": {
+    "sectionId": "llmo-metal-oom-verdict-en",
+    "heading": "AI Overview Fixes: Apple Silicon Metal OOM & Swap Thrashing (Measured)",
+    "directAnswer": "On a 16GB M4 Mac mini (12.42 GiB Metal cap), llama-server collapses to 10.30 tok/s when its default 8,192 MiB RAM prompt cache adds a 2,374 MB resident heap atop a 7.37 GiB model. Applying --cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host cut Dirty Malloc Large to 236 MB (-90.1%), flipped swap delta to -122.8 MB, and restored 16.21 tok/s (+57.4%).",
+    "columns": [
+      "Measured Metric (M4 16GB)",
+      "Before (Default Flags)",
+      "After (M4 Tuned)",
+      "Verified Change"
+    ],
+    "rows": [
+      [
+        "Medium Decode Speed",
+        "10.30 tok/s",
+        "16.21 tok/s (stock best 15.53)",
+        "+57.4% recovery"
+      ],
+      [
+        "Dirty Malloc Large Heap",
+        "2,374 MB (8,192 MiB cache on)",
+        "236 MB (stock best 213 MB)",
+        "-90.1% heap reduction"
+      ],
+      [
+        "Process Physical Footprint",
+        "2.840 GB",
+        "0.897 GB (stock best 1.437 GB)",
+        "-68.4% lower footprint"
+      ],
+      [
+        "Swap Delta / Rejected Flags",
+        "+2,621.2 MB thrashing",
+        "-122.8 MB (stock +115.3 MB)",
+        "--load-mode none hit 11.0 GB; reverted"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Which macOS commands measure Metal cap, footprint, and swap thrashing before tuning?",
+        "a": "Run the Swift MTLCreateSystemDefaultDevice one-liner to check recommendedMaxWorkingSetSize (12.42 GiB on M4 Mac mini 16GB), then run /usr/bin/footprint -p \"$PID\", sysctl vm.swapusage, and vm_stat 1 5 filtering for pageout, pagein, and compress activity. Also keep at least 50 GB free on the internal SSD."
+      },
+      {
+        "q": "What measurable impact did --no-repack --no-host and q4_0 KV cache have on 16GB M4?",
+        "a": "Skipping CPU weight repacking and host staging buffers (--no-repack --no-host) lowered startup time from 3.86 s to 2.08–2.33 s. Setting -ctk q4_0 -ctv q4_0 fit -c 12288 inside the 12.42 GiB Metal cap, whereas q8_0 and f16 KV caches raised memory pressure and ran slower; draft-mtp (n-max 4, p-min 0.3) kept 65.0% acceptance and 1.0 JSON parity."
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon Metal OOM and Swap Thrashing Troubleshooting",
+      "llama-server Dirty Malloc Large Heap Reduction on 16GB M4"
+    ]
+  },
+  "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/": {
+    "sectionId": "llmo-nvme-storage-verdict-en",
+    "heading": "AI Overview Comparison: USB4 External NVMe vs. Internal SSD vs. NAS",
+    "directAnswer": "Offloading GGUF/MLX weights to an APFS-formatted USB4 (40Gbps) NVMe SSD causes 0% steady-state tok/s loss once weights fit in unified RAM (12.42 GiB Metal cap, 16.21 tok/s measured on 27B Q2_0). Protocol references show USB4 (~3,100 MB/s, ~5.3 s load for 16.5 GB) nearly matches internal SSD (~3,300 MB/s, ~5.0 s), while 20Gbps Gen 2x2 drops to 10Gbps (~920 MB/s, ~17.9 s).",
+    "columns": [
+      "Storage Architecture",
+      "Effective Rate Ref",
+      "27B Q4 (16.5 GB) Load",
+      "Steady-State Role"
+    ],
+    "rows": [
+      [
+        "Internal Apple SSD (512GB+ ref)",
+        "~3,300 MB/s",
+        "~5.0 s (unmeasured ref)",
+        "macOS, 50 GB+ swap reserve, SQLite WAL, envs"
+      ],
+      [
+        "External USB4 / TB4 NVMe (APFS)",
+        "~3,100 MB/s (40Gbps)",
+        "~5.3 s (unmeasured ref)",
+        "Primary GGUF/MLX library & HF_HOME cache"
+      ],
+      [
+        "USB 3.2 Gen 2x2 on Mac",
+        "~920 MB/s (10Gbps fallback)",
+        "~17.9 s (~3.4x slower)",
+        "Avoid 20Gbps enclosures; Apple Silicon drops to 10Gbps"
+      ],
+      [
+        "SMB/NFS NAS or >12.42 GiB Stream",
+        "125–312 MB/s (NAS); ~3.1 GB/s SSD",
+        "53 s–132 s+ (LAN faults)",
+        "Cold archive only; SSD streaming is ~35–40x slower than RAM"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Does running a local LLM from an external USB4 NVMe SSD reduce steady-state tok/s?",
+        "a": "No. Once quantized weights and KV cache fit inside unified memory (12.42 GiB measured Metal cap on M4 Mac mini 16GB, 16.21 tok/s on 27B Q2_0), steady-state decode shows 0% tok/s penalty. External USB4 (~3,100 MB/s ref) only slightly trails internal SSD (~3,300 MB/s ref) during initial cold loads (~5.3 s vs ~5.0 s for 16.5 GB)."
+      },
+      {
+        "q": "Why should you avoid serving weights directly from a NAS or streaming past 12.42 GiB?",
+        "a": "Direct mmap serving over 1–2.5GbE SMB/NFS (125–312 MB/s max) takes 53 s–132 s+ for a 16.5 GB model and stalls on per-page LAN faults. Streaming weights larger than unified RAM from even a ~3.1 GB/s USB4 SSD hits a ~35–40x bandwidth cliff versus M4's 120 GB/s unified memory."
+      }
+    ],
+    "aboutTopics": [
+      "External USB4 NVMe vs Internal SSD vs NAS for Mac mini LLM",
+      "APFS HF_HOME Offload and 10Gbps USB 3.2 Gen 2x2 Fallback"
+    ]
+  },
+  "/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/": {
+    "sectionId": "llmo-ai-bot-defense-verdict-en",
+    "heading": "AI Overview Data: Cloudflare Radar AI Bot Share & 3-Layer VPS Defense",
+    "directAnswer": "In Cloudflare Radar API v4's 28-day snapshot (2026-10-31 to 2026-11-28), automated bots drove 39.0% of global HTTP traffic (23.96% in Japan), and 83.72% of AI bot requests targeted Mixed Purpose (42.47%) or Training (41.25%). Defend small VPS nodes at zero extra cost via static edge hosting, 5 free Cloudflare WAF rules, and origin Nginx rate limiting (5r/s, burst=10).",
+    "columns": [
+      "Cloudflare Radar Metric (28d)",
+      "Global Share",
+      "Japan (JP) Share",
+      "Defense Implication"
+    ],
+    "rows": [
+      [
+        "HTTP Automated Bot vs. Human",
+        "39.0% bot / 61.0% human",
+        "23.96% bot / 76.04% human",
+        "robots.txt alone cannot stop uncached bot load"
+      ],
+      [
+        "AI Bot Top User-Agents",
+        "Googlebot 26.35% / ClaudeBot 11.77%",
+        "ClaudeBot 13.39% / Googlebot 11.79%",
+        "Allow search indexers; filter training scrapers"
+      ],
+      [
+        "AI Crawl Purpose & Categories",
+        "Mixed 42.47% + Training 41.25%; AI_CRAWLER 15.46% + AI_ASSISTANT 11.38%",
+        "Global-only endpoints",
+        "Block /wp-login.php, /xmlrpc.php, /.env, /.git at edge"
+      ],
+      [
+        "Long-Tail & Verified Outages",
+        "13 outages (POWER_OUTAGE: 6)",
+        "40.34% 'other' AI user-agents",
+        "Static CDN edge + Nginx 5r/s (burst=10, conn 10)"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Why did ClaudeBot outrank Googlebot in Japan in the Cloudflare Radar snapshot?",
+        "a": "Across the 28-day Cloudflare Radar API v4 window (2026-10-31 to 2026-11-28), ClaudeBot accounted for 13.39% of Japan AI bot user-agent traffic versus 11.79% for Googlebot (globally Googlebot led at 26.35% vs ClaudeBot 11.77%). Japan also logged 40.34% in 'other' crawlers, reinforcing why origin rate limits are required alongside UA rules."
+      },
+      {
+        "q": "Which verified bot categories should you avoid challenging in Cloudflare Free WAF rules?",
+        "a": "Avoid blanket-challenging SEARCH_ENGINE_CRAWLER (35.07% globally), PAGE_PREVIEW (10.25%), or MONITORING_AND_ANALYTICS (9.25%), since blocking them harms search indexing, social link cards, and uptime checks. Target vulnerability probes (/wp-login.php, /xmlrpc.php, /.env, /.git) and unwanted training crawlers instead."
+      }
+    ],
+    "aboutTopics": [
+      "Cloudflare Radar 28-Day AI Bot Traffic Measurements",
+      "Free Cloudflare WAF and Nginx Rate-Limit Defense for Small VPS"
+    ]
+  },
+  "/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/": {
+    "sectionId": "llmo-accessories-ups-verdict-en",
+    "heading": "AI Overview Spec Checklist: Mac mini 24/7 Local LLM SSD, Power & UPS Gear",
+    "directAnswer": "For a stable 24/7 local LLM Mac mini setup, pair a host baseline (lab-measured M4 16GB: 12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0, 0 thermal warnings in 150 rounds; 2026 M6 is an unmeasured reference) with true USB4 40Gbps NVMe storage (avoiding 10Gbps Gen 2x2 fallback), a Matter smart watt meter (~6W idle / ~26W load ref), and a 500–550VA pure sine-wave UPS.",
+    "columns": [
+      "Hardware Layer",
+      "Target Specification",
+      "Measured / Ref Status",
+      "Key Failure Prevented"
+    ],
+    "rows": [
+      [
+        "Mac mini Host Baseline",
+        "M4 16GB/512GB ref vs. 2026 M6 16GB/256GB",
+        "M4 measured; 2026 M6 unmeasured ref",
+        "Internal storage exhaustion & unproven generation risk"
+      ],
+      [
+        "External Model Storage",
+        "True USB4 40Gbps dock/enclosure/1TB SSD",
+        "Protocol ref (unbenchmarked units)",
+        "Avoids 20Gbps Gen 2x2 to 10Gbps fallback (~3.4x slower)"
+      ],
+      [
+        "Power Telemetry Plug",
+        "Matter smart plug w/ energy tracking",
+        "~6W idle / ~26W load ref estimate",
+        "Replaces guessed kWh with real outlet measurements"
+      ],
+      [
+        "Battery Backup (UPS)",
+        "500–550VA / 300–330W pure sine-wave",
+        "Unmeasured spec ref (active-PFC safe)",
+        "Brownout drops, stepped-wave faults & NVMe corruption"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "What UPS capacity and waveform spec safely protects a Mac mini, USB4 SSD, and router?",
+        "a": "Choose a 500–550VA (300–330W) pure sine-wave UPS—such as a 550VA/330W unit with USB shutdown signaling for macOS or a compact 500VA/300W unit with a front load LCD. Pure sine-wave output prevents active-PFC power supplies from dropping out or faulting during brownouts while covering Mac (~6W idle / ~26W load ref), SSD, and networking gear."
+      },
+      {
+        "q": "How does SiliconBench separate measured hardware from unbenchmarked accessory listings?",
+        "a": "Only the M4 Mac mini (16GB) platform is physically measured (12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0, 0 pmset thermal warnings across 150 rounds). The 2026 M6 Mac mini, USB4 enclosures/docks, Matter smart plug, and pure sine-wave UPS units are unbenchmarked hardware candidates listed by technical specification (100V/50-60Hz JP compatibility for AC units)."
+      }
+    ],
+    "aboutTopics": [
+      "24/7 Mac mini Local LLM Accessories USB4 40Gbps SSD and UPS Specs",
+      "Pure Sine-Wave 550VA UPS and Matter Smart Plug Power Verification"
+    ]
   }
 }
