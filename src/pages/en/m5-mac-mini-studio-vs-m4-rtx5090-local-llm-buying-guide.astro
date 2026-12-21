@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini M5 Pro & Studio M5 Max/Ultra vs. M4 16GB vs. RTX 5090 (Dec 2026 Guide)';
-const pageDesc = 'Dec 2026 hardware buying matrix comparing our measured M4 Mac mini 16GB baseline (12.42 GiB Metal cap, 16.21 tok/s) against official specs for M5 Pro (307 GB/s), M5 Max (614 GB/s), M5 Ultra (1,228 GB/s), and RTX 5090 (1,792 GB/s).';
+const seoTitle = 'M5 Pro/Max/Ultra vs M4 16GB & RTX 5090 Guide | SiliconBench';
+const pageDesc = 'Dec 2026 matrix: measured M4 16GB (12.42 GiB, 16.21 tok/s) vs M5 Pro (307 GB/s), M5 Max (614 GB/s), M5 Ultra (1,228 GB/s) & RTX 5090 (1,792 GB/s).';
 const canonicalPath = '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const jaPath = '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -57,7 +58,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="M5 Pro/Max/Ultra vs M4 16GB vs RTX 5090 Local LLM Guide | SiliconBench"
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -314,6 +315,15 @@ const jsonLd = [
 
     <div class="citation-box">
       <strong>Verification Boundary Note:</strong> M4 Mac mini (16GB) numbers (<code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on <code>27B Q2_0</code>, <code>236 MB</code> dirty heap, <code>0</code> thermal alerts) are SiliconBench lab measurements. All M5 Pro, M5 Max, M5 Ultra, and RTX 5090 figures are unmeasured official specs and modeled estimates.
+    </div>
+
+    <div class="callout callout-info" style="margin-top: 1.5rem;">
+      <span class="callout-title">Related Hardware Benchmarks &amp; Cost Comparisons</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><a href="/#macmini-stage">Inspect the measured M4 Mac mini 16GB baseline on the 2D stage</a></li>
+        <li><a href="/#vps-compare">Review three VPS offload candidates in the home-page comparison</a></li>
+        <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">Model 3-year total cost for Mac upgrades vs. VPS rental (USD)</a></li>
+      </ul>
     </div>
   </article>
 </BaseLayout>

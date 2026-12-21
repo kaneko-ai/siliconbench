@@ -5,6 +5,7 @@ import { inlineNumericRuntime } from '../../../lib/numericInput.js';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 
 const pageTitle = 'Apple Silicon Local LLM VRAM, Speed & Cost Calculator';
+const seoTitle = 'Apple Silicon LLM RAM, Speed & USD Calculator | SiliconBench';
 const pageDesc = 'Estimate Metal GPU working-set fit, monthly USD electricity cost (US/EU presets), and cloud API break-even for local LLMs on Apple Silicon Macs (16GB–64GB).';
 const canonicalPath = '/en/tools/apple-silicon-llm-calculator/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -70,7 +71,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="website"

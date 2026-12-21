@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const pageTitle = 'Fix Apple Silicon Metal OOM & Swap Thrashing (Measured Fixes)';
-const pageDesc = 'Deterministic 16GB M4 Mac mini benchmark reversing llama-server swap thrashing (+2,621.2 to -122.8 MB), cutting Dirty Malloc Large from 2,374 to 236 MB (-90.1%), physical footprint -68.4%, and restoring decode speed from 10.30 to 16.21 tok/s (+57.4%).';
+const seoTitle = 'Fix Apple Silicon Metal OOM & Swap Thrashing | SiliconBench';
+const pageDesc = '16GB M4 Mac mini llama-server fix: swap +2,621.2 to -122.8 MB, Dirty Malloc 2,374 to 236 MB (-90.1%), footprint -68.4%, 10.30 to 16.21 tok/s (+57.4%).';
 const canonicalPath = '/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -77,7 +78,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -284,6 +285,9 @@ const jsonLd = [
         <li><a href="/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/">M4 Mac mini 16GB vs 24GB Buying Guide: Quantization Limits &amp; VPS Break-Even</a></li>
         <li><a href="/en/tools/apple-silicon-llm-calculator/">Interactive Apple Silicon LLM Memory &amp; USD Cost Calculator</a></li>
         <li><a href="/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Japanese Original: Metal OOM・Swapスラッシング解消ガイド</a></li>
+        <li><a href="/#macmini-stage">Visualize the M4 16GB 12.42 GiB Metal cap on the 2D stage</a></li>
+        <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">Compare RAM-tier upgrades with offloading overflow jobs to a VPS</a></li>
+        <li><a href="/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/">Compact memory-efficient Looped Transformer research overview</a></li>
       </ul>
     </div>
   </article>

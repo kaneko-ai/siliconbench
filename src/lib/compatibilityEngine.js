@@ -471,16 +471,88 @@ export function buildAllCompatibilityEntries() {
 
     // カニバリ回避のためハード・モデル・速度・余白・ROI固有トークンを組み合わせ、幅も 68 前後以下へ抑える
     const titleJa = `${hwTag.ja}×${mTag.ja}：${basisWordJa}${item.headlineTokPerSec}t/s・${headroomTagJa}・${beTagJa}｜SiliconBench`;
-    const titleEn = `${hwTag.en} ${mTag.en}: ${basisWordEn} ${item.headlineTokPerSec}t/s ${headroomTagEn} ${beTagEn} | SiliconBench`;
+    const titleEn = (() => {
+      const hwEnMap = {
+        'm4-16gb': 'M4 16GB',
+        'm4-24gb': 'M4 24GB',
+        'm4-32gb': 'M4 32GB',
+        'm4-pro-24gb': 'M4 Pro 24GB',
+        'm4-pro-48gb': 'M4 Pro 48GB',
+        'm4-max-64gb': 'M4 Max 64GB',
+        'm4-max-128gb': 'M4 Max 128GB',
+      };
+      const modelEnMap = {
+        'bonsai-25-27b-q2-0-mtp': 'Bonsai 27B Q2',
+        'qwen25-7b-q4-k-m': 'Qwen2.5 7B Q4',
+        'qwen25-14b-q4-k-m': 'Qwen2.5 14B Q4',
+        'deepseek-r1-14b-q4-k-m': 'DeepSeek R1 14B Q4',
+        'gemma-3-27b-q4-k-m': 'Gemma 3 27B Q4',
+        'qwen25-32b-q4-k-m': 'Qwen2.5 Coder 32B',
+        'deepseek-r1-32b-q8-0': 'DeepSeek R1 32B Q8',
+        'llama-33-70b-q4-k-m': 'Llama 3.3 70B Q4',
+      };
+      const sign = headroomNum >= 0 ? '+' : '-';
+      const absH = Math.abs(headroomNum);
+      const r1 = Math.round((absH + 1e-9) * 10) / 10;
+      const g0 = `${sign}${Math.round(absH)}G`;
+      const g1 = `${sign}${r1.toFixed(1).replace(/\.0$/, '')}G`;
+      const gP = `${sign}${r1.toFixed(1)}G`;
+      const gE = `${sign}${absH.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}G`;
+      const vWord = item.verdict === 'oom_vps'
+        ? 'OOM'
+        : item.verdict === 'swap_risk'
+          ? 'Swap'
+          : item.verdict === 'tight_4k'
+            ? 'Tight'
+            : 'Fit';
+      const roi = item.vpsBest.breakEvenMonth ? `M${item.vpsBest.breakEvenMonth}` : `${item.maxSafeContextK}K`;
+      const spd = `${item.headlineTokPerSec}t/s`;
+      const p = `${hwEnMap[item.hw.id]} ${modelEnMap[item.model.id]}: `;
+      const suf = ' | SiliconBench';
+      const measFirst = item.isMeasuredFull
+        ? [
+            `${p}${basisWordEn} ${spd} ${vWord} ${gP} ${roi}${suf}`,
+            `${p}${basisWordEn} ${spd} ${vWord} ${g1} ${roi}${suf}`,
+            `${p}${basisWordEn} ${spd} ${vWord} ${g1}${suf}`,
+            `${p}${basisWordEn} ${spd} ${gE} ${roi}${suf}`,
+            `${p}${basisWordEn} ${spd} ${gP} ${roi}${suf}`,
+            `${p}${basisWordEn} ${spd} ${g1} ${roi}${suf}`,
+            `${p}${basisWordEn} ${spd} ${gE}${suf}`,
+            `${p}${basisWordEn} ${spd} ${gP}${suf}`,
+            `${p}${basisWordEn} ${spd} ${g1}${suf}`,
+            `${p}${basisWordEn} ${spd} ${g0}${suf}`,
+          ]
+        : [];
+      const candidates = [
+        ...measFirst,
+        `${p}${basisWordEn} ${spd} ${vWord} ${gP} ${roi}${suf}`,
+        `${p}${basisWordEn} ${spd} ${vWord} ${g1} ${roi}${suf}`,
+        `${p}${basisWordEn} ${spd} ${vWord} ${gP}${suf}`,
+        `${p}${basisWordEn} ${spd} ${vWord} ${g1}${suf}`,
+        `${p}${basisWordEn} ${spd} ${gP} ${roi}${suf}`,
+        `${p}${basisWordEn} ${spd} ${g1} ${roi}${suf}`,
+        `${p}${spd} ${vWord} ${gP} ${roi}${suf}`,
+        `${p}${spd} ${vWord} ${g1} ${roi}${suf}`,
+        `${p}${spd} ${vWord} ${gP}${suf}`,
+        `${p}${spd} ${vWord} ${g1}${suf}`,
+        `${p}${spd} ${gP} ${roi}${suf}`,
+        `${p}${spd} ${g1} ${roi}${suf}`,
+        `${p}${spd} ${gE}${suf}`,
+        `${p}${spd} ${gP}${suf}`,
+        `${p}${spd} ${g1}${suf}`,
+        `${p}${spd} ${g0}${suf}`,
+      ];
+      return candidates.find((c) => c.length >= 57 && c.length <= 60) || candidates[candidates.length - 1];
+    })();
 
     const descJa =
       `${item.hw.nameJa}（Metal上限${item.hw.metalLimitGb}GiB${item.isMeasuredMetal ? '実測' : '推算'}）で ` +
       `${item.model.name} ${item.model.quantLabel}（重み${item.model.weightsGb}GiB）を動かす互換性判定（${item.verdictLabelJa}）。` +
       `4K余裕${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb}GiB・速度${basisWordJa}${item.headlineTokPerSec}tok/s・月額電気代¥${item.monthlyElectricityJpy}を比較。`;
     const descEn =
-      `${item.hw.nameEn} (${item.hw.metalLimitGb} GiB Metal ${item.isMeasuredMetal ? 'measured' : 'est.'}) compatibility with ` +
-      `${item.model.name} ${item.model.quantLabel} (${item.model.weightsGb} GiB weights): ${item.verdictLabelEn}, ` +
-      `${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb} GiB 4K headroom, ${basisWordEn.toLowerCase()} ${item.headlineTokPerSec} tok/s, $${item.monthlyElectricityUsd}/mo power.`;
+      `${item.hw.nameEn} (${item.hw.metalLimitGb} GiB Metal ${item.isMeasuredMetal ? 'measured' : 'est.'}): ` +
+      `${item.model.name} ${item.model.quantLabel} (${item.model.weightsGb} GiB) — ${item.verdictLabelEn}, ` +
+      `${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb} GiB 4K, ${item.headlineTokPerSec} tok/s, $${item.monthlyElectricityUsd}/mo.`;
 
     const withMeta = {
       ...item,
