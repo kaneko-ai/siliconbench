@@ -75,7 +75,7 @@ a:hover {
 }
 
 .brand-badge {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: #0ea5e9;
   color: #0f172a;
@@ -1238,7 +1238,7 @@ p code, li code, td code {
 
 .sb-pr-note {
   margin: 0 0 0.75rem;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   line-height: 1.4;
 }
@@ -1416,7 +1416,7 @@ p code, li code, td code {
   border-radius: 4px;
   background: var(--text);
   color: #ffffff;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
