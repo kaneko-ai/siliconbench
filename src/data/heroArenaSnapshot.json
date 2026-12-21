@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "model": "Qwen2.5-3B-Instruct",
+    "params": "3B",
+    "quantization": "Q4_0",
+    "engine": "llama.cpp",
+    "osVersion": "macOS 27.2.1",
+    "measuredAt": "2026-12-21",
+    "totalBuilds": 129,
+    "baselineSampleCount": 1
+  },
+  "baseline": {
+    "buildId": "build-0001",
+    "tokPerSec": 38.64,
+    "avgScore": 77.09,
+    "rssGb": 2.31,
+    "swapMb": 0.0,
+    "ctxTokens": 8192
+  },
+  "profiles": [
+    {
+      "id": "01",
+      "label": "バランス重視",
+      "buildId": "build-0112",
+      "tokPerSec": 47.71,
+      "avgScore": 88.83,
+      "rssGb": 3.21,
+      "swapMb": 0.0,
+      "ctxTokens": 65536,
+      "paramsSummary": "KV量子化 Q8_0 / FlashAttention ON / コンテキスト 65,536 tokens (64K) / バッチ 2048-512 / mmap (-ngl 99 -fa on -ctk q8_0 -ctv q8_0 -c 65536 -b 2048 -ub 512 -t 4 -tb 8 --poll 0 --no-repack --no-host --poll-batch 1 --load-mode mmap)",
+      "missingFields": []
+    },
+    {
+      "id": "02",
+      "label": "回答精度テスト最高点",
+      "buildId": "build-0058",
+      "tokPerSec": 47.63,
+      "avgScore": 88.91,
+      "rssGb": null,
+      "swapMb": null,
+      "ctxTokens": null,
+      "paramsSummary": "KV量子化 Q8_0 / FlashAttention ON / 初期プロンプト保持 --keep -1 / バッチ 4096-512 (-ngl 99 -fa on -ctk q8_0 -ctv q8_0 -b 4096 -ub 512 -t 4 -tb 6 --poll 0 --no-repack --no-host --keep -1)",
+      "missingFields": [
+        "rssGb",
+        "swapMb",
+        "ctxTokens"
+      ]
+    },
+    {
+      "id": "03",
+      "label": "応答速度特化",
+      "buildId": "build-0111",
+      "tokPerSec": 49.65,
+      "avgScore": 86.21,
+      "rssGb": 3.13,
+      "swapMb": 0.0,
+      "ctxTokens": 32768,
+      "paramsSummary": "KV非圧縮 FP16 / FlashAttention ON / コンテキスト 32,768 tokens (32K) / バッチ 2048-1024 / 優先度 --prio 2 (-ngl 99 -fa on -ctk f16 -ctv f16 -c 32768 -b 2048 -ub 1024 -t 4 -tb 6 --poll 0 --no-repack --no-host --keep -1 --prio 2)",
+      "missingFields": []
+    }
+  ]
+}
