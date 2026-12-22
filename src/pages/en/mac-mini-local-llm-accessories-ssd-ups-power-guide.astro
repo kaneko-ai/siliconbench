@@ -3,8 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini Local LLM Gear — 40Gbps USB4 SSD, Watt Plug, UPS';
-const seoTitle = 'Mac mini LLM Gear: 40Gbps USB4 SSD & Sine UPS | SiliconBench';
-const pageDesc = 'Essential 24/7 Mac mini (M4 measured / 2026 M6 ref) local LLM gear: 40Gbps USB4 NVMe docks avoiding 10Gbps drops, Matter watt plug & 550VA pure sine UPS.';
+const seoTitle = 'Mac mini LLM Gear: TB4/USB4 SSD & Sine UPS | SiliconBench';
+const pageDesc = '24/7 Mac mini local LLM hardware checklist: 40Gbps TB4/USB4 NVMe enclosures avoiding 10Gbps load drops (0% RAM tok/s loss), watt plug & 550VA pure sine UPS.';
 const canonicalPath = '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -70,10 +70,6 @@ const jsonLd = [
   ]}
 >
   <article>
-    <div class="pr-banner">
-      <strong>Affiliate Disclosure:</strong> Outbound Amazon Japan product links on this page use official partner affiliate URLs. All physical measurements reported on SiliconBench are from an <strong>M4 Mac mini (16GB)</strong>; the 2026 M6 Mac mini and individual third-party accessories listed below have <strong>not</strong> been individually benchmarked in our lab.
-    </div>
-
     <div class="article-meta">
       <span class="pill">Hardware Guide｜24/7 Local LLM Build</span>
       <span>Published: 2026-12-02</span>
@@ -81,11 +77,14 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p class="tool-lede">
+      For an unattended Mac mini local LLM host, pairing a native <strong>40Gbps Thunderbolt 4 / USB4 NVMe</strong> enclosure cuts cold model-switch latency by ~3.4x (protocol ref) over 10Gbps USB fallbacks without changing in-RAM <code>tok/s</code> once weights fit in unified memory. Round out the build with a smart watt plug and a <strong>500–550VA pure sine-wave UPS</strong> for active-PFC power protection (M4 16GB host lab-measured; 2026 M6 &amp; individual accessories listed as unbenchmarked spec references).
+    </p>
 
     <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="24/7 Gear and UPS Sizing Verdict">
       <div class="fv-verdict-head">
         <p class="fv-verdict-title">Quick Spec Checklist: Mac mini M4/M6 External SSD &amp; Pure Sine-Wave UPS Sizing</p>
-        <span class="pill">M4 Measured + M6 / Gear Ref</span>
+        <span class="pill">Protocol &amp; Gear Ref (M4 16GB Baseline)</span>
       </div>
       <div class="fv-verdict-grid">
         <div class="fv-verdict-item">
@@ -96,7 +95,7 @@ const jsonLd = [
         <div class="fv-verdict-item">
           <span class="fv-verdict-label">External SSD Link</span>
           <span class="fv-verdict-val">True USB4 (40Gbps)</span>
-          <span class="fv-verdict-note">Avoids Apple Silicon's 20Gbps Gen 2x2 → 10Gbps fallback (~3.4x faster cold model loads).</span>
+          <span class="fv-verdict-note">Avoids Apple Silicon's 20Gbps Gen 2x2 → 10Gbps fallback (~3.4x faster cold model loads, protocol ref).</span>
         </div>
         <div class="fv-verdict-item">
           <span class="fv-verdict-label">Wall Power Verification</span>

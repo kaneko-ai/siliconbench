@@ -30,6 +30,8 @@ interface Props {
 
 const { calculators = [], offers = [], tocItems = [], lang = 'ja' } = Astro.props;
 const isEn = lang === 'en';
+// 末尾矢印の単独行孤立折返しを防ぐため直前語とノーブレークスペースで結合する
+const bindArrow = (label: string) => `${label.trim().replace(/\s+(\S+)$/, '\u00A0$1')}\u00A0→`;
 ---
 
 <div class="sb-stack">
@@ -40,7 +42,7 @@ const isEn = lang === 'en';
         {calculators.map((calc) => (
           <a class="sb-calc-link" href={calc.path}>
             <span class="sb-calc-badge">{calc.badge}</span>
-            <span class="sb-calc-title">{calc.title} →</span>
+            <span class="sb-calc-title">{bindArrow(calc.title)}</span>
             <span class="sb-calc-desc">{calc.desc}</span>
           </a>
         ))}
@@ -69,7 +71,7 @@ const isEn = lang === 'en';
               rel="nofollow sponsored noopener"
               data-sb-slug={offer.key}
             >
-              {offer.buttonText} →
+              {bindArrow(offer.buttonText)}
             </a>
             {offer.trackingPixelUrl && (
               <img

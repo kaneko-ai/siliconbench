@@ -50,7 +50,7 @@ const faqItems = [
 ];
 
 const pageTitle = 'What Size NVMe for Local LLMs? 1–4TB USB4 Load Calculator';
-const seoTitle = 'Local LLM 1–4TB USB4 NVMe Sizing Calculator | SiliconBench';
+const seoTitle = 'What Size NVMe for LLMs? 1-4TB Load Calc | SiliconBench';
 
 const jsonLd = [
   {
@@ -62,7 +62,7 @@ const jsonLd = [
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
     description:
-      '1TB (~740GB safe) vs 2TB/4TB NVMe sizing for 7B–70B LLMs: USB4/TB4 loads 27B in ~5.3s vs ~5.0s internal, 17.9s 10Gbps, 53s+ SMB NAS, and 0% tok/s drop in RAM.',
+      'What size NVMe drive for 7B-70B LLMs (1TB vs 2TB/4TB)? Test Mac mini Internal vs TB4/USB4 (~5.3s) & NAS load times, 0% RAM tok/s drop + interactive sizer.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [
       '3-persona storage presets (256GB Base Mac, 512GB Multi-Model Lab, 70B Research Archive)',
@@ -86,7 +86,7 @@ const jsonLd = [
 
 <BaseLayout
   title={seoTitle}
-  description="1TB (~740GB safe) vs 2TB/4TB NVMe sizing for 7B–70B LLMs: USB4/TB4 loads 27B in ~5.3s vs ~5.0s internal, 17.9s 10Gbps, 53s+ SMB NAS, and 0% tok/s drop in RAM."
+  description="What size NVMe drive for 7B-70B LLMs (1TB vs 2TB/4TB)? Test Mac mini Internal vs TB4/USB4 (~5.3s) & NAS load times, 0% RAM tok/s drop + interactive sizer."
   canonicalPath="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -98,19 +98,14 @@ const jsonLd = [
   ]}
 >
   <div class="fv-compact">
-  <p class="pr-banner">
-    Disclosure: Outbound hardware links point directly to official Amazon Japan / Rakuten partner pages (<a href="/about/">Editorial Policy</a>).
-  </p>
-
   <div class="article-meta">
     <span class="pill">Interactive Tool #5｜Storage Planner</span>
     <span class="pill">USB4 40Gbps vs. 10Gbps Fallback</span>
-    <span class="pill">JP Edition: <a href="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">日本語版計算機 →</a></span>
   </div>
 
-  <h1>{pageTitle}</h1>
+  <h1>What Size NVMe for Local LLMs? <span class="u-nowrap">1–4TB</span> USB4 Load Calculator</h1>
   <p class="tool-lede">
-    Deciding between 1TB, 2TB, or 4TB NVMe storage for 7B–70B GGUF/MLX weights—or checking whether an external USB4 SSD or SMB network share slows Mac mini <code>tok/s</code>? Get the quick verdict below or calculate your exact library capacity.
+    Pick <strong>1TB (~740&nbsp;GB safe)</strong> for 10–25 quantized LLMs, <strong>2TB (~1.48&nbsp;TB)</strong> for multi-quant 70B sets, or <strong>4TB (~2.97&nbsp;TB)</strong> for FP16/RAG (25% TLC margin). External SSDs cause <strong>0% steady-state <code>tok/s</code> loss</strong> in unified RAM (M4 16GB measured: 16.21&nbsp;tok/s inside 12.42&nbsp;GiB Metal cap); Thunderbolt 4/USB4 loads 27B in ~5.3s vs. ~5.0s internal and 53s+ SMB network shares (protocol ref).
   </p>
 
   <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Quick Storage and Speed Verdict">
@@ -216,22 +211,22 @@ const jsonLd = [
     <div class="kpi-grid kpi-grid-quad">
       <div class="kpi-card">
         <span class="kpi-label">Total Storage Needed</span>
-        <span id="en-ssd-kpi-cap" class="kpi-value">{initialRes.totalRequiredGb} GB</span>
+        <span id="en-ssd-kpi-cap" class="kpi-value">{initialRes.totalRequiredGb}&nbsp;GB</span>
         <span id="en-ssd-kpi-cap-sub" class="kpi-delta-muted">{initialRes.totalModelsCount} models ({initialRes.modelsTotalGb} GB) + {initialRes.input.extraCacheGb} GB HF_HOME/cache</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Internal SSD Margin</span>
-        <span id="en-ssd-kpi-shortfall" class="kpi-value">{initialRes.fitsInternal ? `+${initialRes.internalHeadroomGb} GB` : `-${initialRes.internalShortfallGb} GB`}</span>
+        <span id="en-ssd-kpi-shortfall" class="kpi-value">{initialRes.fitsInternal ? `+${initialRes.internalHeadroomGb}\u00A0GB` : `-${initialRes.internalShortfallGb}\u00A0GB`}</span>
         <span id="en-ssd-kpi-shortfall-sub" class="kpi-delta-muted">{initialRes.usableInternalGb} GB usable inside {initialRes.input.internalSsdGb} GB SSD (120 GB OS reserve)</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Batch Sync (USB4 vs 3.2)</span>
-        <span id="en-ssd-kpi-time" class="kpi-value">{initialRes.usb4Minutes} min vs {initialRes.usb32Minutes} min</span>
+        <span id="en-ssd-kpi-time" class="kpi-value">{initialRes.usb4Minutes}&nbsp;min vs {initialRes.usb32Minutes}&nbsp;min</span>
         <span id="en-ssd-kpi-time-sub" class="kpi-delta-muted">USB4 is ~{initialRes.speedupRatio}x faster than USB 3.2 10Gbps fallback ({initialRes.monthlySavedMinutes} min saved/mo)</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Suggested External SSD</span>
-        <span id="en-ssd-kpi-rec" class="kpi-value">{initialRes.fitsInternal ? 'Optional (fits internal)' : `${initialRes.recommendedExternalTb} TB NVMe (USB4)`}</span>
+        <span id="en-ssd-kpi-rec" class="kpi-value">{initialRes.fitsInternal ? 'Optional (fits internal)' : `${initialRes.recommendedExternalTb}\u00A0TB NVMe (USB4)`}</span>
         <span id="en-ssd-kpi-rec-sub" class="kpi-delta-muted">{initialRes.fitsInternal ? 'External SSD optional unless library grows further' : 'Includes 25% free margin to protect TLC/SLC write cache'}</span>
       </div>
     </div>

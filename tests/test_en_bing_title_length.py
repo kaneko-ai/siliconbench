@@ -1,0 +1,142 @@
+"""英語Bingゼロクリック強化記事6本の <title>・<meta description>・導入文回帰テスト。"""
+
+from __future__ import annotations
+
+import html
+import re
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import seo_audit  # noqa: E402
+
+DIST_DIR = REPO_ROOT / "dist"
+REQUIRED_SUFFIX = " | SiliconBench"
+MAX_TITLE_CHARS = 60
+MIN_DESC_CHARS = 110
+MAX_DESC_CHARS = 160
+
+TARGET_EN_PAGES: tuple[str, ...] = (
+    "en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/index.html",
+    "en/m4-mac-mini-24x7-always-on-power-launchd-guide/index.html",
+    "en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/index.html",
+    "en/mac-mini-local-llm-accessories-ssd-ups-power-guide/index.html",
+    "en/tools/apple-silicon-llm-speed-kv-calculator/index.html",
+    "en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html",
+)
+
+# Bing ゼロクリック上位5クエリに対する必須意図フック（小文字部分一致）
+QUERY_INTENT_HOOKS: dict[str, tuple[str, ...]] = {
+    "en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html": (
+        "what size nvme",
+        "thunderbolt 4",
+        "smb network share",
+        "0% steady-state",
+    ),
+    "en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/index.html": (
+        "external ssd speed",
+        "thunderbolt 4",
+        "internal ssd",
+        "network share",
+    ),
+    "en/mac-mini-local-llm-accessories-ssd-ups-power-guide/index.html": (
+        "thunderbolt 4",
+        "pure sine-wave ups",
+    ),
+    "en/tools/apple-silicon-llm-speed-kv-calculator/index.html": (
+        "kv cache calculation",
+        "context length",
+        "unified memory",
+        "2026",
+    ),
+}
+
+
+def _extract_meta_content(doc: str, attr_name: str, attr_value: str) -> str:
+    pattern = re.compile(
+        rf'<meta\b[^>]*\b{attr_name}=["\']{re.escape(attr_value)}["\'][^>]*\bcontent=["\']([^"\']*)["\']',
+        re.IGNORECASE,
+    )
+    match = pattern.search(doc)
+    if match:
+        return html.unescape(match.group(1)).strip()
+    pattern_rev = re.compile(
+        rf'<meta\b[^>]*\bcontent=["\']([^"\']*)["\'][^>]*\b{attr_name}=["\']{re.escape(attr_value)}["\']',
+        re.IGNORECASE,
+    )
+    match_rev = pattern_rev.search(doc)
+    return html.unescape(match_rev.group(1)).strip() if match_rev else ""
+
+
+class TestEnBingTitleLength(unittest.TestCase):
+    """対象6ページすべてのビルド済みHTMLタイトル・メタ説明文・クエリ応答導入を検証する。"""
+
+    def test_six_en_titles_include_suffix_and_fit_60_chars(self) -> None:
+        seen_titles: set[str] = set()
+
+        for rel_path in TARGET_EN_PAGES:
+            page_path = DIST_DIR / rel_path
+            self.assertTrue(page_path.is_file(), f"ビルド済みHTMLが存在しません: {rel_path}")
+            doc = page_path.read_text(encoding="utf-8")
+
+            parser = seo_audit.PageAuditParser()
+            parser.feed(doc)
+            self.assertEqual(len(parser.titles), 1, f"<head><title> の個数が1ではありません: {rel_path}")
+
+            title = parser.titles[0]
+            self.assertTrue(
+                title.endswith(REQUIRED_SUFFIX),
+                f"<title> に必須サフィックス {REQUIRED_SUFFIX!r} がありません: {rel_path} -> {title!r}",
+            )
+            self.assertLessEqual(
+                len(title),
+                MAX_TITLE_CHARS,
+                f"<title> が{MAX_TITLE_CHARS}文字を超過しています ({len(title)}文字): {rel_path} -> {title!r}",
+            )
+            width = seo_audit.calc_title_width(title)
+            self.assertLessEqual(
+                width,
+                MAX_TITLE_CHARS,
+                f"<title> の表示幅が{MAX_TITLE_CHARS}を超過しています (幅={width}): {rel_path} -> {title!r}",
+            )
+
+            og_title = _extract_meta_content(doc, "property", "og:title")
+            tw_title = _extract_meta_content(doc, "name", "twitter:title")
+            self.assertEqual(og_title, title, f"og:title が <title> と一致しません: {rel_path}")
+            self.assertEqual(tw_title, title, f"twitter:title が <title> と一致しません: {rel_path}")
+
+            desc = _extract_meta_content(doc, "name", "description")
+            og_desc = _extract_meta_content(doc, "property", "og:description")
+            self.assertGreaterEqual(
+                len(desc),
+                MIN_DESC_CHARS,
+                f"<meta description> が短すぎます ({len(desc)}文字): {rel_path}",
+            )
+            self.assertLessEqual(
+                len(desc),
+                MAX_DESC_CHARS,
+                f"<meta description> が長すぎます ({len(desc)}文字): {rel_path}",
+            )
+            self.assertEqual(og_desc, desc, f"og:description が description と一致しません: {rel_path}")
+
+            seen_titles.add(title)
+
+        self.assertEqual(len(seen_titles), len(TARGET_EN_PAGES), "6ページの <title> に重複があります")
+
+    def test_bing_zero_click_query_intent_hooks_present(self) -> None:
+        for rel_path, expected_terms in QUERY_INTENT_HOOKS.items():
+            page_path = DIST_DIR / rel_path
+            self.assertTrue(page_path.is_file(), f"ビルド済みHTMLが存在しません: {rel_path}")
+            doc_lower = html.unescape(page_path.read_text(encoding="utf-8")).lower()
+            for term in expected_terms:
+                self.assertIn(
+                    term,
+                    doc_lower,
+                    f"クエリ応答フック {term!r} がビルド済みHTMLに見つかりません: {rel_path}",
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
