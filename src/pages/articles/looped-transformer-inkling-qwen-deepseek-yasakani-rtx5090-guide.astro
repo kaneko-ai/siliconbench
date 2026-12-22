@@ -94,7 +94,7 @@ const jsonLd = [
     <div class="callout callout-info">
       <span class="callout-title">結論サマリー（AI検索・引用向け 1文要点）</span>
       <p class="callout-body">
-        2026年12月現在のローカル推論は、Inkling 2 Mini（26.4B MoE・約20GB・公開値 20〜27 tok/s）や 132MB級ループアダプタ（Looped-Qwen3.8-Flash-Next 等）が思考トークン削減でメモリ効率を高める一方、中間層反復によるデコード速度低下を補うには帯域 307〜614 GB/s の M5 Pro/Max（未実測）や、RTX 5090＋Qwen3.8-27B 特化で公開値最大 1,260 tok/s を示す国産エンジン YASAKANI（未実測）のように「総トークン数÷実効 tok/s」の壁時計時間で選定する必要があります。
+        2026-12-22 時点のローカル推論は、Inkling 2 Mini（26.4B MoE・約20GB・公開値 20〜27 tok/s）や 132MB級ループアダプタ（Looped-Qwen3.8-Flash-Next 等）が思考トークン削減でメモリ効率を高める一方、中間層反復によるデコード速度低下を補うには帯域 307〜460 GB/s の M5 Pro/M5 Max 36GB（未実測）や、RTX 5090＋Qwen3.8-27B 特化で公開値最大 1,260 tok/s を示す国産エンジン YASAKANI（未実測）のように「総トークン数÷実効 tok/s」の壁時計時間で選定する必要があります。
       </p>
     </div>
 
@@ -211,7 +211,7 @@ const jsonLd = [
     </p>
     <pre><code>{wallClockFormula}</code></pre>
     <p>
-      たとえば通常モデルで思考トークン 1,200 ＋ 回答 300（計 1,500 トークン）を <code>60 tok/s</code> で生成すると <strong>25.0秒</strong>かかります。ループ化で思考トークンが半分（計 900 トークン）に減っても、デコード速度が <code>27 tok/s</code>（約 2.2倍遅い）へ落ちると完了時間は <strong>33.3秒</strong>となり、かえって待たされます。逆に「思考＋出力が 55% 以上減る」か、「M5 Max（614 GB/s）や Self-Speculative Decoding（浅いループで下書きし深いループで検証する Floodgates 等）で速度低下を抑える」ことで初めて実時間の短縮が成立します。
+      たとえば通常モデルで思考トークン 1,200 ＋ 回答 300（計 1,500 トークン）を <code>60 tok/s</code> で生成すると <strong>25.0秒</strong>かかります。ループ化で思考トークンが半分（計 900 トークン）に減っても、デコード速度が <code>27 tok/s</code>（約 2.2倍遅い）へ落ちると完了時間は <strong>33.3秒</strong>となり、かえって待たされます。逆に「思考＋出力が 55% 以上減る」か、「M5 Max 36GB（460 GB/s）や Self-Speculative Decoding（浅いループで下書きし深いループで検証する Floodgates 等）で速度低下を抑える」ことで初めて実時間の短縮が成立します。
     </p>
 
     <div class="callout callout-success">
@@ -224,7 +224,7 @@ const jsonLd = [
     <h2 id="hardware-fit">4. M4 16GB・M5世代・RTX 5090 での実用住み分け</h2>
     <ul>
       <li><strong>M4 Mac mini 16GB（当ラボ実測機）：</strong> <code>12.42 GiB</code> 上限のため Inkling 2 Mini（約20GB）は載りません。<code>27B Q2_0</code>（<code>16.21 tok/s</code>）や 7B〜14B に割り切り、思考が長い課題だけ API へ送るハイブリッド運用が最も現実的です。</li>
-      <li><strong>Mac Studio M5 Max（36GB〜128GB / 公式 614 GB/s）：</strong> Inkling 2 Mini（20GB）を 36GB 機へ収めつつ高い帯域でループ負荷を吸収しやすいバランス型です。</li>
+      <li><strong>Mac Studio M5 Max 36GB（公式 460 GB/s）：</strong> Inkling 2 Mini（20GB）を 36GB 機へ収めつつ高い帯域でループ負荷を吸収しやすいバランス型です。</li>
       <li><strong>Mac Studio M5 Ultra（96GB〜512GB / 公式 1,228 GB/s）：</strong> 125B〜552B 級の低量子化モデル＋132MBループアダプタをローカル完結させたい研究・チーム用途向けです。</li>
       <li><strong>RTX 5090 + YASAKANI（32GB / 公式 1,792 GB/s）：</strong> ループによる複雑な深掘りより、<code>Qwen3.8-27B</code> クラスの定型コード編集・構造化 JSONL 生成を毎秒 900〜1,260 トークン（公開値）で瞬時に終わらせたいワークフローに向きます。</li>
     </ul>

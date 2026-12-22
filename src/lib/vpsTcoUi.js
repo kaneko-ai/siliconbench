@@ -176,7 +176,7 @@ export function initTcoCalculator(cfg) {
           if (offer.isAffiliate) {
             primaryCta.rel = 'nofollow sponsored noopener';
             primaryCta.setAttribute('data-sb-slug', sel.slug);
-            const prefixLabel = sel.slug === r.cheapest.slug ? '最安候補 ' : '割安候補 ';
+            const prefixLabel = sel.slug === r.cheapest.slug ? '最安候補 ' : '候補 ';
             primaryCta.textContent = `【PR】${prefixLabel}${selName} 公式プランを見る →`;
           } else {
             primaryCta.rel = 'noopener';

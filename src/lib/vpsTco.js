@@ -1,7 +1,7 @@
 // ローカル Mac mini (M4) 購入 vs 国内クラウド VPS の総保有コスト（TCO）試算ロジック
 // ページ（日本語 / 英語）と pytest 経由の node テストの両方から読み込む純粋関数モジュール。
-// 料金はすべて「参考目安（税込・月払い・2026年12月時点の公開情報をもとにした概算）」であり、
-// 最新価格・キャンペーン価格は各社公式サイトで確認する前提とする。
+// 料金はすべて「参考目安（税込・全社1ヶ月契約基準・2026-12-22 時点の公開情報をもとにした概算）」であり、
+// 最新価格・キャンペーン価格・新規受付状況は各社公式サイトで確認する前提とする。
 
 // 円 → ドル換算に使う固定レート（参考値）
 export const FX_JPY_PER_USD = 150;
@@ -21,29 +21,29 @@ export const IDLE_W = 6;
 // 1ヶ月の平均日数
 export const DAYS_PER_MONTH = 30.4;
 
-// Mac mini (M4) 本体価格の参考値（Apple 公式の標準構成価格ベース）
+// Mac mini (M4) 本体価格の参考値（M4 Mac mini の発売時 Apple 直販参考価格。現行の Apple 公式販売は M6 モデル 149,800円〜 へ移行済み・確認日: 2026-12-22）
 export const MAC_MODELS = {
   16: { jpy: 94800, usd: 599, labelJa: 'M4 Mac mini 16GB', labelEn: 'M4 Mac mini 16GB' },
   24: { jpy: 124800, usd: 799, labelJa: 'M4 Mac mini 24GB', labelEn: 'M4 Mac mini 24GB' },
   32: { jpy: 154800, usd: 999, labelJa: 'M4 Mac mini 32GB', labelEn: 'M4 Mac mini 32GB' },
 };
 
-// 国内 VPS 5社のメモリ帯別・参考月額（円 / 税込・月払い目安）
+// 国内 VPS 5社のメモリ帯別・参考月額（円 / 税込・1ヶ月契約基準・2026-12-22 確認）
 // slug は src/data/affiliates.json のキーと一致させる（ConoHa は非アフィリエイトの vps-hosting）
 export const VPS_PROVIDERS = [
   {
     slug: 'ablenet-vps',
     name: 'ABLENET VPS',
-    noteJa: '稼働実績99.99%以上・最大10日間無料お試し',
-    noteEn: '99.99%+ uptime record, up to 10-day free trial',
+    noteJa: '稼働率99.99%以上（公式表示）・最大10日間無料お試し',
+    noteEn: '99.99%+ uptime (published figure), up to 10-day free trial',
     monthlyJpy: { '2gb': 1800, '4gb': 3500, '16gb': 13000 },
   },
   {
     slug: 'xserver-vps',
     name: 'XServer VPS',
-    noteJa: '月額1,265円〜・2GB / 3コア・NVMe SSD',
-    noteEn: 'From JPY 1,265/mo, 2GB / 3 vCPU, NVMe SSD',
-    monthlyJpy: { '2gb': 1265, '4gb': 2200, '16gb': 9500 },
+    noteJa: '月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）・2GB / 3コア・NVMe SSD。XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。',
+    noteEn: 'From JPY 1,265/mo (36-mo contract equiv., tax incl.; 1-mo contract is JPY 1,980), 2GB / 3 vCPU, NVMe SSD. New signups for 4GB+ (incl. XServer VPS Cloud from JPY 2,480/mo) are temporarily paused (verified 2026-12-22).',
+    monthlyJpy: { '2gb': 1980, '4gb': 2200, '16gb': 9500 },
   },
   {
     slug: 'sakura-vps',
@@ -56,9 +56,9 @@ export const VPS_PROVIDERS = [
   {
     slug: 'kagoya-vps',
     name: 'KAGOYA CLOUD VPS',
-    noteJa: '初期費用無料・日額課金（月額上限あり）',
-    noteEn: 'No setup fee, daily billing with a monthly cap',
-    monthlyJpy: { '2gb': 1100, '4gb': 2200, '16gb': 8800 },
+    noteJa: '2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）・初期費用無料',
+    noteEn: '2GB monthly cap JPY 770 / 4GB monthly cap JPY 1,760 (daily billing, tax incl., verified 2026-12-22), zero setup fee',
+    monthlyJpy: { '2gb': 770, '4gb': 1760, '16gb': 8800 },
   },
   {
     slug: 'vps-hosting',
