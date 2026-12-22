@@ -322,6 +322,12 @@ def test_vps_vs_mac_tco_calculation_logic():
       }
     }
 
+    // 2026-12-22 訂正後の 1ヶ月契約税込基準値（XServer 2GB=1,980円、KAGOYA 2GB=770円 / 4GB=1,760円）を固定検証
+    const bySlug = Object.fromEntries(VPS_PROVIDERS.map((p) => [p.slug, p.monthlyJpy]));
+    assert.equal(bySlug['xserver-vps']['2gb'], 1980);
+    assert.equal(bySlug['kagoya-vps']['2gb'], 770);
+    assert.equal(bySlug['kagoya-vps']['4gb'], 1760);
+
     // 代表シナリオ: 24h 常駐Bot・24ヶ月なら XServer VPS が安く、8h ローカルLLM なら Mac が 11ヶ月目で逆転
     const bot = computeTco({ months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps' });
     assert.equal(bot.verdict, 'vps');
@@ -460,7 +466,7 @@ console.log(JSON.stringify({ chipCount: CHIPS.length, m4, m4Max, m5Pro, m5Max, m
     assert m4_max["isMeasuredConfig"] is False
     assert m4_max["tokPerSec"] > m4["tokPerSec"] > 0
     assert m5_pro["bandwidthGBs"] == 307 and m5_pro["isMeasuredConfig"] is False
-    assert m5_max["bandwidthGBs"] == 614 and m5_max["tokPerSec"] > m5_pro["tokPerSec"]
+    assert m5_max["bandwidthGBs"] == 460 and m5_max["tokPerSec"] > m5_pro["tokPerSec"]
     assert m5_ultra["bandwidthGBs"] == 1228 and m5_ultra["status"] == "comfortable"
     assert rtx_5090["bandwidthGBs"] == 1792 and rtx_5090["metalLimitGb"] == 30.4
     assert rtx_5090["tokPerSec"] > m5_max["tokPerSec"] and rtx_5090["isMeasuredConfig"] is False
@@ -754,7 +760,7 @@ console.log(JSON.stringify({
     m5u = data["m5UltraRes"]
     rtx = data["rtx5090Res"]
     assert m5p["mac"]["id"] == "m5-pro-64" and m5p["mac"]["bandwidthGBs"] == 307 and m5p["mac"]["measured"] is False
-    assert m5m["mac"]["id"] == "m5-max-36" and m5m["mac"]["bandwidthGBs"] == 614 and m5m["mac"]["measured"] is False
+    assert m5m["mac"]["id"] == "m5-max-36" and m5m["mac"]["bandwidthGBs"] == 460 and m5m["mac"]["measured"] is False
     assert m5u["mac"]["id"] == "m5-ultra-96" and m5u["mac"]["bandwidthGBs"] == 1228 and m5u["mac"]["measured"] is False
     assert rtx["mac"]["id"] == "rtx-5090" and rtx["mac"]["bandwidthGBs"] == 1792 and rtx["mac"]["measured"] is False
     assert rtx["mac"]["metalLimitGiB"] == 30.4
@@ -917,13 +923,13 @@ def test_lane6_m5_and_looped_articles_invariants() -> None:
             "articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
             "ja",
             ["mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups", "xserver-vps"],
-            ["未実測", "公式仕様", "12.42", "16.21", "307", "614", "1,228", "1,792", "/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
+            ["未実測", "公式仕様", "12.42", "16.21", "307", "460", "1,228", "1,792", "/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
         ),
         (
             "en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
             "en",
             ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups", "xserver-vps"],
-            ["unmeasured", "official spec", "12.42", "16.21", "307", "614", "1,228", "1,792", "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
+            ["unmeasured", "official spec", "12.42", "16.21", "307", "460", "1,228", "1,792", "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
         ),
         (
             "articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide",

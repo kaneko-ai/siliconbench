@@ -24,7 +24,7 @@ const affiliateCopy = (key: string) => {
   if (key === 'xserver-vps') {
     return {
       categoryLabel: 'Public API & Bot VPS',
-      summary: `Offload public webhooks, API gateways, and static mirrors from JPY 1,265/mo while keeping ${hw.shortLabel} focused on local inference.`,
+      summary: `Offload public webhooks, API gateways, and static mirrors from JPY 1,265/mo (36-mo equiv.; JPY 1,980 1-mo term) while keeping ${hw.shortLabel} focused on local inference (4GB+ new signups paused as of 2026-12-22).`,
       recommendedFor:
         entry.verdict === 'oom_vps'
           ? `Developers routing oversized ${model.shortName} prompts externally while keeping local batches offline`
@@ -34,14 +34,14 @@ const affiliateCopy = (key: string) => {
   if (key === 'kagoya-vps') {
     return {
       categoryLabel: 'Daily-Billed Test VPS',
-      summary: 'No setup fee and daily billing make it easy to spin up temporary offload nodes for bursts.',
+      summary: '2GB cap JPY 770 / 4GB cap JPY 1,760 (daily billing, tax incl., verified 2026-12-22) with zero setup fee.',
       recommendedFor: 'Developers scaling burst workers by the day',
     };
   }
   if (key === 'ablenet-vps') {
     return {
       categoryLabel: '10-Day Free Trial VPS',
-      summary: '99.99%+ uptime with a 10-day free trial to test relay bots paired with your Mac.',
+      summary: "Try it for up to 10 days before paying (see the official trial terms). Uptime of 99.99%+ is the provider's published figure.",
       recommendedFor: 'Teams validating uptime before long-term commitment',
     };
   }
@@ -377,7 +377,7 @@ const jsonLd = [
                   </tr>
                   {entry.vpsComparisons.map((v) => (
                     <tr>
-                      <td>{v.nameEn} (16GB Tier Ref)</td>
+                      <td>{v.nameEn} (16GB Tier Ref{v.slug === 'xserver-vps' ? '; 4GB+ paused' : ''})</td>
                       <td class="num">${v.monthlyUsd}/mo (JPY {v.monthlyJpy.toLocaleString()})</td>
                       <td class="num">~${Math.round(v.monthlyUsd * 36).toLocaleString()}</td>
                       <td class="num">{v.breakEvenMonth ? `Month ${v.breakEvenMonth}` : '—'}</td>
@@ -386,6 +386,11 @@ const jsonLd = [
                 </tbody>
               </table>
             </div>
+            {(hw.id === 'm4-16gb' || hw.id === 'm4-24gb' || hw.id === 'm4-32gb') && (
+              <p class="tool-footnote">
+                *Hardware price uses M4 Mac mini launch Apple direct reference pricing ($599 / JPY 94,800+ for 16GB). Apple's official store has transitioned to the M6 model (from JPY 149,800); check retailers for M4 stock and street pricing (verified 2026-12-22).
+              </p>
+            )}
           </section>
         );
       }

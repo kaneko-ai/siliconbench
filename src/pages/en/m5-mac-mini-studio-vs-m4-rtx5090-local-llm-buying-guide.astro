@@ -4,7 +4,7 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini M5 Pro & Studio M5 Max/Ultra vs. M4 16GB vs. RTX 5090 (Dec 2026 Guide)';
 const seoTitle = 'M5 Pro/Max/Ultra vs M4 16GB & RTX 5090 Guide | SiliconBench';
-const pageDesc = 'Dec 2026 matrix: measured M4 16GB (12.42 GiB, 16.21 tok/s) vs M5 Pro (307 GB/s), M5 Max (614 GB/s), M5 Ultra (1,228 GB/s) & RTX 5090 (1,792 GB/s).';
+const pageDesc = 'Dec 2026 matrix: measured M4 16GB (12.42 GiB, 16.21 tok/s) vs M5 Pro (307 GB/s), M5 Max 36GB (460 GB/s), M5 Ultra (1,228 GB/s) & RTX 5090 (1,792 GB/s).';
 const canonicalPath = '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const jaPath = '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -12,7 +12,7 @@ const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const faqItems = [
   {
     q: 'Should I buy a Mac mini M5 Pro (64GB) or a Mac Studio M5 Max (36GB) for local LLMs?',
-    a: 'Based on official pricing, the base Mac Studio M5 Max (36GB at $2,499, 614 GB/s bandwidth) costs roughly the same as upgrading a Mac mini M5 Pro ($1,699 base) to 64GB (~$2,499 est., 307 GB/s). If your models fit inside ~27.4 GiB usable Metal memory (14B–27B Q4 or Inkling 2 Mini), M5 Max delivers 2x memory bandwidth; pick 64GB M5 Pro only when you specifically need 32B–70B quantized weights in memory. Both M5 configurations are unmeasured official-spec estimates.',
+    a: 'Based on reference pricing, the base Mac Studio M5 Max (36GB at $2,499, 460 GB/s bandwidth) costs roughly the same as upgrading a Mac mini M5 Pro ($1,699 base) to 64GB (~$2,499 est., 307 GB/s). If your models fit inside ~27.4 GiB usable Metal memory (14B–27B Q4 or Inkling 2 Mini), M5 Max 36GB delivers ~1.5x the memory bandwidth; pick 64GB M5 Pro only when you specifically need 32B–70B quantized weights in memory. Both M5 configurations are unmeasured official-spec estimates.',
   },
   {
     q: 'If I already own a 16GB M4 Mac mini, when is upgrading to M5 actually worth it?',
@@ -87,7 +87,7 @@ const jsonLd = [
     <div class="callout callout-info">
       <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
       <p class="callout-body">
-        As of December 2026, solo developers under $700 should start with the lab-measured M4 Mac mini 16GB (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0), teams or 27B–125B local-first builders should choose Mac Studio M5 Max (official 614 GB/s, $2,499 base), Mac mini M5 Pro 64GB (official 307 GB/s, ~$2,499 est.), or M5 Ultra (official 1,228 GB/s, $5,499 base) for quiet unified-memory capacity, while single-stream speed seekers staying under 32GB VRAM should pick the RTX 5090 (official 1,792 GB/s, 575W TGP, unmeasured in-lab).
+        As of 2026-12-22, solo developers under $700 should start with the lab-measured M4 Mac mini 16GB (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0; launch direct ref. $599 / JPY 94,800+, while current Apple Store sells M6 from JPY 149,800), teams or 27B–125B local-first builders should choose Mac Studio M5 Max 36GB (official 460 GB/s, $2,499 base), Mac mini M5 Pro 64GB (official 307 GB/s, ~$2,499 est.), or M5 Ultra (official 1,228 GB/s, $5,499 base) for quiet unified-memory capacity, while single-stream speed seekers staying under 32GB VRAM should pick the RTX 5090 (official 1,792 GB/s, 575W TGP, unmeasured in-lab).
       </p>
     </div>
 
@@ -104,7 +104,7 @@ const jsonLd = [
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Studio M5 Max / Ultra <span class="badge-estimated">Official Spec</span></span>
-        <span class="kpi-value">614 / 1,228 GB/s</span>
+        <span class="kpi-value">460 / 1,228 GB/s</span>
         <span class="kpi-delta-muted">Max $2,499 (36GB) / Ultra $5,499 (96GB)</span>
       </div>
       <div class="kpi-card">
@@ -167,7 +167,7 @@ const jsonLd = [
             <td><strong>Mac Studio M5 Max 36GB</strong> <span class="badge-estimated">Spec Est.</span></td>
             <td class="num">$2,499 base (up to 128GB)</td>
             <td class="num">36 GB (~27.4 GiB)</td>
-            <td class="num">614 GB/s</td>
+            <td class="num">460 GB/s</td>
             <td class="num">85W / 12W (est.)</td>
             <td class="num">~$3.75/mo</td>
           </tr>
@@ -228,7 +228,7 @@ const jsonLd = [
             <td><strong>Bandwidth &amp; Model Fit</strong></td>
             <td>120 GB/s · 7B–14B / 27B Q2_0</td>
             <td>307 GB/s · fits 32B–70B Q4</td>
-            <td>614–1,228 GB/s · 27B–125B MoE</td>
+            <td>460–1,228 GB/s · 27B–125B MoE</td>
             <td>1,792 GB/s · peak speed &le;32GB VRAM</td>
           </tr>
           <tr>
@@ -251,7 +251,7 @@ const jsonLd = [
 
     <h3>Key Price Trap: Mac Studio M5 Max (36GB) vs. Mac mini M5 Pro (64GB)</h3>
     <p>
-      Because Apple prices the base <strong>Mac Studio M5 Max (36GB, 614 GB/s) at $2,499</strong>—roughly matching a 64GB-upgraded Mac mini M5 Pro (307 GB/s)—most 14B–27B Q4 users and <a href="/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/">Inkling 2 Mini (~20GB) Looped Transformer</a> runners get double the bandwidth on M5 Max for the same budget. Only choose 64GB M5 Pro if your priority is fitting 32B–70B weights rather than raw tok/s.
+      Because Apple prices the base <strong>Mac Studio M5 Max (36GB, 460 GB/s) at $2,499</strong>—roughly matching a 64GB-upgraded Mac mini M5 Pro (307 GB/s)—most 14B–27B Q4 users and <a href="/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/">Inkling 2 Mini (~20GB) Looped Transformer</a> runners get ~1.5x the bandwidth on M5 Max 36GB for the same budget. Only choose 64GB M5 Pro if your priority is fitting 32B–70B weights rather than raw tok/s.
     </p>
 
     <h2 id="migration-guide">4. M4 16GB Upgrade Checklist: Keep, Tune, or Migrate?</h2>

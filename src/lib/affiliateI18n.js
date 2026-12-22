@@ -5,8 +5,8 @@
 
 export const EN_AFFILIATE_COPY = {
   'm4-mac-mini': {
-    name: 'Apple M4 Mac mini (16GB / 24GB / 32GB)',
-    buttonText: 'View Apple Official Mac mini Specs',
+    name: 'Mac mini Official Lineup (Current Apple Store: M6 from JPY 149,800; M4 launch ref. $599 / JPY 94,800+)',
+    buttonText: 'View Current Mac mini (M6) on Apple',
   },
   'external-nvme-ssd': {
     name: 'External NVMe SSD (USB4 / Thunderbolt 4)',
@@ -33,7 +33,7 @@ export const EN_AFFILIATE_COPY = {
     buttonText: 'View Sakura VPS Official Plans',
   },
   'kagoya-vps': {
-    name: 'KAGOYA CLOUD VPS (No Setup Fee / Daily Billing)',
+    name: 'KAGOYA CLOUD VPS (2GB cap JPY 770 / 4GB cap JPY 1,760, Daily Billing)',
     buttonText: 'View KAGOYA CLOUD VPS Plans',
   },
   'muumuu-domain': {
@@ -41,11 +41,11 @@ export const EN_AFFILIATE_COPY = {
     buttonText: 'Check Domain Availability',
   },
   'xserver-vps': {
-    name: 'XServer VPS (2GB / 3 vCPU NVMe from JPY 1,265/mo)',
+    name: 'XServer VPS (2GB / 3 vCPU NVMe from JPY 1,265/mo on 36-mo term; JPY 1,980 1-mo)',
     buttonText: 'View XServer VPS Official Plans',
   },
   'xserver-vps-cloud': {
-    name: 'XServer VPS Cloud (4GB+ / Daily Auto-Backup)',
+    name: 'XServer VPS Cloud (4GB+, from JPY 2,480/mo 1-mo; signups temporarily paused 2026-12-22)',
     buttonText: 'View XServer VPS Cloud Plans',
   },
   'ablenet-vps': {

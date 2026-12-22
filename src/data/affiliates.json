@@ -1,8 +1,8 @@
 {
   "m4-mac-mini": {
-    "name": "Apple M4 Mac mini (16GB / 24GB / 32GB)",
+    "name": "Mac mini 公式仕様比較（現行 Apple 公式は M6 149,800円〜／M4 発売時直販参考 16GB 94,800円〜）",
     "url": "https://www.apple.com/jp/mac-mini/",
-    "buttonText": "Apple公式で Mac mini の仕様・価格を見る",
+    "buttonText": "Apple公式で現行 Mac mini（M6）の仕様・価格を見る",
     "isAffiliate": false,
     "asp": null
   },
@@ -55,7 +55,7 @@
     "rel": "nofollow sponsored noopener"
   },
   "kagoya-vps": {
-    "name": "KAGOYA CLOUD VPS（日額課金・初期費用無料・国内データセンター）",
+    "name": "KAGOYA CLOUD VPS（2GB 月額上限770円 / 4GB 月額上限1,760円・日額課金・初期費用無料）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+F2DWVM+7YE+NXU8I",
     "trackingPixelUrl": "https://www15.a8.net/0.gif?a8mat=4BGVYA+F2DWVM+7YE+NXU8I",
     "buttonText": "KAGOYA CLOUD VPS 公式サイトでプランを見る",
@@ -81,7 +81,7 @@
     "rel": "nofollow sponsored noopener"
   },
   "xserver-vps": {
-    "name": "XServer VPS（通常版：月額1,265円〜・2GB/3コア・NVMe SSD）",
+    "name": "XServer VPS（月額1,265円〜［36ヶ月換算・税込／1ヶ月契約は1,980円］・2GB/3コア・NVMe SSD）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
     "trackingPixelUrl": "https://www11.a8.net/0.gif?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
     "buttonText": "XServer VPS 公式サイトでプランを見る",
@@ -94,7 +94,7 @@
     "rel": "nofollow sponsored noopener"
   },
   "xserver-vps-cloud": {
-    "name": "XServer VPS クラウド（4GB〜・日次自動バックアップ標準対応）",
+    "name": "XServer VPS クラウド（月額2,480円〜・1ヶ月契約／在庫逼迫により申込一時停止中・2026-12-22公式表示）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
     "trackingPixelUrl": "https://www16.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
     "buttonText": "XServer VPS クラウド公式で仕様・料金を見る",
@@ -107,7 +107,7 @@
     "rel": "nofollow sponsored noopener"
   },
   "ablenet-vps": {
-    "name": "ABLENET VPS（稼働実績99.99%以上・最大10日間無料お試し）",
+    "name": "ABLENET VPS（稼働率99.99%以上［公式表示］・最大10日間無料お試し）",
     "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
     "trackingPixelUrl": "https://www19.a8.net/0.gif?a8mat=4BGVYA+F0LM2A+4NIK+61C2Q",
     "buttonText": "ABLENET VPS 公式サイトで無料お試しを見る",

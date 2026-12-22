@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini M5 Pro・Mac Studio M5 Max/Ultra vs M4 16GB vs RTX 5090 購入判断ガイド';
-const pageDesc = '2026年12月時点の公式仕様（M5 Pro 307 GB/s・M5 Max 614 GB/s・M5 Ultra 1,228 GB/s・RTX 5090 1,792 GB/s）とM4 Mac mini 16GB一次実測（12.42 GiB / 16.21 tok/s）を基に、予算・帯域・電気代・同時利用人数での最適解を整理します。';
+const pageDesc = '2026-12-22時点の公式仕様（M5 Pro 307 GB/s・M5 Max 36GB 460 GB/s・M5 Ultra 1,228 GB/s・RTX 5090 1,792 GB/s）とM4 Mac mini 16GB一次実測（12.42 GiB / 16.21 tok/s）を基に、予算・帯域・電気代・同時利用人数での最適解を整理します。';
 const canonicalPath = '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const enPath = '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -11,11 +11,11 @@ const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const faqItems = [
   {
     q: 'Mac mini M5 Pro（64GB）と Mac Studio M5 Max（36GB）では、ローカルLLM用途でどちらを先に検討すべきですか？',
-    a: '公式仕様ベースの価格では Mac Studio M5 Max（36GB標準・¥419,800〜・帯域 614 GB/s）の方が Mac mini M5 Pro（64GB構成・¥479,800〜目安・帯域 307 GB/s）より安価でメモリ帯域も2倍ありますが、14B〜27B級までなら M5 Max 36GB が高速、32B〜70B級の低量子化モデルを1台へ載せたい場合は 64GB 容量を持つ M5 Pro または M5 Max 64GB以上が有利です。なお M5 世代は当ラボ未実測の公式仕様ベース推定です。',
+    a: '公式仕様ベースの価格では Mac Studio M5 Max（36GB標準・¥419,800〜・帯域 460 GB/s）の方が Mac mini M5 Pro（64GB構成・¥479,800〜目安・帯域 307 GB/s）より安価でメモリ帯域も約1.5倍ありますが、14B〜27B級までなら M5 Max 36GB が高速、32B〜70B級の低量子化モデルを1台へ載せたい場合は 64GB 容量を持つ M5 Pro または M5 Max 64GB以上が有利です。なお M5 世代は当ラボ未実測の公式仕様ベース推定です。',
   },
   {
     q: 'M4 Mac mini 16GB をすでに持っている場合、M5 世代へすぐ買い替えるべきですか？',
-    a: '当ラボの M4 Mac mini 16GB 実測（Metal 上限 12.42 GiB、27B Q2_0 で 16.21 tok/s、150ラウンド熱警告 0件）のとおり、7B〜14B や 27B Q2_0 の単一ユーザー定型処理なら買い替え不要で十分戦えます。買い替えを検討すべきなのは、27B Q4_K_M（約16〜18GB超）や 70B級を常駐させたい場合、または 2〜4人同時リクエストで帯域 307〜614 GB/s 以上が要る場面です。',
+    a: '当ラボの M4 Mac mini 16GB 実測（Metal 上限 12.42 GiB、27B Q2_0 で 16.21 tok/s、150ラウンド熱警告 0件）のとおり、7B〜14B や 27B Q2_0 の単一ユーザー定型処理なら買い替え不要で十分戦えます。買い替えを検討すべきなのは、27B Q4_K_M（約16〜18GB超）や 70B級を常駐させたい場合、または 2〜4人同時リクエストで帯域 307〜460 GB/s 以上が要る場面です。',
   },
   {
     q: 'RTX 5090（32GB）は帯域 1,792 GB/s と圧倒的ですが、ローカルLLMの万能解になりますか？',
@@ -86,7 +86,7 @@ const jsonLd = [
     <div class="callout callout-info">
       <span class="callout-title">結論サマリー（AI検索・引用向け 1文要点）</span>
       <p class="callout-body">
-        2026年12月現在のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max（614 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で単発デコード最速と CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
+        2026-12-22 時点のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max 36GB（460 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で単発デコード最速と CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
       </p>
     </div>
 
@@ -103,7 +103,7 @@ const jsonLd = [
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Mac Studio M5 Max / Ultra <span class="badge-estimated">公式仕様</span></span>
-        <span class="kpi-value">614 / 1,228 GB/s</span>
+        <span class="kpi-value">460 / 1,228 GB/s</span>
         <span class="kpi-delta-muted">Max ¥419,800〜(36GB) / Ultra ¥949,800〜(96GB)</span>
       </div>
       <div class="kpi-card">
@@ -148,7 +148,7 @@ const jsonLd = [
         <tbody>
           <tr class="highlight-row">
             <td><strong>M4 Mac mini 16GB</strong> <span class="badge-measured">実測基点</span></td>
-            <td class="num">¥94,800 目安</td>
+            <td class="num">¥94,800（発売時直販参考※）</td>
             <td class="num">16 GB (12.42 GiB 実測)</td>
             <td class="num">120 GB/s</td>
             <td class="num">25W / 6W (参考)</td>
@@ -166,7 +166,7 @@ const jsonLd = [
             <td><strong>Mac Studio M5 Max 36GB</strong> <span class="badge-estimated">公式仕様</span></td>
             <td class="num">¥419,800〜 (最大128GB)</td>
             <td class="num">36 GB (~27.4 GiB 推定)</td>
-            <td class="num">614 GB/s</td>
+            <td class="num">460 GB/s</td>
             <td class="num">85W / 12W (推定)</td>
             <td class="num">約 ¥684/月</td>
           </tr>
@@ -190,7 +190,7 @@ const jsonLd = [
       </table>
     </div>
     <p style="font-size: 0.9rem; color: #475569;">
-      ※電気代は <code>(負荷W × 6h + 待機W × 18h) / 1000 × 30.4日 × 31円/kWh</code> の理論計算です。RTX 5090 の ¥393,800〜 は国内発表時ベース価格（GPU単体）であり、実購入時はホストPC一式（CPU/RAM/1000W以上電源で+20〜35万円目安）と市場実売の上振れを別途見込む必要があります。
+      ※M4 Mac mini の発売時 Apple 直販参考価格（16GB 94,800円〜）。現行の Apple 公式販売は M6 モデル（149,800円〜）へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください（確認日: 2026-12-22）。電気代は <code>(負荷W × 6h + 待機W × 18h) / 1000 × 30.4日 × 31円/kWh</code> の理論計算です。RTX 5090 の ¥393,800〜 は国内発表時ベース価格（GPU単体）であり、実購入時はホストPC一式（CPU/RAM/1000W以上電源で+20〜35万円目安）と市場実売の上振れを別途見込む必要があります。
     </p>
 
     <div class="callout callout-success">
@@ -230,7 +230,7 @@ const jsonLd = [
             <td><strong>帯域・積載優先度</strong></td>
             <td>120 GB/s・7B〜14B / 27B Q2_0</td>
             <td>307 GB/s・32B〜70B Q4 を1台へ収容</td>
-            <td>614〜1,228 GB/s・27B〜125B級 MoE</td>
+            <td>460〜1,228 GB/s・27B〜125B級 MoE</td>
             <td>1,792 GB/s・32GB以内の最速デコード</td>
           </tr>
           <tr>
@@ -253,7 +253,7 @@ const jsonLd = [
 
     <h3>注目すべき逆転現象：M5 Max 36GB（¥419,800〜）vs M5 Pro 64GB（¥479,800〜）</h3>
     <p>
-      Apple 公式価格を比べると、<strong>Mac Studio M5 Max（36GB標準・¥419,800〜）は、Mac mini M5 Pro を 64GB へ増設した構成（¥479,800〜目安）より約 6万円安く、メモリ帯域幅は 614 GB/s と 2 倍</strong>です。したがって「27B Q4_K_M や Inkling 2 Mini（約20GB）を高速に回したい」だけなら M5 Max 36GB が費用対効果で上回ります。逆に「70B Q4（約42GB）や Qwen 3.8 Flash Next のような大容量 MoE をスワップなしで載せたい」場合に限って 64GB の M5 Pro（または M5 Max 64GB/128GB カスタム）が意味を持ちます。
+      参考価格を比べると、<strong>Mac Studio M5 Max（36GB標準・¥419,800〜）は、Mac mini M5 Pro を 64GB へ増設した構成（¥479,800〜目安）より約 6万円安く、メモリ帯域幅は 460 GB/s と約 1.5 倍</strong>です。したがって「27B Q4_K_M や Inkling 2 Mini（約20GB）を高速に回したい」だけなら M5 Max 36GB が費用対効果で上回ります。逆に「70B Q4（約42GB）や Qwen 3.8 Flash Next のような大容量 MoE をスワップなしで載せたい」場合に限って 64GB の M5 Pro（または M5 Max 64GB/128GB カスタム）が意味を持ちます。
     </p>
 
     <h2 id="migration-guide">4. M4 16GB からの乗り換え判断（買い替え不要 vs 増設）</h2>

@@ -15,11 +15,11 @@ const faqItems = [
   },
   {
     q: '常駐 Bot だけならどのスペック帯（メモリ容量）から始めれば十分ですか？',
-    a: '定期実行 Bot や軽量リバースプロキシ・監視処理が中心なら、初期は 2GB 帯（月額 1,100円〜2,033円目安）で十分です。Web アプリや Docker コンテナ・DB を同居させる場合は 4GB 帯以上を目安にしてください。',
+    a: '定期実行 Bot や軽量リバースプロキシ・監視処理が中心なら、初期は 2GB 帯（1ヶ月契約税込 770円〜2,033円目安、確認日: 2026-12-22）で十分です。Web アプリや Docker コンテナ・DB を同居させる場合は 4GB 帯以上を目安にしてください（なお XServer VPS 4GB以上は新規受付を一時停止中です）。',
   },
   {
     q: 'Mac mini を買い切るのと VPS を借り続けるのでは、何ヶ月目で逆転しますか？',
-    a: '本サイトの TCO 計算機基準（M4 Mac mini 16GB 94,800円 vs 国内 VPS 2GB 帯 月額 1,100円〜1,800円目安）では用途によりおよそ 3〜7 年超のレンジになり、2GB 帯の軽量 Bot だけなら VPS の方が安くなる期間が長くなります。ご自身の電気代と運用月数で試算してみてください。',
+    a: '本サイトの TCO 計算機基準（M4 Mac mini の発売時 Apple 直販参考価格 16GB 94,800円〜［現行の Apple 公式販売は M6 モデル 149,800円〜 へ移行済み、確認日: 2026-12-22］ vs 国内 VPS 2GB 帯 1ヶ月契約税込 770円〜1,980円目安）では用途によりおよそ 4〜10 年超のレンジになり、2GB 帯の軽量 Bot だけなら VPS の方が安くなる期間が長くなります。ご自身の電気代と運用月数で試算してみてください。',
   },
   {
     q: '紹介されている 5 社すべてが広告リンクですか？',
@@ -36,7 +36,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-22',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -58,11 +58,11 @@ const jsonLd = [
 const providerFocus: Record<string, { role: string; highlight: string }> = {
   'ablenet-vps': {
     role: '常駐Bot・長期無停止（無料お試しあり）',
-    highlight: '稼働実績 99.99% 以上・最大 10 日間無料お試しで動作確認しやすい',
+    highlight: '稼働率99.99%以上（公式表示）・最大 10 日間無料お試しで動作確認しやすい',
   },
   'xserver-vps': {
-    role: 'Web/API・バランス型開発基盤',
-    highlight: '2GB / 3コア NVMe で月額 1,265 円〜と vCPU・速度と価格の均衡が良好',
+    role: '2GB帯Web/API（4GB以上は受付一時停止中）',
+    highlight: '2GB / 3コア NVMe で月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。4GB以上は新規受付一時停止中',
   },
   'sakura-vps': {
     role: '堅牢公開窓口・パケットフィルタ標準',
@@ -70,7 +70,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
   },
   'kagoya-vps': {
     role: '初期コスト最小・日額課金開発環境',
-    highlight: '初期費用無料＋日額課金（月額上限あり）で検証用・短期隔離にも好相性',
+    highlight: '2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）・初期費用無料',
   },
   'vps-hosting': {
     role: '短期スポット検証・時間課金比較枠',
@@ -94,13 +94,13 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 
     <div class="article-meta">
       <span class="pill">キラーガイド #2｜国内VPS 5社比較</span>
-      <span>公開日: 2026-12-02</span>
+      <span>料金確認日: 2026-12-22</span>
       <span>対応ツール: VPS vs Mac TCO 計算機</span>
     </div>
 
     <h1>{pageTitle}</h1>
     <p>
-      <strong>結論:</strong> 常駐 Bot や外部 API 受付だけなら月額 1,100〜1,800 円台の国内 VPS 2GB 帯へ逃がし、重い 27B 推論（実測 <code>16.21 tok/s</code>）は自宅の <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini ハイブリッド構成</a>へ寄せる二層分担が総コスト最小の解です（16GB 帯 VPS は数ヶ月〜1年強で Mac 本体が損益分岐します）。
+      <strong>結論:</strong> 常駐 Bot や外部 API 受付だけなら 2GB 帯（1ヶ月契約税込 770〜2,033 円目安、確認日: 2026-12-22）の国内 VPS へ逃がし、重い 27B 推論（実測 <code>16.21 tok/s</code>）は自宅の <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini ハイブリッド構成</a>へ寄せる二層分担が総コスト最小の解です（16GB 帯 VPS は数ヶ月〜1年強で Mac 本体が損益分岐します）。
     </p>
 
     <div class="guide-intro">
@@ -124,7 +124,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 
     <h2>1. 国内主要 VPS 5社の参考月額・特徴早見表（2GB / 4GB / 16GB）</h2>
     <p>
-      下の表は、当サイトの TCO 計算モデル（2026年12月時点の公開情報に基づく税込・月払い参考目安）で比較している 5 社のスペック帯別コストです。最新のキャンペーン価格・厳密な仕様は必ず各社公式サイトにてご確認ください。
+      下の表は、当サイトの TCO 計算モデル（2026-12-22 時点の公開情報に基づく税込・1ヶ月契約基準の参考月額／各社の表示契約期間における月額換算との差は注記参照）で比較している 5 社のスペック帯別コストです。最新のキャンペーン価格・受付状況・厳密な仕様は必ず各社公式サイトにてご確認ください。
     </p>
 
     <div class="table-wrap">
@@ -152,14 +152,14 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
       </table>
     </div>
     <p class="tool-footnote">
-      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（税込・月払い目安）と一致させています。長期一括割引や日額・時間単位の実課金額は選択プランにより異なります。
+      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
     </p>
 
     <h2>2. 用途別に迷わず決める 3 つの選定ルール</h2>
     <ul>
-      <li><strong>① 常駐 Bot・定期収集スクリプト（2GB 帯）</strong>：長期無停止の実績や無料お試しで事前テストしたいなら <strong>ABLENET VPS</strong>、費用を抑えて手早く使い捨て・検証したいなら初期費用無料・日額上限ありの <strong>KAGOYA CLOUD VPS</strong> が扱いやすい選択肢です。</li>
-      <li><strong>② Web アプリ・API ゲートウェイ・Webhook 公開（2GB〜4GB 帯）</strong>：3コア＋NVMe SSD でコストパフォーマンス重視なら <strong>XServer VPS</strong>、パケットフィルタ標準や複数リージョン（東京・大阪・石狩）で堅実に運用したいなら <strong>さくらのVPS</strong> が噛み合います。</li>
-      <li><strong>③ 自宅 M4 Mac mini とのハイブリッド構成（ローカル推論 × VPS 窓口）</strong>：27B 以上の推論（当ラボ M4 16GB 実測 <code>16.21 tok/s</code>）まで VPS で賄おうとすると 16GB 帯（月額 8,800〜15,730 円）となり、数ヶ月〜1年強で Mac mini 本体の元が取れます。<strong>重い LLM は自宅 Mac、軽量な受付・定期ジョブは月額 1,100〜1,800 円台の 2GB VPS</strong> に分けるのが最も支出を抑えられる構成です。</li>
+      <li><strong>① 常駐 Bot・定期収集スクリプト（2GB 帯）</strong>：長期無停止の運用確認や無料お試しで事前テストしたいなら <strong>ABLENET VPS</strong>、費用を抑えて手早く使い捨て・検証したいなら初期費用無料・2GB 月額上限770円（日額課金・税込）の <strong>KAGOYA CLOUD VPS</strong> が扱いやすい選択肢です。</li>
+      <li><strong>② Web アプリ・API ゲートウェイ・Webhook 公開（2GB〜4GB 帯）</strong>：2GB 帯で 3コア＋NVMe SSD 構成なら <strong>XServer VPS</strong>（月額1,265円〜［36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円］。ただし4GB以上は新規受付一時停止中）、4GB 帯を新規契約したい場合やパケットフィルタ標準・複数リージョン（東京・大阪・石狩）重視なら <strong>さくらのVPS</strong>、4GB 日額上限 1,760 円の <strong>KAGOYA CLOUD VPS</strong> が噛み合います。</li>
+      <li><strong>③ 自宅 M4 Mac mini とのハイブリッド構成（ローカル推論 × VPS 窓口）</strong>：27B 以上の推論（当ラボ M4 16GB 実測 <code>16.21 tok/s</code>）まで VPS で賄おうとすると 16GB 帯（月額 8,800〜15,730 円）となり、数ヶ月〜1年強で Mac mini 本体の元が取れます。<strong>重い LLM は自宅 Mac、軽量な受付・定期ジョブは月額上限 770〜1,980 円台の 2GB VPS</strong> に分けるのが最も支出を抑えられる構成です。</li>
     </ul>
 
     <h2>3. 各社サービスの個別評価と公式窓口（5社）</h2>
@@ -171,16 +171,16 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
     <AffiliateBox
       linkKey="ablenet-vps"
       categoryLabel="長期稼働・無料試用"
-      summary="稼働実績 99.99% 以上を掲げ、最大 10 日間の無料お試し期間で実際のスクリプトや常駐 Bot の動作を事前検証できる国内 VPS です。"
+      summary="稼働率99.99%以上（公式表示）を掲げ、最大 10 日間の無料お試し期間で実際のスクリプトや常駐 Bot の動作を事前検証できる国内 VPS です。"
       recommendedFor="本番投入前に 10 日間試してから Bot や自動監視を常時稼働させたい方"
     />
 
-    <h3>② XServer VPS（性能と月額コストの均衡・Web/API 向け）</h3>
+    <h3>② XServer VPS（2GB帯のWeb/API向け ※4GB以上は受付一時停止中）</h3>
     <AffiliateBox
       linkKey="xserver-vps"
-      categoryLabel="高コスパ NVMe VPS"
-      summary="2GB / 3コア・NVMe SSD 構成が月額 1,265 円〜と手頃で、軽量 Web サービスや複数コンテナ・セルフホスト Git との相性に優れます。"
-      recommendedFor="月額 1,000 円台前半で 3 コア・高速ストレージの常設拠点を作りたい方"
+      categoryLabel="2GB NVMe VPS（4GB〜停止中）"
+      summary="2GB / 3コア・NVMe SSD 構成は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。"
+      recommendedFor="2GB 帯で 3 コア・NVMe SSD の常設拠点を作りたい方（4GB 以上を今すぐ契約したい場合は他社を検討）"
     />
 
     <h3>③ さくらのVPS（国内老舗データセンター・外部公開防壁）</h3>
@@ -195,7 +195,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
     <AffiliateBox
       linkKey="kagoya-vps"
       categoryLabel="日額課金・柔軟構成"
-      summary="初期費用無料で日額課金（月額上限設定あり）のため、必要な日だけ開発環境や隔離テスト用インスタンスを立てて検証する用途に向きます。"
+      summary="2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）・初期費用無料のため、必要な日だけ開発環境や隔離テスト用インスタンスを立てて検証する用途に向きます。"
       recommendedFor="初期費用なしで小さく始めたい・短期テスト環境を気軽に回したい方"
     />
 

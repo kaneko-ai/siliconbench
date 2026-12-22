@@ -95,7 +95,7 @@ const jsonLd = [
     <div class="callout callout-info">
       <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
       <p class="callout-body">
-        As of December 2026, Looped Transformers such as Inkling 2 Mini (26.4B MoE, ~20 GB, published 20–27 tok/s on 32GB+ Macs) and ~132 MB BF16 loop adapters (Looped-Qwen3.8-Flash-Next) trim thinking tokens and weight footprints, but only improve wall-clock Time-to-Answer when token savings exceed the loop decode penalty—making high-bandwidth M5 Max/Ultra Macs (official 614–1,228 GB/s, unmeasured) or hyper-specialized RTX 5090 runtimes like YASAKANI (published 1,222–1,260 tok/s on Qwen3.8-27B, unmeasured) decisive depending on workload depth.
+        As of 2026-12-22, Looped Transformers such as Inkling 2 Mini (26.4B MoE, ~20 GB, published 20–27 tok/s on 32GB+ Macs) and ~132 MB BF16 loop adapters (Looped-Qwen3.8-Flash-Next) trim thinking tokens and weight footprints, but only improve wall-clock Time-to-Answer when token savings exceed the loop decode penalty—making high-bandwidth M5 Max 36GB / M5 Ultra Macs (official 460–1,228 GB/s, unmeasured) or hyper-specialized RTX 5090 runtimes like YASAKANI (published 1,222–1,260 tok/s on Qwen3.8-27B, unmeasured) decisive depending on workload depth.
       </p>
     </div>
 
@@ -212,7 +212,7 @@ const jsonLd = [
     </p>
     <pre><code>{wallClockFormula}</code></pre>
     <p>
-      If a standard pass generates 1,500 tokens (1,200 thinking + 300 output) at <code>60 tok/s</code>, it takes <strong>25.0s</strong>. If looping trims total tokens to 900 (-40%) while slowing decode to <code>27 tok/s</code>, Time-to-Answer rises to <strong>33.3s</strong>—a net slowdown. Real speedups require either &gt;55% token compression (<code>1 - 27/60 = 55%</code>), high-bandwidth silicon like M5 Max (614 GB/s) / M5 Ultra (1,228 GB/s), or self-speculative decoding (using shallow loop passes as drafters and deep passes as verifiers).
+      If a standard pass generates 1,500 tokens (1,200 thinking + 300 output) at <code>60 tok/s</code>, it takes <strong>25.0s</strong>. If looping trims total tokens to 900 (-40%) while slowing decode to <code>27 tok/s</code>, Time-to-Answer rises to <strong>33.3s</strong>—a net slowdown. Real speedups require either &gt;55% token compression (<code>1 - 27/60 = 55%</code>), high-bandwidth silicon like M5 Max 36GB (460 GB/s) / M5 Ultra (1,228 GB/s), or self-speculative decoding (using shallow loop passes as drafters and deep passes as verifiers).
     </p>
 
     <div class="callout callout-success">
@@ -225,7 +225,7 @@ const jsonLd = [
     <h2 id="hardware-fit">4. Hardware Fit Across M4 16GB, M5 Pro/Max/Ultra &amp; RTX 5090</h2>
     <ul>
       <li><strong>M4 Mac mini 16GB (Verified):</strong> Keep routine 7B–14B or <code>27B Q2_0</code> (<code>16.21 tok/s</code>) inside <code>12.42 GiB</code> and send long reasoning or 125B+ looped models to Cloud APIs.</li>
-      <li><strong>Mac Studio M5 Max (36GB–128GB, 614 GB/s spec):</strong> Comfortable sweet spot for <code>Inkling 2 Mini</code> (~20 GB) with enough bandwidth to absorb 3x layer looping.</li>
+      <li><strong>Mac Studio M5 Max 36GB (460 GB/s spec):</strong> Comfortable sweet spot for <code>Inkling 2 Mini</code> (~20 GB) with enough bandwidth to absorb 3x layer looping.</li>
       <li><strong>Mac Studio M5 Ultra (96GB–512GB, 1,228 GB/s spec):</strong> Built for quantized 125B–552B checkpoints paired with 132MB recurrence adapters locally.</li>
       <li><strong>RTX 5090 + YASAKANI (32GB, 1,792 GB/s spec):</strong> Unmatched for high-volume non-looped <code>Qwen3.8-27B</code> code edits and JSONL extraction under 32GB VRAM.</li>
     </ul>

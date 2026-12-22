@@ -97,16 +97,16 @@ const OFFER_META = {
     en: { badge: 'Primary Host', summary: 'Compare M4 hardware pricing around our 16.21 tok/s 16GB empirical baseline.' },
   },
   'xserver-vps': {
-    ja: { badge: '高コスパVPS', summary: '月額1,265円〜・NVMe SSD。Bot・Webhook受付を外へ逃がす定番構成。' },
-    en: { badge: 'Fast NVMe VPS', summary: 'Public webhook & bot isolation from JPY 1,265/mo to keep desktop ports shut.' },
+    ja: { badge: '高コスパVPS', summary: '月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）・NVMe SSD。4GB以上は新規受付一時停止中（2026-12-22）。' },
+    en: { badge: 'Fast NVMe VPS', summary: 'From JPY 1,265/mo (36-mo equiv.; JPY 1,980 on 1-mo term) for webhook & bot isolation. 4GB+ signups paused (2026-12-22).' },
   },
   'ablenet-vps': {
-    ja: { badge: '10日無料試用', summary: '稼働実績99.99%以上・無料お試し付きで常時稼働テストから本番移行可能。' },
-    en: { badge: '10-Day Free Trial', summary: 'Test persistent bot endpoints risk-free with 99.99%+ Tokyo uptime.' },
+    ja: { badge: '10日無料試用', summary: '稼働率99.99%以上（公式表示）・無料お試し付きで常時稼働テストから本番移行可能。' },
+    en: { badge: '10-Day Free Trial', summary: "Try it for up to 10 days before paying (see the official trial terms). Uptime of 99.99%+ is the provider's published figure." },
   },
   'kagoya-vps': {
-    ja: { badge: '日額課金VPS', summary: '初期費用無料＆使った日数課金。負荷超過時の退避・短期実験向き。' },
-    en: { badge: 'Daily Billing VPS', summary: 'Zero setup fee with daily ceiling for bursty sandbox or staging nodes.' },
+    ja: { badge: '日額課金VPS', summary: '2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）。初期費用無料。' },
+    en: { badge: 'Daily Billing VPS', summary: '2GB cap JPY 770 / 4GB cap JPY 1,760 (daily billing, tax incl., verified 2026-12-22). Zero setup fee.' },
   },
   'owc-express-1m2': {
     ja: { badge: 'USB4 40Gbps', summary: 'Gen 2x2の10Gbps落ちを避け、複数GGUFモデルを高速ロードする定番ケース。' },

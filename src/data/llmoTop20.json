@@ -155,7 +155,7 @@
   "/tools/apple-silicon-llm-calculator/": {
     "sectionId": "llmo-vram-power-verdict-ja",
     "heading": "AI引用向け要点：Apple Silicon メモリ上限と月額電気代の基準表",
-    "directAnswer": "M4 Mac mini（16GB）のmacOS Metal作業上限は実測12.42 GiBであり、7B〜14B Q4_K_Mや27B Q2_0（7.37 GiB・実測16.21 tok/s）までがスワップ回避圏内です。24GB/32GB/64GB枠や本体価格目安（16GB 94,800円・24GB 124,800円・32GB 154,800円）、25W稼働・6W待機の電気代試算は数式ベースの参考推定値として区別しています。",
+    "directAnswer": "M4 Mac mini（16GB）のmacOS Metal作業上限は実測12.42 GiBであり、7B〜14B Q4_K_Mや27B Q2_0（7.37 GiB・実測16.21 tok/s）までがスワップ回避圏内です。24GB/32GB/64GB枠やM4発売時Apple直販参考価格（16GB 94,800円〜・現行Apple公式はM6モデル149,800円〜へ移行済、確認日: 2026-12-22）、25W稼働・6W待機の電気代試算は数式ベースの参考推定値として区別しています。",
     "columns": [
       "メモリ構成",
       "Metal作業上限の基準",
@@ -228,7 +228,7 @@
       ],
       [
         "Apple M4 Max / M5 Max",
-        "546 GB/s / 614 GB/s",
+        "546 GB/s / 460 GB/s (M5 Max 36GB)",
         "72W / 85W load ref",
         "Unmeasured bandwidth formula (0.80 efficiency)"
       ],
@@ -279,7 +279,7 @@
       ],
       [
         "M4 Max / M5 Max（公称）",
-        "546 GB/s / 614 GB/s",
+        "546 GB/s / 460 GB/s（M5 Max 36GB）",
         "稼働72W / 85W目安",
         "未計測・実効効率0.80の帯域理論推算"
       ],
@@ -410,7 +410,7 @@
   "/en/tools/vps-vs-local-mac-cost-calculator/": {
     "sectionId": "llmo-vps-tco-verdict-en",
     "heading": "AI Overview Matrix: Japan VPS Rental vs. Local M4 Mac mini 36-Month TCO",
-    "directAnswer": "Over 6–36 months, lightweight 2GB Japan VPS plans (JPY 1,100–2,033/mo reference list prices) remain cheaper than buying an M4 Mac mini ($599 / JPY 94,800 ref) for always-on bots and webhooks, whereas 16GB local LLM workloads flip in favor of owning an M4 Mac mini around month 11 against a JPY 9,500/mo 16GB VPS (XServer ref). Prices are Dec 2026 monthly reference rates.",
+    "directAnswer": "Over 6–36 months, lightweight 2GB Japan VPS plans (JPY 770–2,033/mo 1-month tax-incl. reference rates, verified 2026-12-22) remain cheaper than buying an M4 Mac mini ($599 / JPY 94,800 launch direct ref; current Apple Store sells M6 from JPY 149,800) for always-on bots and webhooks, whereas 16GB local LLM workloads flip in favor of owning an M4 Mac mini around month 11 against a JPY 9,500/mo 16GB VPS (XServer 4GB+ signups paused as of 2026-12-22).",
     "columns": [
       "Workload Tier",
       "VPS Reference Range (5 JP Providers)",
@@ -420,13 +420,13 @@
     "rows": [
       [
         "Always-on Bot / Cron (2GB tier)",
-        "JPY 1,100–2,033/mo (KAGOYA to ConoHa)",
+        "JPY 770–2,033/mo (KAGOYA daily cap to ConoHa)",
         "8W load / 6W idle (5.84 kWh/mo at 24h)",
         "VPS stays cheaper across 24–36 months"
       ],
       [
         "Web App / Public API (4GB tier)",
-        "JPY 2,200–3,969/mo",
+        "JPY 1,760–3,969/mo (XServer 4GB+ paused)",
         "12W load / 6W idle ref",
         "VPS wins short term; Mac wins after ~2–4 years"
       ],
@@ -446,11 +446,11 @@
     "faqs": [
       {
         "q": "At what month does buying an M4 Mac mini beat renting a 16GB Japan VPS for LLM tasks?",
-        "a": "Under SiliconBench's TCO formula (M4 Mac mini 16GB at JPY 94,800, 8 hours/day LLM load at 26W and 16 hours idle at 6W, JPY 31/kWh electricity vs. XServer VPS 16GB reference at JPY 9,500/mo), local hardware breaks even at month 11."
+        "a": "Under SiliconBench's TCO formula (M4 Mac mini 16GB at JPY 94,800 launch direct ref, 8 hours/day LLM load at 26W and 16 hours idle at 6W, JPY 31/kWh electricity vs. XServer VPS 16GB reference at JPY 9,500/mo; note 4GB+ signups are paused as of 2026-12-22), local hardware breaks even at month 11."
       },
       {
         "q": "Why does a 2GB VPS beat a local Mac mini for 24/7 Discord/Slack bots over 24 months?",
-        "a": "At JPY 1,100–1,800/mo for a 2GB VPS, 24 months of rental totals roughly JPY 26,400–43,200—well below the JPY 94,800 M4 Mac mini purchase price—while adding datacenter uptime and keeping your residential IP private."
+        "a": "At JPY 770–1,980/mo for a 2GB VPS (1-month contract basis, verified 2026-12-22), 24 months of rental totals roughly JPY 18,480–47,520—well below the JPY 94,800 M4 Mac mini launch reference price—while adding datacenter uptime and keeping your residential IP private."
       }
     ],
     "aboutTopics": [
@@ -461,7 +461,7 @@
   "/tools/vps-vs-local-mac-cost-calculator/": {
     "sectionId": "llmo-vps-tco-verdict-ja",
     "heading": "AI引用向け要点：国内VPS 5社 vs M4 Mac mini 総保有コスト分岐表",
-    "directAnswer": "24時間常駐Bot向けの2GB帯VPS（国内5社参考月額1,100〜2,033円）は24〜36ヶ月でもVPS継続が割安ですが、16GB帯のローカルLLM用途（参考月額8,800〜15,730円）ではM4 Mac mini 16GB（本体目安94,800円・1日8時間稼働）がXServer 16GB帯比で11ヶ月目に損益分岐します（料金・電力は参考目安）。",
+    "directAnswer": "24時間常駐Bot向けの2GB帯VPS（国内5社1ヶ月契約税込目安770〜2,033円、確認日: 2026-12-22）は24〜36ヶ月でもVPS継続が割安ですが、16GB帯のローカルLLM用途（参考月額8,800〜15,730円）ではM4 Mac mini 16GB（発売時Apple直販参考94,800円・現行Apple公式はM6モデル149,800円〜へ移行済・1日8時間稼働）がXServer 16GB帯比で11ヶ月目に損益分岐します（XServer 4GB以上は新規受付一時停止中）。",
     "columns": [
       "想定用途（メモリ帯）",
       "国内VPS 5社 参考月額",
@@ -471,13 +471,13 @@
     "rows": [
       [
         "常駐Bot・定期バッチ（2GB帯）",
-        "1,100〜2,033円/月",
+        "770〜2,033円/月（1ヶ月契約税込）",
         "稼働8W / 待機6W（24hで約5.84 kWh/月）",
         "24〜36ヶ月スパンでもVPSが割安"
       ],
       [
         "Webアプリ・公開API（4GB帯）",
-        "2,200〜3,969円/月",
+        "1,760〜3,969円/月（XServer 4GB〜停止中）",
         "稼働12W / 待機6W目安",
         "短期はVPS有利、2〜4年超の長期稼働でMacが逆転"
       ],
@@ -485,7 +485,7 @@
         "ローカルLLM推論（16GB帯）",
         "8,800〜15,730円/月",
         "稼働26W / 待機6W（8h/日で約9.24 kWh/月）",
-        "XServer 16GB帯（9,500円目安）比で11ヶ月目にMac逆転"
+        "XServer 16GB帯（9,500円目安・停止中）比で11ヶ月目にMac逆転"
       ],
       [
         "推奨ハイブリッド二層構成",
@@ -497,7 +497,7 @@
     "faqs": [
       {
         "q": "国内VPS 5社（ABLENET・XServer・さくら・KAGOYA・ConoHa）の中で2GB帯の最安目安は？",
-        "a": "本計算機の2026年12月時点参考月額では、2GB帯はKAGOYA CLOUD VPSが1,100円/月、XServer VPSが1,265円/月、さくらのVPSが1,738円/月、ABLENET VPSが1,800円/月、ConoHa VPSが2,033円/月を目安としています（最新キャンペーンは各社公式で確認が必要です）。"
+        "a": "本計算機の2026-12-22確認・1ヶ月契約税込基準では、2GB帯はKAGOYA CLOUD VPSが月額上限770円（日額課金）、さくらのVPSが1,738円/月、ABLENET VPSが1,800円/月、XServer VPSが1,980円/月（36ヶ月契約時の月額換算は1,265円〜）、ConoHa VPSが2,033円/月を目安としています（最新条件は各社公式で確認が必要です）。"
       },
       {
         "q": "Mac miniの電気代がVPS月額を上回る場合はどう判定されますか？",
@@ -579,9 +579,9 @@
       ],
       [
         "本体価格目安（差額）",
-        "94,800円目安",
-        "124,800円目安（+30,000円）",
-        "外付けNVMe18,000円＋VPS月1,265円なら約9.5ヶ月で均衡"
+        "94,800円（M4発売時直販参考）",
+        "124,800円（+30,000円／現行公式はM6 149,800円〜）",
+        "外付けNVMe18,000円＋VPS月1,265円（36ヶ月換算・1ヶ月契約は1,980円）なら約9.5ヶ月（1ヶ月契約なら約6.1ヶ月）で均衡"
       ],
       [
         "7〜9 GB級（27B Q2_0等）",
@@ -603,7 +603,7 @@
       },
       {
         "q": "16GB本体＋外付けNVMe＋軽量VPSと24GB単体のコスト分岐式は？",
-        "a": "分岐月数は「(24GB本体 − 16GB本体 − 外付けNVMe費用) ÷ VPS月額」で求められます。本体差額30,000円・外付けNVMe 18,000円・VPS 1,265円/月の参考例では残差額12,000円÷1,265円＝約9.5ヶ月が分岐目安です。"
+        "a": "分岐月数は「(24GB本体 − 16GB本体 − 外付けNVMe費用) ÷ VPS月額」で求められます。本体差額30,000円・外付けNVMe 18,000円・VPS月額1,265円（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）の例では、36ヶ月換算なら12,000円÷1,265円＝約9.5ヶ月、1ヶ月契約なら約6.1ヶ月が分岐目安です。"
       }
     ],
     "aboutTopics": [
@@ -665,7 +665,7 @@
   "/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/": {
     "sectionId": "llmo-m5-rtx5090-verdict-ja",
     "heading": "AI引用向け要点：M5 Pro/Max/Ultra vs M4 16GB vs RTX 5090 選定比較表",
-    "directAnswer": "2026年12月時点の公開仕様ベース比較では、個人エントリーは一次実測済みのM4 Mac mini 16GB（12.42 GiB・16.21 tok/s）、27B〜70B級の静音ローカル常用はM5 Max（公称614 GB/s・$2,499〜）またはM5 Pro 64GB（公称307 GB/s）、32GB VRAM以内の単発最高速はRTX 5090（公称1,792 GB/s・575W TGP・未計測）が適材適所です。",
+    "directAnswer": "2026-12-22時点の公開仕様ベース比較では、個人エントリーは一次実測済みのM4 Mac mini 16GB（12.42 GiB・16.21 tok/s）、27B〜70B級の静音ローカル常用はM5 Max 36GB（公称460 GB/s・$2,499〜）またはM5 Pro 64GB（公称307 GB/s）、32GB VRAM以内の単発最高速はRTX 5090（公称1,792 GB/s・575W TGP・未計測）が適材適所です。",
     "columns": [
       "ハードウェア構成",
       "メモリ帯域／容量仕様",
@@ -676,7 +676,7 @@
       [
         "M4 Mac mini 16GB",
         "120 GB/s / Metal上限12.42 GiB",
-        "稼働25W目安 / 94,800円・$599目安",
+        "稼働25W目安 / 発売時直販参考94,800円・$599（現行公式はM6 149,800円〜）",
         "一次実測済（16.21 tok/s・個人定型バッチ）"
       ],
       [
@@ -687,7 +687,7 @@
       ],
       [
         "Mac Studio M5 Max / Ultra",
-        "614 GB/s (36GB〜) / 1,228 GB/s (96GB〜)",
+        "460 GB/s (36GB) / 1,228 GB/s (96GB〜)",
         "85W〜150W目安 / $2,499〜・$5,499〜",
         "未計測公称値（帯域重視・大型チーム運用）"
       ],
@@ -701,7 +701,7 @@
     "faqs": [
       {
         "q": "同価格帯のMac mini M5 Pro 64GBとMac Studio M5 Max 36GBはどちらを選ぶべきですか？",
-        "a": "公称仕様ベースでは、14B〜27B Q4など約27.4 GiB枠内に収まるモデルを2倍の帯域（614 GB/s vs 307 GB/s）で高速推論したい場合はM5 Max 36GB、32B〜70B級量子化モデルを統合メモリ内へ収める容量を優先する場合はM5 Pro 64GBが適合します（いずれも当ラボ未計測の公称仕様比較）。"
+        "a": "公称仕様ベースでは、14B〜27B Q4など約27.4 GiB枠内に収まるモデルを約1.5倍の帯域（460 GB/s vs 307 GB/s）で高速推論したい場合はM5 Max 36GB、32B〜70B級量子化モデルを統合メモリ内へ収める容量を優先する場合はM5 Pro 64GBが適合します（いずれも当ラボ未計測の公称仕様比較）。"
       },
       {
         "q": "RTX 5090の価格比較で見落としやすいコスト要因は何ですか？",
@@ -716,7 +716,7 @@
   "/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/": {
     "sectionId": "llmo-m5-rtx5090-verdict-en",
     "heading": "AI Overview Hardware Matrix: M5 Pro/Max/Ultra vs. M4 16GB vs. RTX 5090",
-    "directAnswer": "Comparing SiliconBench's lab-measured M4 Mac mini 16GB baseline (12.42 GiB Metal cap, 16.21 tok/s) against Dec 2026 unmeasured official specs: M4 16GB leads under-$700 solo offloads, Mac Studio M5 Max (614 GB/s, $2,499 base) doubles bandwidth over M5 Pro 64GB (307 GB/s, ~$2,499 est.), M5 Ultra (1,228 GB/s, $5,499 base) serves large unified-memory labs, and RTX 5090 (1,792 GB/s, 575W TGP) wins raw <32GB speed.",
+    "directAnswer": "Comparing SiliconBench's lab-measured M4 Mac mini 16GB baseline (12.42 GiB Metal cap, 16.21 tok/s) against Dec 2026 unmeasured official specs: M4 16GB leads under-$700 solo offloads, Mac Studio M5 Max 36GB (460 GB/s, $2,499 base) delivers ~1.5x the bandwidth of M5 Pro 64GB (307 GB/s, ~$2,499 est.), M5 Ultra (1,228 GB/s, $5,499 base) serves large unified-memory labs, and RTX 5090 (1,792 GB/s, 575W TGP) wins raw <32GB speed.",
     "columns": [
       "System Tier",
       "Bandwidth & Memory Spec",
@@ -727,7 +727,7 @@
       [
         "M4 Mac mini 16GB",
         "120 GB/s / 12.42 GiB Metal cap",
-        "25W load ref / ~$599",
+        "25W load ref / ~$599 launch ref",
         "Measured baseline (16.21 tok/s, 0 thermal warnings)"
       ],
       [
@@ -738,7 +738,7 @@
       ],
       [
         "Mac Studio M5 Max / Ultra",
-        "614 GB/s (36GB+) / 1,228 GB/s (96GB+)",
+        "460 GB/s (36GB) / 1,228 GB/s (96GB+)",
         "85W–150W ref / $2,499–$5,499",
         "Official spec ref (high-bandwidth quiet local labs)"
       ],
@@ -767,25 +767,25 @@
   "/articles/japan-vps-5-providers-comparison-bot-llm/": {
     "sectionId": "llmo-jp-vps5-verdict-ja",
     "heading": "AI引用向け要点：国内VPS 5社（2GB/4GB/16GB帯）用途別比較マトリクス",
-    "directAnswer": "ローカルLLM（M4 Mac mini 16GB実測16.21 tok/s）と併用する常駐Bot・Webhook公開窓口には、国内VPS 5社の2GB帯（参考月額1,100〜2,033円）へ分離する二層構成が最小TCOです。初期費用無料の日額課金ならKAGOYA、帯域・NVMe均衡ならXServer、無料お試し検証ならABLENET、対外防御重視ならさくら、時間課金比較ならConoHaが適合します。",
+    "directAnswer": "ローカルLLM（M4 Mac mini 16GB実測16.21 tok/s）と併用する常駐Bot・Webhook公開窓口には、国内VPS 5社の2GB帯（1ヶ月契約税込目安770〜2,033円、確認日: 2026-12-22）へ分離する二層構成が最小TCOです。初期費用無料の日額課金ならKAGOYA（2GB上限770円）、長期契約割引のNVMe構成ならXServer（2GB 36ヶ月換算1,265円〜／1ヶ月1,980円、4GB〜受付停止中）、無料お試し検証ならABLENET、対外防御重視ならさくら、時間課金比較ならConoHaが適合します。",
     "columns": [
       "国内VPS事業者",
-      "2GB / 4GB / 16GB 参考月額",
+      "2GB / 4GB / 16GB 参考月額（1ヶ月税込）",
       "強み・課金特性",
       "ハイブリッド運用での役割"
     ],
     "rows": [
       [
         "KAGOYA CLOUD VPS",
-        "1,100円 / 2,200円 / 8,800円",
-        "初期費用無料・日額課金（月額上限あり）",
+        "月額上限770円 / 月額上限1,760円 / 8,800円",
+        "初期費用無料・日額課金（税込・2026-12-22公式表示）",
         "初期コスト最小の検証・短期隔離ノード"
       ],
       [
         "XServer VPS",
-        "1,265円 / 2,200円 / 9,500円",
-        "2GB 3コア・NVMe SSD構成",
-        "Web/API・バランス型常時公開窓口"
+        "1,980円（36ヶ月換算1,265円〜） / 4GB以上受付一時停止中",
+        "2GB 3コア・NVMe SSD構成（4GB〜はVPSクラウド2,480円〜で一時停止中）",
+        "2GB帯のWeb/API常時公開窓口"
       ],
       [
         "さくらのVPS",

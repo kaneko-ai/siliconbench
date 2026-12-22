@@ -30,7 +30,7 @@ const displayName = (p: (typeof VPS_PROVIDERS)[number]) => ('nameEn' in p && p.n
 const faqItems = [
   {
     q: 'Where do the Mac mini and VPS prices come from?',
-    a: `Mac mini (M4) prices use Apple's US list prices for the standard configurations ($599 / $799 / $999). VPS prices are tax-included, month-to-month public list prices in Japan as of December 2026, converted at a fixed reference rate of JPY ${FX_JPY_PER_USD} per USD. Long-term contracts and promotions are usually cheaper, so always confirm the latest pricing on each provider's official site. You can overwrite the hardware price field.`,
+    a: `M4 Mac mini figures ($599 / $799 / $999; JPY 94,800+ at launch) are launch Apple direct reference prices. Apple's official store has transitioned to the M6 Mac mini (from JPY 149,800), so confirm M4 stock and street pricing at retailers (verified 2026-12-22). VPS defaults use tax-included 1-month contract public rates in Japan verified 2026-12-22 (XServer VPS 2GB is JPY 1,980 on a 1-month term or from JPY 1,265/mo on a 36-month term; KAGOYA daily billing caps are JPY 770 for 2GB and JPY 1,760 for 4GB; XServer VPS 4GB+ and XServer VPS Cloud from JPY 2,480/mo are temporarily paused for new signups), converted at JPY ${FX_JPY_PER_USD} per USD. Always verify current rates on each provider's official site. You can overwrite the hardware price field.`,
   },
   {
     q: 'Is it fair to compare a 16GB VPS with a Mac mini for local LLMs?',
@@ -92,7 +92,7 @@ const jsonLd = [
 
     <div class="article-meta">
       <span class="pill">Interactive Tool #2</span>
-      <span>Updated: 2026-12-02</span>
+      <span>Prices verified: 2026-12-22</span>
       <span>Runs entirely in your browser</span>
     </div>
 
@@ -284,11 +284,11 @@ const jsonLd = [
     </p>
     <aside class="affiliate-box">
       <div class="affiliate-box-header">
-        <strong>Apple M4 Mac mini (16GB / 24GB / 32GB)</strong>
+        <strong>Apple Mac mini (Current Apple Store: M6 / M4 launch ref. $599)</strong>
         <span class="affiliate-tag">Home server</span>
       </div>
-      <p class="vps-card-note">Low idle power draw, and capable of always-on bots up to a measured 16.21 tok/s on a 27B Q2_0 local LLM (16GB).</p>
-      <a class="affiliate-btn" href="https://www.apple.com/mac-mini/" target="_blank" rel="noopener">See Mac mini specs &amp; pricing on Apple.com →</a>
+      <p class="vps-card-note">Our 16.21 tok/s (27B Q2_0) benchmark used an M4 Mac mini (16GB, launch direct ref. $599 / JPY 94,800+). Apple's official store has moved to the M6 model (from JPY 149,800); check retailers or refurbished listings for M4 stock (verified 2026-12-22).</p>
+      <a class="affiliate-btn" href="https://www.apple.com/mac-mini/" target="_blank" rel="noopener">See current Mac mini (M6) specs on Apple.com →</a>
     </aside>
 
     <h3 id="local-build-gear">Recommended gear if you build locally</h3>

@@ -104,7 +104,7 @@ export const CHIPS = [
   {
     id: 'm5-max',
     name: 'M5 Max (Spec)',
-    bandwidthGBs: 614,
+    bandwidthGBs: 460,
     ramOptions: [36, 64, 128],
     efficiency: 0.80,
     loadWatts: 85,
