@@ -153,7 +153,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
           <span>SiliconBench</span>
           <span class="brand-badge">{isEn ? 'Benchmark Lab' : '実測検証ラボ'}</span>
         </a>
-        <nav class="nav-links" aria-label={isEn ? 'Main navigation' : 'メインナビゲーション'}>
+        <nav class="nav-links nav-links-desktop" aria-label={isEn ? 'Main navigation' : 'メインナビゲーション'}>
           {isEn ? (
             <>
               <a href="/en/compatibility/">56-Config Matrix</a>
@@ -175,6 +175,31 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
             </>
           )}
         </nav>
+        <details class="mobile-nav-drawer">
+          <summary class="mobile-nav-summary">{isEn ? 'Menu' : 'メニュー'}</summary>
+          <nav class="nav-links mobile-nav-panel" aria-label={isEn ? 'Mobile navigation' : 'モバイルナビゲーション'}>
+            {isEn ? (
+              <>
+                <a href="/en/compatibility/">56-Config Matrix</a>
+                <a href="/en/data/">Open Data</a>
+                <a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">Hybrid LLM</a>
+                <a href="/en/tools/apple-silicon-llm-calculator/">RAM &amp; Power</a>
+                <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac</a>
+                <a href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Speed &amp; KV</a>
+                <a href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/">API ROI</a>
+                <a href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">SSD &amp; USB4</a>
+                <a href="/">日本語トップ</a>
+              </>
+            ) : (
+              <>
+                <a href="/">記事一覧</a>
+                <a href="/tools/apple-silicon-llm-calculator/">VRAM計算</a>
+                <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac</a>
+                <a href="/tools/llm-api-vs-mac-mini-breakeven-calculator/">API損益</a>
+              </>
+            )}
+          </nav>
+        </details>
       </div>
     </header>
 

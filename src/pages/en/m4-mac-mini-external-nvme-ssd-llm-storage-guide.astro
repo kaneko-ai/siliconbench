@@ -3,8 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'External USB4 NVMe vs Internal SSD or NAS for Mac mini LLM';
-const seoTitle = 'Mac mini LLM Storage: USB4 NVMe vs SSD & NAS | SiliconBench';
-const pageDesc = 'Offload GGUF/MLX models from a 256GB Mac mini with 0 tok/s loss: APFS USB4 (3,100 MB/s, ~5.3s 27B load) vs internal SSD (~5.0s), SMB NAS stalls & 10Gbps drop.';
+const seoTitle = 'Does External SSD Slow Mac LLM? TB4 vs NAS | SiliconBench';
+const pageDesc = 'Does an external SSD affect Mac mini LLM tok/s or model loading time? See our 5-tier Internal vs TB4/USB4, 10Gbps trap & SMB NAS table plus RAM-fit limits.';
 const canonicalPath = '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -84,10 +84,6 @@ const jsonLd = [
   ]}
 >
   <article>
-    <div class="pr-banner">
-      <strong>Disclosure:</strong> This engineering guide reflects SiliconBench hardware testing on Apple M4 Mac mini (16GB). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for editorial standards. Some product links on this page are affiliate links (Amazon Japan); we may earn a commission at no extra cost to you.
-    </div>
-
     <div class="article-meta">
       <span class="pill">English Guide #2｜NVMe Storage</span>
       <span>Published: 2026-11-29</span>
@@ -95,27 +91,30 @@ const jsonLd = [
     </div>
 
     <h1>{pageTitle}</h1>
+    <p class="tool-lede">
+      External SSD speed does <strong>not</strong> slow steady-state Apple Silicon local LLM inference (<code class="u-nowrap">0% tok/s</code> penalty once weights and KV cache fit inside unified memory—measured at <strong>16.21&nbsp;tok/s</strong> within a <strong>12.42&nbsp;GiB</strong> Metal working-set cap on our 16GB M4 Mac mini). Storage interface only governs cold <code>mmap</code> model load times: local APFS Thunderbolt 4 / USB4 (~5.3s for 27B Q4 ref) tracks the internal SSD (~5.0s), whereas USB 3.2 Gen 2x2 falls back to 10Gbps (~17.9s) and SMB/NFS network shares stall at 53s–132s+.
+    </p>
 
     <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Storage Verdict Summary">
       <div class="fv-verdict-head">
         <p class="fv-verdict-title">Bottom Line: External USB4 NVMe vs. Internal SSD vs. Network Share (NAS)</p>
         <span class="pill">M4 16GB Measured + Protocol Ref</span>
       </div>
-      <div class="fv-verdict-grid">
+      <div class="fv-verdict-grid fv-verdict-grid-quad">
         <div class="fv-verdict-item">
           <span class="fv-verdict-label">Steady-State Decode Speed</span>
           <span class="fv-verdict-val">0% tok/s Penalty</span>
-          <span class="fv-verdict-note">Once weights + KV fit in Unified RAM (12.42 GiB Metal cap, 16.21 tok/s measured on 27B Q2_0).</span>
+          <span class="fv-verdict-note">Once weights + KV fit in Unified RAM (12.42&nbsp;GiB Metal cap, 16.21&nbsp;tok/s measured on 27B Q2_0).</span>
         </div>
         <div class="fv-verdict-item">
-          <span class="fv-verdict-label">27B Q4 (16.5 GB) Cold Load</span>
+          <span class="fv-verdict-label">27B Q4 (16.5&nbsp;GB) Cold Load</span>
           <span class="fv-verdict-val">~5.3s vs ~5.0s</span>
-          <span class="fv-verdict-note">USB4/TB4 APFS (~3,100 MB/s ref) nearly matches internal SSD (~3,300 MB/s ref).</span>
+          <span class="fv-verdict-note">USB4/TB4 APFS (~3,100&nbsp;MB/s ref) nearly matches internal SSD (~3,300&nbsp;MB/s ref).</span>
         </div>
         <div class="fv-verdict-item">
           <span class="fv-verdict-label">USB 3.2 Gen 2x2 (20Gbps)</span>
           <span class="fv-verdict-val">Drops to 10Gbps</span>
-          <span class="fv-verdict-note">Apple Silicon lacks Gen 2x2 lanes (~920 MB/s ref, ~17.9s load — 3.4x slower).</span>
+          <span class="fv-verdict-note">Apple Silicon lacks Gen 2x2 lanes (~920&nbsp;MB/s ref, ~17.9s load — 3.4x slower).</span>
         </div>
         <div class="fv-verdict-item">
           <span class="fv-verdict-label">SMB/NFS Network Share</span>
@@ -124,8 +123,8 @@ const jsonLd = [
         </div>
       </div>
       <div class="fv-verdict-actions">
-        <a class="fv-verdict-link" href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Size 1TB / 2TB / 4TB NVMe Calculator →</a>
-        <a class="fv-verdict-link fv-verdict-link-secondary" href="#storage-5way">5-Tier Storage Comparison ↓</a>
+        <a class="fv-verdict-link" href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Size 1–4TB NVMe Calculator →</a>
+        <a class="fv-verdict-link fv-verdict-link-secondary" href="#storage-5way">5-Tier Storage Table ↓</a>
         <a class="fv-verdict-link fv-verdict-link-secondary" href="#ssd-gear">40Gbps USB4 Hardware Picks ↓</a>
       </div>
     </aside>

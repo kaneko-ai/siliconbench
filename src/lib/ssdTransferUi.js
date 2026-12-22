@@ -211,7 +211,7 @@ export function initSsdTransferCalculator(cfg) {
   function render() {
     const res = computeSsdTransfer(readInput());
 
-    if (kpiCap) kpiCap.textContent = `${res.totalRequiredGb} GB`;
+    if (kpiCap) kpiCap.textContent = `${res.totalRequiredGb}\u00A0GB`;
     if (kpiCapSub) {
       kpiCapSub.textContent = isEn
         ? `${res.totalModelsCount} models (${res.modelsTotalGb} GB) + ${res.input.extraCacheGb} GB HF_HOME/cache`
@@ -220,8 +220,8 @@ export function initSsdTransferCalculator(cfg) {
 
     if (kpiShortfall) {
       kpiShortfall.textContent = res.fitsInternal
-        ? `+${res.internalHeadroomGb} GB`
-        : `-${res.internalShortfallGb} GB`;
+        ? `+${res.internalHeadroomGb}\u00A0GB`
+        : `-${res.internalShortfallGb}\u00A0GB`;
     }
     if (kpiShortfallSub) {
       kpiShortfallSub.textContent = isEn
@@ -229,7 +229,7 @@ export function initSsdTransferCalculator(cfg) {
         : `${res.input.internalSsdGb} GB内蔵からOS予約120GBを除いた ${res.usableInternalGb} GB比`;
     }
 
-    if (kpiTime) kpiTime.textContent = `${res.usb4Minutes} min vs ${res.usb32Minutes} min`;
+    if (kpiTime) kpiTime.textContent = `${res.usb4Minutes}\u00A0min vs ${res.usb32Minutes}\u00A0min`;
     if (kpiTimeSub) {
       kpiTimeSub.textContent = isEn
         ? `USB4 is ~${res.speedupRatio}x faster than USB 3.2 10Gbps fallback (${res.monthlySavedMinutes} min saved/mo)`
@@ -239,7 +239,7 @@ export function initSsdTransferCalculator(cfg) {
     if (kpiRec) {
       kpiRec.textContent = res.fitsInternal
         ? (isEn ? 'Optional (fits internal)' : '不要（内蔵で完結）')
-        : `${res.recommendedExternalTb} TB NVMe (USB4)`;
+        : `${res.recommendedExternalTb}\u00A0TB NVMe (USB4)`;
     }
     if (kpiRecSub) {
       kpiRecSub.textContent = res.fitsInternal

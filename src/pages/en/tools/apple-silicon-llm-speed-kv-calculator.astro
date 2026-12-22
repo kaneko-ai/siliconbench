@@ -59,7 +59,7 @@ const vpsCards = VPS_SLUGS.map((slug) => {
 });
 
 const pageTitle = 'Apple Silicon LLM KV Cache and tok/s Calculator (4k–128k)';
-const seoTitle = 'Apple Silicon LLM tok/s & KV Cache Calculator | SiliconBench';
+const seoTitle = '2026 Apple Silicon LLM KV Cache & RAM Calc | SiliconBench';
 
 const jsonLd = [
   {
@@ -71,7 +71,7 @@ const jsonLd = [
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
     description:
-      '2026 Apple Silicon unified memory KV cache formula & tok/s calculator: check 4k–128k context RAM (FP16 vs Q8_0/Q4_0) & speed drops across 16GB–192GB Macs.',
+      '2026 Apple Silicon unified memory KV cache calculation tool: size 4k-128k context length RAM (FP16 vs Q8_0/Q4_0), Metal caps & tok/s on 16GB-192GB Macs.',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -132,7 +132,7 @@ const jsonLd = [
 
 <BaseLayout
   title={seoTitle}
-  description="2026 Apple Silicon unified memory KV cache formula & tok/s calculator: check 4k–128k context RAM (FP16 vs Q8_0/Q4_0) & speed drops across 16GB–192GB Macs."
+  description="2026 Apple Silicon unified memory KV cache calculation tool: size 4k-128k context length RAM (FP16 vs Q8_0/Q4_0), Metal caps & tok/s on 16GB-192GB Macs."
   canonicalPath="/en/tools/apple-silicon-llm-speed-kv-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -143,19 +143,14 @@ const jsonLd = [
     { lang: 'x-default', href: '/tools/apple-silicon-llm-speed-kv-calculator/' },
   ]}
 >
-  <p class="pr-banner">
-    Disclosure: Some outbound hardware and infrastructure links are official partner affiliate links (<a href="/about/">Editorial &amp; Measurement Policy</a>).
-  </p>
-
   <div class="article-meta">
     <span class="pill">Interactive Tool #3</span>
-    <span class="pill">M1 – M2 Ultra</span>
-    <span class="pill">JP Edition (JPY): <a href="/tools/apple-silicon-llm-speed-kv-calculator/">日本語版シミュレーター →</a></span>
+    <span class="pill">M1 – M4 / Ultra</span>
   </div>
 
-  <h1>{pageTitle}</h1>
+  <h1>Apple Silicon LLM KV Cache and tok/s Calculator <span class="u-nowrap">(4k–128k)</span></h1>
   <p class="tool-lede">
-    Calculate exact 4k–128k KV cache memory consumption, compare FP16 vs. Q8_0 / Q4_0 quantized KV cache on llama.cpp and MLX, and see why long-context decode <code>tok/s</code> drops across 16GB–192GB Apple Silicon Macs.
+    Run a 2026 Apple Silicon <strong>unified-memory KV cache calculation</strong> across 4k–128k context lengths with the exact per-token byte formula (FP16 vs. <code>Q8_0</code> / <code>Q4_0</code> quantized KV on llama.cpp and MLX). Check whether your model fits inside macOS's ~75% Metal ceiling (measured <strong>12.42&nbsp;GiB</strong> on a 16GB M4 Mac mini) and simulate memory-bandwidth <code>tok/s</code> across 16GB–192GB Macs below.
   </p>
 
   <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="2026 KV Cache Formula and Context Verdict">
@@ -164,23 +159,23 @@ const jsonLd = [
       <span class="pill">FP16 vs Q8_0 vs Q4_0</span>
     </div>
     <p style="margin: 0 0 0.55rem; font-size: 0.86rem;">
-      <strong>Per-Token Formula:</strong> <code>KV_Bytes/token = 2 × n_layers × n_kv_heads × head_dim × bytes_per_elem</code> (FP16 = 2 B, Q8_0 ≈ 1.06 B, Q4_0 ≈ 0.56 B). Total Metal budget = <code>~75%</code> of Unified RAM (measured <strong>12.42 GiB</strong> on 16GB M4 Mac mini; <code>17.67 tok/s @ 1K</code> → <code>15.11 tok/s @ 8K</code> on 27B Q2_0).
+      <strong>Per-Token Formula:</strong> <code>KV_Bytes/token = 2 × n_layers × n_kv_heads × head_dim × bytes_per_elem</code> (FP16 = 2&nbsp;B, Q8_0 ≈ 1.06&nbsp;B, Q4_0 ≈ 0.56&nbsp;B). Total Metal budget = <code class="u-nowrap">~75%</code> of Unified RAM (measured <strong>12.42&nbsp;GiB</strong> on 16GB M4 Mac mini; <code class="u-nowrap">17.67&nbsp;tok/s @ 1K</code> → <code class="u-nowrap">15.11&nbsp;tok/s @ 8K</code> on 27B Q2_0).
     </p>
     <div class="fv-verdict-grid">
       <div class="fv-verdict-item">
         <span class="fv-verdict-label">12B–14B (GQA-8) @ 128k</span>
-        <span class="fv-verdict-val">20–24 GiB → ~11 GiB Q8</span>
-        <span class="fv-verdict-note">Formula ref: FP16 overflows 24GB Macs; enabling <code>-ctk q8_0 -ctv q8_0</code> / MLX <code>--kv-bits 8</code> fits 24GB cleanly.</span>
+        <span class="fv-verdict-val">20–24&nbsp;GiB → ~11&nbsp;GiB Q8</span>
+        <span class="fv-verdict-note">Formula ref: FP16 overflows 24GB Macs; enabling <code class="u-nowrap">-ctk q8_0 -ctv q8_0</code> / MLX <code class="u-nowrap">--kv-bits 8</code> fits 24GB cleanly.</span>
       </div>
       <div class="fv-verdict-item">
         <span class="fv-verdict-label">32B (64L GQA-8) @ 128k</span>
-        <span class="fv-verdict-val">32.0 GiB → ~17 GiB Q8</span>
-        <span class="fv-verdict-note">Formula ref: On 64GB M1 Max (400 GB/s), reading 32 GiB FP16 KV per token drags speed toward ~9–12 tok/s; Q8 KV cuts read traffic ~47%.</span>
+        <span class="fv-verdict-val">32.0&nbsp;GiB → ~17&nbsp;GiB Q8</span>
+        <span class="fv-verdict-note">Formula ref: On 64GB M1 Max (400&nbsp;GB/s), reading 32&nbsp;GiB FP16 KV per token drags speed toward ~9–12&nbsp;tok/s; Q8 KV cuts read traffic ~47%.</span>
       </div>
       <div class="fv-verdict-item">
         <span class="fv-verdict-label">16GB Mac Safe Context</span>
         <span class="fv-verdict-val">8k–16k (Q4_0 KV)</span>
-        <span class="fv-verdict-note">Stay under 12.42 GiB Metal cap + pass <code>--cache-ram 0</code> (-90.1% heap, 236 MB measured) to avoid swap collapse.</span>
+        <span class="fv-verdict-note">Stay under 12.42&nbsp;GiB Metal cap + pass <code class="u-nowrap">--cache-ram 0</code> (-90.1% heap, 236&nbsp;MB measured) to avoid swap collapse.</span>
       </div>
     </div>
     <div class="fv-verdict-actions">
