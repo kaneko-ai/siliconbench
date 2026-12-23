@@ -115,15 +115,20 @@ const jsonLd = [
       </div>
     </div>
 
-    <nav class="toc" aria-label="Contents">
-      <div class="callout callout-info">
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Calculate tok/s &amp; KV cache →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#recommended-gear">See reference hardware ↓</a>
+    </div>
+
+    <div class="callout callout-info">
       <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
       <p class="callout-body">
         As of 2026-12-22, Looped Transformers such as Inkling 2 Mini (26.4B MoE, ~20 GB, published 20–27 tok/s on 32GB+ Macs) and ~132 MB BF16 loop adapters (Looped-Qwen3.8-Flash-Next) trim thinking tokens and weight footprints, but only improve wall-clock Time-to-Answer when token savings exceed the loop decode penalty—making high-bandwidth M5 Max 36GB / M5 Ultra Macs (official 460–1,228 GB/s, unmeasured) or hyper-specialized RTX 5090 runtimes like YASAKANI (published 1,222–1,260 tok/s on Qwen3.8-27B, unmeasured) decisive depending on workload depth.
       </p>
     </div>
 
-    <h2>Contents</h2>
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
       <ol>
         <li><a href="#looped-models">Looped Transformers &amp; What the "132MB Loop" Actually Means</a></li>
         <li><a href="#yasakani">YASAKANI: Hyper-Specialized RTX 5090 Inference (Published Specs)</a></li>
@@ -230,7 +235,7 @@ const jsonLd = [
       <li><strong>RTX 5090 + YASAKANI (32GB, 1,792 GB/s spec):</strong> Unmatched for high-volume non-looped <code>Qwen3.8-27B</code> code edits and JSONL extraction under 32GB VRAM.</li>
     </ul>
 
-    <h2>5. Reference Hardware &amp; Monitoring Gear</h2>
+    <h2 id="recommended-gear">5. Reference Hardware &amp; Monitoring Gear</h2>
     <AffiliateBox
       linkKey="mac-mini-m4-refurb"
       categoryLabel="Measured Baseline"

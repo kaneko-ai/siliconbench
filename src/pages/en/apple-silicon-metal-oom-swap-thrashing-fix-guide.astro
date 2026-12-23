@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Fix Apple Silicon Metal OOM & Swap Thrashing (Measured Fixes)';
 const seoTitle = 'Fix Apple Silicon Metal OOM & Swap Thrashing | SiliconBench';
@@ -92,7 +93,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> All measurements in this troubleshooting guide were captured deterministically on our own Apple M4 Mac mini (16GB) / macOS 27.2.1. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy Policy</a>.
+      <strong>Ad / Affiliate Disclosure:</strong> All measurements in this troubleshooting guide were captured deterministically on our own Apple M4 Mac mini (16GB) / macOS 27.2.1. This page contains partner affiliate links below (Amazon Japan / domestic VPS). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy Policy</a>.
     </div>
 
     <div class="article-meta">
@@ -126,8 +127,7 @@ const jsonLd = [
       </div>
     </div>
 
-    <nav class="toc" aria-label="Table of contents">
-      <div class="callout callout-info">
+    <div class="callout callout-info">
       <span class="callout-title">Key Findings (3 Takeaways)</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
         <li>Sudden speed collapses on 16GB Macs happen when <code>llama-server</code>'s default RAM cache and multi-slot buffers add a <strong><code>2,374 MB</code> resident heap</strong> atop a <code>7.37 GiB</code> model, colliding with the <code>12.42 GiB</code> Metal cap.</li>
@@ -136,12 +136,19 @@ const jsonLd = [
       </ul>
     </div>
 
-    <h2>Contents</h2>
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Check KV cache &amp; headroom →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#recommended-gear">See recommended hardware &amp; VPS ↓</a>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
       <ol>
         <li><a href="#mechanism">Why the 12.42 GiB Metal Cap + Heap Bloat Triggers Swap Thrashing</a></li>
         <li><a href="#diagnostics">30-Second Diagnostics: Metal OOM vs. Swap Thrashing</a></li>
         <li><a href="#fixes">Verified Flags &amp; Launch Configuration</a></li>
         <li><a href="#reverted">Traps That Regressed in Benchmarks</a></li>
+        <li><a href="#recommended-gear">Recommended Hardware &amp; VPS Options (Affiliate)</a></li>
         <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
       </ol>
     </nav>
@@ -270,7 +277,35 @@ const jsonLd = [
       </ul>
     </div>
 
-    <h2 id="faq">5. Frequently Asked Questions (FAQ)</h2>
+    <h2 id="recommended-gear">5. Recommended Hardware &amp; VPS Options (Affiliate)</h2>
+    <p>
+      Tuning <code>--cache-ram 0</code> stabilizes 7–9 GB models inside the <code>12.42 GiB</code> Metal cap. For larger checkpoint libraries or public API workloads that still pressure unified memory, pair your Mac with fast external storage and an off-box VPS (Japan-market affiliate links; specs beyond M4 16GB are unmeasured).
+    </p>
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Verified 16GB Host"
+      summary="Refurbished M4 Mac mini (16GB / 512GB) matching the troubleshooting unit where dirty malloc heap dropped from 2,374 MB to 236 MB."
+      recommendedFor="Reproducing our exact Metal memory-pressure and llama-server flag results"
+      buttonLabel="Check M4 refurb on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="ugreen-usb4-nvme-case"
+      categoryLabel="40Gbps NVMe Enclosure"
+      summary="USB4 M.2 NVMe enclosure for offloading archived GGUF files and diagnostic logs (note: fast external storage never replaces unified RAM during inference)."
+      recommendedFor="Swapping between quantized models cleanly without wearing down the internal drive"
+      buttonLabel="View UGREEN USB4 enclosure on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="xserver-vps"
+      categoryLabel="RAM-Pressure Offload"
+      summary="Move non-GPU background services, MCP relays, and reverse proxies onto a domestic VPS so every spare megabyte stays available to Metal."
+      recommendedFor="Preventing OOM/swap contention caused by resident web containers"
+    />
+
+    <h2 id="faq">6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (
       <details class="faq-item">
         <summary>{item.q}</summary>

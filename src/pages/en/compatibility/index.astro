@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../../components/AffiliateBox.astro';
 import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../../lib/compatibilityEngine.js';
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
@@ -64,6 +65,10 @@ const jsonLd = [
   ]}
 >
   <article>
+    <div class="pr-banner">
+      <strong>Ad / Affiliate Disclosure:</strong> This compatibility matrix hub includes partner affiliate links (Amazon Japan / domestic VPS providers) below. The measured M4 16GB baseline and 55 formula estimates remain strictly independent of sponsorships.
+    </div>
+
     <div class="article-meta">
       <span class="badge-measured">Empirical Anchor: M4 16GB (12.42 GiB / 16.21 tok/s)</span>
       <span class="badge-estimated">55 Unmeasured Configs Labeled as Formula Estimates</span>
@@ -80,6 +85,11 @@ const jsonLd = [
       <p style="margin: 0.15rem 0 0; font-size: 0.86rem;">
         Measured: M4 Mac mini 16GB (<code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on 27B Q2_0). Other 55 rows use published bandwidth specs and formulas.
       </p>
+    </div>
+
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/apple-silicon-llm-calculator/">Run RAM &amp; tok/s calculator →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#compat-picks">See hardware &amp; VPS picks ↓</a>
     </div>
 
     <div class="compat-filter-bar" aria-label="Hardware filter">
@@ -137,6 +147,26 @@ const jsonLd = [
         </div>
       ))}
     </div>
+
+    <h2 id="compat-picks">Recommended Hardware &amp; VPS Escape Hatch (Affiliate)</h2>
+    <p>
+      When a target quantization exceeds the measured <code>12.42 GiB</code> ceiling on 16GB unified memory, keep the M4 baseline focused on 7–9 GB models and offload always-on proxies or webhooks to a lightweight VPS (Japan-market affiliate links below; non-M4 tiers are formula estimates).
+    </p>
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Measured Baseline (M4 16GB)"
+      summary="Refurbished M4 Mac mini (16GB / 512GB) matching the lab-measured 12.42 GiB Metal cap and 16.21 tok/s 27B Q2_0 benchmark. Check live stock and pricing on Amazon Japan."
+      recommendedFor="Builders running 7–9 GB quantized models on verified hardware"
+      buttonLabel="Check M4 refurb on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="xserver-vps"
+      categoryLabel="24/7 VPS Offload"
+      summary="Domestic NVMe VPS suited for isolating Open WebUI, reverse proxies, and scheduled crons away from local unified memory."
+      recommendedFor="Keeping Metal memory free for local inference while running public endpoints"
+    />
 
     <h2>Frequently Asked Questions</h2>
     {faqItems.map((f) => (

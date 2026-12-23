@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'rtk (Rust Token Killer) M4 Benchmark: CLI Token Reduction';
 const seoTitle = 'rtk M4 Benchmark: -87.3% CLI Token Reduction | SiliconBench';
@@ -83,7 +84,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> Measured directly on an Apple M4 Mac mini running <code>rtk 1.2.1</code> without global agent hooks enabled. See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for methodology standards.
+      <strong>Ad / Affiliate Disclosure:</strong> Measured directly on an Apple M4 Mac mini running <code>rtk 1.2.1</code> without global agent hooks enabled. This page contains partner affiliate links below (Amazon Japan / domestic VPS). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for methodology standards.
     </div>
 
     <div class="article-meta">
@@ -124,6 +125,11 @@ const jsonLd = [
         <li>Compression gains vary steeply by command: a working tree with 30+ untracked files saw only <strong>-6.5%</strong> on <code>git status</code>, and custom Astro formatter output on <code>npm run build</code> dropped just <strong>-1.7%</strong>.</li>
         <li>Because compaction can strip long commit bodies or debugging clues, leave global <code>rtk init</code> hooks off initially and invoke <code>rtk test</code> / <code>rtk git log</code> explicitly where ROI is clear.</li>
       </ul>
+    </div>
+
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/">Calculate API vs local break-even →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#recommended-gear">See recommended hardware &amp; VPS ↓</a>
     </div>
 
     <h2>1. Why CLI Stdout Bloat Hurts Coding Agents</h2>
@@ -233,7 +239,35 @@ const jsonLd = [
       </ul>
     </div>
 
-    <h2>5. Frequently Asked Questions (FAQ)</h2>
+    <h2 id="recommended-gear">5. Complementary Hardware &amp; VPS Setup (Affiliate)</h2>
+    <p>
+      Trimming CLI stdout with <code>rtk</code> protects cloud coding quotas, while pairing a local Mac mini node with an isolated VPS absorbs repetitive automation jobs outside frontier prompts (Japan-market affiliate links below; live pricing checked on store pages).
+    </p>
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Local Batch Worker"
+      summary="Refurbished M4 Mac mini (16GB / 512GB) for running local pytest suites, rtk wrappers, and offline 27B Q2_0 summarization jobs."
+      recommendedFor="Engineers pairing rtk CLI compaction with local extraction pipelines"
+      buttonLabel="Check M4 refurb on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Workstation Dock"
+      summary="Integrated NVMe dock expanding connectivity and repository/model storage underneath a single Mac mini footprint."
+      recommendedFor="Single-cable dev boxes keeping logs, caches, and GGUF artifacts organized"
+      buttonLabel="View UGREEN dock on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="xserver-vps"
+      categoryLabel="CI &amp; Webhook Offload"
+      summary="Domestic NVMe VPS for hosting always-on webhook receivers and lightweight CI helpers alongside local coding agents."
+      recommendedFor="Separating internet-facing endpoints from your local workstation"
+    />
+
+    <h2>6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (
       <details class="faq-item">
         <summary>{item.q}</summary>

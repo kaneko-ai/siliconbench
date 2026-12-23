@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini 4-Hour LLM Test: 150 Rounds, Zero Throttling';
 const seoTitle = 'M4 Mac mini 4h LLM Test: 150 Rounds, 0 Alerts | SiliconBench';
@@ -66,7 +67,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> All figures come from deterministic multi-hour endurance logs (150/150 completed rounds) on our own M4 Mac mini (16GB). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy Policy</a>.
+      <strong>Ad / Affiliate Disclosure:</strong> All figures come from deterministic multi-hour endurance logs (150/150 completed rounds) on our own M4 Mac mini (16GB). This page contains partner affiliate links below (Amazon Japan). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy Policy</a>.
     </div>
 
     <div class="article-meta">
@@ -103,6 +104,11 @@ const jsonLd = [
     <div class="callout callout-info" data-telemetry-section="hero">
       <span class="callout-title">Endurance, Thermal &amp; SSD Wear Summary</span>
       <p style="margin: 0.25rem 0 0;">Across 150 continuous rounds on our M4 Mac mini (16GB), all 150/150 runs succeeded with <strong>0 <code>pmset -g therm</code> warnings</strong> and decode drift bounded to <strong>+0.70% / +1.65% / +1.12%</strong> (1K / 4K / 8K). Swap usage decreased by <strong>-2,808.74 MB</strong> with <code>--cache-ram 0</code>—protecting internal SSD endurance (TBW). For multi-unit stacking, keep intake/exhaust clearance unobstructed and offload GGUF weights to an <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">external APFS USB4 NVMe SSD</a>.</p>
+    </div>
+
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/apple-silicon-llm-speed-kv-calculator/">Model speed &amp; KV headroom →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#recommended-gear">See endurance hardware picks ↓</a>
     </div>
 
     <h2 id="setup">1. Test Protocol &amp; Telemetry Setup</h2>
@@ -179,7 +185,36 @@ const jsonLd = [
       For launchd scheduling and power stability, read our <a href="/en/m4-mac-mini-24x7-always-on-power-launchd-guide/">24/7 Always-On M4 Mac mini Guide</a>, and check our <a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Metal OOM &amp; Swap Thrashing Fix Guide</a> for eliminating heap bloat.
     </p>
 
-    <h2 id="faq">4. Frequently Asked Questions (FAQ)</h2>
+    <h2 id="recommended-gear">4. Endurance Rig Hardware Options (Affiliate)</h2>
+    <p>
+      Sustained multi-hour runs benefit from clean desk airflow and keeping large model libraries off the internal boot SSD. The links below point to Japan-market affiliate listings; check current availability and pricing on the store pages (only the M4 16GB unit was endurance-tested in-lab).
+    </p>
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Endurance Test Baseline"
+      summary="Apple-certified refurbished M4 Mac mini (16GB / 512GB), the same generation that finished 150/150 rounds with zero pmset thermal warnings."
+      recommendedFor="Quiet, low-wattage continuous inference queues using 7–9 GB weights"
+      buttonLabel="Check M4 refurb on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="ugreen-mac-mini-dock"
+      categoryLabel="Under-Mount NVMe Dock"
+      summary="Matching Mac mini dock with integrated M.2 NVMe expansion slot and rear port access to organize cables cleanly for unattended runs."
+      recommendedFor="Compact always-on desks keeping storage expansion neat and accessible"
+      buttonLabel="View UGREEN dock on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="External Weight Store"
+      summary="USB4 portable SSD suited for holding model snapshots and raw benchmark JSONL archives separately from macOS swap space."
+      recommendedFor="Reducing internal SSD clutter during repeated multi-hour model evaluations"
+      buttonLabel="View Nextorage SSD on Amazon Japan"
+    />
+
+    <h2 id="faq">5. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (
       <details class="faq-item">
         <summary>{item.q}</summary>

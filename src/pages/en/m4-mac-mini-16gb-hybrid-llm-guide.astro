@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini 16GB Hybrid Local LLM: +57% Speed & -90% Heap';
 const seoTitle = 'M4 Mac mini 16GB Hybrid LLM: +57% tok/s Guide | SiliconBench';
@@ -83,7 +84,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> This benchmark report is based on deterministic hardware measurements on our own Apple M4 Mac mini (16GB). SiliconBench operates independently; see our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for details.
+      <strong>Ad / Affiliate Disclosure:</strong> This benchmark report is based on deterministic hardware measurements on our own Apple M4 Mac mini (16GB). This page contains partner affiliate links below (Amazon Japan / domestic VPS). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a> for details.
     </div>
 
     <div class="article-meta">
@@ -124,6 +125,11 @@ const jsonLd = [
         <li>Tuning <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code> (7.37 GiB) on M4 Mac mini (16GB) raised medium decode throughput from <strong><code>10.30 → 16.21 tok/s (+57.4%)</code></strong> and cut Dirty Malloc heap from <strong><code>2,374 → 236 MB (-90.1%)</code></strong>.</li>
         <li>With Metal working memory capped at <code>12.42 GiB</code>, 16GB Macs excel at 7–9 GB models (<code>Gemma 4 12B</code>, <code>27B Q2_0</code>) while 30B–35B models (13.9–19.6 GB), <code>Strata Q2_0</code> (46 GB / 64 GB rec.), <code>Qwen3.8 Flash Next</code> (70.1 GB+), and <code>DeepSeek V4.1 Flash</code> (259 GB+) require higher-memory hardware or cloud APIs.</li>
       </ul>
+    </div>
+
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/apple-silicon-llm-calculator/">Simulate 16GB memory &amp; cost →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#recommended-gear">See recommended hardware &amp; VPS ↓</a>
     </div>
 
     <p>
@@ -271,7 +277,35 @@ const jsonLd = [
       Because Metal caps working set allocation at <code>12.42 GiB</code>, treat a 16GB M4 Mac mini as a dedicated hybrid batch engine for 7–9 GB models (<code>Gemma 4 12B</code> at 7.1 GB, <code>Ternary-Bonsai-2.5-27B Q2_0</code> at 7.37 GiB). Larger models—<code>Qwen3.6 35B-A3B</code> (13.9 GB), <code>Muse Glimmer 30B</code> (19.6 GB), <code>Strata Q2_0</code> (Mac 46 GB / 64 GB recommended), <code>Qwen3.8 Flash Next</code> (70.1 GB+), and <code>DeepSeek V4.1 Flash</code> (259 GB+)—require 32GB–64GB+ workstations or cloud GPUs.
     </p>
 
-    <h2>5. Frequently Asked Questions (FAQ)</h2>
+    <h2 id="recommended-gear">5. Recommended Hardware &amp; VPS Options (Affiliate)</h2>
+    <p>
+      To reproduce this hybrid local/cloud split without hitting internal storage or 24/7 uptime bottlenecks, compare these baseline components (Japan-market affiliate links; check current stock and pricing on the linked store pages; only M4 16GB is lab-measured).
+    </p>
+    <AffiliateBox
+      lang="en"
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="Measured Hybrid Node"
+      summary="Apple-certified refurbished M4 Mac mini (16GB / 512GB), matching the exact generation used for our 16.21 tok/s 27B Q2_0 and -90.1% heap benchmarks."
+      recommendedFor="Running 7–9 GB GGUF extraction batches at near-zero marginal token cost"
+      buttonLabel="Check M4 refurb on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="nextorage-nx-p4se-1tb"
+      categoryLabel="USB4 Model Storage"
+      summary="Compact USB4 portable SSD for storing extra GGUF checkpoints and Hugging Face caches off the internal boot drive (storage only; does not expand unified RAM)."
+      recommendedFor="Keeping 256GB/512GB internal NVMe drives uncluttered across multiple model quantizations"
+      buttonLabel="View Nextorage USB4 SSD on Amazon Japan"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="xserver-vps"
+      categoryLabel="Always-On Gateway VPS"
+      summary="Domestic NVMe VPS for hosting public webhooks, schedulers, and Open WebUI proxies while your M4 Mac handles local inference inside the LAN."
+      recommendedFor="Separating 24/7 external traffic from a single 16GB desktop node"
+    />
+
+    <h2>6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (
       <details class="faq-item">
         <summary>{item.q}</summary>
