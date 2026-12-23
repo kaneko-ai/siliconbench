@@ -62,10 +62,8 @@ def test_invariant_e_adversarial_injection_detection():
     forbidden_samples = [
         "AutoTool Lab",
         "autotool-lab",
-        "booth.pm",
         "Gumroad",
         "/" + "U" + "sers/alice/secret",
-        "BOOTH",
         "DMM FX",
         "セルフバック",
     ] + env_terms
@@ -73,6 +71,9 @@ def test_invariant_e_adversarial_injection_detection():
         term = rng.choice(forbidden_samples)
         hits = seo_audit.find_forbidden_terms(f"<p>Sample text {term} inside body</p>")
         assert hits, f"Forbidden term missed: {term}"
+
+    assert seo_audit.find_forbidden_terms('<a href="https://booth.pm/ja/items/1234567">BOOTH</a>') == []
+    assert seo_audit.find_forbidden_terms("<p>AutoTool Lab on BOOTH</p>") == ["AutoTool Lab"]
 
     # Undefined CSS detection
     p = seo_audit.PageAuditParser()

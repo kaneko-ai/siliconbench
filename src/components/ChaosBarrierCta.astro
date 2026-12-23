@@ -1,0 +1,23 @@
+---
+import { getChaosBarrierCta } from '../lib/chaosBarrierCta.js';
+
+interface Props {
+  canonicalPath: string;
+}
+
+const cta = getChaosBarrierCta(Astro.props.canonicalPath);
+---
+
+{cta && (
+  <aside class="cb16g-cta" data-cta-zone="cb16g_v2" aria-label="ChaosBarrier-16G Pro Suite v2 案内">
+    <p class="cb16g-cta-heading"><strong>{cta.heading}</strong></p>
+    <p class="cb16g-cta-line">{cta.line1}</p>
+    <p class="cb16g-cta-line">{cta.line2}</p>
+    <a
+      class="cb16g-cta-link"
+      href={cta.href}
+      target="_blank"
+      rel="noopener"
+    >{cta.linkText}</a>
+  </aside>
+)}
