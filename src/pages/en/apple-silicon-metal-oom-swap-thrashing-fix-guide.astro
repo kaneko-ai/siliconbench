@@ -103,15 +103,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info">
-      <span class="callout-title">Key Findings (3 Takeaways)</span>
-      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li>Sudden speed collapses on 16GB Macs happen when <code>llama-server</code>'s default RAM cache and multi-slot buffers add a <strong><code>2,374 MB</code> resident heap</strong> atop a <code>7.37 GiB</code> model, colliding with the <code>12.42 GiB</code> Metal cap.</li>
-        <li>Passing <code>--cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host</code> reduced Dirty Malloc Large by <strong><code>-90.1%</code> (<code>2,374 → 236 MB</code>; stock best <code>213 MB</code>)</strong>, dropped physical footprint by <strong><code>-68.4%</code> (<code>2.840 → 0.897 GB</code>)</strong>, flipped swap delta from <strong><code>+2,621.2</code> to <code>-122.8 MB</code></strong>, and lifted decode throughput from <strong><code>10.30</code> to <code>16.21 tok/s (+57.4%)</code></strong>.</li>
-        <li>Conversely, <code>--load-mode none</code> (footprint inflated to <code>11.0 GB</code>), <code>GGML_METAL_TENSOR_ENABLE=1</code> (prefill <code>-17%</code> / <code>46.32 tok/s</code>), and <code>q8_0/f16</code> KV caches degraded performance and were reverted.</li>
-      </ul>
-    </div>
-
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Decode Recovery</div>
@@ -136,7 +127,16 @@ const jsonLd = [
     </div>
 
     <nav class="toc" aria-label="Table of contents">
-      <h2>Contents</h2>
+      <div class="callout callout-info">
+      <span class="callout-title">Key Findings (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Sudden speed collapses on 16GB Macs happen when <code>llama-server</code>'s default RAM cache and multi-slot buffers add a <strong><code>2,374 MB</code> resident heap</strong> atop a <code>7.37 GiB</code> model, colliding with the <code>12.42 GiB</code> Metal cap.</li>
+        <li>Passing <code>--cache-ram 0 --no-webui --no-slots -sm none --no-repack --no-host</code> reduced Dirty Malloc Large by <strong><code>-90.1%</code> (<code>2,374 → 236 MB</code>; stock best <code>213 MB</code>)</strong>, dropped physical footprint by <strong><code>-68.4%</code> (<code>2.840 → 0.897 GB</code>)</strong>, flipped swap delta from <strong><code>+2,621.2</code> to <code>-122.8 MB</code></strong>, and lifted decode throughput from <strong><code>10.30</code> to <code>16.21 tok/s (+57.4%)</code></strong>.</li>
+        <li>Conversely, <code>--load-mode none</code> (footprint inflated to <code>11.0 GB</code>), <code>GGML_METAL_TENSOR_ENABLE=1</code> (prefill <code>-17%</code> / <code>46.32 tok/s</code>), and <code>q8_0/f16</code> KV caches degraded performance and were reverted.</li>
+      </ul>
+    </div>
+
+    <h2>Contents</h2>
       <ol>
         <li><a href="#mechanism">Why the 12.42 GiB Metal Cap + Heap Bloat Triggers Swap Thrashing</a></li>
         <li><a href="#diagnostics">30-Second Diagnostics: Metal OOM vs. Swap Thrashing</a></li>

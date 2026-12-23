@@ -96,15 +96,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info">
-      <span class="callout-title">Bottom Line (3 Takeaways)</span>
-      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li><strong>M4 Mac mini 16GB (Verified):</strong> Metal caps working memory at <strong><code>12.42 GiB</code></strong>, limiting comfortable models to <strong>7–9 GB</strong>, while tuned <code>Ternary-Bonsai-2.5-27B Q2_0</code> (<code>7.37 GiB</code>) hits <strong><code>16.21 tok/s</code></strong>.</li>
-        <li><strong>M4 Mac mini 24GB (Estimated / Unverified):</strong> Usable Metal capacity rises to roughly <strong><code>~18.0 GiB</code></strong>, enabling short-context <code>35B-A3B</code> (<code>13.9 GB</code>), but 30B non-MoE (<code>19.6 GB</code>) and 27B Q8 remain out of reach.</li>
-        <li><strong>Hybrid Split Strategy:</strong> Pairing a 16GB unit with external NVMe model storage and an isolated budget VPS captures stronger operational uptime than spending the same delta solely on 24GB standalone RAM.</li>
-      </ul>
-    </div>
-
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">16GB Metal Cap (Verified)</div>
@@ -124,7 +115,16 @@ const jsonLd = [
     </div>
 
     <nav class="toc" aria-label="Table of contents">
-      <h2>Contents</h2>
+      <div class="callout callout-info">
+      <span class="callout-title">Bottom Line (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li><strong>M4 Mac mini 16GB (Verified):</strong> Metal caps working memory at <strong><code>12.42 GiB</code></strong>, limiting comfortable models to <strong>7–9 GB</strong>, while tuned <code>Ternary-Bonsai-2.5-27B Q2_0</code> (<code>7.37 GiB</code>) hits <strong><code>16.21 tok/s</code></strong>.</li>
+        <li><strong>M4 Mac mini 24GB (Estimated / Unverified):</strong> Usable Metal capacity rises to roughly <strong><code>~18.0 GiB</code></strong>, enabling short-context <code>35B-A3B</code> (<code>13.9 GB</code>), but 30B non-MoE (<code>19.6 GB</code>) and 27B Q8 remain out of reach.</li>
+        <li><strong>Hybrid Split Strategy:</strong> Pairing a 16GB unit with external NVMe model storage and an isolated budget VPS captures stronger operational uptime than spending the same delta solely on 24GB standalone RAM.</li>
+      </ul>
+    </div>
+
+    <h2>Contents</h2>
       <ol>
         <li><a href="#evidence-boundary">Verified Data vs. Unverified Hardware Estimates</a></li>
         <li><a href="#quant-matrix">Quantization Fit Matrix (1-bit/Q2, Q4, Q8)</a></li>

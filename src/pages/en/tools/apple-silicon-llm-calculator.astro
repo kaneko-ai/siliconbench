@@ -97,7 +97,7 @@ const jsonLd = [
     <h1>{pageTitle}</h1>
 
     <p style="color: var(--text-muted);">
-      Check whether a quantized local LLM fits inside Apple Silicon's Metal working-set limit and compare 24/7 local electricity spend in USD against cloud API output pricing. Anchored on our measured <strong>16GB M4 Mac mini + 27B Q2_0 baseline</strong> (<code>12.42 GiB</code> Metal cap, <code>7.37 GiB</code> model, <code>16.21 tok/s</code>, <code>236 MB</code> dirty heap).
+      Empirical baseline: <strong>M4 Mac mini 16GB + 27B Q2_0</strong> (<code>12.42 GiB</code> Metal cap, <code>7.37 GiB</code> weights, <code>16.21 tok/s</code>, <code>236 MB</code> heap). Other rows are bandwidth/pricing estimates.
     </p>
 
     <section class="card" style="margin: 1.5rem 0;">
@@ -164,31 +164,31 @@ const jsonLd = [
 
     <section class="card" style="margin: 1.5rem 0;">
       <h2 style="margin-top: 0;">2. Fit Verdict &amp; Monthly Cost Dashboard</h2>
-      <div id="en-calc-status-banner" class="callout callout-info" style="margin-top: 0.5rem;">
-        <span class="callout-title" id="en-calc-verdict-title">Calculating...</span>
-        <p id="en-calc-verdict-detail" style="margin: 0.25rem 0 0;"></p>
+      <div id="en-calc-status-banner" class="callout callout-success" style="margin-top: 0.5rem;">
+        <span class="callout-title" id="en-calc-verdict-title">Verdict: Comfortable Fit (Solid Metal Headroom)</span>
+        <p id="en-calc-verdict-detail" style="margin: 0.25rem 0 0;">Estimated working set 9.17 GiB sits comfortably below the 12.42 GiB Metal limit for 24/7 scheduled batch runs.</p>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Working Set / Metal Cap</div>
-          <div class="kpi-value" id="en-kpi-memory">--</div>
-          <div class="kpi-delta" id="en-kpi-memory-note">--</div>
+          <div class="kpi-value" id="en-kpi-memory">9.2 / 12.4 GiB</div>
+          <div class="kpi-delta" id="en-kpi-memory-note">16GB Metal cap 12.42 GiB (Measured)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Decode Throughput</div>
-          <div class="kpi-value" id="en-kpi-speed">--</div>
-          <div class="kpi-delta" id="en-kpi-speed-note">--</div>
+          <div class="kpi-value" id="en-kpi-speed">16.21 tok/s</div>
+          <div class="kpi-delta" id="en-kpi-speed-note">Measured M4 16GB (MTP tuned)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Monthly Electricity (24/7 Est.)</div>
-          <div class="kpi-value" id="en-kpi-power">--</div>
-          <div class="kpi-delta" id="en-kpi-power-note">--</div>
+          <div class="kpi-value" id="en-kpi-power">$1.79/mo</div>
+          <div class="kpi-delta" id="en-kpi-power-note">11.2 kWh/mo @ $0.16/kWh</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Cloud Output Delta / Month</div>
-          <div class="kpi-value" id="en-kpi-savings">--</div>
-          <div class="kpi-delta" id="en-kpi-breakeven">--</div>
+          <div class="kpi-value" id="en-kpi-savings">-$38.21/mo</div>
+          <div class="kpi-delta" id="en-kpi-breakeven">Est. hardware payback (~$599 ref): 15.7 mo</div>
         </div>
       </div>
 
@@ -205,27 +205,27 @@ const jsonLd = [
           <tbody>
             <tr>
               <td>Model weight size</td>
-              <td class="num" id="en-row-weights">--</td>
-              <td id="en-row-weights-note">--</td>
+              <td class="num" id="en-row-weights">7.37 GiB</td>
+              <td id="en-row-weights-note">Measured Ternary-Bonsai-2.5-27B-Q2_0-mtp GGUF file size</td>
             </tr>
             <tr>
               <td>KV cache &amp; runtime headroom (c=12288, Q4_0)</td>
-              <td class="num" id="en-row-kv">--</td>
+              <td class="num" id="en-row-kv">1.8 GiB</td>
               <td>Reference estimate with <code>-ctk q4_0 -ctv q4_0 --cache-ram 0</code></td>
             </tr>
             <tr>
               <td>Active inference hours / month</td>
-              <td class="num" id="en-row-gen-hours">--</td>
+              <td class="num" id="en-row-gen-hours">342.7 hrs / mo</td>
               <td>Monthly output tokens ÷ estimated decode speed</td>
             </tr>
             <tr>
               <td>Estimated power draw (6W idle / 26W active)</td>
-              <td class="num" id="en-row-kwh-detail">--</td>
+              <td class="num" id="en-row-kwh-detail">11.17 kWh (342.7h active + 377.3h idle)</td>
               <td>Reference estimate for compact Apple Silicon desktop</td>
             </tr>
             <tr>
               <td>Equivalent cloud API output spend</td>
-              <td class="num" id="en-row-api-cost">--</td>
+              <td class="num" id="en-row-api-cost">$40.00/mo</td>
               <td>Selected USD tier × monthly output tokens (excludes input/caching)</td>
             </tr>
           </tbody>

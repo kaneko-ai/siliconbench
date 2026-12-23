@@ -78,7 +78,7 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
     <p class="tool-lede">
-      For an unattended Mac mini local LLM host, pairing a native <strong>40Gbps Thunderbolt 4 / USB4 NVMe</strong> enclosure cuts cold model-switch latency by ~3.4x (protocol ref) over 10Gbps USB fallbacks without changing in-RAM <code>tok/s</code> once weights fit in unified memory. Round out the build with a smart watt plug and a <strong>500–550VA pure sine-wave UPS</strong> for active-PFC power protection (M4 16GB host lab-measured; 2026 M6 &amp; individual accessories listed as unbenchmarked spec references).
+      24/7 Mac mini LLM build spec: native <strong>40Gbps Thunderbolt 4 / USB4 NVMe</strong> cuts cold load latency ~3.4x over 10Gbps USB fallbacks (0% in-RAM <code>tok/s</code> change), paired with a smart watt plug and <strong>500–550VA pure sine-wave UPS</strong> for active-PFC protection (M4 16GB measured; M6 &amp; accessories unbenchmarked spec refs).
     </p>
 
     <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="24/7 Gear and UPS Sizing Verdict">
@@ -108,15 +108,6 @@ const jsonLd = [
         <a class="fv-verdict-link fv-verdict-link-secondary" href="/en/tools/apple-silicon-llm-calculator/">Calculate 24/7 Power ROI →</a>
       </div>
     </aside>
-
-    <div class="guide-intro">
-      <p>
-        Buying a Mac mini for local LLMs or 24/7 automation feels straightforward until three practical headaches show up on week two: your internal 256GB/512GB SSD fills up with model weights, an external drive runs at half speed over USB, or a brief power flicker abruptly unmounts your storage mid-batch.
-      </p>
-      <p>
-        Instead of guessing from spec sheets, this guide walks step by step through the exact three layers that keep a compact desktop stable all year: <strong>(1) picking the right Mac mini baseline</strong>, <strong>(2) expanding storage over true USB4 (40Gbps)</strong>, and <strong>(3) measuring wall watts while protecting drives with a pure sine-wave UPS</strong>.
-      </p>
-    </div>
 
     <div class="callout callout-info">
       <span class="callout-title">Measured Baseline vs. Unbenchmarked Recommendations</span>

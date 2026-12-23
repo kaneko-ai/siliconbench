@@ -150,31 +150,31 @@ const jsonLd = [
 
     <section class="card" style="margin: 1.5rem 0;">
       <h2 style="margin-top: 0;">2. 判定結果・試算ダッシュボード</h2>
-      <div id="calc-status-banner" class="callout callout-info" style="margin-top: 0.5rem;">
-        <span class="callout-title" id="calc-verdict-title">判定読み込み中...</span>
-        <p id="calc-verdict-detail" style="margin: 0.25rem 0 0;"></p>
+      <div id="calc-status-banner" class="callout callout-success" style="margin-top: 0.5rem;">
+        <span class="callout-title" id="calc-verdict-title">判定: 快適稼働圏内（Metal上限に十分な余裕あり）</span>
+        <p id="calc-verdict-detail" style="margin: 0.25rem 0 0;">必要推定メモリ 9.17 GiB に対し Metal 上限は 12.42 GiB です。定常バッチや常駐エージェントとの併用でも安定しやすい領域です。</p>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Metal 上限 / 必要メモリ目安</div>
-          <div class="kpi-value" id="kpi-memory">--</div>
-          <div class="kpi-delta" id="kpi-memory-note">--</div>
+          <div class="kpi-value" id="kpi-memory">9.2 / 12.4 GiB</div>
+          <div class="kpi-delta" id="kpi-memory-note">16GB Metal上限 12.42 GiB（実測値）</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">生成速度（Decode）</div>
-          <div class="kpi-value" id="kpi-speed">--</div>
-          <div class="kpi-delta" id="kpi-speed-note">--</div>
+          <div class="kpi-value" id="kpi-speed">16.21 tok/s</div>
+          <div class="kpi-delta" id="kpi-speed-note">M4 16GB 実測値（MTP最適化済み）</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">月間電気代（常時稼働推定）</div>
-          <div class="kpi-value" id="kpi-power">--</div>
-          <div class="kpi-delta" id="kpi-power-note">--</div>
+          <div class="kpi-value" id="kpi-power">346 円/月</div>
+          <div class="kpi-delta" id="kpi-power-note">推定消費電力 11.2 kWh/月</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">クラウドAPI比較・月額差額</div>
-          <div class="kpi-value" id="kpi-savings">--</div>
-          <div class="kpi-delta" id="kpi-breakeven">--</div>
+          <div class="kpi-value" id="kpi-savings">-17,654 円/月</div>
+          <div class="kpi-delta" id="kpi-breakeven">本体目安 94,800円の回収目安: 約5.4ヶ月</div>
         </div>
       </div>
 
@@ -191,27 +191,27 @@ const jsonLd = [
           <tbody id="calc-breakdown-body">
             <tr>
               <td>モデル重みサイズ</td>
-              <td class="num" id="row-weights">--</td>
-              <td id="row-weights-note">--</td>
+              <td class="num" id="row-weights">7.37 GiB</td>
+              <td id="row-weights-note">Ternary-Bonsai-2.5-27B-Q2_0-mtp 実ファイルサイズ実測値</td>
             </tr>
             <tr>
               <td>KVキャッシュ・ランタイム余裕（c=12288, Q4_0想定）</td>
-              <td class="num" id="row-kv">--</td>
+              <td class="num" id="row-kv">1.8 GiB</td>
               <td><code>-ctk q4_0 -ctv q4_0 --cache-ram 0</code> 適用時の推定目安</td>
             </tr>
             <tr>
               <td>推論稼働時間（月間トークン生成所要時間）</td>
-              <td class="num" id="row-gen-hours">--</td>
+              <td class="num" id="row-gen-hours">342.7 時間 / 月</td>
               <td>月間生成量 ÷ 該当モデルの Decode 速度で算出</td>
             </tr>
             <tr>
               <td>推定消費電力内訳（アイドル約 6W / 推論時約 26W 目安）</td>
-              <td class="num" id="row-kwh-detail">--</td>
+              <td class="num" id="row-kwh-detail">11.17 kWh（推論 342.7h + 待機 377.3h）</td>
               <td>自宅 M4 Mac mini 級の省電力目安による参考推定値</td>
             </tr>
             <tr>
               <td>同トークン量のクラウドAPI出力換算コスト</td>
-              <td class="num" id="row-api-cost">--</td>
+              <td class="num" id="row-api-cost">18,000 円/月</td>
               <td>選択単価 × 月間出力トークン数（入力トークン別）</td>
             </tr>
           </tbody>

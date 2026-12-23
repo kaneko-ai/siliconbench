@@ -92,7 +92,7 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
     <p class="tool-lede">
-      External SSD speed does <strong>not</strong> slow steady-state Apple Silicon local LLM inference (<code class="u-nowrap">0% tok/s</code> penalty once weights and KV cache fit inside unified memory—measured at <strong>16.21&nbsp;tok/s</strong> within a <strong>12.42&nbsp;GiB</strong> Metal working-set cap on our 16GB M4 Mac mini). Storage interface only governs cold <code>mmap</code> model load times: local APFS Thunderbolt 4 / USB4 (~5.3s for 27B Q4 ref) tracks the internal SSD (~5.0s), whereas USB 3.2 Gen 2x2 falls back to 10Gbps (~17.9s) and SMB/NFS network shares stall at 53s–132s+.
+      External SSD speed causes <strong>0% steady-state <code>tok/s</code> loss</strong> once weights and KV cache fit in unified RAM (<strong>16.21&nbsp;tok/s</strong> inside <strong>12.42&nbsp;GiB</strong> Metal cap, M4 16GB measured). Cold <code>mmap</code> load (27B Q4 ref): ~5.3s local APFS Thunderbolt 4 / USB4 vs. ~5.0s internal SSD, ~17.9s 10Gbps USB fallback, and 53s–132s+ SMB/NFS network share.
     </p>
 
     <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Storage Verdict Summary">
