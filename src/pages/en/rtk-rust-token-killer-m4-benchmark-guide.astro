@@ -94,15 +94,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info">
-      <span class="callout-title">Executive Summary (3 Takeaways)</span>
-      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li>Measuring <code>rtk 1.2.1</code> on Apple M4 Mac mini showed <strong>-87.3%</strong> byte reduction on passing <code>pytest</code> runs (726 B → 92 B) and <strong>-39.3%</strong> on <code>git log -n 20</code> (5,704 B → 3,460 B).</li>
-        <li>Compression gains vary steeply by command: a working tree with 30+ untracked files saw only <strong>-6.5%</strong> on <code>git status</code>, and custom Astro formatter output on <code>npm run build</code> dropped just <strong>-1.7%</strong>.</li>
-        <li>Because compaction can strip long commit bodies or debugging clues, leave global <code>rtk init</code> hooks off initially and invoke <code>rtk test</code> / <code>rtk git log</code> explicitly where ROI is clear.</li>
-      </ul>
-    </div>
-
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">pytest (via rtk test)</div>
@@ -124,6 +115,15 @@ const jsonLd = [
         <div class="kpi-value">-1.7%</div>
         <div class="kpi-delta">2,082 B → 2,046 B (504 → 495 tok)</div>
       </div>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-title">Executive Summary (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Measuring <code>rtk 1.2.1</code> on Apple M4 Mac mini showed <strong>-87.3%</strong> byte reduction on passing <code>pytest</code> runs (726 B → 92 B) and <strong>-39.3%</strong> on <code>git log -n 20</code> (5,704 B → 3,460 B).</li>
+        <li>Compression gains vary steeply by command: a working tree with 30+ untracked files saw only <strong>-6.5%</strong> on <code>git status</code>, and custom Astro formatter output on <code>npm run build</code> dropped just <strong>-1.7%</strong>.</li>
+        <li>Because compaction can strip long commit bodies or debugging clues, leave global <code>rtk init</code> hooks off initially and invoke <code>rtk test</code> / <code>rtk git log</code> explicitly where ROI is clear.</li>
+      </ul>
     </div>
 
     <h2>1. Why CLI Stdout Bloat Hurts Coding Agents</h2>

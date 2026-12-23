@@ -94,15 +94,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info">
-      <span class="callout-title">Executive Summary (3 Takeaways)</span>
-      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li>Running automated daily extraction and filtering on frontier cloud APIs exhausts weekly quotas quickly. Offloading bulk structured processing to a local M4 Mac mini (16GB) cuts batch marginal API cost to <strong>$0</strong>.</li>
-        <li>Tuning <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code> (7.37 GiB) on M4 Mac mini (16GB) raised medium decode throughput from <strong><code>10.30 → 16.21 tok/s (+57.4%)</code></strong> and cut Dirty Malloc heap from <strong><code>2,374 → 236 MB (-90.1%)</code></strong>.</li>
-        <li>With Metal working memory capped at <code>12.42 GiB</code>, 16GB Macs excel at 7–9 GB models (<code>Gemma 4 12B</code>, <code>27B Q2_0</code>) while 30B–35B models (13.9–19.6 GB), <code>Strata Q2_0</code> (46 GB / 64 GB rec.), <code>Qwen3.8 Flash Next</code> (70.1 GB+), and <code>DeepSeek V4.1 Flash</code> (259 GB+) require higher-memory hardware or cloud APIs.</li>
-      </ul>
-    </div>
-
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Medium Decode Speed</div>
@@ -126,8 +117,17 @@ const jsonLd = [
       </div>
     </div>
 
+    <div class="callout callout-info">
+      <span class="callout-title">Executive Summary (3 Takeaways)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Running automated daily extraction and filtering on frontier cloud APIs exhausts weekly quotas quickly. Offloading bulk structured processing to a local M4 Mac mini (16GB) cuts batch marginal API cost to <strong>$0</strong>.</li>
+        <li>Tuning <code>Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf</code> (7.37 GiB) on M4 Mac mini (16GB) raised medium decode throughput from <strong><code>10.30 → 16.21 tok/s (+57.4%)</code></strong> and cut Dirty Malloc heap from <strong><code>2,374 → 236 MB (-90.1%)</code></strong>.</li>
+        <li>With Metal working memory capped at <code>12.42 GiB</code>, 16GB Macs excel at 7–9 GB models (<code>Gemma 4 12B</code>, <code>27B Q2_0</code>) while 30B–35B models (13.9–19.6 GB), <code>Strata Q2_0</code> (46 GB / 64 GB rec.), <code>Qwen3.8 Flash Next</code> (70.1 GB+), and <code>DeepSeek V4.1 Flash</code> (259 GB+) require higher-memory hardware or cloud APIs.</li>
+      </ul>
+    </div>
+
     <p>
-      Looking for the original Japanese report or full Apple Silicon matrix? Jump to the <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">Japanese Edition (Article #1)</a>, review our <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/">150-Round 4-Hour Thermal Endurance Benchmark</a>, explore the <a href="/apple-silicon-llm-matrix/">Apple Silicon × LLM Compatibility Matrix</a>, or check <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS &amp; Cloudflare AI Bot Defense</a>.
+      Cross-references: <a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">Japanese Edition (Article #1)</a>, review our <a href="/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/">150-Round 4-Hour Thermal Endurance Benchmark</a>, explore the <a href="/apple-silicon-llm-matrix/">Apple Silicon × LLM Compatibility Matrix</a>, or check <a href="/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/">VPS &amp; Cloudflare AI Bot Defense</a>.
     </p>
 
     <h2>1. Test Environment &amp; Deterministic Measurement Setup</h2>

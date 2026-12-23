@@ -201,15 +201,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info">
-      <span class="callout-title">Key Takeaways (3 Points)</span>
-      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li>Over a 28-day Cloudflare Radar measurement window, <strong>{globalBotPct}%</strong> of global HTTP traffic (and <strong>{jpBotPct}%</strong> in Japan) came from automated bots, with <strong>{trainingAndMixedPct}%</strong> of AI bot requests tagged <code>Mixed Purpose</code> or <code>Training</code>.</li>
-        <li>In Japan, <strong>ClaudeBot ({jpAiMap['ClaudeBot']}%)</strong> exceeded <strong>Googlebot ({jpAiMap['Googlebot']}%)</strong> in AI bot share—meaning unguarded small VPS nodes waste memory and CPU serving non-human traffic.</li>
-        <li>The zero-extra-cost defense is separating concerns: keep static content on Cloudflare Workers/Pages + Free WAF (5 custom rules) and isolate dynamic APIs on a rate-limited budget VPS.</li>
-      </ul>
-    </div>
-
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Global Bot Share</div>
@@ -234,7 +225,16 @@ const jsonLd = [
     </div>
 
     <nav class="toc" aria-label="Table of contents">
-      <h2>Contents</h2>
+      <div class="callout callout-info">
+      <span class="callout-title">Key Takeaways (3 Points)</span>
+      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
+        <li>Over a 28-day Cloudflare Radar measurement window, <strong>{globalBotPct}%</strong> of global HTTP traffic (and <strong>{jpBotPct}%</strong> in Japan) came from automated bots, with <strong>{trainingAndMixedPct}%</strong> of AI bot requests tagged <code>Mixed Purpose</code> or <code>Training</code>.</li>
+        <li>In Japan, <strong>ClaudeBot ({jpAiMap['ClaudeBot']}%)</strong> exceeded <strong>Googlebot ({jpAiMap['Googlebot']}%)</strong> in AI bot share—meaning unguarded small VPS nodes waste memory and CPU serving non-human traffic.</li>
+        <li>The zero-extra-cost defense is separating concerns: keep static content on Cloudflare Workers/Pages + Free WAF (5 custom rules) and isolate dynamic APIs on a rate-limited budget VPS.</li>
+      </ul>
+    </div>
+
+    <h2>Contents</h2>
       <ol>
         <li><a href="#radar-data">Cloudflare Radar 28-Day API Evidence</a></li>
         <li><a href="#outages-risk">Infrastructure Outages &amp; Single-Origin VPS Exposure</a></li>

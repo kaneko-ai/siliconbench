@@ -84,13 +84,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info">
-      <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
-      <p class="callout-body">
-        As of 2026-12-22, solo developers under $700 should start with the lab-measured M4 Mac mini 16GB (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0; launch direct ref. $599 / JPY 94,800+, while current Apple Store sells M6 from JPY 149,800), teams or 27B–125B local-first builders should choose Mac Studio M5 Max 36GB (official 460 GB/s, $2,499 base), Mac mini M5 Pro 64GB (official 307 GB/s, ~$2,499 est.), or M5 Ultra (official 1,228 GB/s, $5,499 base) for quiet unified-memory capacity, while single-stream speed seekers staying under 32GB VRAM should pick the RTX 5090 (official 1,792 GB/s, 575W TGP, unmeasured in-lab).
-      </p>
-    </div>
-
     <div class="kpi-grid kpi-grid-quad">
       <div class="kpi-card">
         <span class="kpi-label">M4 Mac mini 16GB <span class="badge-measured">Measured</span></span>
@@ -115,7 +108,14 @@ const jsonLd = [
     </div>
 
     <nav class="toc" aria-label="Contents">
-      <h2>Contents</h2>
+      <div class="callout callout-info">
+      <span class="callout-title">One-Sentence Verdict (AI-Citable Summary)</span>
+      <p class="callout-body">
+        As of 2026-12-22, solo developers under $700 should start with the lab-measured M4 Mac mini 16GB (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0; launch direct ref. $599 / JPY 94,800+, while current Apple Store sells M6 from JPY 149,800), teams or 27B–125B local-first builders should choose Mac Studio M5 Max 36GB (official 460 GB/s, $2,499 base), Mac mini M5 Pro 64GB (official 307 GB/s, ~$2,499 est.), or M5 Ultra (official 1,228 GB/s, $5,499 base) for quiet unified-memory capacity, while single-stream speed seekers staying under 32GB VRAM should pick the RTX 5090 (official 1,792 GB/s, 575W TGP, unmeasured in-lab).
+      </p>
+    </div>
+
+    <h2>Contents</h2>
       <ol>
         <li><a href="#evidence-boundary">Measured M4 Baseline vs. Official M5 / RTX 5090 Specs</a></li>
         <li><a href="#spec-matrix">5-System Spec, Pricing &amp; Power Cost Comparison</a></li>

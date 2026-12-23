@@ -117,16 +117,8 @@ const seoTitle = 'Cloud LLM API vs Mac mini ROI Calculator USD | SiliconBench';
 
   <h1>Cloud LLM API vs. Mac mini Monthly Break-Even Calculator</h1>
   <p class="tool-lede">
-    Seeing monthly AI API invoices climb across coding agents and nightly cron pipelines? Dial in your monthly input/output token volume, prompt-cache hit rate, and local offload percentage to calculate when buying a Mac mini pays for itself.
+    Break-even model for monthly cloud LLM API spend vs. owning a Mac mini, accounting for prompt-cache hit rate, local offload share, and electricity cost.
   </p>
-
-  <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
-    <p class="callout-title">TL;DR: Empirical Baseline vs. Unmeasured Reference Prices</p>
-    <p class="callout-body">
-      <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>16.21 tok/s</code> on <code>27B Q2_0</code> (<code>7.37 GiB</code>), <code>236 MB</code> heap, <code>0</code> thermal alerts across 150 rounds.<br />
-      <strong>Unmeasured Ref Inputs:</strong> API token tiers ($3/$15 ref), 75% cache discount, <code>6W</code> idle ref, <code>$0.17/kWh</code>, and 24GB–48GB pricing. Default agent workload pays back a $599 M4 16GB in <strong>Month {initialRes.breakEvenMonth}</strong> ({fmtUsd(initialRes.cloudMonthly)}/mo vs {fmtUsd(initialRes.hybridMonthly)}/mo).
-    </p>
-  </section>
 
   <section class="card tool-section" aria-labelledby="en-api-controls-heading">
     <h2 id="en-api-controls-heading" class="section-heading">1. Pick a Workload Preset or Enter API Usage</h2>
@@ -299,6 +291,14 @@ const seoTitle = 'Cloud LLM API vs Mac mini ROI Calculator USD | SiliconBench';
     </div>
     <p class="tool-footnote">
       Note: Reference conversion assumes 1 USD = 150 JPY where cross-compared with JP hardware listings; API token rates are illustrative presets—verify live provider pricing before budgeting.
+    </p>
+  </section>
+
+  <section class="callout callout-info" aria-label="TL;DR Empirical Baseline and Reference Summary">
+    <p class="callout-title">TL;DR: Empirical Baseline vs. Unmeasured Reference Prices</p>
+    <p class="callout-body">
+      <strong>Measured (M4 Mac mini 16GB):</strong> <code>12.42 GiB</code> Metal limit, <code>16.21 tok/s</code> on <code>27B Q2_0</code> (<code>7.37 GiB</code>), <code>236 MB</code> heap, <code>0</code> thermal alerts across 150 rounds.<br />
+      <strong>Unmeasured Ref Inputs:</strong> API token tiers ($3/$15 ref), 75% cache discount, <code>6W</code> idle ref, <code>$0.17/kWh</code>, and 24GB–48GB pricing. Default agent workload pays back a $599 M4 16GB in <strong>Month {initialRes.breakEvenMonth}</strong> ({fmtUsd(initialRes.cloudMonthly)}/mo vs {fmtUsd(initialRes.hybridMonthly)}/mo).
     </p>
   </section>
 

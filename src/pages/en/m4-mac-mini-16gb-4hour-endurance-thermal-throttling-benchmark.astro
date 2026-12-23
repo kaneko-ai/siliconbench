@@ -77,11 +77,6 @@ const jsonLd = [
 
     <h1>{pageTitle}</h1>
 
-    <div class="callout callout-info" data-telemetry-section="hero">
-      <span class="callout-title">Endurance, Thermal &amp; SSD Wear Summary</span>
-      <p style="margin: 0.25rem 0 0;">Across 150 continuous rounds on our M4 Mac mini (16GB), all 150/150 runs succeeded with <strong>0 <code>pmset -g therm</code> warnings</strong> and decode drift bounded to <strong>+0.70% / +1.65% / +1.12%</strong> (1K / 4K / 8K). Swap usage decreased by <strong>-2,808.74 MB</strong> with <code>--cache-ram 0</code>—protecting internal SSD endurance (TBW). For multi-unit stacking, keep intake/exhaust clearance unobstructed and offload GGUF weights to an <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">external APFS USB4 NVMe SSD</a>.</p>
-    </div>
-
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Rounds Completed</div>
@@ -103,6 +98,11 @@ const jsonLd = [
         <div class="kpi-value">0</div>
         <div class="kpi-delta">Swap delta: -2808.74 MB</div>
       </div>
+    </div>
+
+    <div class="callout callout-info" data-telemetry-section="hero">
+      <span class="callout-title">Endurance, Thermal &amp; SSD Wear Summary</span>
+      <p style="margin: 0.25rem 0 0;">Across 150 continuous rounds on our M4 Mac mini (16GB), all 150/150 runs succeeded with <strong>0 <code>pmset -g therm</code> warnings</strong> and decode drift bounded to <strong>+0.70% / +1.65% / +1.12%</strong> (1K / 4K / 8K). Swap usage decreased by <strong>-2,808.74 MB</strong> with <code>--cache-ram 0</code>—protecting internal SSD endurance (TBW). For multi-unit stacking, keep intake/exhaust clearance unobstructed and offload GGUF weights to an <a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">external APFS USB4 NVMe SSD</a>.</p>
     </div>
 
     <h2 id="setup">1. Test Protocol &amp; Telemetry Setup</h2>

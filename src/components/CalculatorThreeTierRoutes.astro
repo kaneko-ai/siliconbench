@@ -95,12 +95,12 @@ const tierCHardwareSlugs = [
   <div class="tier-routes-header">
     <h3 class="tier-routes-title">
       {isEn
-        ? 'Next-Step Infrastructure Map by Bottleneck (3-Tier Offload Guide · PR)'
+        ? 'Infrastructure Offload by Bottleneck (3-Tier Map · PR)'
         : '試算結果の詰まりどころ別：3層インフラ選択肢（PR含む）'}
     </h3>
     <p class="tier-routes-lead">
       {isEn
-        ? 'Instead of overspending on one machine, separate 24/7 gateway tasks, bursty long-context GPU workloads, and local Mac storage. Partner links below point directly to official vendor pages.'
+        ? 'Split 24/7 gateways, bursty 32K–128K GPU jobs, and local Mac storage. All links go directly to vendor pages.'
         : '単一マシンへ無理に詰め込まず、「24時間常駐ハブ」「長文脈スポットGPU」「手元Mac＋USB4退避」の3層で切り分けると費用対効果が安定します。各社公式リンクへ直接遷移します。'}
     </p>
   </div>
@@ -113,7 +113,7 @@ const tierCHardwareSlugs = [
       </h4>
       <p class="tier-route-desc">
         {isEn
-          ? 'Keep public webhooks, API gateways, and reverse proxies off your 16GB desktop Mac so Metal inference never competes with external traffic.'
+          ? 'Offload webhooks, API gateways, and reverse proxies off a 16GB Mac to keep Metal memory free.'
           : '外部公開・Webhook・Bot監視を国内VPSへ分離し、手元のMac miniはローカル推論専用に保つ定番構成です（A8.net公式リンク＋ConoHa公式比較）。'}
       </p>
       <ul class="tier-route-links">
@@ -149,7 +149,7 @@ const tierCHardwareSlugs = [
       </h4>
       <p class="tier-route-desc">
         {isEn
-          ? 'When KV cache pushes unified memory into SSD swap or you need 70B+ weights occasionally, renting hourly GPU VRAM beats buying a 64GB+ workstation.'
+          ? 'Rent hourly VRAM for occasional 70B+ or 32K–128K KV jobs instead of buying 64GB+ local RAM.'
           : '32K〜128Kの長い文脈や70B級モデルで16GBメモリがスワップ崩壊する作業だけ、時間課金GPUへ逃がす方が買い切り増設より安く済むケースが多くあります。'}
       </p>
       {tierBGpu && (
@@ -180,7 +180,7 @@ const tierCHardwareSlugs = [
       </h4>
       <p class="tier-route-desc">
         {isEn
-          ? 'If daily token volume justifies local ownership, pair sufficient unified memory with 40Gbps USB4 external NVMe storage so model weights never starve OS swap.'
+          ? 'Pair higher unified memory with 40Gbps USB4 NVMe storage when daily token volume favors ownership.'
           : '日常の推論量が多く手元買い切りが有利な場合は、上位RAM機または内蔵256GBを圧迫しないUSB4外付けSSD・電力計測器の構成を比較してください。'}
       </p>
       <ul class="tier-route-links">

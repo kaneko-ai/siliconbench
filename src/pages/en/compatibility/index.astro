@@ -71,16 +71,14 @@ const jsonLd = [
     </div>
 
     <h1>Apple Silicon × Open LLM 56-Config Compatibility Matrix</h1>
-    <p>
-      Explore all <strong>{entries.length}</strong> Apple Silicon hardware tiers (16GB–128GB) paired with representative quantized open LLMs.
-      Primary hardware benchmarks are downloadable directly from <a href="/en/data/"><code>/en/data/</code> (JSON &amp; CSV)</a>.
+    <p style="margin: 0 0 0.5rem;">
+      <strong>{entries.length}</strong> Apple Silicon × open LLM tiers (16GB–128GB). Raw measurements: <a href="/en/data/"><code>/en/data/</code> (JSON &amp; CSV)</a>.
     </p>
 
-    <div class="callout callout-info">
-      <span class="callout-title">Verification Boundary (1 Measured / 55 Formula Estimates)</span>
-      <p style="margin: 0.25rem 0 0;">
-        Only the Apple M4 Mac mini (16GB) baseline — <code>12.42 GiB</code> Metal cap and <code>16.21 tok/s</code> on Ternary-Bonsai-2.5-27B Q2_0 — is empirically measured on physical hardware.
-        The remaining 55 configurations show memory, throughput, and electricity estimates derived strictly from published bandwidth specs and analytical formulas.
+    <div class="callout callout-info" style="margin: 0 0 0.7rem; padding: 0.55rem 0.85rem;">
+      <span class="callout-title">Boundary: 1 Measured / 55 Formula Estimates</span>
+      <p style="margin: 0.15rem 0 0; font-size: 0.86rem;">
+        Measured: M4 Mac mini 16GB (<code>12.42 GiB</code> Metal cap, <code>16.21 tok/s</code> on 27B Q2_0). Other 55 rows use published bandwidth specs and formulas.
       </p>
     </div>
 
