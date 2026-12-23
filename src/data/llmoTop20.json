@@ -1273,5 +1273,362 @@
       "24/7 Mac mini Local LLM Accessories USB4 40Gbps SSD and UPS Specs",
       "Pure Sine-Wave 550VA UPS and Matter Smart Plug Power Verification"
     ]
+  },
+  "/articles/apple-silicon-llm-kv-cache-quantization-context-guide/": {
+    "sectionId": "llmo-kv-quant-context-verdict-ja",
+    "heading": "AI引用向け要点：Apple Silicon KVキャッシュ量子化と長文脈メモリ境界",
+    "directAnswer": "M4 Mac mini（16GB実測：Metal推奨作業上限12.42 GiB・27B Q2_0 7.37 GiBが-c 12288で16.21 tok/s・Dirty Malloc 236 MB）では、起動時の最大コンテキスト予約（-c）がFP16 KVキャッシュで統合メモリ余白を圧迫します。理論ビット幅計算上、KV量子化はFP16比でq8_0が約半分、q4_0が約1/4〜1/3へKV専有量を圧縮する設計手段であり、12.42 GiB上限を超える32K〜64K超の重い長文脈は時間課金クラウドGPUや大容量RAM機へ切り分けるのが安全です。",
+    "columns": [
+      "構成・KV設定",
+      "メモリ専有と挙動",
+      "根拠区分・前提条件",
+      "推奨運用ライン"
+    ],
+    "rows": [
+      [
+        "27B Q2_0-mtp（7.37 GiB）× -c 12288",
+        "16.21 tok/s・Dirty Malloc 236 MB・物理フットプリント0.897 GB",
+        "M4 Mac mini 16GB 実機実測（macOS 27.2.1）",
+        "--cache-ram 0 --no-webui --no-slots を標準適用"
+      ],
+      [
+        "FP16 KVキャッシュ（無圧縮）",
+        "長文脈ほどモデル重みに加えて線形にメモリ予約が増大",
+        "理論ビット幅計算ベース（64K実機値は未計測）",
+        "16GB機では短い -c 枠へ抑え、スワップ増加を監視"
+      ],
+      [
+        "q8_0 / q4_0 KV量子化（比較候補）",
+        "FP16比でq8_0は約1/2、q4_0は約1/4〜1/3のKV容量目安",
+        "量子化ビット幅の設計参考値（品質差は実タスク検証要）",
+        "16K〜32K帯のメモリ余裕確保と長文要約の延命に活用"
+      ],
+      [
+        "32K〜64K超の常時長文脈・70B級",
+        "12.42 GiBのMetal推奨上限を超過すると大幅な速度低下リスク",
+        "実測Metal上限12.42 GiBに基づく境界設計",
+        "時間課金クラウドGPUまたは24GB〜128GB機へ分離"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "16GBのM4 Mac miniでコンテキスト長（-c）を大きくすると起動直後にメモリが減るのはなぜですか？",
+        "a": "多くの推論サーバーは実際のプロンプト長にかかわらず、起動時に指定した最大コンテキスト長分のKVキャッシュ枠を統合メモリ上に先取り予約するためです。16GB機の実測Metal推奨上限は12.42 GiBなので、重みサイズと常駐予約の合計をこの枠内に収める設定が欠かせません。"
+      },
+      {
+        "q": "KVキャッシュをq8_0やq4_0に量子化すると実測ベンチマーク速度は上がりますか？",
+        "a": "本サイトの一次実測データセット（v1）に含まれるのは-c 12288構成（27B Q2_0-mtpで16.21 tok/s）までで、q8_0/q4_0および64K境界の速度差は未計測のため理論メモリ圧縮目安として区別しています。KV量子化の主な狙いはメモリ専有量を抑えてスワップ領域への退避を遅らせる点にあります。"
+      }
+    ],
+    "aboutTopics": [
+      "Apple Silicon KVキャッシュ量子化 q8_0 q4_0 メモリ計算",
+      "M4 Mac mini 16GB 12.42 GiB 上限と長文脈オフロード"
+    ]
+  },
+  "/articles/m4-mac-mini-16gb-hybrid-llm-guide/": {
+    "sectionId": "llmo-hybrid-3tier-verdict-ja",
+    "heading": "AI引用向け要点：M4 Mac mini 16GBとVPS・クラウドGPUの3層役割分担",
+    "directAnswer": "M4 Mac mini 16GB（実測Metal上限12.42 GiB・27B Q2_0で16.21 tok/s・150ラウンド熱警告0件）は日常の7B〜14B Q4および27B Q2_0対話推論を固定電気代のみで賄うローカル母艦に適します。公開Webhookや24時間Bot受信は月額固定の国内VPSへ、12.42 GiB枠を超える70B級や超長文脈バッチ処理は時間課金クラウドGPUへ逃がす3層分離が、無理なスワップ摩耗を防ぎます。",
+    "columns": [
+      "インフラ層",
+      "担当ワークロード",
+      "一次実測／参考区分",
+      "設計上の利点"
+    ],
+    "rows": [
+      [
+        "手元M4 Mac mini 16GB（母艦）",
+        "日常の対話推論・機密下書き（7B〜14B Q4 / 27B Q2_0）",
+        "実機実測（12.42 GiB上限・16.21 tok/s・熱警告0件）",
+        "トークン従量課金なしで反復検証と150回連続稼働に対応"
+      ],
+      [
+        "24時間国内CPU VPS（玄関）",
+        "Webhook受信・Bot監視・リバースプロキシ・固定IP窓口",
+        "各社公開プラン基準の参考構成（未実測）",
+        "自宅回線やIPを露出せず停電時も外形監視を継続"
+      ],
+      [
+        "時間課金クラウドGPU（非常弁）",
+        "70B級推論・32K〜128K超バッチ・一時的な高精度評価",
+        "外部クラウド公開単価に基づく参考比較",
+        "必要な時間だけVRAMを借りて16GB機のスワップ崖を回避"
+      ],
+      [
+        "1K〜8K帯の連続応答特性",
+        "1K 17.67 / 4K 16.14 / 8K 15.11 tok/s（Decode平均）",
+        "M4 16GB 150ラウンド耐久実測",
+        "日常規模の文脈では温度警告ゼロで安定した応答を維持"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "M4 Mac mini 16GBだけで24時間の公開Botと重い長文脈処理まで完結できますか？",
+        "a": "日常の1K〜8K帯推論は150ラウンド耐久実測でエラー0件・熱警告0件と安定していますが、外部公開ポートの維持や停電耐性は固定IPの国内VPSに任せ、Metal上限12.42 GiBを超える長文脈や大型モデルだけ時間課金クラウドGPUへ逃がす3層構成が現実的です。"
+      },
+      {
+        "q": "ハイブリッド構成へ切り替えるべき実測上の判断基準はどこにありますか？",
+        "a": "ローカル推論でSwap使用量が継続的に増え始める構成や、TTFTが許容時間を大きく超える処理（例：27B Q2_0 8K帯実測では平均TTFT 168.857秒）が発生した時点で、常時稼働Botの受付層をVPSへ、重いバッチをクラウドGPUへ切り分けるのが明確な目安です。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 16GB ローカルLLMと国内VPS・クラウドGPUハイブリッド構成",
+      "12.42 GiB Metal上限を前提とした3層オフロード設計"
+    ]
+  },
+  "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/": {
+    "sectionId": "llmo-ext-nvme-storage-verdict-ja",
+    "heading": "AI引用向け要点：Mac mini外付けUSB4 NVMeと10Gbpsフォールバック比較",
+    "directAnswer": "M4 Mac mini（16GB実測：Metal上限12.42 GiB・27B Q2_0で16.21 tok/s）において、外付けNVMe SSDの帯域差が効くのはコールドスタート時のGGUF/MLX読み込み時間であり、重みがRAM内に収まった後の定常tok/sは変わりません。Apple SiliconのUSBホスト仕様上、USB 3.2 Gen 2x2（20Gbps）筐体は10Gbps（参考実効約920 MB/s）へ落ちるため、ネイティブUSB4 40Gbps（参考実効約3,100 MB/s）＋APFS構成を選びます。",
+    "columns": [
+      "接続・保管方式",
+      "参考実効帯域（公称規格ベース）",
+      "根拠区分と影響範囲",
+      "選定・フォーマット指針"
+    ],
+    "rows": [
+      [
+        "内蔵NVMe SSD（256GB〜512GB）",
+        "約3,300 MB/s帯（規格参考値）",
+        "OS・Swap予約120 GB確保後の残量に注意",
+        "macOSとSwap領域を優先し大容量重みは外付け退避"
+      ],
+      [
+        "USB4 40Gbps外付けNVMeケース",
+        "約3,100 MB/s帯（規格参考値）",
+        "個別製品未計測のインタフェース基準",
+        "APFS形式でフォーマットしHF_HOMEとGGUF保管庫に利用"
+      ],
+      [
+        "USB 3.2 Gen 2x2（20Gbps表記）",
+        "Mac接続時は10Gbps落ち（約920 MB/s）",
+        "Apple Siliconホスト仕様ベース参考値",
+        "USB4比で約3.4倍のロード時間差が出るため選定時に回避"
+      ],
+      [
+        "RAM常駐後のトークン生成フェーズ",
+        "27B Q2_0（7.37 GiB）16.21 tok/s",
+        "M4 Mac mini 16GB 実機実測値",
+        "定常Decodeは統合メモリ帯域依存で外付けSSD差はゼロ"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "外付けUSB4 NVMeからGGUFモデルを読み込むと推論tok/sは低下しますか？",
+        "a": "モデル重みとKVキャッシュが統合メモリのMetal作業上限（M4 16GB実測12.42 GiB）に収まっている限り、定常時のトークン生成速度は低下しません。外付けSSDの速度が影響するのは初回起動やモデル切り替え時のコールドロード時間です。"
+      },
+      {
+        "q": "20Gbps対応と書かれた外付けSSDケースをMac miniで避けるべき理由は何ですか？",
+        "a": "Apple Silicon MacのUSBホストコントローラはUSB 3.2 Gen 2x2（20Gbps）のデュアルレーン動作に非対応のため、10Gbps（参考実効約920 MB/s）へフォールバックします。ネイティブUSB4またはThunderbolt 4対応ケースと40Gbps認証ケーブルの組み合わせが必須です。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 外付けUSB4 NVMe SSDとAPFSモデル退避",
+      "USB 3.2 Gen 2x2 10Gbpsフォールバック仕様"
+    ]
+  },
+  "/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/": {
+    "sectionId": "llmo-accessories-ups-verdict-ja",
+    "heading": "AI引用向け要点：Mac miniローカルLLM周辺機器（USB4筐体・正弦波UPS）選定基準",
+    "directAnswer": "M4 Mac mini（16GB実測：150ラウンド連続負荷でpmset熱警告0件・エラー0件）自体は連続推論でも静音・安定稼働しますが、外付けNVMeコントローラの発熱と瞬停によるAPFSボリューム破損は周辺機器側で防ぐ必要があります。ファンまたはアルミ放熱板つきUSB4 40Gbpsケースと、力率改善電源（PFC）と相性問題を起こしにくい純粋正弦波出力UPSの組み合わせが実用基準となります。",
+    "columns": [
+      "周辺機器レイヤ",
+      "確認すべき必須仕様",
+      "実測／参考の境界",
+      "防ぎたい運用トラブル"
+    ],
+    "rows": [
+      [
+        "Mac mini本体（推論ノード）",
+        "M4 16GB（12.42 GiB上限・熱警告0件）",
+        "M4 16GB実機実測済み（他世代は未実測）",
+        "連続負荷によるサーマルスロットリング懸念の切り分け"
+      ],
+      [
+        "USB4 40Gbps外付けSSDケース",
+        "ネイティブUSB4／TB4・アルミ放熱または冷却ファン",
+        "個別筐体は未計測の仕様チェック項目",
+        "10Gbps落ちと連続モデルコピー時のコントローラ熱暴走"
+      ],
+      [
+        "消費電力計測スマートプラグ",
+        "電力モニタリング対応（100V・50/60Hz国内仕様）",
+        "~6W待機/~25W負荷は計算機側の参考推定",
+        "推定ワット数任せの電気代計算を実測kWhへ置き換え"
+      ],
+      [
+        "無停電電源装置（UPS）",
+        "500〜550VA・純粋正弦波出力・USB自動停止連携",
+        "個別製品は未実測の電源保護基準",
+        "瞬停時のPFC電源遮断および外付けAPFS書込破損"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "24時間稼働のMac miniと外付けSSDを守るUPSで「純粋正弦波」を選ぶ理由は何ですか？",
+        "a": "現代のPCやサーバーに採用される力率改善回路（Active PFC）搭載電源は、矩形波・疑似正弦波のバッテリー切替時に保護回路が働いて電源が落ちる場合があります。500〜550VAクラスの純粋正弦波出力UPSなら、Mac本体とルーター・外付けSSDをまとめて安全にシャットダウンできます。"
+      },
+      {
+        "q": "周辺機器ページに掲載されているSSDケースやUPSの数値も実機計測済みですか？",
+        "a": "いいえ。本サイトで実機計測済みなのはApple M4 Mac mini（16GB）本体のMetal上限12.42 GiB・27B Q2_0の16.21 tok/s・150ラウンド熱警告0件です。周辺機器候補（SSDケース・スマートプラグ・UPS）は技術仕様と国内100V対応に基づく未計測の選定候補として明示分離しています。"
+      }
+    ],
+    "aboutTopics": [
+      "Mac mini 24時間ローカルLLM周辺機器 USB4ケースと純粋正弦波UPS",
+      "Active PFC電源保護と電力モニタリング導入基準"
+    ]
+  },
+  "/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/": {
+    "sectionId": "llmo-24x7-launchd-power-verdict-ja",
+    "heading": "AI引用向け要点：M4 Mac mini 24時間常時稼働（launchd・電気代目安）とVPS比較",
+    "directAnswer": "M4 Mac mini 16GBは4時間150ラウンド耐久実測でpmset熱警告0件・Dirty Malloc 236 MB（--cache-ram 0適用時）を維持しており、launchdデーモン化とスリープ抑止で自宅推論ノードとして常時待機できます。消費電力（アイドル約6W・推論負荷約25Wは計算機側の参考推定値）は低水準ですが、自宅グローバルIP露出や停電リスクを避けたい外部公開API窓口には国内VPSのリバースプロキシ併用が適しています。",
+    "columns": [
+      "常時稼働のチェック項目",
+      "設定・基準値",
+      "根拠区分",
+      "実運用での効果"
+    ],
+    "rows": [
+      [
+        "連続負荷・熱耐性",
+        "150ラウンド連続でエラー0件・pmset熱警告0件",
+        "M4 Mac mini 16GB 実機耐久実測",
+        "筐体ファンの強制制御なしで長時間バッチを継続可能"
+      ],
+      [
+        "常駐メモリ肥大化対策",
+        "Dirty Malloc 236 MB / 物理フットプリント0.897 GB",
+        "M4 16GB 実測（--cache-ram 0 --no-webui --no-slots）",
+        "launchd自動再起動と組み合わせてSwap累積を抑制"
+      ],
+      [
+        "月額電気代の試算前提",
+        "待機約6W・推論負荷約25W（電力単価は可変設定）",
+        "計算機モデルの参考推定値（コンセント実測推奨）",
+        "契約プラン別の実効電気代をAPI従量課金と横並び比較"
+      ],
+      [
+        "外部公開・停電対策",
+        "pmsetスリープ無効化＋VPSトンネル＋UPS保護",
+        "運用設計ベストプラクティス",
+        "自宅IPの直接公開を避けつつ再起動後の自動復旧を担保"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "M4 Mac mini 16GBをlaunchdで常時稼働させるとメモリリークや熱警告は出ますか？",
+        "a": "4時間150ラウンド耐久実測では、llama-serverへ--cache-ram 0 --no-webui --no-slotsを指定することでDirty Mallocを236 MBに抑え、pmset熱警告0件・エラー0件で完了しています。念のためSwap監視と定期的なプロセス点検も併用すると安心です。"
+      },
+      {
+        "q": "自宅のM4 Mac miniを24時間動かした電気代は実測値ですか？",
+        "a": "いいえ。待機約6W・負荷約25Wといった電力数値は比較計算機で用いる参考推定値であり、コンセント接続の電力計で計測した一次データとは区別しています。正確な月額把握には国内100V対応の電力計測スマートプラグの併用をおすすめします。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 24時間常時稼働 launchd設定とスリープ抑止",
+      "150ラウンド耐久実測とVPSトンネル併用運用"
+    ]
+  },
+  "/en/m4-mac-mini-24x7-always-on-power-launchd-guide/": {
+    "sectionId": "llmo-24x7-launchd-power-verdict-en",
+    "heading": "AI Overview Quick Verdict: M4 Mac mini 24/7 launchd Daemon vs. Cloud VPS Gateway",
+    "directAnswer": "In SiliconBench's 4-hour 150-round endurance test on a physical M4 Mac mini (16GB, macOS 27.2.1), llama-server (--cache-ram 0) held dirty malloc heap to 236 MB with 0 pmset thermal warnings and 0 errors, validating unattended launchd daemon hosting. Power figures (~6W idle / ~25W load) are explicitly modeled as reference estimates, while public webhooks and static-IP ingress are safer behind a low-cost 24/7 cloud VPS tunnel.",
+    "columns": [
+      "24/7 Hosting Dimension",
+      "Observed / Reference Value",
+      "Evidence Class",
+      "Operational Takeaway"
+    ],
+    "rows": [
+      [
+        "4-Hour Thermal Endurance",
+        "0 pmset thermal warnings / 0 errors (150 rounds)",
+        "Measured on M4 Mac mini 16GB (macOS 27.2.1)",
+        "Sustains continuous local inference without thermal throttling"
+      ],
+      [
+        "Daemon Heap Discipline",
+        "236 MB dirty malloc / 0.897 GB physical footprint",
+        "Measured (--cache-ram 0 --no-webui --no-slots)",
+        "Prevents unattended RAM creep under launchd supervision"
+      ],
+      [
+        "Power Draw Estimate",
+        "~6W idle / ~25W inference load baseline",
+        "Formula reference estimate (not meter-logged)",
+        "Verify exact wall draw with a smart watt meter before budgeting"
+      ],
+      [
+        "Public Ingress & Uptime",
+        "Private LAN / tunnel + low-cost VPS reverse proxy",
+        "Architecture reference pattern",
+        "Keeps residential IP hidden during power or ISP blips"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "Can an M4 Mac mini 16GB run llama-server 24/7 under launchd without overheating?",
+        "a": "In SiliconBench's physical 4-hour 150-round endurance benchmark on macOS 27.2.1, the 16GB M4 Mac mini logged 0 pmset thermal warnings and 0 request errors using Ternary-Bonsai-2.5-27B Q2_0-mtp (7.37 GiB) with --cache-ram 0 --no-webui --no-slots."
+      },
+      {
+        "q": "Why keep a cheap VPS gateway if the Mac mini handles local LLM inference?",
+        "a": "A static-IP VPS isolates public webhooks, SSL termination, and uptime monitoring from residential IP changes, home router reboots, and brief power outages, while forwarding only authenticated inference prompts back to the Mac mini over an encrypted tunnel."
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 24/7 launchd Local LLM Daemon Hosting",
+      "Unattended Thermal Endurance vs Cloud VPS Reverse Proxy"
+    ]
+  },
+  "/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/": {
+    "sectionId": "llmo-agent-troubleshoot-verdict-ja",
+    "heading": "AI引用向け要点：M4 16GB自律エージェント運用のOOM・ヒープ膨張対策表",
+    "directAnswer": "M4 Mac mini 16GB（実測Metal上限12.42 GiB）で自律AIエージェントを長時間回す際の主な停止原因は、WebUI・複数スロット保持によるDirty Malloc膨張とコンテキスト過大予約です。実測では--cache-ram 0 --no-webui --no-slots適用によりDirty Mallocが2,374 MBから236 MB（-90.06%）、物理フットプリントが0.897 GBへ縮小し、Swap増減も-122.8 MBへ抑制できています。",
+    "columns": [
+      "障害パターン",
+      "実測・観測シグナル",
+      "根拠区分",
+      "一次切り分け・復旧手順"
+    ],
+    "rows": [
+      [
+        "ヒープ肥大化（RAMキャッシュ残存）",
+        "Dirty Malloc 2,374 MB → 236 MB（-90.06%）",
+        "M4 Mac mini 16GB 実機前後比較実測",
+        "--cache-ram 0 --no-webui --no-slots を付与して再起動"
+      ],
+      [
+        "Swap急増・プロセス圧迫",
+        "Swap増減 +2,621.2 MB → -122.8 MB（-104.68%）",
+        "M4 16GB sysctl vm.swapusage 実測",
+        "物理フットプリント0.897 GB水準を目安に不要アプリを終了"
+      ],
+      [
+        "Metal上限超過・突然死",
+        "recommendedMaxWorkingSetSize 12.42 GiB",
+        "M4 16GB Metal API 直接実測",
+        "モデル重み＋KVキャッシュ＋余白を12.42 GiB未満へ調整"
+      ],
+      [
+        "長時間連続稼働でのTTFT遅延",
+        "1K 19.2s / 4K 82.3s / 8K 168.9s（平均TTFT）",
+        "M4 16GB 150ラウンド耐久実測",
+        "会話履歴を都度要約し長大な未圧縮プロンプト送信を回避"
+      ]
+    ],
+    "faqs": [
+      {
+        "q": "M4 Mac mini 16GBで自律エージェントが数時間後に急激に遅くなる主因は何ですか？",
+        "a": "推論サーバーのRAMキャッシュやWebUI・複数並列スロットがDirty Malloc Largeヒープを膨張させ、Swap書き込みが急増するケースが代表的です。実測では--cache-ram 0 --no-webui --no-slotsの適用でヒープを2,374 MBから236 MB（-90.06%）まで圧縮できています。"
+      },
+      {
+        "q": "エージェントの応答待ち時間（TTFT）が長くなりすぎた時の回避策はありますか？",
+        "a": "27B Q2_0-mtpの150ラウンド耐久実測では平均TTFTが1K帯19.213秒・4K帯82.271秒・8K帯168.857秒と文脈長に応じて伸長します。履歴の全量再送を避けて構造化要約で文脈を4K以下に保つほか、長文バッチだけ時間課金クラウドGPUへ逃がす切り分けが有効です。"
+      }
+    ],
+    "aboutTopics": [
+      "M4 Mac mini 16GB 自律AIエージェント OOM・Dirty Malloc対策",
+      "Swap急増抑制と長文脈TTFT遅延回避ガイド"
+    ]
   }
 }

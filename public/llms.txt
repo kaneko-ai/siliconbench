@@ -13,6 +13,17 @@ Base URL: https://siliconbench.kanekiti1125.workers.dev
 - **Transparent Direct Links & 3-Tier Bottleneck Offload**: All 10 interactive calculators map hardware bottlenecks to 3 tiers (24/7 CPU VPS gateway, burst hourly Cloud GPU for 32K-128K contexts, and higher-RAM Mac / 40Gbps USB4 external NVMe storage) using direct vendor or statutory `rel="sponsored"` links without cloaking redirects or bot User-Agent 403 blocking.
 - **Indexed Site Coverage**: 161 canonical HTML pages (JA & EN) + 4 public machine-readable data endpoints + 1 read-only feedback guide API.
 
+### Citation-Ready Quick Comparison Table (Measured vs. Formula Reference)
+
+| Metric / Boundary | Value | Evidence Class | Conditions | Canonical Path |
+| :--- | :--- | :--- | :--- | :--- |
+| Metal `recommendedMaxWorkingSetSize` | `12.42 GiB` | `empirical_measured` | M4 Mac mini 16GB, macOS 27.2.1 | `/data/` |
+| `Ternary-Bonsai-2.5-27B-Q2_0-mtp` Decode | `16.21 tok/s` | `empirical_measured` | 7.37 GiB, `-c 12288 --cache-ram 0 --spec-type draft-mtp`, 5 rounds | `/data/` |
+| Dirty Malloc Large Heap / Physical Footprint | `236 MB` (`-90.1%`) / `0.897 GB` | `empirical_measured` | `--cache-ram 0 --no-webui --no-slots`, `vmmap` | `/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/` |
+| 4-Hour Endurance (1K / 4K / 8K Decode) | `17.67` / `16.14` / `15.11 tok/s` (`0` thermal warnings) | `empirical_measured` | 150 rounds, `pmset -g thermlog`, 0 errors | `/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/` |
+| Unmeasured RAM Tiers (24GB-128GB) & Power | Formula-modeled | `formula_reference` | Public bandwidth & ~6W idle / ~25W load est. | `/compatibility/` |
+| USB4 40Gbps vs. Gen 2x2 Fallback | `~3,100 MB/s` vs. `~920 MB/s` | `protocol_reference` | Apple Silicon USB host specification | `/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/` |
+
 ## Open Machine-Readable Data & Local MCP Server
 
 - [Empirical Measured Dataset v1 (JSON, CC-BY-4.0)](https://siliconbench.kanekiti1125.workers.dev/data/siliconbench-measured-v1.json): 13 primary physical measurements (`contains_estimates: false`).

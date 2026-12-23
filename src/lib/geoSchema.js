@@ -175,6 +175,29 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     name: 'SiliconBench',
     url: `${SITE_ORIGIN}/`,
   };
+  const datasetRef = {
+    '@type': 'Dataset',
+    '@id': DATASET_ID,
+    identifier: 'siliconbench-measured-v1',
+    name:
+      lang === 'en'
+        ? 'SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset'
+        : 'SiliconBench M4 Mac mini (16GB) ローカルLLM実測ベンチマークデータセット',
+    url: `${SITE_ORIGIN}${lang === 'en' ? '/en/data/' : '/data/'}`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.json`,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.csv`,
+      },
+    ],
+  };
 
   const normalized = [];
   let hasOrganization = false;
@@ -213,12 +236,13 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     } else if (schemaType === 'WebApplication') {
       item['@id'] = item['@id'] || `${canonicalUrl}#webapp`;
       item.inLanguage = item.inLanguage || lang;
-      item.isBasedOn = item.isBasedOn || { '@id': DATASET_ID };
+      item.isBasedOn = item.isBasedOn || datasetRef;
     } else if (schemaType === 'TechArticle' || schemaType === 'Article') {
       item['@id'] = item['@id'] || `${canonicalUrl}#article`;
       item.inLanguage = item.inLanguage || lang;
       item.image = item.image || DEFAULT_IMAGE_URL;
-      item.isBasedOn = item.isBasedOn || { '@id': DATASET_ID };
+      item.isBasedOn = item.isBasedOn || datasetRef;
+      item.citation = item.citation || `${SITE_ORIGIN}/data/siliconbench-measured-v1.json`;
     } else if (schemaType === 'FAQPage') {
       item['@id'] = item['@id'] || `${canonicalUrl}#faq`;
       item.inLanguage = item.inLanguage || lang;
