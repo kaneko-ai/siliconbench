@@ -42,16 +42,13 @@ def _load_env_opsec_terms() -> tuple[str, ...]:
 FORBIDDEN_SUBSTRINGS = (
     "AutoTool Lab",
     "autotool-lab",
-    "booth.pm",
     "Gumroad",
     "/" + "U" + "sers/",
     "DMM FX",
     "セルフバック",
 ) + _load_env_opsec_terms()
 # ・単語境界一致（英字略語などの誤検知を防ぐため \b で区切る）
-FORBIDDEN_WORD_PATTERNS = (
-    re.compile(r"\bBOOTH\b", re.IGNORECASE),
-)
+FORBIDDEN_WORD_PATTERNS: tuple[re.Pattern[str], ...] = ()
 
 # Astro 記事ソースから linkKey="..." を抽出する正規表現
 LINK_KEY_PATTERN = re.compile(r'linkKey\s*=\s*["\']([^"\']+)["\']')

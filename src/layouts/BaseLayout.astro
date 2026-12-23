@@ -3,6 +3,7 @@ import '../styles/global.css';
 import TopicClusterNav from '../components/TopicClusterNav.astro';
 import RevenueSidebar from '../components/RevenueSidebar.astro';
 import CroBlock from '../components/CroBlock.astro';
+import ChaosBarrierCta from '../components/ChaosBarrierCta.astro';
 import { getCroPage } from '../lib/cro.js';
 import { applyCompactCta } from '../lib/compactCta.js';
 import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
@@ -215,6 +216,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
             </span>
           </aside>
           <Fragment set:html={processedHtml} />
+          <ChaosBarrierCta canonicalPath={canonicalPath} />
           {croPage && <CroBlock canonicalPath={canonicalPath} />}
           {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
@@ -239,6 +241,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
           </span>
         </aside>
         <Fragment set:html={processedHtml} />
+        <ChaosBarrierCta canonicalPath={canonicalPath} />
         {croPage && <CroBlock canonicalPath={canonicalPath} />}
         {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
