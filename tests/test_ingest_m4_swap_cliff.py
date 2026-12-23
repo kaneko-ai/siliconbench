@@ -41,7 +41,82 @@ def _sample_jsonl_rows() -> list[dict]:
 
 class TestIngestM4SwapCliff(unittest.TestCase):
     def test_no_dummy_dataset_committed_in_src_data(self) -> None:
-        self.assertFalse((ROOT / "src" / "data" / "m4-16gb-swap-cliff-v1.json").exists())
+        dataset_path = ROOT / "src" / "data" / "m4-16gb-swap-cliff-v1.json"
+        if not dataset_path.exists():
+            return
+        raw_text = dataset_path.read_text(encoding="utf-8")
+        payload = json.loads(raw_text)
+        self.assertEqual(payload["dataset_id"], "siliconbench-m4-16gb-swap-cliff-v1")
+        self.assertEqual(payload["data_class"], "empirical_measured")
+        self.assertIs(payload["contains_estimates"], False)
+        self.assertGreaterEqual(payload["record_count"], 20)
+        low_json = raw_text.lower()
+        for marker in ("synthetic", "mock", "dummy", "placeholder", "fake_fixture"):
+            self.assertNotIn(marker, low_json)
+        report_path = ROOT / "reports" / "m4-16gb-swap-cliff-table.md"
+        self.assertTrue(report_path.is_file())
+        low_md = report_path.read_text(encoding="utf-8").lower()
+        for marker in ("synthetic", "mock", "dummy", "placeholder", "fake_fixture"):
+            self.assertNotIn(marker, low_md)
+
+    def test_m4_sweep_v1_native_schema_ingestion(self) -> None:
+        rows = [
+            {
+                "schema_version": "m4_sweep_v1",
+                "timestamp_utc": "2026-12-22T17:23:03Z",
+                "model_id": "qwen2.5-3b-q4_0",
+                "model_filename": "qwen2.5-3b-instruct-q4_0.gguf",
+                "model_size_gb": 1.86,
+                "ctx_len": 4096,
+                "kv_k": "f16",
+                "kv_v": "f16",
+                "status": "COMPLETED",
+                "prompt_n": 3749,
+                "pp_tok_s": 523.36,
+                "tg_tok_s": 43.77,
+                "peak_rss_mb": 2212.34,
+                "dirty_malloc_mb": 40.0,
+                "peak_swap_mb": 5003.0,
+                "swap_delta_mb": 0.0,
+                "ns_thermal_state": 0,
+                "pmset_therm_warn": 0,
+                "synthetic_test": True,
+            },
+            {
+                "schema_version": "m4_sweep_v1",
+                "timestamp_utc": "2026-12-22T17:07:15Z",
+                "model_id": "bonsai-2.5-27b-q2_0",
+                "model_filename": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+                "model_size_gb": 7.37,
+                "ctx_len": 4096,
+                "kv_k": "f16",
+                "kv_v": "f16",
+                "status": "SWAP_CLIFF_ABORTED",
+                "pp_tok_s": None,
+                "tg_tok_s": None,
+                "peak_rss_mb": 4581.5,
+                "dirty_malloc_mb": 0.0,
+                "peak_swap_mb": 5035.0,
+                "swap_delta_mb": 2389.12,
+                "ns_thermal_state": 0,
+                "pmset_therm_warn": 0,
+                "synthetic_test": True,
+            },
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            inp = tmp_dir / "m4_sweep_v1.jsonl"
+            out_json = tmp_dir / "out.json"
+            out_md = tmp_dir / "out.md"
+            inp.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            res = _run_cli("--input", str(inp), "--out-json", str(out_json), "--out-md", str(out_md), "--allow-synthetic-test")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            payload = json.loads(out_json.read_text(encoding="utf-8"))
+            by_model = {s["model_name"]: s for s in payload["series_summary"]}
+            self.assertEqual(by_model["qwen2.5-3b"]["max_stable_context_tokens"], 4096)
+            self.assertIsNone(by_model["qwen2.5-3b"]["swap_cliff_onset_context_tokens"])
+            self.assertIsNone(by_model["bonsai-2.5-27b"]["max_stable_context_tokens"])
+            self.assertEqual(by_model["bonsai-2.5-27b"]["swap_cliff_onset_context_tokens"], 4096)
 
     def test_jsonl_aggregation_swap_cliff_detection_and_check_mode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

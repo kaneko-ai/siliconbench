@@ -49,22 +49,22 @@ TIGHT_FOOTPRINT_GB_THRESHOLD = 11.5
 FIELD_ALIASES: dict[str, tuple[str, ...]] = {
     "model_name": ("model_name", "model", "model_id"),
     "model_quant": ("model_quant", "quantization", "weight_quant", "quant"),
-    "file_size_gib": ("file_size_gib", "weight_gib", "model_size_gib", "size_gib"),
+    "file_size_gib": ("file_size_gib", "weight_gib", "model_size_gib", "size_gib", "model_size_gb"),
     "runtime": ("runtime", "engine", "backend"),
     "os_version": ("os_version", "macos_version"),
     "measured_date": ("measured_date", "date"),
-    "timestamp": ("timestamp", "ts"),
-    "context_tokens": ("context_tokens", "ctx", "n_ctx", "context_length"),
-    "kv_cache_quant": ("kv_cache_quant", "kv_quant", "cache_type_k", "kv_type"),
+    "timestamp": ("timestamp", "ts", "timestamp_utc"),
+    "context_tokens": ("context_tokens", "ctx", "n_ctx", "context_length", "ctx_len"),
+    "kv_cache_quant": ("kv_cache_quant", "kv_quant", "cache_type_k", "kv_type", "kv_k"),
     "decode_tok_s": ("decode_tok_s", "tg_tok_s", "eval_tok_s", "decode_tps"),
     "prefill_tok_s": ("prefill_tok_s", "pp_tok_s", "prompt_tok_s"),
     "ttft_ms": ("ttft_ms", "first_token_ms"),
     "ttft_s": ("ttft_s",),
-    "swap_used_mb": ("swap_used_mb", "swap_mb", "vm_swap_used_mb"),
+    "swap_used_mb": ("swap_used_mb", "swap_mb", "vm_swap_used_mb", "peak_swap_mb"),
     "swap_delta_mb": ("swap_delta_mb", "swap_used_delta_mb"),
     "physical_footprint_gb": ("physical_footprint_gb", "footprint_gb", "phys_footprint_gb", "peak_memory_gb"),
     "dirty_malloc_mb": ("dirty_malloc_mb", "dirty_malloc_large_heap_mb"),
-    "thermal_warnings": ("thermal_warnings", "pmset_thermal_warnings", "thermal_throttle_events"),
+    "thermal_warnings": ("thermal_warnings", "pmset_thermal_warnings", "thermal_throttle_events", "pmset_therm_warn"),
     "thermal_state": ("thermal_state", "thermal_pressure", "pmset_state"),
     "oom_errors": ("oom_errors", "errors", "oom_count"),
     "rounds": ("rounds", "runs", "samples"),
@@ -244,6 +244,17 @@ def _normalize_row(row: dict[str, Any], allow_synthetic: bool, row_label: str) -
 
     model_name = _pick(row, "model_name")
     model_quant = _pick(row, "model_quant")
+    if model_name and not model_quant and (
+        str(row.get("schema_version") or "").strip() == "m4_sweep_v1" or row.get("model_filename")
+    ):
+        m_quant = re.fullmatch(
+            r"(.+?)-(q\d_[01](?:_[kmsl])?|iq\d_[a-z]+|fp16|bf16|f16)",
+            str(model_name).strip(),
+            re.IGNORECASE,
+        )
+        if m_quant:
+            model_name = m_quant.group(1)
+            model_quant = m_quant.group(2).upper()
     if not model_name or not model_quant:
         raise SchemaValidationError(f"{row_label}: model_name and model_quant are required")
 
@@ -256,11 +267,21 @@ def _normalize_row(row: dict[str, Any], allow_synthetic: bool, row_label: str) -
     if not kv_raw:
         raise SchemaValidationError(f"{row_label}: kv_cache_quant is required")
     kv_quant = str(kv_raw).strip().upper()
+    if kv_quant == "F16":
+        kv_quant = "FP16"
     if kv_quant not in ALLOWED_KV_QUANTS:
         raise SchemaValidationError(f"{row_label}: unsupported kv_cache_quant {kv_quant!r}")
 
     oom_errors = _parse_int(_pick(row, "oom_errors"), f"{row_label}.oom_errors", default=0, min_value=0)
-    decode_tok_s = _parse_float(_pick(row, "decode_tok_s"), f"{row_label}.decode_tok_s", min_value=0.0)
+    row_status = str(row.get("status") or "").strip().upper()
+    if row_status in {"SWAP_CLIFF_ABORTED", "OOM", "OOM_ABORTED"}:
+        oom_errors = max(oom_errors, 1)
+
+    raw_decode = _pick(row, "decode_tok_s")
+    if raw_decode is None and oom_errors > 0:
+        decode_tok_s = 0.0
+    else:
+        decode_tok_s = _parse_float(raw_decode, f"{row_label}.decode_tok_s", min_value=0.0)
     assert decode_tok_s is not None
     if decode_tok_s <= 0.0 and oom_errors == 0:
         raise SchemaValidationError(f"{row_label}: decode_tok_s must be > 0 when oom_errors == 0")
@@ -271,18 +292,30 @@ def _normalize_row(row: dict[str, Any], allow_synthetic: bool, row_label: str) -
         ttft_s = _parse_float(_pick(row, "ttft_s"), f"{row_label}.ttft_s", allow_none=True, min_value=0.0)
         if ttft_s is not None:
             ttft_ms = round(ttft_s * 1000.0, 2)
+    if ttft_ms is None and prefill_tok_s is not None and prefill_tok_s > 0.0 and row.get("prompt_n") not in (None, ""):
+        prompt_n = _parse_float(row.get("prompt_n"), f"{row_label}.prompt_n", allow_none=True, min_value=0.0)
+        if prompt_n is not None and prompt_n > 0.0:
+            ttft_ms = round((prompt_n / prefill_tok_s) * 1000.0, 2)
 
     swap_used_mb = _parse_float(_pick(row, "swap_used_mb"), f"{row_label}.swap_used_mb", min_value=0.0)
     assert swap_used_mb is not None
     swap_delta_mb = _parse_float(_pick(row, "swap_delta_mb"), f"{row_label}.swap_delta_mb", allow_none=True)
     footprint_gb = _parse_float(_pick(row, "physical_footprint_gb"), f"{row_label}.physical_footprint_gb", allow_none=True, min_value=0.0)
+    if footprint_gb is None and row.get("peak_rss_mb") not in (None, ""):
+        rss_mb = _parse_float(row.get("peak_rss_mb"), f"{row_label}.peak_rss_mb", allow_none=True, min_value=0.0)
+        if rss_mb is not None and rss_mb > 0.0:
+            footprint_gb = round(rss_mb / 1024.0, 3)
     dirty_malloc_mb = _parse_float(_pick(row, "dirty_malloc_mb"), f"{row_label}.dirty_malloc_mb", allow_none=True, min_value=0.0)
     thermal_warnings = _parse_int(_pick(row, "thermal_warnings"), f"{row_label}.thermal_warnings", default=0, min_value=0)
     rounds = _parse_int(_pick(row, "rounds"), f"{row_label}.rounds", default=1, min_value=1)
 
     t_state_raw = _pick(row, "thermal_state")
     if t_state_raw is None:
-        thermal_state = "nominal" if thermal_warnings == 0 else "moderate"
+        if row.get("ns_thermal_state") not in (None, ""):
+            ns_val = _parse_int(row.get("ns_thermal_state"), f"{row_label}.ns_thermal_state", min_value=0)
+            thermal_state = {0: "nominal", 1: "nominal", 2: "moderate", 3: "heavy"}.get(ns_val, "unknown")
+        else:
+            thermal_state = "nominal" if thermal_warnings == 0 else "moderate"
     else:
         thermal_state = str(t_state_raw).strip().lower()
         if thermal_state not in THERMAL_ORDER:
@@ -460,12 +493,16 @@ def aggregate_records(rows: list[dict[str, Any]], saw_synthetic: bool) -> dict[s
             rec["decode_drop_pct_vs_min_ctx"] = round(drop_pct, 2)
 
             fp_max = rec["physical_footprint_gb_max"] or 0.0
-            swap_max = rec["swap_used_mb_max"]
+            eff_swap_mb = (
+                max(0.0, rec["swap_delta_mb_max"])
+                if rec["swap_delta_mb_max"] is not None
+                else rec["swap_used_mb_max"]
+            )
             if rec["oom_errors"] > 0:
                 regime = "oom_abort"
-            elif swap_max >= SWAP_CLIFF_MB_THRESHOLD or (drop_pct <= SWAP_CLIFF_DROP_PCT_THRESHOLD and swap_max > 0):
+            elif eff_swap_mb >= SWAP_CLIFF_MB_THRESHOLD or (drop_pct <= SWAP_CLIFF_DROP_PCT_THRESHOLD and eff_swap_mb > 0):
                 regime = "swap_cliff"
-            elif swap_max >= TIGHT_SWAP_MB_THRESHOLD or fp_max >= TIGHT_FOOTPRINT_GB_THRESHOLD:
+            elif eff_swap_mb >= TIGHT_SWAP_MB_THRESHOLD or fp_max >= TIGHT_FOOTPRINT_GB_THRESHOLD:
                 regime = "tight_near_ceiling"
             else:
                 regime = "in_ram_stable"
