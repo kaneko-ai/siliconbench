@@ -17,5 +17,12 @@
 			"id": "f188763ec9644803bf516a68a9ada72f",
 			"remote": true
 		}
-	]
+	],
+	// PR プレビュービルド（npx wrangler preview / Workers Builds）対策:
+	// Wrangler 4 ではトップレベルに kv_namespaces があると "previews" ブロック必須となり、未定義だと非対話 CI が失敗する。
+	// 空オブジェクトにすることでプレビュー時に本番 CLICK_METRICS_KV を分離し、worker/index.js の Fail-Open 動作
+	//（env.CLICK_METRICS_KV 未バインド時は加算をスキップし /api/click-event を 204 応答）により本番集計を汚染させない。
+	// プレビュー専用 KV を検証したい場合は、別 namespace を作成（npx wrangler kv namespace create CLICK_METRICS_KV --preview）し、
+	// この previews ブロック内に "kv_namespaces": [{ "binding": "CLICK_METRICS_KV", "id": "<プレビュー用KVのID>" }] を追記する。
+	"previews": {}
 }

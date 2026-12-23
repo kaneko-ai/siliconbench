@@ -49,6 +49,18 @@ def test_wrangler_jsonc_has_temporal_compatibility_date_and_routes() -> None:
     assert "/api/click-event" in run_first
 
 
+def test_wrangler_jsonc_click_metrics_kv_and_previews_safe_config() -> None:
+    """wrangler.jsonc が本番 CLICK_METRICS_KV を維持しつつ、PR プレビュー用の previews ブロックをプレースホルダ無しで定義していること。"""
+    raw = (ROOT / "wrangler.jsonc").read_text(encoding="utf-8")
+    cfg = json.loads(_strip_jsonc_comments(raw))
+    kv_list = cfg.get("kv_namespaces", [])
+    click_kv = [item for item in kv_list if item.get("binding") == "CLICK_METRICS_KV"]
+    assert len(click_kv) == 1
+    assert click_kv[0]["id"] == "f188763ec9644803bf516a68a9ada72f"
+    assert isinstance(cfg.get("previews"), dict)
+    assert "<REPLACE_ME>" not in json.dumps(cfg["previews"])
+
+
 def test_llms_txt_covers_all_156_sitemap_urls_and_data_endpoints() -> None:
     """public/llms.txt と dist/llms.txt が全160ページ・公開データ・MCPツールを網羅し決定論チェックを通過すること。"""
     proc = subprocess.run(

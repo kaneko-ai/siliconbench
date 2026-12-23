@@ -3,7 +3,7 @@ import '../styles/global.css';
 import affiliateLinks from '../data/affiliates.json';
 import arenaSnapshot from '../data/heroArenaSnapshot.json';
 import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
-import { buildTelemetryInlineScript, resolveGa4Id } from '../lib/telemetry.js';
+import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../lib/vpsTco.js';
 
 const pageTitle = 'SiliconBench｜ローカルAI・Apple Silicon・開発基盤の実測検証';
@@ -115,12 +115,12 @@ const jsonLd = [
 const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, 'ja', canonicalPath, pageTitle, null, []);
 
 const gaId = resolveGa4Id(import.meta.env.PUBLIC_GA_ID);
-const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? '').trim();
+const clarityId = import.meta.env.PROD ? resolveClarityId(import.meta.env.PUBLIC_CLARITY_ID) : '';
 const telemetryScript =
   gaId || clarityId
     ? buildTelemetryInlineScript({
         ga4Id: gaId || null,
-        clarityProjectId: clarityId,
+        clarityProjectId: clarityId || null,
         prodHostname: new URL(String(siteOrigin)).hostname,
       })
     : '';
