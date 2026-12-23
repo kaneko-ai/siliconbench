@@ -21,6 +21,7 @@ import { chromium } from 'playwright';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const VIEWPORTS = [
+  { width: 375, height: 667 },
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ];

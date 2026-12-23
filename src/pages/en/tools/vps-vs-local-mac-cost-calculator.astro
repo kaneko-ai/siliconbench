@@ -249,7 +249,7 @@ const jsonLd = [
       <p id="en-tco-guide-text" class="callout-body">Cards with a dark border cost less than the Mac mini over your selected period. Several providers offer free trials or daily billing, so starting small is low-risk.</p>
     </div>
 
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {VPS_PROVIDERS.map((p) => {
         const link = linkOf(p.slug);
         const row = initialRow(p.slug);
@@ -282,7 +282,7 @@ const jsonLd = [
     <p>
       If buying the Mac comes out ahead, check model memory fit and generation speed before you order so the hardware matches your workload.
     </p>
-    <aside class="affiliate-box">
+    <aside class="affiliate-box" data-cta-zone="affiliate_box">
       <div class="affiliate-box-header">
         <strong>Apple Mac mini (Current Apple Store: M6 / M4 launch ref. $599)</strong>
         <span class="affiliate-tag">Home server</span>

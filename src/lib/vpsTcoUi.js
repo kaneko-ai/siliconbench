@@ -166,8 +166,19 @@ export function initTcoCalculator(cfg) {
       detail.textContent = t.verdictMacDetail(fmt(sel.diff), sel.breakEven, selName);
     }
 
-    // 判定結果に応じて直結プライマリ CTA の遷移先と文言を同期（INS-R2-04）
+    // 判定結果に応じて直結プライマリ CTA の遷移先・計測ピクセル・文言を同期（INS-R2-04）
     const primaryCta = $('verdict-primary-cta');
+    const primaryPixel = $('verdict-primary-pixel');
+    const syncPixel = (url) => {
+      if (!primaryPixel) return;
+      if (url) {
+        primaryPixel.src = url;
+        primaryPixel.hidden = false;
+      } else {
+        primaryPixel.hidden = true;
+        primaryPixel.removeAttribute('src');
+      }
+    };
     if (primaryCta && offers) {
       if (r.verdict === 'vps') {
         const offer = offers[sel.slug];
@@ -178,10 +189,12 @@ export function initTcoCalculator(cfg) {
             primaryCta.setAttribute('data-sb-slug', sel.slug);
             const prefixLabel = sel.slug === r.cheapest.slug ? '最安候補 ' : '候補 ';
             primaryCta.textContent = `【PR】${prefixLabel}${selName} 公式プランを見る →`;
+            syncPixel(offer.pixelUrl || '');
           } else {
             primaryCta.rel = 'noopener';
             primaryCta.removeAttribute('data-sb-slug');
             primaryCta.textContent = `${selName} 公式サイトを見る →`;
+            syncPixel('');
           }
         }
       } else {
@@ -191,6 +204,7 @@ export function initTcoCalculator(cfg) {
           primaryCta.rel = 'nofollow sponsored noopener';
           primaryCta.setAttribute('data-sb-slug', 'mac-mini-m4-refurb');
           primaryCta.textContent = '【PR】M4 Mac mini 整備済み品を Amazon で見る →';
+          syncPixel(macOffer.pixelUrl || '');
         }
       }
     }
