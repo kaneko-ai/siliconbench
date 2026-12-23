@@ -11,6 +11,8 @@
 export const DEFAULT_GA4_ID = 'G-CFVEXTXQFZ';
 export const PROD_HOSTNAME = 'siliconbench.kanekiti1125.workers.dev';
 const GA4_ID_RE = /^G-[A-Z0-9]{4,20}$/;
+const CLARITY_ID_RE = /^[A-Za-z0-9]{6,24}$/;
+const DISABLED_TOKENS = new Set(['off', 'false', '0', 'none', 'null', 'undefined', 'disabled']);
 
 /**
  * ビルド時の GA4 測定 ID を解決する。
@@ -29,6 +31,21 @@ export function resolveGa4Id(rawEnvValue) {
 }
 
 /**
+ * ビルド時の Microsoft Clarity プロジェクト ID を解決する。
+ * - PUBLIC_CLARITY_ID が未設定・空文字・無効値・無効化トークンの場合は必ず空文字を返しタグを出力しない。
+ */
+export function resolveClarityId(rawEnvValue) {
+  if (rawEnvValue === undefined || rawEnvValue === null) {
+    return '';
+  }
+  const trimmed = String(rawEnvValue).trim();
+  if (!trimmed || DISABLED_TOKENS.has(trimmed.toLowerCase())) {
+    return '';
+  }
+  return CLARITY_ID_RE.test(trimmed) ? trimmed : '';
+}
+
+/**
  * ブラウザ内で実行される軽量インラインテレメトリ IIFE 文字列を生成する。
  *
  * 計測イベント:
@@ -41,7 +58,7 @@ export function buildTelemetryInlineScript(options = {}) {
   const ga4Id = GA4_ID_RE.test(String(options.ga4Id ?? '').trim())
     ? String(options.ga4Id).trim()
     : '';
-  const clarityId = String(options.clarityProjectId ?? '').trim();
+  const clarityId = resolveClarityId(options.clarityProjectId);
   const prodHost = String(options.prodHostname ?? PROD_HOSTNAME).trim().toLowerCase();
 
   // 正規表現検証済みの測定 ID を完全 URL リテラルとして埋め込み、生 HTML での GA4 検出と本番発火を両立する
@@ -50,8 +67,9 @@ export function buildTelemetryInlineScript(options = {}) {
     ? `if(isProd){win.dataLayer=win.dataLayer||[];win.gtag=win.gtag||function(){win.dataLayer.push(arguments);};var gs=doc.createElement('script');gs.async=1;gs.src=${JSON.stringify(ga4Url)};doc.head.appendChild(gs);win.gtag('js',new Date());win.gtag('config',${JSON.stringify(ga4Id)},{page_location:win.location.origin+win.location.pathname,page_referrer:(doc.referrer||'').split(/[?#]/)[0]});}`
     : '';
 
+  const clarityUrl = clarityId ? `https://www.clarity.ms/tag/${clarityId}` : '';
   const clarityLoader = clarityId
-    ? `if(isProd){var m=function(r){var ns=r.querySelectorAll('input,textarea,select,[contenteditable]');for(var i=0;i<ns.length;i++)ns[i].setAttribute('data-clarity-mask','true');};m(doc);doc.addEventListener('focusin',function(e){if(e.target&&e.target.setAttribute&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.target.setAttribute('data-clarity-mask','true');},true);win.clarity=win.clarity||function(){(win.clarity.q=win.clarity.q||[]).push(arguments);};var cs=doc.createElement('script');cs.async=1;cs.src='https://www.clarity.ms/tag/'+encodeURIComponent(${JSON.stringify(clarityId)});doc.head.appendChild(cs);}`
+    ? `if(isProd){var m=function(r){var ns=r.querySelectorAll('input,textarea,select,[contenteditable]');for(var i=0;i<ns.length;i++)ns[i].setAttribute('data-clarity-mask','true');};if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',function(){m(doc);});}else{m(doc);}doc.addEventListener('focusin',function(e){if(e.target&&e.target.setAttribute&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.target.setAttribute('data-clarity-mask','true');},true);win.clarity=win.clarity||function(){(win.clarity.q=win.clarity.q||[]).push(arguments);};var cs=doc.createElement('script');cs.async=1;cs.src=${JSON.stringify(clarityUrl)};doc.head.appendChild(cs);}`
     : '';
 
   return [

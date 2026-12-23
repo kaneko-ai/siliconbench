@@ -59,7 +59,8 @@ const vpsCards = VPS_SLUGS.map((slug) => {
 });
 
 const pageTitle = 'Apple Silicon LLM KV Cache and tok/s Calculator (4k–128k)';
-const seoTitle = '2026 Apple Silicon LLM KV Cache & RAM Calc | SiliconBench';
+const seoTitle = 'Mac LLM KV Cache Calc: 12.4GiB, Q8/Q4 & 128K | SiliconBench';
+const pageDesc = 'Apple Silicon KV cache & tok/s calculator (4K-128K, FP16 vs Q8_0/Q4_0): M4 16GB measured 12.42 GiB Metal cap & 16.21 tok/s, plus 16GB-192GB RAM guide.';
 
 const jsonLd = [
   {
@@ -70,8 +71,7 @@ const jsonLd = [
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
-    description:
-      '2026 Apple Silicon unified memory KV cache calculation tool: size 4k-128k context length RAM (FP16 vs Q8_0/Q4_0), Metal caps & tok/s on 16GB-192GB Macs.',
+    description: pageDesc,
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -132,7 +132,7 @@ const jsonLd = [
 
 <BaseLayout
   title={seoTitle}
-  description="2026 Apple Silicon unified memory KV cache calculation tool: size 4k-128k context length RAM (FP16 vs Q8_0/Q4_0), Metal caps & tok/s on 16GB-192GB Macs."
+  description={pageDesc}
   canonicalPath="/en/tools/apple-silicon-llm-speed-kv-calculator/"
   ogType="website"
   jsonLd={jsonLd}

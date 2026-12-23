@@ -137,6 +137,33 @@ class TestEnBingTitleLength(unittest.TestCase):
                     f"クエリ応答フック {term!r} がビルド済みHTMLに見つかりません: {rel_path}",
                 )
 
+    def test_three_bing_zero_click_ctr_revisions_meet_55_60_and_130_155_and_hooks(self) -> None:
+        target_pages = (
+            "en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/index.html",
+            "en/tools/apple-silicon-llm-speed-kv-calculator/index.html",
+            "en/m4-mac-mini-24x7-always-on-power-launchd-guide/index.html",
+        )
+        for rel_path in target_pages:
+            page_path = DIST_DIR / rel_path
+            self.assertTrue(page_path.is_file(), f"ビルド済みHTMLが存在しません: {rel_path}")
+            doc = page_path.read_text(encoding="utf-8")
+
+            parser = seo_audit.PageAuditParser()
+            parser.feed(doc)
+            self.assertEqual(len(parser.titles), 1, f"<head><title> の個数が1ではありません: {rel_path}")
+
+            title = parser.titles[0]
+            self.assertGreaterEqual(len(title), 55, f"<title> が55文字未満です ({len(title)}文字): {rel_path} -> {title!r}")
+            self.assertLessEqual(len(title), 60, f"<title> が60文字を超過しています ({len(title)}文字): {rel_path} -> {title!r}")
+            width = seo_audit.calc_title_width(title)
+            self.assertLessEqual(width, 60, f"<title> の表示幅が60を超過しています (幅={width}): {rel_path} -> {title!r}")
+            self.assertIn("calc", title.lower(), f"<title> に calc 表記がありません: {rel_path} -> {title!r}")
+
+            desc = _extract_meta_content(doc, "name", "description")
+            self.assertGreaterEqual(len(desc), 130, f"<meta description> が130文字未満です ({len(desc)}文字): {rel_path}")
+            self.assertLessEqual(len(desc), 155, f"<meta description> が155文字を超過しています ({len(desc)}文字): {rel_path}")
+            self.assertIn("calculator", desc.lower(), f"<meta description> に calculator 表記がありません: {rel_path}")
+
 
 if __name__ == "__main__":
     unittest.main()

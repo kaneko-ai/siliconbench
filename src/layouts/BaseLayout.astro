@@ -10,7 +10,7 @@ import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
 import { getSidebarConfig } from '../lib/sidebarConfig.js';
 import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
-import { buildTelemetryInlineScript, resolveGa4Id } from '../lib/telemetry.js';
+import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 
 interface AlternateLink {
   lang: string;
@@ -48,11 +48,11 @@ const llmoCollapsible = canonicalPath === '/en/tools/mac-mini-llm-ssd-usb4-trans
 const croPage = getCroPage(canonicalPath);
 // GA4 は標準ビルドで本番ID (G-CFVEXTXQFZ) を出力し、明示的な空文字・無効値指定時のみ無効化する
 const gaId = resolveGa4Id(import.meta.env.PUBLIC_GA_ID);
-const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? '').trim();
+const clarityId = import.meta.env.PROD ? resolveClarityId(import.meta.env.PUBLIC_CLARITY_ID) : '';
 const telemetryScript = (gaId || clarityId)
   ? buildTelemetryInlineScript({
       ga4Id: gaId || null,
-      clarityProjectId: clarityId,
+      clarityProjectId: clarityId || null,
       prodHostname: new URL(String(siteOrigin)).hostname,
     })
   : '';
