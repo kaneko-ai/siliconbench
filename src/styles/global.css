@@ -2610,14 +2610,30 @@ body.has-cro-sticky {
   /* 本文中のインラインリンクは折り返しを保ったままヒット領域を広げる。
      リンクを含む行の行送りも同じだけ広げ、上下の行のリンクと領域が重ならないようにする */
   main :is(p, li, td, .pill, .article-meta span, .pr-banner) > a:not([class]) {
-    padding-block: 0.875rem;
-    line-height: calc(1.25em + 1.75rem);
+    padding-block: 1rem;
+    line-height: calc(1.25em + 2rem);
   }
 
   main article.card > .article-meta ~ p > a:only-child {
     padding-block: 0;
     line-height: inherit;
   }
+
+  .calc-input,
+  .share-input {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .calc-range,
+  .sb-explode-range {
+    min-height: 44px;
+    cursor: pointer;
+  }
+}
+
+.early-summary-cta {
+  margin: 1rem 0;
 }
 
 /* ===== CV アップグレードパック（Patch B-1〜B-2）FV直結CTA・補助リンク格納・比較表CTA ===== */

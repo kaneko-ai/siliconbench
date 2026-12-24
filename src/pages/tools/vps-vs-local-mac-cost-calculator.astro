@@ -162,6 +162,18 @@ const jsonLd = [
             rel="nofollow sponsored noopener"
             data-sb-slug="xserver-vps"
           >【PR】候補 XServer VPS 公式プランを見る →</a>
+          <img
+            id="tco-verdict-primary-pixel"
+            border="0"
+            width="1"
+            height="1"
+            src={linkOf('xserver-vps').trackingPixelUrl}
+            class="tracking-pixel"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer-when-downgrade"
+          />
           <a
             class="sb-offer-btn"
             id="tco-verdict-mac-cta"
@@ -170,6 +182,18 @@ const jsonLd = [
             rel="nofollow sponsored noopener"
             data-sb-slug="rakuten-m4-mac-mini"
           >【PR】M4 Mac mini を楽天市場で見る →</a>
+          <img
+            id="tco-verdict-mac-pixel"
+            border="0"
+            width="1"
+            height="1"
+            src={linkOf('rakuten-m4-mac-mini').trackingPixelUrl}
+            class="tracking-pixel"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer-when-downgrade"
+          />
         </div>
       </div>
 
@@ -264,7 +288,7 @@ const jsonLd = [
       <p id="tco-guide-text" class="callout-body">枠線が濃いカードが、選んだ期間内で Mac mini 購入より総額が安くなる VPS です。多くの会社が無料お試しや日額課金を用意しているので、まず小さく借りて動かしてみるのが安心です。</p>
     </div>
 
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {VPS_PROVIDERS.map((p) => {
         const link = linkOf(p.slug);
         const row = initialRow(p.slug);
@@ -368,6 +392,7 @@ const jsonLd = [
         {
           url: affiliateLinks[slug].url,
           isAffiliate: Boolean(affiliateLinks[slug].isAffiliate),
+          pixelUrl: (affiliateLinks[slug] as { trackingPixelUrl?: string }).trackingPixelUrl || '',
         },
       ]),
     );

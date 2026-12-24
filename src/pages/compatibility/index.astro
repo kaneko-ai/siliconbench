@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
 import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../lib/compatibilityEngine.js';
 import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
@@ -62,6 +63,10 @@ const jsonLd = [
   ]}
 >
   <article>
+    <div class="pr-banner">
+      <strong>PR・広告表記：</strong>本ページの下部に、アフィリエイト広告リンク（Amazon / A8.net 等の提携先）を含む構成別ハードウェア・VPS案内を掲載しています。実測値（M4 16GB）と数式推算（55構成）の判定基準は広告の有無に影響されません。
+    </div>
+
     <div class="article-meta">
       <span class="badge-measured">実測基点: M4 16GB (12.42 GiB / 16.21 tok/s)</span>
       <span class="badge-estimated">未実測55構成は数式推算区別</span>
@@ -80,6 +85,11 @@ const jsonLd = [
         実測値として検証済みなのは Apple M4 Mac mini (16GB) の Metal 上限 <code>12.42 GiB</code> と Ternary-Bonsai-2.5-27B Q2_0（<code>16.21 tok/s</code>）の 1 構成のみです。
         残る 55 構成の必要メモリ・推論速度・月額電気代は、公開帯域幅とメモリ計算式に基づく参考推算値として明確に区別しています。
       </p>
+    </div>
+
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/tools/apple-silicon-llm-calculator/">メモリ容量・速度を計算機で試算 →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#compat-picks">構成別の定番機材・VPS ↓</a>
     </div>
 
     <div class="compat-filter-bar" aria-label="ハードウェア絞り込み">
@@ -137,6 +147,23 @@ const jsonLd = [
         </div>
       ))}
     </div>
+
+    <h2 id="compat-picks">構成別の定番ハードウェア・VPS逃がし先（PR）</h2>
+    <p>
+      16GB枠（<code>12.42 GiB</code>上限）で余裕が足りない場合や、24時間常駐のAPI窓口を分離したい場合は、実測基準機と同じM4整備済み品または国内軽量VPSとの併用構成が安定します。
+    </p>
+    <AffiliateBox
+      linkKey="mac-mini-m4-refurb"
+      categoryLabel="実測基準機（M4 16GB）"
+      summary="当サイトの実測ベンチマーク（12.42 GiB上限・27B Q2_0 16.21 tok/s）を取得したM4世代のApple整備済み品です。在庫や価格はリンク先でご確認ください。"
+      recommendedFor="7〜9GB級モデルを中心に、実測データのある構成で始めたい方"
+    />
+    <AffiliateBox
+      linkKey="xserver-vps"
+      categoryLabel="常駐・外部窓口 VPS"
+      summary="Webhook受付やリバースプロキシ・軽量APIを自宅Macから分離し、Metal作業メモリをローカル推論専用に確保できる国内VPSです。"
+      recommendedFor="16GB機を推論に専念させつつ24時間稼働エンドポイントを維持したい方"
+    />
 
     <h2>よくある質問（FAQ）</h2>
     {faqItems.map((f) => (
