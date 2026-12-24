@@ -426,11 +426,15 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
               [].slice.call(body.rows).forEach(function (r) {
                 var hit = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
                 r.classList.toggle('sb-row-hidden', !hit);
-                if (hit) shown += 1;
+                if (hit && r.style.display !== 'none') shown += 1;
               });
               badge.textContent = shown + ' / ' + body.rows.length;
             };
             input.addEventListener('input', update);
+            // ページ固有のフィルタ（ハードウェアチップ等）が行を隠したときも件数を追従させる
+            if ('MutationObserver' in window) {
+              new MutationObserver(update).observe(body, { attributes: true, attributeFilter: ['style'], subtree: true });
+            }
             tools.appendChild(input);
             tools.appendChild(badge);
             parent.parentElement.insertBefore(tools, parent);
