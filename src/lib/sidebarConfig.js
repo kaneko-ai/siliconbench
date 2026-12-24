@@ -2,6 +2,7 @@
  * SiliconBench 右サイドバー（PCスティッキー / モバイル下配置）向け収益・計算機ルーティング設定。
  * すべてのアフィリエイト導線は ASP 正規URL + trackingPixelUrl を直接配信する。
  */
+import { isPendingOffer } from './a8Slots.js';
 import affiliateLinks from '../data/affiliates.json' with { type: 'json' };
 import { getLocalizedAffiliateMeta } from './affiliateI18n.js';
 
@@ -96,9 +97,9 @@ const OFFER_META = {
     ja: { badge: 'ハードウェア本命', summary: 'M4 16GB基準の実測（27B Q2_0 16.21 tok/s）を軸に比較できる主力機。' },
     en: { badge: 'Primary Host', summary: 'Compare M4 hardware pricing around our 16.21 tok/s 16GB empirical baseline.' },
   },
-  'xserver-vps': {
-    ja: { badge: '高コスパVPS', summary: '月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）・NVMe SSD。4GB以上は新規受付一時停止中（2026-12-22）。' },
-    en: { badge: 'Fast NVMe VPS', summary: 'From JPY 1,265/mo (36-mo equiv.; JPY 1,980 on 1-mo term) for webhook & bot isolation. 4GB+ signups paused (2026-12-22).' },
+  'sakura-vps': {
+    ja: { badge: '国内DC', summary: '石狩・東京・大阪DC・パケットフィルタ標準。' },
+    en: { badge: 'Japan DCs', summary: 'Ishikari / Tokyo / Osaka DCs, packet filter included.' },
   },
   'ablenet-vps': {
     ja: { badge: '10日無料試用', summary: '稼働率99.99%以上（公式表示）・無料お試し付きで常時稼働テストから本番移行可能。' },
@@ -142,7 +143,7 @@ function selectOfferKeys(canonicalPath) {
     return ['owc-express-1m2', 'ugreen-usb4-nvme-case'];
   }
   if (p.includes('vps') || p.includes('cloudflare') || p.includes('git') || p.includes('laravel') || p.includes('sandbox')) {
-    return ['xserver-vps', 'ablenet-vps'];
+    return ['ablenet-vps', 'sakura-vps'];
   }
   if (p.includes('24x7') || p.includes('endurance')) {
     return ['apc-br550s-ups', 'rakuten-m4-mac-mini'];
@@ -150,7 +151,7 @@ function selectOfferKeys(canonicalPath) {
   if (p.includes('70b') || p.includes('max-128gb') || p.includes('max-64gb')) {
     return ['rakuten-m4-mac-mini', 'kagoya-vps'];
   }
-  return ['rakuten-m4-mac-mini', 'xserver-vps'];
+  return ['rakuten-m4-mac-mini', 'ablenet-vps'];
 }
 
 /**
@@ -173,7 +174,7 @@ export function getSidebarConfig(canonicalPath = '/', lang = 'ja') {
   const offers = offerKeys
     .map((key) => {
       const entry = affiliateLinks[key];
-      if (!entry || !entry.isAffiliate) return null;
+      if (!entry || !entry.isAffiliate || isPendingOffer(entry)) return null;
       const localized = getLocalizedAffiliateMeta(key, entry, locale);
       const copy = OFFER_META[key]?.[locale] ?? { badge: 'PR', summary: localized.name };
       return {

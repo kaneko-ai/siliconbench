@@ -33,14 +33,15 @@ def _stage_isolated_repo(tmp_path: Path) -> Path:
 
 
 def test_status_mode_is_readonly_and_matches_live_counts() -> None:
-    """--status が読み取り専用で現在の全25キー・有効19件・違反0件を正確に集計すること。"""
+    """--status が読み取り専用で現在の全24キー・Worker許可リスト17件（A8注入枠は除外）・違反0件を正確に集計すること。"""
     st = cma.collect_status(ROOT)
-    assert st["total_keys"] == 25
-    assert st["active_go_keys"] == 19
+    assert st["total_keys"] == 24
+    assert st["active_go_keys"] == 17
     assert st["worker_violations"] == []
     assert st["counts_by_kind"] == {
         "direct_non_affiliate": 6,
-        "a8_vps_domain": 6,
+        "a8_vps_domain": 4,
+        "a8_slot": 1,
         "moshimo_rakuten": 4,
         "moshimo_amazon": 9,
     }
@@ -121,7 +122,7 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
     assert rc_apply == 0
 
     aff_after = json.loads((staged / "src/data/affiliates.json").read_text(encoding="utf-8"))
-    assert len(aff_after) == 26
+    assert len(aff_after) == 25
     for slug, exp_url in [
         ("m4-mac-mini", u1),
         ("nvme-ssd-2tb", u2),
@@ -146,7 +147,7 @@ def test_apply_four_products_and_promote_primary_in_isolated_tmp_path(tmp_path: 
     # サイドバー・互換性マトリクス・エンジンが主力昇格しつつ既存楽天スラグも保持
     sidebar_txt = (staged / "src/lib/sidebarConfig.js").read_text(encoding="utf-8")
     assert "'m4-mac-mini':" in sidebar_txt
-    assert "return ['m4-mac-mini', 'xserver-vps'];" in sidebar_txt
+    assert "return ['m4-mac-mini', 'ablenet-vps'];" in sidebar_txt
 
     matrix_after = json.loads((staged / "src/data/compatibilityMatrix.json").read_text(encoding="utf-8"))
     hw_by_id = {h["id"]: h for h in matrix_after["hardware"]}

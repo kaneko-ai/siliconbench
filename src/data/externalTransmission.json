@@ -1,0 +1,45 @@
+{
+  "note": "Summary shown in every page footer. Keep in sync with the full table in src/pages/privacy.astro and src/pages/en/privacy.astro.",
+  "recipients": [
+    {
+      "recipientJa": "Google LLC（Google Analytics 4）",
+      "recipientEn": "Google LLC (Google Analytics 4)",
+      "infoJa": "閲覧ページURL、リファラ、端末・ブラウザ情報、IPアドレス、Cookie識別子、スクロール・滞在・クリックのイベント",
+      "infoEn": "Page URL, referrer, device/browser info, IP address, cookie identifiers, scroll / dwell / click events",
+      "purposeJa": "アクセス解析とコンテンツ・導線の改善",
+      "purposeEn": "Site analytics and content / UX improvement"
+    },
+    {
+      "recipientJa": "Microsoft Corporation（Microsoft Clarity・有効化時のみ）",
+      "recipientEn": "Microsoft Corporation (Microsoft Clarity, only when enabled)",
+      "infoJa": "閲覧ページURL、スクロール・クリック等の操作情報、端末・ブラウザ情報（入力値はマスク）",
+      "infoEn": "Page URL, scroll / click interactions, device/browser info (inputs masked)",
+      "purposeJa": "UI・導線の改善",
+      "purposeEn": "UX and navigation improvement"
+    },
+    {
+      "recipientJa": "株式会社ファンコミュニケーションズ（A8.net）",
+      "recipientEn": "F@N Communications, Inc. (A8.net)",
+      "infoJa": "IPアドレス、ユーザーエージェント、Cookie、リファラ、成果計測ID",
+      "infoEn": "IP address, user agent, cookies, referrer, attribution IDs",
+      "purposeJa": "アフィリエイト成果計測・不正防止",
+      "purposeEn": "Affiliate attribution and fraud prevention"
+    },
+    {
+      "recipientJa": "株式会社もしも（もしもアフィリエイト）",
+      "recipientEn": "Moshimo Co., Ltd. (Moshimo Affiliate)",
+      "infoJa": "IPアドレス、ユーザーエージェント、Cookie、リファラ、成果計測ID",
+      "infoEn": "IP address, user agent, cookies, referrer, attribution IDs",
+      "purposeJa": "アフィリエイト成果計測・不正防止",
+      "purposeEn": "Affiliate attribution and fraud prevention"
+    },
+    {
+      "recipientJa": "Cloudflare, Inc.（配信基盤）",
+      "recipientEn": "Cloudflare, Inc. (hosting)",
+      "infoJa": "接続元IPアドレス、HTTPリクエストヘッダー、アクセス時刻、リクエストパス",
+      "infoEn": "Source IP address, HTTP request headers, access time, request path",
+      "purposeJa": "ページ配信、不正アクセス遮断、可用性維持",
+      "purposeEn": "Page delivery, abuse mitigation, availability"
+    }
+  ]
+}

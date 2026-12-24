@@ -4,6 +4,7 @@
  */
 import compactCta from '../data/compactCta.json' with { type: 'json' };
 import affiliates from '../data/affiliates.json' with { type: 'json' };
+import { isPendingOffer } from './a8Slots.js';
 
 export const COMPACT_CTA_LIMITS = { button: 12, lead: 40 };
 export const COMPACT_CTA_BANNED = ['最安', '確実', '絶対', '必ず', '業界No.1', '100%'];
@@ -30,6 +31,8 @@ export function getCompactCta(canonicalPath) {
   if (!entry || !entry.isAffiliate) {
     throw new Error(`[compact-cta] ${cfg.offer} is not an affiliate entry in affiliates.json`);
   }
+  // A8 注入枠が未発行の間はコンパクトCTAごと出さない
+  if (isPendingOffer(entry)) return null;
   return {
     ...cfg,
     href: entry.url,

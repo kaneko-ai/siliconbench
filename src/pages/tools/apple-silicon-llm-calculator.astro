@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import { inlineNumericRuntime } from '../../lib/numericInput.js';
 import affiliateLinks from '../../data/affiliates.json';
@@ -275,18 +276,12 @@ const jsonLd = [
       summary="24時間稼働の突然の停電・瞬断から外付けSSDとローカルDBを守る無停電電源装置（UPS）。"
       recommendedFor="深夜バッチや常駐ローカルサーバーを停止リスクから守りたい方"
     />
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="外部公開 VPS"
-      summary="外部公開エンドポイントや常時Webhook受け口を自宅Macから切り離して運用するための国内軽量VPS。"
-      recommendedFor="自宅Macはローカル推論に専念させ、外部窓口は安全なデータセンターへ分けたい方"
-    />
-    <div class="callout callout-info" style="margin-top: 1rem;">
+    <A8Slot slot="xserver-vps-cloud" material="rectangle" />
+    <div class="callout callout-info" data-cta-zone="calc_vps_inline_list" style="margin-top: 1rem;">
       <span class="callout-title">外部公開・API分離向け 国内主要 VPS 5社公式リンク（PR）</span>
       <ul style="margin: 0.35rem 0 0; padding-left: 1.2rem;">
         <li><a href={affiliateLinks['ablenet-vps'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="ablenet-vps"><strong>ABLENET VPS</strong></a>（稼働率99.99%以上（公式表示）・最大10日間無料お試し）<img border="0" width="1" height="1" src={affiliateLinks['ablenet-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></li>
-        <li><a href={affiliateLinks['xserver-vps-cloud'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="xserver-vps-cloud"><strong>XServer VPS クラウド</strong></a>（月額2,480円〜・1ヶ月契約／在庫逼迫により申込一時停止中・2026-12-22公式表示）<img border="0" width="1" height="1" src={affiliateLinks['xserver-vps-cloud'].trackingPixelUrl} class="affiliate-pixel" alt="" /></li>
-        <li><a href={affiliateLinks['xserver-vps'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="xserver-vps"><strong>XServer VPS</strong></a>（月額1,265円〜［36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円］・2GB / 3コア・NVMe SSD。4GB以上は新規受付一時停止中）<img border="0" width="1" height="1" src={affiliateLinks['xserver-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></li>
+        <li><A8Slot slot="xserver-vps-cloud" variant="inline" /></li>
         <li><a href={affiliateLinks['sakura-vps'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="sakura-vps"><strong>さくらのVPS</strong></a>（石狩・東京・大阪DC・パケットフィルタ標準）<img border="0" width="1" height="1" src={affiliateLinks['sakura-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></li>
         <li><a href={affiliateLinks['kagoya-vps'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="kagoya-vps"><strong>KAGOYA CLOUD VPS</strong></a>（2GB 月額上限770円 / 4GB 月額上限1,760円・日額課金・税込／2026-12-22公式表示・初期費用無料）<img border="0" width="1" height="1" src={affiliateLinks['kagoya-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></li>
       </ul>

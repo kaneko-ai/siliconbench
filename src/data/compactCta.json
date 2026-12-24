@@ -10,15 +10,15 @@
     },
     "/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/": {
       "kind": "vps",
-      "offer": "xserver-vps",
-      "lead": "単一バイナリ運用を試すなら2GBプランの仕様から確認",
-      "button": "XServerを見る"
+      "offer": "ablenet-vps",
+      "lead": "単一バイナリ運用は無料お試しで先に動作確認",
+      "button": "ABLENETを見る"
     },
     "/articles/selfhosted-git-low-latency-cli-iac-guide/": {
       "kind": "vps",
-      "offer": "xserver-vps-cloud",
-      "lead": "セルフホストGitの置き場は日次バックアップ付きVPSが候補",
-      "button": "VPSクラウドを見る"
+      "offer": "sakura-vps",
+      "lead": "セルフホストGitの置き場は国内DCのVPSが候補",
+      "button": "さくらVPSを見る"
     },
     "/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/": {
       "kind": "mac",

@@ -25,7 +25,7 @@ const fmtJpy = (v: number) => {
 };
 const initialShareMd = `LLM API課金 vs Mac mini ハイブリッド損益分岐試算（${initialRes.mac.shortName} / ローカル逃がし率 ${initialRes.input.offloadPct}% / 月間 In ${initialRes.input.inputMPerMonth}M・Out ${initialRes.input.outputMPerMonth}M）：API単体 **${fmtJpy(initialRes.cloudMonthly)}/月** vs ハイブリッド **${fmtJpy(initialRes.hybridMonthly)}/月**（回収目安 **${beLabelJa}**） — [SiliconBench API vs Mac 計算機](${initialShareUrl})`;
 
-const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const VPS_SLUGS = ['ablenet-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
   const isAff = Boolean(entry.isAffiliate);
@@ -335,7 +335,7 @@ const jsonLd = [
     />
 
     <h3>外部 Webhook・監視側を切り離す国内 VPS 5社比較</h3>
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {vpsCards.map((v) => (
         <div class="vps-card">
           <div class="vps-card-head">

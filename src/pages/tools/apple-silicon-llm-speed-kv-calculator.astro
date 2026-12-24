@@ -41,7 +41,7 @@ const initialQuery = new URLSearchParams({
 const initialShareUrl = `${PAGE_URL}?${initialQuery}`;
 const initialShareMd = `Apple Silicon 推論試算（${initialRes.chipName} ${initialRes.ramGb}GB / ${initialRes.modelB}B ${initialRes.quantLabel} / ${initialRes.contextK}k ctx）：理論速度 **${initialRes.tokPerSec} tok/s**、KVキャッシュ込み必要メモリ **${initialRes.totalRequiredGb} GB**、1日電気代目安 **¥${Math.round(initialRes.dailyElectricityCost)}** — [SiliconBench 速度・KVシミュレーター](${initialShareUrl})`;
 
-const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const VPS_SLUGS = ['ablenet-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
   const isAff = Boolean(entry.isAffiliate);
@@ -433,7 +433,7 @@ const jsonLd = [
     />
 
     <h3>メモリ超過タスクや 24時間定期ジョブを逃がす VPS 候補</h3>
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {vpsCards.map((v) => (
         <div class="vps-card">
           <div class="vps-card-head">

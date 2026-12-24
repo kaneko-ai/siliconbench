@@ -60,7 +60,13 @@ def test_invariant_e_adversarial_injection_detection():
         if x.strip()
     ]
     forbidden_samples = [
-        "AutoTool Lab",
+        "AutoTool" + " Lab",
+        "Chaos" + "Barrier-16G",
+        "auto-tool-lab" + ".booth.pm",
+        "s0000000" + "1642013",
+        "s0000002" + "1185",
+        "Money" + "Forward",
+        "マネー" + "フォワード",
         "autotool-lab",
         "booth.pm",
         "Gumroad",
@@ -113,7 +119,9 @@ def _has_href(html: str, url: str) -> bool:
 def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
     """Verify worker/index.js retires /go/* with 410 (zero 403/302) and validates POST /api/click-event allowlist."""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
-    assert affiliate_data["xserver-vps"]["isAffiliate"] is True
+    assert "xserver-vps" not in affiliate_data, "旧 XServer VPS プログラムのキーは削除済みであること"
+    assert affiliate_data["xserver-vps-cloud"]["status"] == "a8_slot"
+    assert affiliate_data["xserver-vps-cloud"]["url"] == "" and "trackingPixelUrl" not in affiliate_data["xserver-vps-cloud"]
     assert affiliate_data["sakura-vps"]["isAffiliate"] is True
     assert affiliate_data["kagoya-vps"]["isAffiliate"] is True
 
@@ -134,7 +142,7 @@ def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
     // 1. 旧 /go/* はブラウザ・ボット・CLI・空UA いずれにも 410 Gone を返す（302転送・403遮断ゼロ）
     for (const ua of [browserUA, '', 'curl/8.4.0', 'GPTBot/1.0', 'ClaudeBot/1.0', 'Amazonbot/0.1', 'python-requests/2.31.0', 'Mozilla/5.0 HeadlessChrome/120.0']) {
       const headers = ua ? { 'User-Agent': ua } : {};
-      for (const path of ['/go/xserver-vps', '/go/sakura-vps', '/go/unknown-provider', '/go/']) {
+      for (const path of ['/go/ablenet-vps', '/go/sakura-vps', '/go/unknown-provider', '/go/']) {
         const res = await worker.fetch(
           new Request('https://siliconbench.kanekiti1125.workers.dev' + path, { method: 'GET', headers }),
           fakeEnv
@@ -147,7 +155,7 @@ def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
 
     // 2. /go/* の GET/HEAD 以外 -> 405
     const postRes = await worker.fetch(
-      new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', {
+      new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', {
         method: 'POST',
         headers: { 'User-Agent': browserUA },
       }),
@@ -157,7 +165,7 @@ def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
     assert.equal(postRes.headers.get('X-Robots-Tag'), 'noindex, nofollow');
 
     // 3. POST /api/click-event: 許可リスト内スラッグ -> 204、未登録・不正スラッグ -> 404
-    for (const slug of ['xserver-vps', 'sakura-vps', 'kagoya-vps']) {
+    for (const slug of ['ablenet-vps', 'sakura-vps', 'kagoya-vps']) {
       const okRes = await worker.fetch(
         new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
           method: 'POST',
@@ -239,7 +247,7 @@ def test_wave5_ui_calculators_robots_and_vps_slots():
         calc_html = (ROOT / "dist" / rel / "index.html").read_text(encoding="utf-8")
         assert 'class="card tier-routes-panel"' in calc_html, f"{rel}: 3層導線パネルが欠落しています"
         assert 'href="/go/' not in calc_html, f"{rel}: 廃止済み /go/ リンクが残存しています"
-        for slug in ("ablenet-vps", "xserver-vps-cloud", "xserver-vps", "sakura-vps", "kagoya-vps"):
+        for slug in ("ablenet-vps", "sakura-vps", "kagoya-vps"):
             assert _has_href(calc_html, affiliate_data[slug]["url"]), f"{rel}: {slug} 公式URL欠落"
             pixel = affiliate_data[slug]["trackingPixelUrl"]
             assert pixel.replace("&", "&amp;") in calc_html or pixel in calc_html, f"{rel}: {slug} pixel 欠落"
@@ -248,7 +256,7 @@ def test_wave5_ui_calculators_robots_and_vps_slots():
         ROOT / "dist" / "articles" / "ai-bot-crawler-traffic-vps-cloudflare-defense-guide" / "index.html"
     ).read_text(encoding="utf-8")
     assert 'href="/go/' not in vps_guide
-    for slug in ("ablenet-vps", "xserver-vps-cloud", "xserver-vps", "sakura-vps", "kagoya-vps"):
+    for slug in ("ablenet-vps", "sakura-vps", "kagoya-vps"):
         assert _has_href(vps_guide, affiliate_data[slug]["url"])
         pixel = affiliate_data[slug]["trackingPixelUrl"]
         assert pixel.replace("&", "&amp;") in vps_guide or pixel in vps_guide
@@ -257,7 +265,7 @@ def test_wave5_ui_calculators_robots_and_vps_slots():
 def test_vps_vs_mac_tco_calculator_pages_share_and_affiliate_cards():
     """VPS vs Mac TCO 計算機（日英）が共有URL・Markdownコピー・5社公式リンク・Pixel・相互 hreflang を出力していること。"""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
-    aff_slugs = ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps")
+    aff_slugs = ("ablenet-vps", "sakura-vps", "kagoya-vps")
     pages = {
         "tco": ROOT / "dist" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
         "en-tco": ROOT / "dist" / "en" / "tools" / "vps-vs-local-mac-cost-calculator" / "index.html",
@@ -309,8 +317,8 @@ def test_vps_vs_mac_tco_calculation_logic():
           for (const currency of ['JPY', 'USD']) {
             const rate = currency === 'USD' ? 0.17 : 31;
             const macPrice = currency === 'USD' ? 599 : 94800;
-            const r = computeTco({ months, hoursPerDay: hours, useCase, rate, macPrice, currency, vpsSlug: 'xserver-vps' });
-            assert.equal(r.selected.slug, 'xserver-vps');
+            const r = computeTco({ months, hoursPerDay: hours, useCase, rate, macPrice, currency, vpsSlug: 'xserver-vps-cloud' });
+            assert.equal(r.selected.slug, 'xserver-vps-cloud');
             for (const p of r.providers) {
               assert.equal(p.vpsCheaper, p.total < r.macTotal);
               if (!p.vpsCheaper) assert.ok(p.breakEven !== null && p.breakEven <= months, `${useCase}/${months}/${p.slug}`);
@@ -324,14 +332,14 @@ def test_vps_vs_mac_tco_calculation_logic():
 
     // 2026-12-22 訂正後の 1ヶ月契約税込基準値（XServer 2GB=1,980円、KAGOYA 2GB=770円 / 4GB=1,760円）を固定検証
     const bySlug = Object.fromEntries(VPS_PROVIDERS.map((p) => [p.slug, p.monthlyJpy]));
-    assert.equal(bySlug['xserver-vps']['2gb'], 1980);
+    assert.equal(bySlug['xserver-vps-cloud']['2gb'], 1980);
     assert.equal(bySlug['kagoya-vps']['2gb'], 770);
     assert.equal(bySlug['kagoya-vps']['4gb'], 1760);
 
     // 代表シナリオ: 24h 常駐Bot・24ヶ月なら XServer VPS が安く、8h ローカルLLM なら Mac が 11ヶ月目で逆転
-    const bot = computeTco({ months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps' });
+    const bot = computeTco({ months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps-cloud' });
     assert.equal(bot.verdict, 'vps');
-    const llm = computeTco({ months: 24, hoursPerDay: 8, useCase: 'llm', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps' });
+    const llm = computeTco({ months: 24, hoursPerDay: 8, useCase: 'llm', rate: 31, macPrice: 94800, currency: 'JPY', vpsSlug: 'xserver-vps-cloud' });
     assert.equal(llm.verdict, 'mac');
     assert.equal(llm.selected.breakEven, 11);
 
@@ -406,7 +414,6 @@ def test_speed_kv_calculator_pages_share_and_affiliate_links() -> None:
         "ugreen-mac-mini-dock",
         "ugreen-usb4-nvme-case",
         "ablenet-vps",
-        "xserver-vps",
         "sakura-vps",
         "kagoya-vps",
     ]
@@ -576,7 +583,7 @@ def test_money_guides_amazon_9_and_vps_5_invariants() -> None:
     assert 'href="/go/' not in vps_html
     assert 'href="/tools/vps-vs-local-mac-cost-calculator/"' in vps_html
     assert "/go/vps-hosting" not in vps_html
-    for slug in ["ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps"]:
+    for slug in ["ablenet-vps", "sakura-vps", "kagoya-vps"]:
         assert _has_href(vps_html, affiliate_data[slug]["url"]), f"VPSガイド: {slug} 公式URLが欠落しています"
         pixel = affiliate_data[slug]["trackingPixelUrl"]
         assert pixel.replace("&", "&amp;") in vps_html or pixel in vps_html, f"VPSガイド: {slug} pixel 欠落"
@@ -602,7 +609,7 @@ def test_longtail_engine_and_kv_guides_invariants() -> None:
     cases = [
         (
             "articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide",
-            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "owc-express-1m2", "xserver-vps", "sakura-vps"],
+            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "owc-express-1m2", "sakura-vps"],
         ),
         (
             "articles/apple-silicon-llm-kv-cache-quantization-context-guide",
@@ -874,7 +881,7 @@ def test_dec2_trend_articles_invariants() -> None:
     ).read_text(encoding="utf-8")
     assert "Laravel" in lr_html and "未実測" in lr_html
     assert 'href="/go/' not in lr_html and "/go/vps-hosting" not in lr_html
-    for slug in ("ablenet-vps", "xserver-vps", "sakura-vps", "kagoya-vps"):
+    for slug in ("ablenet-vps", "sakura-vps", "kagoya-vps"):
         assert _has_href(lr_html, affiliate_data[slug]["url"])
         pixel = affiliate_data[slug]["trackingPixelUrl"]
         assert pixel.replace("&", "&amp;") in lr_html or pixel in lr_html
@@ -922,13 +929,13 @@ def test_lane6_m5_and_looped_articles_invariants() -> None:
         (
             "articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
             "ja",
-            ["mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups", "xserver-vps"],
+            ["mac-mini-m4-refurb", "mac-mini-2026-m6", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups"],
             ["未実測", "公式仕様", "12.42", "16.21", "307", "460", "1,228", "1,792", "/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
         ),
         (
             "en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
             "en",
-            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups", "xserver-vps"],
+            ["mac-mini-m4-refurb", "ugreen-usb4-nvme-case", "tapo-p110m-plug", "apc-br550s-ups"],
             ["unmeasured", "official spec", "12.42", "16.21", "307", "460", "1,228", "1,792", "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"],
         ),
         (

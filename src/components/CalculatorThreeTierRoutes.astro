@@ -1,6 +1,7 @@
 ---
 import affiliateLinks from '../data/affiliates.json';
 import { getLocalizedAffiliateMeta } from '../lib/affiliateI18n.js';
+import A8Slot from './A8Slot.astro';
 
 interface AffiliateEntry {
   name: string;
@@ -8,6 +9,7 @@ interface AffiliateEntry {
   buttonText: string;
   isAffiliate: boolean;
   trackingPixelUrl?: string;
+  a8Slot?: string;
 }
 
 interface Props {
@@ -29,18 +31,11 @@ const tierAVpsItems = [
     enNote: "99.99%+ uptime (published figure), up to 10-day free trial (see official terms)",
   },
   {
-    slug: 'xserver-vps',
-    jaLabel: 'XServer VPS（通常版）',
-    enLabel: 'XServer VPS (Standard)',
-    jaNote: '月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）・2GB NVMe SSD（4GB以上は新規受付一時停止中・2026-12-22公式表示）',
-    enNote: 'From JPY 1,265/mo (36-mo equiv.; JPY 1,980 1-mo term), 2GB NVMe SSD; 4GB+ signups temporarily paused (2026-12-22)',
-  },
-  {
     slug: 'xserver-vps-cloud',
     jaLabel: 'XServer VPS クラウド',
     enLabel: 'XServer VPS Cloud',
-    jaNote: '月額2,480円〜（1ヶ月契約）。在庫逼迫により申込一時停止中と公式表示（2026-12-22確認）',
-    enNote: 'From JPY 2,480/mo (1-mo contract); temporarily paused for new signups due to inventory (verified 2026-12-22)',
+    jaNote: '',
+    enNote: '',
   },
   {
     slug: 'sakura-vps',
@@ -90,6 +85,7 @@ const tierCHardwareSlugs = [
 
 <aside
   class="card tier-routes-panel"
+  data-cta-zone="calc_tier_routes"
   aria-label={isEn ? '3-Tier Infrastructure Options by Bottleneck (PR)' : '試算結果のボトルネック別 3層インフラ選択肢（PR）'}
 >
   <div class="tier-routes-header">
@@ -121,6 +117,13 @@ const tierCHardwareSlugs = [
           const entry = links[item.slug];
           if (!entry) return null;
           const isAff = Boolean(entry.isAffiliate);
+          if (entry.a8Slot) {
+            return (
+              <li class="tier-route-item">
+                <A8Slot slot={entry.a8Slot} lang={lang} variant="inline" />
+              </li>
+            );
+          }
           return (
             <li class="tier-route-item">
               <a

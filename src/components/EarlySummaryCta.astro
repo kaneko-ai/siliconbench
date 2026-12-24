@@ -7,11 +7,30 @@ interface Props {
 }
 const { primaryKey, label, summaryNote = '' } = Astro.props;
 const entry = (affiliates as Record<string, any>)[primaryKey];
+const isAffiliate = Boolean(entry && entry.isAffiliate !== false);
 ---
 {entry && entry.url && (
   <aside class="early-summary-cta" data-cta-slot="early-summary" data-cta-zone="early_summary">
-    <span class="cro-pr-inline">PR / Affiliate</span>
+    {isAffiliate && <span class="cro-pr-inline">PR / Affiliate</span>}
     {summaryNote && <p>{summaryNote}</p>}
-    <a class="cro-cta" href={entry.url} data-sb-slug={primaryKey} rel="nofollow sponsored noopener" target="_blank">{label}</a>
+    <a
+      class="cro-cta"
+      href={entry.url}
+      data-sb-slug={isAffiliate ? primaryKey : undefined}
+      rel={isAffiliate ? 'nofollow sponsored noopener' : 'noopener'}
+      target="_blank"
+    >{label}</a>
+    {isAffiliate && entry.trackingPixelUrl && (
+      <img
+        src={entry.trackingPixelUrl}
+        width="1"
+        height="1"
+        border="0"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="tracking-pixel"
+      />
+    )}
   </aside>
 )}

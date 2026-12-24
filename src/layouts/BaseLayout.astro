@@ -9,7 +9,10 @@ import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
 import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
 import { getSidebarConfig } from '../lib/sidebarConfig.js';
-import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
+import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, buildBreadcrumbSchema } from '../lib/geoSchema.js';
+import { buildPageChrome } from '../lib/pageChrome.js';
+import type { PageKpi } from '../lib/pageChrome.js';
+import FooterTransmission from '../components/FooterTransmission.astro';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 
 interface AlternateLink {
@@ -26,6 +29,9 @@ interface Props {
   lang?: 'ja' | 'en';
   alternates?: AlternateLink[];
   llmoBrief?: LlmoBriefEntry;
+  // 下層ページ冒頭のKPIカード（未指定時は本文から自動算出）
+  kpis?: PageKpi[];
+  summary?: string;
 }
 
 const {
@@ -37,6 +43,8 @@ const {
   lang = 'ja',
   alternates = [],
   llmoBrief,
+  kpis,
+  summary,
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -116,6 +124,23 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
   tocItems.push({ id: activeLlmo.sectionId, text: activeLlmo.heading });
   usedIds.add(activeLlmo.sectionId);
 }
+
+// ホームと同じ意匠の下層ページ共通ヘッダー（パンくず・結論サマリー・KPIカード）を本文HTMLから組み立てる
+const chrome = buildPageChrome({
+  html: processedHtml,
+  canonicalPath,
+  lang,
+  title,
+  description,
+  tocCount: tocItems.length,
+  kpis,
+  summary: summary ?? activeLlmo?.directAnswer,
+});
+const bodyHtml = chrome.bodyHtml;
+const breadcrumbItems = (buildBreadcrumbSchema({ canonicalPath, pageTitle: title, lang }).itemListElement ?? []) as { name: string; item: string }[];
+const crumbHref = (url: string) => { const u = new URL(url); return u.pathname + u.hash; };
+const hasInlineToc = /<nav\b[^>]*class="[^"]*\btoc\b/i.test(processedHtml);
+const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
 ---
 
 <!doctype html>
@@ -146,7 +171,15 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
       <script is:inline set:html={telemetryScript} />
     )}
   </head>
-  <body>
+  <body class="sb-sub">
+    <aside class="site-pr-disclosure" aria-label={isEn ? 'Advertising Disclosure (PR)' : 'プロモーション（広告）表記'}>
+      <span class="site-pr-badge">PR</span>
+      <span>
+        {isEn
+          ? 'PR / Affiliate Disclosure: This page contains affiliate links; we may earn a commission from qualifying purchases.'
+          : '※当ページはアフィリエイト広告を含みます'}
+      </span>
+    </aside>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href={isEn ? '/en/m4-mac-mini-16gb-hybrid-llm-guide/' : '/'}>
@@ -203,18 +236,53 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
       </div>
     </header>
 
+    <section class="sb-page-hero" data-page-kind={chrome.kind} aria-label={isEn ? 'Page summary' : 'ページ概要'}>
+      <div class="sb-page-hero-inner">
+        <nav class="sb-breadcrumb" aria-label={isEn ? 'Breadcrumb' : 'パンくずリスト'}>
+          <ol>
+            {breadcrumbItems.map((c, i) => (
+              <li>
+                {i < breadcrumbItems.length - 1
+                  ? <a href={crumbHref(c.item)}>{c.name}</a>
+                  : <span aria-current="page">{c.name}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <p class="sb-page-eyebrow">{chrome.eyebrow}</p>
+        {chrome.h1Html && <Fragment set:html={chrome.h1Html} />}
+        {chrome.summary && (
+          <p class="sb-page-summary"><strong>{isEn ? 'Bottom line: ' : '結論: '}</strong>{chrome.summary}</p>
+        )}
+        {chrome.kpis.length > 0 && (
+          <ul class="sb-kpi-grid" aria-label={isEn ? 'Key figures' : '主要KPI'}>
+            {chrome.kpis.map((k, i) => (
+              <li class="sb-kpi-card">
+                <span class="sb-kpi-index">{String(i + 1).padStart(2, '0')}</span>
+                <span class="sb-kpi-label">{k.label}</span>
+                <strong class="sb-kpi-value">{k.value}</strong>
+                {k.note && <span class="sb-kpi-note">{k.note}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+
     {sidebarConfig.showSidebar ? (
       <div class="page-shell">
         <main class="main-col">
-          <aside class="site-pr-disclosure" aria-label={isEn ? 'Advertising Disclosure (PR)' : 'プロモーション（広告）表記'}>
-            <span class="site-pr-badge">PR</span>
-            <span>
-              {isEn
-                ? 'PR / Affiliate Disclosure: This page contains affiliate links; we may earn a commission from qualifying purchases.'
-                : '※当ページはアフィリエイト広告を含みます'}
-            </span>
-          </aside>
-          <Fragment set:html={processedHtml} />
+          {showMobileToc && (
+            <details class="sb-mobile-toc">
+              <summary>{isEn ? 'On this page' : 'ページ内目次'}<span class="sb-count-badge">{tocItems.length}</span></summary>
+              <ol>
+                {tocItems.map((item) => (
+                  <li><a href={`#${item.id}`}>{item.text}</a></li>
+                ))}
+              </ol>
+            </details>
+          )}
+          <Fragment set:html={bodyHtml} />
           {croPage && <CroBlock canonicalPath={canonicalPath} />}
           {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
@@ -230,15 +298,17 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
       </div>
     ) : (
       <main class="container">
-        <aside class="site-pr-disclosure" aria-label={isEn ? 'Advertising Disclosure (PR)' : 'プロモーション（広告）表記'}>
-          <span class="site-pr-badge">PR</span>
-          <span>
-            {isEn
-              ? 'PR / Affiliate Disclosure: This page contains affiliate links; we may earn a commission from qualifying purchases.'
-              : '※当ページはアフィリエイト広告を含みます'}
-          </span>
-        </aside>
-        <Fragment set:html={processedHtml} />
+        {showMobileToc && (
+            <details class="sb-mobile-toc">
+              <summary>{isEn ? 'On this page' : 'ページ内目次'}<span class="sb-count-badge">{tocItems.length}</span></summary>
+              <ol>
+                {tocItems.map((item) => (
+                  <li><a href={`#${item.id}`}>{item.text}</a></li>
+                ))}
+              </ol>
+            </details>
+          )}
+          <Fragment set:html={bodyHtml} />
         {croPage && <CroBlock canonicalPath={canonicalPath} />}
         {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
@@ -262,6 +332,7 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
           )}
         </div>
       </div>
+      <FooterTransmission lang={lang} />
       <p class="footer-amazon-notice">
         {isEn
           ? 'As an Amazon Associate I earn from qualifying purchases.'
@@ -286,6 +357,91 @@ if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sect
         },
         { passive: true },
       );
+    </script>
+    <script is:inline>
+      // 比較テーブルの列ソート・行絞り込み・横スクロール（JS無効時は素の表のまま読める）
+      (function () {
+        var isEn = document.documentElement.lang === 'en';
+        var num = function (text) {
+          var m = String(text).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+          return m ? parseFloat(m[0]) : NaN;
+        };
+        [].slice.call(document.querySelectorAll('main table')).forEach(function (table, tIdx) {
+          if (table.getAttribute('data-sb-table') === 'static' || table.closest('.cro-block')) return;
+          var head = table.tHead;
+          var body = table.tBodies[0];
+          if (!head || !body || table.querySelector('[rowspan],[colspan]')) return;
+          var rows = [].slice.call(body.rows);
+          if (rows.length < 3) return;
+
+          var parent = table.parentElement;
+          if (!/\b(table-wrap|table-scroll|sb-table-scroll)\b/.test(parent.className)) {
+            var wrap = document.createElement('div');
+            wrap.className = 'sb-table-scroll';
+            parent.insertBefore(wrap, table);
+            wrap.appendChild(table);
+            parent = wrap;
+          }
+
+          var cells = [].slice.call(head.rows[head.rows.length - 1].cells);
+          cells.forEach(function (th, col) {
+            if (!th.textContent.trim()) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sb-sort-btn';
+            while (th.firstChild) btn.appendChild(th.firstChild);
+            th.appendChild(btn);
+            btn.addEventListener('click', function () {
+              var asc = th.getAttribute('aria-sort') !== 'ascending';
+              cells.forEach(function (c) { c.removeAttribute('aria-sort'); });
+              th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+              var current = [].slice.call(body.rows);
+              var vals = current.map(function (r) { return r.cells[col] ? r.cells[col].textContent.trim() : ''; });
+              var numeric = vals.every(function (v) { return !v || !isNaN(num(v)); }) && vals.some(function (v) { return /^[^\dA-Za-z]{0,3}\d/.test(v); });
+              current
+                .map(function (r, i) { return { r: r, v: vals[i], i: i }; })
+                .sort(function (a, b) {
+                  var d = numeric ? (num(a.v) || 0) - (num(b.v) || 0) : a.v.localeCompare(b.v, isEn ? 'en' : 'ja');
+                  return (asc ? d : -d) || a.i - b.i;
+                })
+                .forEach(function (x) { body.appendChild(x.r); });
+            });
+          });
+
+          if (rows.length >= 6) {
+            var tools = document.createElement('div');
+            tools.className = 'sb-table-tools';
+            var input = document.createElement('input');
+            input.type = 'search';
+            input.className = 'sb-table-filter';
+            input.id = 'sb-table-filter-' + tIdx;
+            input.placeholder = isEn ? 'Filter rows…' : '行を絞り込む（例: 16GB）';
+            input.setAttribute('aria-label', isEn ? 'Filter table rows' : '表の行を絞り込む');
+            var badge = document.createElement('span');
+            badge.className = 'sb-count-badge';
+            badge.setAttribute('aria-live', 'polite');
+            var update = function () {
+              var q = input.value.trim().toLowerCase();
+              var shown = 0;
+              [].slice.call(body.rows).forEach(function (r) {
+                var hit = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+                r.classList.toggle('sb-row-hidden', !hit);
+                if (hit && r.style.display !== 'none') shown += 1;
+              });
+              badge.textContent = shown + ' / ' + body.rows.length;
+            };
+            input.addEventListener('input', update);
+            // ページ固有のフィルタ（ハードウェアチップ等）が行を隠したときも件数を追従させる
+            if ('MutationObserver' in window) {
+              new MutationObserver(update).observe(body, { attributes: true, attributeFilter: ['style'], subtree: true });
+            }
+            tools.appendChild(input);
+            tools.appendChild(badge);
+            parent.parentElement.insertBefore(tools, parent);
+            update();
+          }
+        });
+      })();
     </script>
   </body>
 </html>

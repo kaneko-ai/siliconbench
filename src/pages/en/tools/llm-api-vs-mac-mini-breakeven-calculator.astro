@@ -24,7 +24,7 @@ const fmtUsd = (v: number) =>
 const beLabelEn = initialRes.breakEvenMonth ? `Month ${initialRes.breakEvenMonth}` : 'No payback within horizon';
 const initialShareMd = `Cloud API vs Local Mac mini Hybrid Break-Even (${initialRes.mac.shortName}, ${initialRes.input.offloadPct}% local offload, ${initialRes.input.inputMPerMonth}M in / ${initialRes.input.outputMPerMonth}M out per mo): Cloud **${fmtUsd(initialRes.cloudMonthly)}/mo** vs Hybrid **${fmtUsd(initialRes.hybridMonthly)}/mo**, payback: **${beLabelEn}** — [SiliconBench API vs Mac Simulator](${initialShareUrl})`;
 
-const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const VPS_SLUGS = ['ablenet-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
   const localized = getLocalizedAffiliateMeta(slug, entry, 'en');
@@ -342,7 +342,7 @@ const seoTitle = 'Cloud LLM API vs Mac mini ROI Calculator USD | SiliconBench';
     />
 
     <h3>VPS Candidates for Public Endpoints &amp; 24/7 Crons</h3>
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {vpsCards.map((v) => (
         <div class="vps-card">
           <div class="vps-card-head">

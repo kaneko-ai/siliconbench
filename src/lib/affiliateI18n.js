@@ -40,13 +40,9 @@ export const EN_AFFILIATE_COPY = {
     name: 'Muumuu Domain (Self-Hosted Custom Domains)',
     buttonText: 'Check Domain Availability',
   },
-  'xserver-vps': {
-    name: 'XServer VPS (2GB / 3 vCPU NVMe from JPY 1,265/mo on 36-mo term; JPY 1,980 1-mo)',
-    buttonText: 'View XServer VPS Official Plans',
-  },
   'xserver-vps-cloud': {
-    name: 'XServer VPS Cloud (4GB+, from JPY 2,480/mo 1-mo; signups temporarily paused 2026-12-22)',
-    buttonText: 'View XServer VPS Cloud Plans',
+    name: 'XServer VPS Cloud',
+    buttonText: 'XServer VPS Cloud (link pending)',
   },
   'ablenet-vps': {
     name: 'ABLENET VPS (99.99%+ Uptime / 10-Day Free Trial)',

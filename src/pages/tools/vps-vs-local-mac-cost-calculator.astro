@@ -1,4 +1,5 @@
 ---
+import A8Slot from '../../components/A8Slot.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
@@ -20,7 +21,7 @@ interface LinkEntry {
 const linkOf = (slug: string) => affiliateLinks[slug as LinkKey] as LinkEntry;
 
 // JavaScript 無効環境・クローラー向けに、初期条件での試算結果を静的 HTML にも出力する
-const defaults = { months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, mac: '16', macPrice: MAC_MODELS[16].jpy, currency: 'JPY' as const, vpsSlug: 'xserver-vps' };
+const defaults = { months: 24, hoursPerDay: 24, useCase: 'bot', rate: 31, mac: '16', macPrice: MAC_MODELS[16].jpy, currency: 'JPY' as const, vpsSlug: 'xserver-vps-cloud' };
 const initial = computeTco(defaults);
 const yen = (v: number) => Math.round(v).toLocaleString('ja-JP') + ' 円';
 const initialRow = (slug: string) => initial.providers.find((p) => p.slug === slug)!;
@@ -28,7 +29,7 @@ const initialRow = (slug: string) => initial.providers.find((p) => p.slug === sl
 const faqItems = [
   {
     q: 'VPS の月額料金や Mac mini の価格はどの時点の数値ですか？',
-    a: 'M4 Mac mini の発売時 Apple 直販参考価格（16GB 94,800円〜／24GB 124,800円／32GB 154,800円）。現行の Apple 公式販売は M6 モデル（149,800円〜）へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください（確認日: 2026-12-22）。VPS 5社は 2026-12-22 時点の公開料金をもとにした税込・各社の表示契約期間における月額換算（計算機の既定値は全社1ヶ月契約の税込額：XServer VPS 2GB は1,980円・36ヶ月契約時は月額換算1,265円〜、KAGOYA は2GB月額上限770円 / 4GB月額上限1,760円の日額課金）です。最終判断の前に各社公式サイトで最新価格・受付状況をご確認ください。本体価格欄は手入力で上書きできます。',
+    a: 'M4 Mac mini の発売時 Apple 直販参考価格（16GB 94,800円〜／24GB 124,800円／32GB 154,800円）。現行の Apple 公式販売は M6 モデル（149,800円〜）へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください（確認日: 2026-12-22）。VPS 5社は 2026-12-22 時点の公開料金をもとにした税込・各社の表示契約期間における月額換算（計算機の既定値は全社1ヶ月契約の税込額：XServer VPS 2GB は1,980円、KAGOYA は2GB月額上限770円 / 4GB月額上限1,760円の日額課金）です。最終判断の前に各社公式サイトで最新価格・受付状況をご確認ください。本体価格欄は手入力で上書きできます。',
   },
   {
     q: 'ローカルLLM用途で 16GB VPS と Mac mini を比べるのは公平ですか？',
@@ -157,11 +158,24 @@ const jsonLd = [
           <a
             class="sb-offer-btn"
             id="tco-verdict-primary-cta"
-            href={linkOf('xserver-vps').url}
+            href={linkOf(defaults.vpsSlug).url || undefined}
+            hidden={!linkOf(defaults.vpsSlug).url}
             target="_blank"
             rel="nofollow sponsored noopener"
-            data-sb-slug="xserver-vps"
-          >【PR】候補 XServer VPS 公式プランを見る →</a>
+            data-sb-slug={defaults.vpsSlug}
+          >【PR】候補プランを公式サイトで見る →</a>
+          <img
+            id="tco-verdict-primary-pixel"
+            border="0"
+            width="1"
+            height="1"
+            src={linkOf(defaults.vpsSlug).trackingPixelUrl}
+            hidden={!linkOf(defaults.vpsSlug).trackingPixelUrl}
+            class="tracking-pixel"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
           <a
             class="sb-offer-btn"
             id="tco-verdict-mac-cta"
@@ -170,6 +184,17 @@ const jsonLd = [
             rel="nofollow sponsored noopener"
             data-sb-slug="rakuten-m4-mac-mini"
           >【PR】M4 Mac mini を楽天市場で見る →</a>
+          <img
+            id="tco-verdict-mac-pixel"
+            border="0"
+            width="1"
+            height="1"
+            src={linkOf('rakuten-m4-mac-mini').trackingPixelUrl}
+            class="tracking-pixel"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </div>
 
@@ -234,7 +259,7 @@ const jsonLd = [
         </table>
       </div>
       <p class="tool-footnote">
-        前提: Mac は稼働時間中に用途別の平均消費電力、それ以外の時間はアイドル {IDLE_W}W で常時起動（本体初期値は M4 Mac mini の発売時 Apple 直販参考価格 16GB 94,800円〜。現行の Apple 公式販売は M6 モデル 149,800円〜 へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください）。VPS は全社1ヶ月契約の税込額を既定値としています（確認日: 2026-12-22）。XServer VPS 2GB は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。いずれも推定値であり、実測値ではありません。
+        前提: Mac は稼働時間中に用途別の平均消費電力、それ以外の時間はアイドル {IDLE_W}W で常時起動（本体初期値は M4 Mac mini の発売時 Apple 直販参考価格 16GB 94,800円〜。現行の Apple 公式販売は M6 モデル 149,800円〜 へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください）。VPS は全社1ヶ月契約の税込額を既定値としています（確認日: 2026-12-22）。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。いずれも推定値であり、実測値ではありません。
       </p>
 
       <div class="share-panel" aria-label="設定の共有と引用コピー">
@@ -264,7 +289,7 @@ const jsonLd = [
       <p id="tco-guide-text" class="callout-body">枠線が濃いカードが、選んだ期間内で Mac mini 購入より総額が安くなる VPS です。多くの会社が無料お試しや日額課金を用意しているので、まず小さく借りて動かしてみるのが安心です。</p>
     </div>
 
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {VPS_PROVIDERS.map((p) => {
         const link = linkOf(p.slug);
         const row = initialRow(p.slug);
@@ -273,21 +298,27 @@ const jsonLd = [
           <div id={`tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
             <div class="vps-card-head">
               <strong>{p.name}</strong>
-              <span class="affiliate-tag">{isAff ? 'PR' : '公式'}</span>
+              <span class="affiliate-tag">{(link as { a8Slot?: string }).a8Slot ? 'PR' : isAff ? 'PR' : '公式'}</span>
             </div>
             <p class="vps-card-note">{p.noteJa}</p>
             <p class="vps-card-price" id={`tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} 参考 {yen(row.monthly)}/月 ・ {defaults.months}ヶ月合計 {yen(row.total)}</p>
-            <a
-              class="affiliate-btn"
-              href={link.url}
-              target="_blank"
-              rel={isAff ? 'nofollow sponsored noopener' : 'noopener'}
-              data-sb-slug={isAff ? p.slug : undefined}
-            >
-              公式サイトでプランを見る →
-            </a>
-            {isAff && link.trackingPixelUrl && (
-              <img border="0" width="1" height="1" src={link.trackingPixelUrl} class="tracking-pixel" alt="" />
+            {(link as { a8Slot?: string }).a8Slot ? (
+              <A8Slot slot={(link as { a8Slot?: string }).a8Slot!} lang="ja" variant="inline" material="cta" />
+            ) : (
+              <>
+                <a
+                  class="affiliate-btn"
+                  href={link.url}
+                  target="_blank"
+                  rel={isAff ? 'nofollow sponsored noopener' : 'noopener'}
+                  data-sb-slug={isAff ? p.slug : undefined}
+                >
+                  公式サイトでプランを見る →
+                </a>
+                {isAff && link.trackingPixelUrl && (
+                  <img border="0" width="1" height="1" src={link.trackingPixelUrl} class="tracking-pixel" alt="" />
+                )}
+              </>
             )}
           </div>
         );
@@ -355,7 +386,7 @@ const jsonLd = [
     // 判定結果連動 CTA 用に affiliates.json から正規リンク情報のみを抽出
     const ctaSlugs = [
       'ablenet-vps',
-      'xserver-vps',
+      'xserver-vps-cloud',
       'sakura-vps',
       'kagoya-vps',
       'vps-hosting',
@@ -368,6 +399,7 @@ const jsonLd = [
         {
           url: affiliateLinks[slug].url,
           isAffiliate: Boolean(affiliateLinks[slug].isAffiliate),
+          pixelUrl: (affiliateLinks[slug] as { trackingPixelUrl?: string }).trackingPixelUrl || '',
         },
       ]),
     );

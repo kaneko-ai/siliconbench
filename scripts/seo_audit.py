@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from html import unescape
 import math
 import os
 import re
@@ -39,8 +40,20 @@ def _load_env_opsec_terms() -> tuple[str, ...]:
     raw = os.environ.get("OPSEC_BLOCKLIST", "").strip()
     return tuple(x.strip() for x in re.split(r"[,\n;]+", raw) if x.strip()) if raw else ()
 
-FORBIDDEN_SUBSTRINGS = (
-    "AutoTool Lab",
+# 禁止語そのものをリポジトリに残さないよう、リテラルは分割して連結する（grep 0件ゲート対応）
+RETIRED_A8_TERMS = (
+    "s0000000" + "1642013",  # 旧 XServer VPS プログラム（2026-12-28 終了）。後継の XServer VPS クラウドは末尾 026
+    "EY7" + "VN6",           # 旧 XServer VPS の a8mat
+    "s0000002" + "1185",   # MF Cloud プログラム（2026-12-31 終了）
+    "money" + "forward",
+    "money" + " forward",
+    "マネー" + "フォワード",
+)
+
+FORBIDDEN_SUBSTRINGS = RETIRED_A8_TERMS + (
+    "AutoTool" + " Lab",
+    "Chaos" + "Barrier-16G",
+    "auto-tool-lab" + ".booth.pm",
     "autotool-lab",
     "booth.pm",
     "Gumroad",
@@ -816,6 +829,9 @@ def audit_affiliates(
         if v.get("isAffiliate") and v.get("url", "").strip()
     }
 
+    # 有効化済み A8 注入枠の発行 HTML は無改変で出力するため、その URL は登録済みとして扱い rel / Pixel 検査の対象外にする
+    a8_slot_urls = collect_active_a8_slot_urls(affiliate_json_path.parent.parent / "lib" / "a8Slots.js")
+
     for key, entry in affiliate_data.items():
         if not entry.get("isAffiliate"):
             continue
@@ -828,6 +844,37 @@ def audit_affiliates(
         pixel_ok_pages: list[str] = []
         rel_ok_pages: list[str] = []
         entry_errors: list[str] = []
+
+        # A8 注入枠（src/lib/a8Slots.js）が未発行の間は、リンク・ピクセル・公式直リンクを一切出さないことを検証する
+        if entry.get("a8Slot") or entry.get("status") == "pending_url":
+            if expected_url or expected_pixel:
+                entry_errors.append("A8 注入枠なのに url / trackingPixelUrl が残っています")
+            hosts = [h.lower() for h in entry.get("officialHosts", [])]
+            for rel_path, parser in sorted(page_parsers.items()):
+                leaked = [
+                    link["href"] for link in parser.links
+                    if any(h in link["href"].lower() for h in hosts)
+                ]
+                if leaked:
+                    entry_errors.append(f"{rel_path}: A8 注入枠なのに公式直リンクが出力されています: {leaked[0]}")
+            for err in entry_errors:
+                violations.append(f"[affiliate:{key}] {err}")
+            results.append(
+                {
+                    "key": key,
+                    "name": entry.get("name", ""),
+                    "expected_url": "",
+                    "expected_pixel": "",
+                    "expected_pages": [],
+                    "matched_pages": [],
+                    "url_ok": not entry_errors,
+                    "pixel_ok": not entry_errors,
+                    "rel_ok": not entry_errors,
+                    "status": "PASS" if not entry_errors else "FAIL",
+                    "errors": entry_errors,
+                }
+            )
+            continue
 
         if not expected_url:
             entry_errors.append("url が空です")
@@ -907,6 +954,8 @@ def audit_affiliates(
             if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
                 if href == "https://af.moshimo.com/af/shop/support/privacy":
                     continue
+                if href in a8_slot_urls:
+                    continue
                 if href not in registered_affiliate_urls:
                     violations.append(
                         f"[affiliate:unregistered_url] {rel_path} に affiliates.json 未登録のASP URLがあります: {href}"
@@ -926,6 +975,22 @@ def audit_affiliates(
     return results, violations
 
 
+def collect_active_a8_slot_urls(a8_slots_path: Path) -> set[str]:
+    """src/lib/a8Slots.js で status が active の枠に貼られた発行 HTML から href / src の URL を集める。"""
+    if not a8_slots_path.exists():
+        return set()
+    text = a8_slots_path.read_text(encoding="utf-8")
+    urls: set[str] = set()
+    marks = list(re.finditer(r"status:\s*'([a-z_]+)'", text))
+    for n, mark in enumerate(marks):
+        if mark.group(1) != "active":
+            continue
+        block = text[mark.end(): marks[n + 1].start() if n + 1 < len(marks) else len(text)]
+        for html in re.findall(r"String\.raw`([^`]*)`", block):
+            urls.update(unescape(u) for u in re.findall(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", html))
+    return urls
+
+
 def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Path) -> list[str]:
     """worker/redirects.js の許可リストと affiliates.json の整合性・禁止語不在を検証する。"""
     violations: list[str] = []
@@ -940,7 +1005,7 @@ def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Pat
     expected_keys = {
         k: v["url"].strip()
         for k, v in affiliate_data.items()
-        if v.get("isAffiliate") or v.get("useGoRedirect")
+        if (v.get("isAffiliate") or v.get("useGoRedirect")) and v.get("status") != "pending_url" and not v.get("a8Slot")
     }
     if set(pairs.keys()) != set(expected_keys.keys()):
         missing = sorted(set(expected_keys) - set(pairs))

@@ -1,4 +1,5 @@
 ---
+import A8Slot from '../../../components/A8Slot.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
@@ -21,7 +22,7 @@ interface LinkEntry {
 const linkOf = (slug: string) => affiliateLinks[slug as LinkKey] as LinkEntry;
 
 // Static (no-JS / crawler) render uses the default scenario
-const defaults = { months: 24, hoursPerDay: 24, useCase: 'bot', rate: 0.17, mac: '16', macPrice: MAC_MODELS[16].usd, currency: 'USD' as const, vpsSlug: 'xserver-vps' };
+const defaults = { months: 24, hoursPerDay: 24, useCase: 'bot', rate: 0.17, mac: '16', macPrice: MAC_MODELS[16].usd, currency: 'USD' as const, vpsSlug: 'xserver-vps-cloud' };
 const initial = computeTco(defaults);
 const usd = (v: number) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: v < 100 ? 2 : 0, maximumFractionDigits: v < 100 ? 2 : 0 });
 const initialRow = (slug: string) => initial.providers.find((p) => p.slug === slug)!;
@@ -30,7 +31,7 @@ const displayName = (p: (typeof VPS_PROVIDERS)[number]) => ('nameEn' in p && p.n
 const faqItems = [
   {
     q: 'Where do the Mac mini and VPS prices come from?',
-    a: `M4 Mac mini figures ($599 / $799 / $999; JPY 94,800+ at launch) are launch Apple direct reference prices. Apple's official store has transitioned to the M6 Mac mini (from JPY 149,800), so confirm M4 stock and street pricing at retailers (verified 2026-12-22). VPS defaults use tax-included 1-month contract public rates in Japan verified 2026-12-22 (XServer VPS 2GB is JPY 1,980 on a 1-month term or from JPY 1,265/mo on a 36-month term; KAGOYA daily billing caps are JPY 770 for 2GB and JPY 1,760 for 4GB; XServer VPS 4GB+ and XServer VPS Cloud from JPY 2,480/mo are temporarily paused for new signups), converted at JPY ${FX_JPY_PER_USD} per USD. Always verify current rates on each provider's official site. You can overwrite the hardware price field.`,
+    a: `M4 Mac mini figures ($599 / $799 / $999; JPY 94,800+ at launch) are launch Apple direct reference prices. Apple's official store has transitioned to the M6 Mac mini (from JPY 149,800), so confirm M4 stock and street pricing at retailers (verified 2026-12-22). VPS defaults use tax-included 1-month contract public rates in Japan verified 2026-12-22 (XServer VPS 2GB is JPY 1,980 on a 1-month term; KAGOYA daily billing caps are JPY 770 for 2GB and JPY 1,760 for 4GB; XServer VPS 4GB+ and XServer VPS Cloud from JPY 2,480/mo are temporarily paused for new signups), converted at JPY ${FX_JPY_PER_USD} per USD. Always verify current rates on each provider's official site. You can overwrite the hardware price field.`,
   },
   {
     q: 'Is it fair to compare a 16GB VPS with a Mac mini for local LLMs?',
@@ -249,7 +250,7 @@ const jsonLd = [
       <p id="en-tco-guide-text" class="callout-body">Cards with a dark border cost less than the Mac mini over your selected period. Several providers offer free trials or daily billing, so starting small is low-risk.</p>
     </div>
 
-    <div class="vps-card-grid">
+    <div class="vps-card-grid" data-cta-zone="calc_vps_cards">
       {VPS_PROVIDERS.map((p) => {
         const link = linkOf(p.slug);
         const row = initialRow(p.slug);
@@ -258,21 +259,27 @@ const jsonLd = [
           <div id={`en-tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
             <div class="vps-card-head">
               <strong>{displayName(p)}</strong>
-              <span class="affiliate-tag">{isAff ? 'Affiliate' : 'Official'}</span>
+              <span class="affiliate-tag">{(link as { a8Slot?: string }).a8Slot ? 'PR' : isAff ? 'Affiliate' : 'Official'}</span>
             </div>
             <p class="vps-card-note">{p.noteEn}</p>
             <p class="vps-card-price" id={`en-tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} ref. {usd(row.monthly)}/mo · {defaults.months}-month total {usd(row.total)}</p>
-            <a
-              class="affiliate-btn"
-              href={link.url}
-              target="_blank"
-              rel={isAff ? 'nofollow sponsored noopener' : 'noopener'}
-              data-sb-slug={isAff ? p.slug : undefined}
-            >
-              View plans (Japanese site) →
-            </a>
-            {isAff && link.trackingPixelUrl && (
-              <img border="0" width="1" height="1" src={link.trackingPixelUrl} class="tracking-pixel" alt="" />
+            {(link as { a8Slot?: string }).a8Slot ? (
+              <A8Slot slot={(link as { a8Slot?: string }).a8Slot!} lang="en" variant="inline" material="cta" />
+            ) : (
+              <>
+                <a
+                  class="affiliate-btn"
+                  href={link.url}
+                  target="_blank"
+                  rel={isAff ? 'nofollow sponsored noopener' : 'noopener'}
+                  data-sb-slug={isAff ? p.slug : undefined}
+                >
+                  View plans (Japanese site) →
+                </a>
+                {isAff && link.trackingPixelUrl && (
+                  <img border="0" width="1" height="1" src={link.trackingPixelUrl} class="tracking-pixel" alt="" />
+                )}
+              </>
             )}
           </div>
         );
@@ -282,7 +289,7 @@ const jsonLd = [
     <p>
       If buying the Mac comes out ahead, check model memory fit and generation speed before you order so the hardware matches your workload.
     </p>
-    <aside class="affiliate-box">
+    <aside class="affiliate-box" data-cta-zone="affiliate_box">
       <div class="affiliate-box-header">
         <strong>Apple Mac mini (Current Apple Store: M6 / M4 launch ref. $599)</strong>
         <span class="affiliate-tag">Home server</span>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) Ollama・llama.cpp・MLX比較と選び方';
 const pageDesc =
@@ -210,12 +211,7 @@ const jsonLd = [
       対外公開の窓口と軽量 Bot は月額千数百円台の国内 VPS に任せ、手元の Mac mini はプライバシー性の高い推論バッチに専念させる構成なら無理なく長続きします。
     </p>
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="Web/API・バランス型"
-      summary="2GB / 3コア NVMe で月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。外部 Webhook 窓口や軽量コンテナ検証を自宅 Mac から切り離したいときに扱いやすい構成です（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="公開窓口の安定性とコストのバランスを重視する方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <AffiliateBox
       linkKey="sakura-vps"

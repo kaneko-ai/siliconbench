@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
+import A8Slot from '../components/A8Slot.astro';
 
 const pageTitle = 'Apple Silicon × ローカルLLM 動作早見マトリクス（8GB〜64GB以上）';
 const pageDesc = 'M1/M2/M3/M4 のユニファイドメモリ別（8GB/16GB/24GB/32GB/64GB）と、Gemma 4 12B・Ternary-Bonsai-2.5-27B Q2_0・Qwen3.6 35B-A3B・Muse Glimmer 30B・Strata Q2_0・Qwen3.8 Flash Next・DeepSeek V4.1 Flash の動作可否・推奨構成を公式仕様と16GB実測値から整理。';
@@ -307,12 +308,7 @@ const jsonLd = [
       recommendedFor="用途に合うメモリ容量を選んで省電力・静音なローカルAI環境を作りたい方"
     />
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="外部公開・動的処理の分離先 VPS"
-      summary="2GB / 3コア・NVMe SSD は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。ローカル Mac とは切り離したセルフホスト Git ミラー・Webhook 受信・軽量 API 窓口を稼働させられます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="自宅 Mac をローカル推論に専念させ、外向き窓口を安全なデータセンターへ分けたい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" material="rectangle" />
 
     <AffiliateBox
       linkKey="ablenet-vps"

@@ -239,7 +239,7 @@ assert.equal(measured.ctx8k.measuredTokPerSec, 15.11);
 // 70B on M4 16GB must trigger oom_vps and route to VPS /go/ slugs
 const oomCase = getCompatibilityEntry('m4-16gb-llama-33-70b-q4-k-m');
 assert.equal(oomCase.verdict, 'oom_vps');
-assert.ok(oomCase.goKeys.includes('xserver-vps'));
+assert.ok(oomCase.goKeys.includes('ablenet-vps'));
 assert.ok(oomCase.alternatives.recommendedUpgradeHwSlug.includes('m4-max'));
 
 // Same model across M4 Max 64GB vs 128GB: higher RAM yields strictly larger headroom

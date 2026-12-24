@@ -41,7 +41,7 @@ SAMPLE_EVENTS: list[dict[str, Any]] = [
         "v": 1,
         "ts": "2026-12-02T10:30:00.000Z",
         "date": "2026-12-02",
-        "slug": "xserver-vps",
+        "slug": "ablenet-vps",
         "ref": "/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
         "lang": "ja",
     },
@@ -132,7 +132,7 @@ def _extract_events_from_object(obj: Any, allowed_slugs: set[str] | None) -> lis
                     except json.JSONDecodeError:
                         pass
 
-    # パターン3: KV エクスポートマップ ({"clicks:2026-12-02|xserver-vps|ja|/compatibility/": "4"} 等)
+    # パターン3: KV エクスポートマップ ({"clicks:2026-12-02|ablenet-vps|ja|/compatibility/": "4"} 等)
     for k, v in obj.items():
         if not isinstance(k, str):
             continue

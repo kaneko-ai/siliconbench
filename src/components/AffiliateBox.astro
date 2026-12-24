@@ -1,6 +1,7 @@
 ---
 import affiliateLinks from '../data/affiliates.json';
 import { getLocalizedAffiliateMeta } from '../lib/affiliateI18n.js';
+import A8Slot from './A8Slot.astro';
 
 type LinkKey = keyof typeof affiliateLinks;
 
@@ -11,6 +12,7 @@ interface AffiliateEntry {
   isAffiliate: boolean;
   useGoRedirect?: boolean;
   trackingPixelUrl?: string;
+  a8Slot?: string;
 }
 
 interface Props {
@@ -33,6 +35,9 @@ const targetHref = entry.url;
 const linkRel = isAff ? 'nofollow sponsored noopener' : 'noopener';
 ---
 
+{entry.a8Slot ? (
+  <A8Slot slot={entry.a8Slot} lang={effectiveLang} />
+) : (
 <aside class="affiliate-box" data-cta-zone="affiliate_box">
   <div class="affiliate-box-header">
     <strong style="font-size: 1.05rem;">{localized.name}</strong>
@@ -55,3 +60,4 @@ const linkRel = isAff ? 'nofollow sponsored noopener' : 'noopener';
     <img border="0" width="1" height="1" src={entry.trackingPixelUrl} class="affiliate-pixel" alt="" />
   )}
 </aside>
+)}

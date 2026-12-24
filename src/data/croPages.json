@@ -306,7 +306,7 @@
     "/articles/japan-vps-5-providers-comparison-bot-llm/": {
       "kind": "vps",
       "primary": "ablenet-vps",
-      "outline": "xserver-vps",
+      "outline": "xserver-vps-cloud",
       "text": "sakura-vps",
       "evidence": [
         "vps-4gb-monthly-ablenet-vps",
@@ -354,7 +354,7 @@
           ],
           [
             "向く使い方",
-            "2GB帯（36ヶ月換算1,265円〜/1ヶ月1,980円）",
+            "2GB帯（1ヶ月契約1,980円）",
             "止めたくない常駐Bot",
             "国内DCを選びたい運用"
           ],
@@ -384,7 +384,7 @@
     "/tools/vps-vs-local-mac-cost-calculator/": {
       "kind": "vps",
       "primary": "ablenet-vps",
-      "outline": "xserver-vps",
+      "outline": "xserver-vps-cloud",
       "text": "sakura-vps",
       "evidence": [
         "vps-4gb-monthly-ablenet-vps",
@@ -432,7 +432,7 @@
           ],
           [
             "向く使い方",
-            "2GB帯（36ヶ月換算1,265円〜/1ヶ月1,980円）",
+            "2GB帯（1ヶ月契約1,980円）",
             "止めたくない常駐Bot",
             "国内DCを選びたい運用"
           ],

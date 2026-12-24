@@ -1,0 +1,44 @@
+---
+// 電気通信事業法の外部送信規律（①送信される情報 ②送信先事業者名 ③利用目的）を全ページのフッターに表示する
+import externalTransmission from '../data/externalTransmission.json';
+
+interface Props {
+  lang?: 'ja' | 'en';
+}
+
+const { lang = 'ja' } = Astro.props;
+const isEn = lang === 'en';
+---
+
+<section class="footer-transmission" aria-labelledby="footer-transmission-heading">
+  <h2 id="footer-transmission-heading" class="footer-transmission-title">
+    {isEn
+      ? 'External transmission of user information (Telecommunications Business Act)'
+      : '利用者情報の外部送信について（電気通信事業法・外部送信規律）'}
+  </h2>
+  <div class="footer-transmission-scroll">
+    <table class="footer-transmission-table" data-sb-table="static">
+      <thead>
+        <tr>
+          <th scope="col">{isEn ? '(2) Recipient' : '② 送信先事業者名'}</th>
+          <th scope="col">{isEn ? '(1) Information sent' : '① 送信される情報'}</th>
+          <th scope="col">{isEn ? '(3) Purpose' : '③ 利用目的'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {externalTransmission.recipients.map((r) => (
+          <tr>
+            <th scope="row">{isEn ? r.recipientEn : r.recipientJa}</th>
+            <td>{isEn ? r.infoEn : r.infoJa}</td>
+            <td>{isEn ? r.purposeEn : r.purposeJa}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="footer-transmission-more">
+    {isEn
+      ? <>Details and opt-out methods: <a href="/en/privacy/">Privacy Policy &amp; Disclosure</a></>
+      : <>詳細とオプトアウト方法は <a href="/privacy/#external-transmission">プライバシーポリシー</a> に記載しています。</>}
+  </p>
+</section>

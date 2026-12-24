@@ -1,6 +1,7 @@
 ---
 // Rendering rules: docs/cro_playbook.md. Data: croPages.json + affiliates.json + evidence.json.
 import { getCroPage } from '../lib/cro.js';
+import A8Slot from './A8Slot.astro';
 
 interface Props {
   canonicalPath: string;
@@ -52,7 +53,7 @@ const t = isEn
       >{cro.cta}</a>
       <img border="0" width="1" height="1" src={cro.primary.trackingPixelUrl} class="affiliate-pixel" alt="" />
       <p class="cro-microcopy">{cro.microcopy}</p>
-      {cro.outline && (
+      {cro.outline && !cro.outline.pending && (
         <p class="cro-secondary">
           <a class="cro-outline-btn" href={cro.outline.url} target="_blank" rel={cro.outline.rel} data-sb-slug={cro.outline.slug}>{cro.outlineText}</a>
           <img border="0" width="1" height="1" src={cro.outline.trackingPixelUrl} class="affiliate-pixel" alt="" />
@@ -111,8 +112,14 @@ const t = isEn
               <tr data-cta-zone="cro_compare_direct">
                 <th scope="row">公式申込（PR）</th>
                 <td>
-                  <a class="sb-offer-btn" href={cro.outline.url} target="_blank" rel={cro.outline.rel} data-sb-slug={cro.outline.slug}>XServer VPS を見る →</a>
-                  <img border="0" width="1" height="1" src={cro.outline.trackingPixelUrl} class="affiliate-pixel" alt="" />
+                  {cro.outline.a8Slot ? (
+                    <A8Slot slot={cro.outline.a8Slot} variant="inline" />
+                  ) : (
+                    <>
+                      <a class="sb-offer-btn" href={cro.outline.url} target="_blank" rel={cro.outline.rel} data-sb-slug={cro.outline.slug}>{cro.table.names[0]} を見る →</a>
+                      <img border="0" width="1" height="1" src={cro.outline.trackingPixelUrl} class="affiliate-pixel" alt="" />
+                    </>
+                  )}
                 </td>
                 <td class="is-center">
                   <a class="sb-offer-btn" href={cro.primary.url} target="_blank" rel={cro.primary.rel} data-sb-slug={cro.primary.slug}>ABLENET VPS を見る →</a>

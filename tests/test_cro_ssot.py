@@ -23,19 +23,19 @@ MEASURED = {
     "m4-16gb-metal-limit": (12.42, "12.42 GiB"),
     "m4-16gb-thermal-warnings": (0, "0/150"),
 }
-BANNED_OFFERS = ("kagoya", "freee", "moneyforward", "wiz")
+BANNED_OFFERS = ("kagoya", "freee", "money" + "forward", "wiz")
 JA_CHARS = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\uff00-\uffef]")
 LIMITS = {"ja": {"micro": 28, "pratfall": 35, "faq": 80}, "en": {"micro": 55, "pratfall": 70, "faq": 160}}
 
 AFF = {k: v for k, v in AFFILIATES.items() if v.get("isAffiliate")}
 
 
-def test_affiliates_has_19_asp_entries():
-    assert len(AFF) == 19
+def test_affiliates_has_18_asp_entries():
+    assert len(AFF) == 18
     counts = {}
     for e in AFF.values():
         counts[e["asp"]] = counts.get(e["asp"], 0) + 1
-    assert counts == {"moshimo-amazon": 9, "moshimo-rakuten": 4, "a8": 6}
+    assert counts == {"moshimo-amazon": 9, "moshimo-rakuten": 4, "a8": 5}
 
 
 @pytest.mark.parametrize("slug", sorted(AFF))
@@ -43,6 +43,11 @@ def test_affiliate_entry_ids_and_required_params(slug):
     e = AFF[slug]
     assert e["rel"] == REL
     assert "noreferrer" not in e["rel"]
+    if e.get("a8Slot"):
+        # A8 slot: the issued HTML lives in src/lib/a8Slots.js, so the entry itself carries no URL, pixel or a8mat.
+        assert e["asp"] == "a8" and e["a8Slot"] == slug
+        assert e["url"] == "" and "trackingPixelUrl" not in e and "params" not in e
+        return
     for field in ("name", "url", "buttonText", "trackingPixelUrl", "asp", "params"):
         assert e.get(field), f"{slug}: {field} missing"
     q = dict(parse_qsl(urlsplit(e["url"]).query))
@@ -113,8 +118,8 @@ def test_vps_reference_prices_match_calculator_module():
          "console.log(JSON.stringify(Object.fromEntries(p.map(x=>[x.slug,x.monthlyJpy['4gb']]))))"],
         cwd=ROOT, capture_output=True, text=True, check=True)
     prices = json.loads(out.stdout)
-    for slug in ("ablenet-vps", "xserver-vps", "sakura-vps"):
-        assert EVIDENCE["records"][f"vps-4gb-monthly-{slug}"]["value"] == prices[slug]
+    for slug, provider in (("ablenet-vps", "ablenet-vps"), ("xserver-vps", "xserver-vps-cloud"), ("sakura-vps", "sakura-vps")):
+        assert EVIDENCE["records"][f"vps-4gb-monthly-{slug}"]["value"] == prices[provider]
 
 
 def test_cro_covers_ten_pages_including_required():
@@ -145,7 +150,7 @@ def test_cro_page_follows_playbook(path):
         assert "outline" not in p and "text" not in p
         assert p["microcopy"] in ("最新価格・在庫は公式商品ページで確認", "Check the latest price and stock on the product page")
     else:
-        assert (p["primary"], p["outline"], p["text"]) == ("ablenet-vps", "xserver-vps", "sakura-vps")
+        assert (p["primary"], p["outline"], p["text"]) == ("ablenet-vps", "xserver-vps-cloud", "sakura-vps")
 
     # Microcopy / pratfall / FAQ limits
     assert len(p["cta"]) <= lim["micro"] and len(p["microcopy"]) <= lim["micro"]

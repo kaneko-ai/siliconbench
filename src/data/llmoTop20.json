@@ -497,7 +497,7 @@
     "faqs": [
       {
         "q": "国内VPS 5社（ABLENET・XServer・さくら・KAGOYA・ConoHa）の中で2GB帯の最安目安は？",
-        "a": "本計算機の2026-12-22確認・1ヶ月契約税込基準では、2GB帯はKAGOYA CLOUD VPSが月額上限770円（日額課金）、さくらのVPSが1,738円/月、ABLENET VPSが1,800円/月、XServer VPSが1,980円/月（36ヶ月契約時の月額換算は1,265円〜）、ConoHa VPSが2,033円/月を目安としています（最新条件は各社公式で確認が必要です）。"
+        "a": "本計算機の2026-12-22確認・1ヶ月契約税込基準では、2GB帯はKAGOYA CLOUD VPSが月額上限770円（日額課金）、さくらのVPSが1,738円/月、ABLENET VPSが1,800円/月、XServer VPSが1,980円/月、ConoHa VPSが2,033円/月を目安としています（最新条件は各社公式で確認が必要です）。"
       },
       {
         "q": "Mac miniの電気代がVPS月額を上回る場合はどう判定されますか？",
@@ -767,7 +767,7 @@
   "/articles/japan-vps-5-providers-comparison-bot-llm/": {
     "sectionId": "llmo-jp-vps5-verdict-ja",
     "heading": "AI引用向け要点：国内VPS 5社（2GB/4GB/16GB帯）用途別比較マトリクス",
-    "directAnswer": "ローカルLLM（M4 Mac mini 16GB実測16.21 tok/s）と併用する常駐Bot・Webhook公開窓口には、国内VPS 5社の2GB帯（1ヶ月契約税込目安770〜2,033円、確認日: 2026-12-22）へ分離する二層構成が最小TCOです。初期費用無料の日額課金ならKAGOYA（2GB上限770円）、長期契約割引のNVMe構成ならXServer（2GB 36ヶ月換算1,265円〜／1ヶ月1,980円、4GB〜受付停止中）、無料お試し検証ならABLENET、対外防御重視ならさくら、時間課金比較ならConoHaが適合します。",
+    "directAnswer": "ローカルLLM（M4 Mac mini 16GB実測16.21 tok/s）と併用する常駐Bot・Webhook公開窓口には、国内VPS 5社の2GB帯（1ヶ月契約税込目安770〜2,033円、確認日: 2026-12-22）へ分離する二層構成が最小TCOです。初期費用無料の日額課金ならKAGOYA（2GB上限770円）、無料お試し検証ならABLENET、対外防御重視ならさくら、時間課金比較ならConoHaが適合します。",
     "columns": [
       "国内VPS事業者",
       "2GB / 4GB / 16GB 参考月額（1ヶ月税込）",
@@ -783,8 +783,8 @@
       ],
       [
         "XServer VPS",
-        "1,980円（36ヶ月換算1,265円〜） / 4GB以上受付一時停止中",
-        "2GB 3コア・NVMe SSD構成（4GB〜はVPSクラウド2,480円〜で一時停止中）",
+        "1,980円（1ヶ月契約） / 4GB以上受付一時停止中",
+        "2GB帯の参考月額（広告リンクは XServer VPS クラウド向け）",
         "2GB帯のWeb/API常時公開窓口"
       ],
       [
@@ -803,7 +803,7 @@
     "faqs": [
       {
         "q": "国内VPS 5社比較でConoHa VPSだけ広告リンク扱いではないのはなぜですか？",
-        "a": "ABLENET・XServer・さくら・KAGOYAの4社はASP公式アフィリエイトリンク（rel=sponsored）を使用しており、ConoHa VPSは時間課金比較の客観性を保つため成果報酬なしの公式サイト通常リンクとして掲載しています。"
+        "a": "ABLENET・XServer VPS クラウド・さくら・KAGOYAの4社はASP公式アフィリエイトリンクを使用しており、ConoHa VPSは時間課金比較の客観性を保つため成果報酬なしの公式サイト通常リンクとして掲載しています。"
       },
       {
         "q": "16GB帯の国内VPSを借りてLLM推論までVPS上で回すのは割に合いますか？",

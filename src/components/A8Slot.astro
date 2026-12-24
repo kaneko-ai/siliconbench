@@ -1,0 +1,40 @@
+---
+import { getA8Slot } from '../lib/a8Slots.js';
+
+interface Props {
+  slot: string;
+  lang?: 'ja' | 'en';
+  // 表やリスト内に置くときは inline、単独ブロックは box
+  variant?: 'box' | 'inline';
+  // 素材の種類。省略時は inline=text（素材ID 001）、box=cta（素材ID 003）
+  material?: 'text' | 'cta' | 'banner' | 'rectangle';
+}
+
+const { slot, lang, variant = 'box', material } = Astro.props;
+const effectiveMaterial = material ?? (variant === 'inline' ? 'text' : 'cta');
+const effectiveLang: 'ja' | 'en' = lang ?? (Astro.url.pathname.startsWith('/en/') ? 'en' : 'ja');
+const isEn = effectiveLang === 'en';
+const state = getA8Slot(slot, effectiveMaterial);
+if (!state) throw new Error(`[a8-slot] unknown slot: ${slot}`);
+const label = isEn ? state.programEn : state.program;
+const Tag = variant === 'inline' ? 'span' : 'aside';
+---
+
+{state.active ? (
+  <Tag class={`a8-slot a8-slot-${variant}`} data-a8-slot={slot} data-a8-status="active" data-a8-material={effectiveMaterial} data-cta-zone="a8_slot">
+    <span class="site-pr-badge">PR</span>
+    {(effectiveMaterial === 'banner' || effectiveMaterial === 'rectangle') && (
+      <span class="a8-slot-sr">{isEn ? `${label} (ad banner)` : `${label}（広告バナー）`}</span>
+    )}
+    <span class="a8-slot-code" set:html={state.html} />
+  </Tag>
+) : (
+  <Tag class={`a8-slot a8-slot-${variant} is-pending`} data-a8-slot={slot} data-a8-status="pending_url">
+    <strong class="a8-slot-name">{label}</strong>
+    <span class="a8-slot-note">
+      {isEn
+        ? 'Partner link temporarily suspended while the program is being switched.'
+        : '提携プログラム切替のため広告リンクの掲載を一時停止しています。'}
+    </span>
+  </Tag>
+)}

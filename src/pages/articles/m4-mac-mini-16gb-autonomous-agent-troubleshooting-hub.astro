@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブル解決ハブ';
 const pageDesc = 'M4 Mac mini (16GB) でローカルLLMサーバー（127.0.0.1:8080）と launchd 定時バッチを無停止運用する際に起きる5大障害（ポート8080競合・Dirtyヒープ/Swap急増・caffeinate/FileVaultロック・外付けSSD切断・API 429/ログ肥大化）の診断フローと復旧手順を実測値ベースで集約。';
@@ -225,12 +226,7 @@ const jsonLd = [
       summary="待機電力が低く静音で、16GBモデルでも7.37 GiBの27B Q2_0を16.21 tok/sで回せる検証済み基準機。"
       recommendedFor="追加API課金を抑えて手元環境で定型ワークフローを安定稼働させたい方"
     />
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="FileVault影響を受けない外部窓口"
-      summary="Webhook受信や公開サイトを自宅Macから分離し、再起動や回線断の影響を受けない安定窓口を作る国内VPS。"
-      recommendedFor="自宅Macを純粋な計算ノードとして切り離したい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2 id="faq">7. よくある質問（FAQ）</h2>
     {faqItems.map((item) => (

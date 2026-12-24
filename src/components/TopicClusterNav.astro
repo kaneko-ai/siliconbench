@@ -164,19 +164,21 @@ const enLinks: ClusterLink[] = [
 const links = (isEn ? enLinks : jaLinks).filter((item) => item.href !== currentPath);
 ---
 
-<section class="card" aria-label={isEn ? 'Related tools and guides' : '関連ツール・ガイド導線'}>
-  <span class="pill">{isEn ? 'Topic Index' : '関連計算機・主要ガイド導線'}</span>
-  <h2 style="margin-top: 0.65rem;">
+<section class="sb-related" aria-label={isEn ? 'Related tools and guides' : '関連ツール・ガイド導線'}>
+  <p class="sb-related-eyebrow">{isEn ? 'RELATED / BENCHMARKS & CALCULATORS' : 'RELATED / 関連ベンチマーク・計算機'}</p>
+  <h2>
     {isEn ? 'Calculators & Benchmark Index' : '目的別シミュレーター・関連キラーガイド'}
+    <span class="sb-count-badge">{links.length}</span>
   </h2>
-  <div class="vps-card-grid">
-    {links.map((item) => (
-      <div class="vps-card">
-        <a href={item.href}>
-          <strong>{item.label} →</strong>
+  <ul class="sb-related-grid">
+    {links.map((item, i) => (
+      <li>
+        <a class="sb-related-card" href={item.href}>
+          <span class="sb-related-index">{String(i + 1).padStart(2, '0')}</span>
+          <span class="sb-related-label">{item.label} →</span>
+          <span class="sb-related-note">{item.note}</span>
         </a>
-        <p class="vps-card-note">{item.note}</p>
-      </div>
+      </li>
     ))}
-  </div>
+  </ul>
 </section>

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 import radarSnapshot from '../../data/radarSnapshot.json';
 
 const globalBotPct = radarSnapshot.botClass.global.bot;
@@ -190,7 +192,7 @@ const jsonLd = [
 >
   <article>
     <div class="pr-banner">
-      <strong>Disclosure:</strong> This infrastructure guide uses primary measurements from Cloudflare Radar API v4 ({radarSnapshot.period.startTime} to {radarSnapshot.period.endTime}). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a>.
+      <strong>Ad / Affiliate Disclosure:</strong> This infrastructure guide uses primary measurements from Cloudflare Radar API v4 ({radarSnapshot.period.startTime} to {radarSnapshot.period.endTime}). This page contains partner affiliate links below (domestic VPS providers). See our <a href="/">Japanese Home</a> or <a href="/privacy/">Privacy &amp; Disclosure Policy</a>.
     </div>
 
     <div class="article-meta">
@@ -224,8 +226,7 @@ const jsonLd = [
       </div>
     </div>
 
-    <nav class="toc" aria-label="Table of contents">
-      <div class="callout callout-info">
+    <div class="callout callout-info">
       <span class="callout-title">Key Takeaways (3 Points)</span>
       <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
         <li>Over a 28-day Cloudflare Radar measurement window, <strong>{globalBotPct}%</strong> of global HTTP traffic (and <strong>{jpBotPct}%</strong> in Japan) came from automated bots, with <strong>{trainingAndMixedPct}%</strong> of AI bot requests tagged <code>Mixed Purpose</code> or <code>Training</code>.</li>
@@ -234,12 +235,19 @@ const jsonLd = [
       </ul>
     </div>
 
-    <h2>Contents</h2>
+    <div class="fv-verdict-actions" data-cta-zone="fv_verdict_actions">
+      <a class="fv-verdict-link" href="/en/tools/vps-vs-local-mac-cost-calculator/">Compare VPS vs local Mac TCO →</a>
+      <a class="fv-verdict-link fv-verdict-link-secondary" href="#recommended-gear">See isolated VPS picks ↓</a>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Contents</h2>
       <ol>
         <li><a href="#radar-data">Cloudflare Radar 28-Day API Evidence</a></li>
         <li><a href="#outages-risk">Infrastructure Outages &amp; Single-Origin VPS Exposure</a></li>
         <li><a href="#defense-architecture">3-Layer Zero-Cost Defense (robots.txt + Free WAF + Nginx Isolation)</a></li>
         <li><a href="#tradeoffs">Honest Trade-Offs: False Positives &amp; Static Limits</a></li>
+        <li><a href="#recommended-gear">Recommended Isolated VPS Options (Affiliate)</a></li>
         <li><a href="#faq">Frequently Asked Questions (FAQ)</a></li>
       </ol>
     </nav>
@@ -403,7 +411,27 @@ const jsonLd = [
       </ul>
     </div>
 
-    <h2 id="faq">5. Frequently Asked Questions (FAQ)</h2>
+    <h2 id="recommended-gear">5. Recommended Isolated VPS Options (Affiliate)</h2>
+    <p>
+      Once static pages sit behind Cloudflare's edge CDN and Free WAF rules, isolate dynamic APIs, webhooks, and rate-limited Nginx origins on a modest domestic VPS (Japan-market affiliate links below; confirm current intake status and contract terms on each vendor site).
+    </p>
+    <A8Slot slot="xserver-vps-cloud" />
+    <AffiliateBox
+      lang="en"
+      linkKey="sakura-vps"
+      categoryLabel="DC Stability &amp; Filtering"
+      summary="Established Japan data center VPS (Ishikari / Tokyo / Osaka) with built-in packet filtering at the hypervisor layer."
+      recommendedFor="Teams prioritizing packet-level firewall rules and predictable Japanese hosting"
+    />
+    <AffiliateBox
+      lang="en"
+      linkKey="kagoya-vps"
+      categoryLabel="Daily-Billed Sandbox"
+      summary="Daily-billed domestic VPS with monthly caps and zero setup fee—useful for staging WAF rules and Nginx rate-limit configs."
+      recommendedFor="Short-lived staging origins or burst tests without annual lock-in"
+    />
+
+    <h2 id="faq">6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (
       <details class="faq-item">
         <summary>{item.q}</summary>

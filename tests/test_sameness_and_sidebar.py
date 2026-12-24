@@ -221,7 +221,7 @@ def test_live_dist_revenue_sidebar_and_static_toc_invariants() -> None:
 
         if rel == "index.html":
             assert 'class="sb-home-2d"' in html, "index.html: .sb-home-2d ルートクラスがありません"
-            for slug in ("xserver-vps", "ablenet-vps", "sakura-vps"):
+            for slug in ("ablenet-vps", "sakura-vps"):
                 exp_url = affiliate_data[slug]["url"]
                 assert exp_url in html or exp_url.replace("&", "&amp;") in html, f"index.html: A8 {slug} URL欠落"
                 exp_pix = affiliate_data[slug]["trackingPixelUrl"]

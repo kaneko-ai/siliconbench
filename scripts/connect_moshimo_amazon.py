@@ -161,6 +161,8 @@ def classify_entry(entry: dict[str, Any]) -> str:
     is_go = bool(entry.get("isAffiliate") or entry.get("useGoRedirect"))
     if not is_go:
         return "direct_non_affiliate"
+    if entry.get("a8Slot"):
+        return "a8_slot"
     if "px.a8.net" in url:
         return "a8_vps_domain"
     if "a_id=5931195" in url and "p_id=170" in url:
