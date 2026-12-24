@@ -397,7 +397,7 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
               th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
               var current = [].slice.call(body.rows);
               var vals = current.map(function (r) { return r.cells[col] ? r.cells[col].textContent.trim() : ''; });
-              var numeric = vals.every(function (v) { return !v || !isNaN(num(v)); }) && vals.some(function (v) { return /^[^\d]{0,3}\d/.test(v); });
+              var numeric = vals.every(function (v) { return !v || !isNaN(num(v)); }) && vals.some(function (v) { return /^[^\dA-Za-z]{0,3}\d/.test(v); });
               current
                 .map(function (r, i) { return { r: r, v: vals[i], i: i }; })
                 .sort(function (a, b) {
