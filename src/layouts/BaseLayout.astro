@@ -13,6 +13,7 @@ import { getSidebarConfig } from '../lib/sidebarConfig.js';
 import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, buildBreadcrumbSchema } from '../lib/geoSchema.js';
 import { buildPageChrome } from '../lib/pageChrome.js';
 import type { PageKpi } from '../lib/pageChrome.js';
+import { getStaticPageVerdictSummary } from '../lib/verdictSummaries.js';
 import FooterTransmission from '../components/FooterTransmission.astro';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 
@@ -139,7 +140,7 @@ const chrome = buildPageChrome({
   description,
   tocCount: tocItems.length,
   kpis,
-  summary: summary ?? activeLlmo?.directAnswer,
+  summary: summary ?? getStaticPageVerdictSummary(canonicalPath) ?? activeLlmo?.directAnswer,
 });
 const bodyHtml = chrome.bodyHtml;
 const breadcrumbItems = (buildBreadcrumbSchema({ canonicalPath, pageTitle: title, lang }).itemListElement ?? []) as { name: string; item: string }[];
@@ -258,15 +259,10 @@ const showMobileToc = tocItems.length >= 2;
         {chrome.h1Html && <Fragment set:html={chrome.h1Html} />}
         {chrome.summary && (
           <div class="sb-quick-verdict-card" data-ui="3sec-summary-card">
-            <div class="sb-quick-verdict-head">
-              <span class="sb-quick-verdict-badge">{isEn ? '3-SEC VERDICT' : '3秒結論サマリー'}</span>
-            </div>
-            <p class="sb-page-summary"><strong>{isEn ? 'Bottom line: ' : '結論: '}</strong>{chrome.summary}</p>
-            {chrome.verdictHighlights.length > 0 && (
-              <ul class="sb-quick-verdict-points">
-                {chrome.verdictHighlights.map((pt) => <li>{pt}</li>)}
-              </ul>
-            )}
+            <p class="sb-page-summary">
+              <span class="sb-quick-verdict-badge">{isEn ? '3-SEC' : '3秒結論'}</span>
+              <span>{chrome.summary}</span>
+            </p>
           </div>
         )}
         {chrome.kpis.length > 0 && (
@@ -360,6 +356,41 @@ const showMobileToc = tocItems.length >= 2;
           : 'Amazonのアソシエイトとして、SiliconBenchは適格販売により収入を得ています。'}
       </p>
     </footer>
+    {showMobileToc && (
+      <>
+        <button
+          type="button"
+          class="sb-toc-fab"
+          id="sb-toc-fab"
+          aria-expanded="false"
+          aria-controls="sb-toc-sheet"
+          aria-label={isEn ? 'Open table of contents' : '目次を開く'}
+        >
+          {isEn ? 'TOC' : '目次'}
+        </button>
+        <div class="sb-toc-sheet" id="sb-toc-sheet" hidden>
+          <div class="sb-toc-sheet-backdrop" data-toc-close="true"></div>
+          <div class="sb-toc-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sb-toc-sheet-title">
+            <div class="sb-toc-sheet-head">
+              <strong id="sb-toc-sheet-title" class="sb-toc-sheet-title">{isEn ? 'On this page' : 'ページ内目次'}</strong>
+              <button
+                type="button"
+                class="sb-toc-sheet-close"
+                data-toc-close="true"
+                aria-label={isEn ? 'Close table of contents' : '目次を閉じる'}
+              >
+                ×
+              </button>
+            </div>
+            <ol class="sb-toc-sheet-list">
+              {tocItems.map((item) => (
+                <li><a href={`#${item.id}`} class="sb-toc-sheet-link">{item.text}</a></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </>
+    )}
     <script is:inline>
       document.addEventListener(
         'click',
@@ -380,7 +411,36 @@ const showMobileToc = tocItems.length >= 2;
       );
     </script>
     <script is:inline>
-      // 比較テーブルの即時絞り込み（予算帯・用途・VRAM）・列ソート・1列目sticky固定・横スクロールインジケーター
+      // モバイル追従目次ボトムシート制御（375pxでは単一ボタン1個に退避し固定UI衝突をゼロ化）
+      (function () {
+        var fab = document.getElementById('sb-toc-fab');
+        var sheet = document.getElementById('sb-toc-sheet');
+        if (!fab || !sheet) return;
+        var setOpen = function (open) {
+          sheet.hidden = !open;
+          fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+          document.body.classList.toggle('sb-toc-sheet-open', open);
+        };
+        fab.addEventListener('click', function () {
+          setOpen(sheet.hidden);
+        });
+        sheet.addEventListener('click', function (ev) {
+          var t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.closest('[data-toc-close="true"]') || t.closest('.sb-toc-sheet-link')) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && !sheet.hidden) {
+            setOpen(false);
+            fab.focus();
+          }
+        });
+      })();
+    </script>
+    <script is:inline>
+      // 全テーブル横スクロール右端フェード誘導＋左端1列目sticky固定、および比較テーブルのソート・絞り込み
       // セル内の A8 発行 HTML は絶対に書き換えず、<tr> の並び替えと class 切替のみを行う
       (function () {
         var isEn = document.documentElement.lang === 'en';
@@ -435,66 +495,85 @@ const showMobileToc = tocItems.length >= 2;
 
         var compatOwned = Boolean(document.getElementById('compat-filters'));
 
-        [].slice.call(document.querySelectorAll('main table')).forEach(function (table, tIdx) {
-          if (
-            table.getAttribute('data-sb-table') === 'static' ||
-            table.closest('.cro-block, .privacy-ext-table, .footer-transmission-table')
-          ) return;
-          var head = table.tHead;
-          var body = table.tBodies[0];
-          if (!head || !body || table.querySelector('[rowspan],[colspan]')) return;
-          var rows = [].slice.call(body.rows);
-          if (rows.length < 2) return;
-
+        [].slice.call(document.querySelectorAll('main table, footer table')).forEach(function (table, tIdx) {
           var scrollWrap = table.parentElement;
-          if (!scrollWrap || !/\b(table-wrap|table-scroll|sb-table-scroll)\b/.test(scrollWrap.className)) {
+          if (!scrollWrap || !/\b(table-wrap|table-scroll|sb-table-scroll|footer-transmission-scroll)\b/.test(scrollWrap.className)) {
             scrollWrap = document.createElement('div');
             scrollWrap.className = 'sb-table-scroll';
             table.parentElement.insertBefore(scrollWrap, table);
             scrollWrap.appendChild(table);
           }
 
-          var block = scrollWrap.closest('.sb-table-block');
-          if (!block) {
-            block = document.createElement('div');
-            block.className = 'sb-table-block';
-            scrollWrap.parentElement.insertBefore(block, scrollWrap);
-            block.appendChild(scrollWrap);
+          var fadeWrap = scrollWrap.parentElement;
+          if (!fadeWrap || !fadeWrap.classList.contains('sb-scroll-fade')) {
+            fadeWrap = document.createElement('div');
+            fadeWrap.className = 'sb-scroll-fade';
+            fadeWrap.setAttribute('data-scroll-state', 'start');
+            scrollWrap.parentElement.insertBefore(fadeWrap, scrollWrap);
+            fadeWrap.appendChild(scrollWrap);
           }
 
-          var headCells = [].slice.call(head.rows[head.rows.length - 1].cells);
-          if (headCells.length >= 4) {
+          var isStaticOrAux =
+            !table.closest('main') ||
+            table.getAttribute('data-sb-table') === 'static' ||
+            Boolean(table.closest('.cro-block, .privacy-ext-table, .footer-transmission-table'));
+
+          var head = table.tHead;
+          var body = table.tBodies[0];
+          var headCells = head && head.rows.length ? [].slice.call(head.rows[head.rows.length - 1].cells) : [];
+          var hasColSpan = Boolean(table.querySelector('[rowspan],[colspan]'));
+          if (headCells.length >= 2 && !hasColSpan) {
             table.classList.add('sb-sticky-col');
           }
 
-          var hint = document.createElement('div');
-          hint.className = 'sb-scroll-hint';
-          hint.setAttribute('data-scroll-state', 'start');
-          hint.setAttribute('aria-hidden', 'true');
-          hint.textContent = isEn
-            ? '← Swipe horizontally to compare · Col 1 pinned →'
-            : '← 横スクロールで全列比較・1列目固定 →';
-          block.insertBefore(hint, scrollWrap);
+          var hint = null;
+          var block = null;
+          if (!isStaticOrAux && head && body && !hasColSpan && body.rows.length >= 2) {
+            block = fadeWrap.closest('.sb-table-block');
+            if (!block) {
+              block = document.createElement('div');
+              block.className = 'sb-table-block';
+              fadeWrap.parentElement.insertBefore(block, fadeWrap);
+              block.appendChild(fadeWrap);
+            }
+            hint = document.createElement('div');
+            hint.className = 'sb-scroll-hint';
+            hint.setAttribute('data-scroll-state', 'start');
+            hint.setAttribute('aria-hidden', 'true');
+            hint.textContent = isEn
+              ? '← Swipe horizontally to compare · Col 1 pinned →'
+              : '← 横スクロールで全列比較・1列目固定 →';
+            block.insertBefore(hint, fadeWrap);
+          }
 
-          var syncScrollHint = function () {
-            var scrollable = table.scrollWidth > scrollWrap.clientWidth + 4;
-            hint.classList.toggle('is-scrollable', scrollable);
-            if (!scrollable) return;
+          var syncScrollState = function () {
+            var scrollable = table.scrollWidth > scrollWrap.clientWidth + 2;
+            fadeWrap.classList.toggle('is-scrollable', scrollable);
+            if (hint) hint.classList.toggle('is-scrollable', scrollable);
+            if (!scrollable) {
+              fadeWrap.setAttribute('data-scroll-state', 'end');
+              return;
+            }
             var left = scrollWrap.scrollLeft;
             var maxLeft = scrollWrap.scrollWidth - scrollWrap.clientWidth;
             var state = left <= 4 ? 'start' : left >= maxLeft - 4 ? 'end' : 'middle';
-            hint.setAttribute('data-scroll-state', state);
+            fadeWrap.setAttribute('data-scroll-state', state);
+            if (hint) hint.setAttribute('data-scroll-state', state);
           };
-          scrollWrap.addEventListener('scroll', syncScrollHint, { passive: true });
-          window.addEventListener('resize', syncScrollHint, { passive: true });
+          scrollWrap.addEventListener('scroll', syncScrollState, { passive: true });
+          window.addEventListener('resize', syncScrollState, { passive: true });
           if ('ResizeObserver' in window) {
             try {
-              var ro = new ResizeObserver(syncScrollHint);
+              var ro = new ResizeObserver(syncScrollState);
               ro.observe(scrollWrap);
               ro.observe(table);
             } catch (_) {}
           }
-          requestAnimationFrame(syncScrollHint);
+          requestAnimationFrame(syncScrollState);
+
+          if (isStaticOrAux || !head || !body || hasColSpan) return;
+          var rows = [].slice.call(body.rows);
+          if (rows.length < 2) return;
 
           if (rows.length >= 3) {
             headCells.forEach(function (th, col) {
@@ -531,14 +610,14 @@ const showMobileToc = tocItems.length >= 2;
           }
 
           var isCompatTable = compatOwned && Boolean(table.closest('section, main')) && rows.length >= 20;
-          if (rows.length >= 4) {
+          if (rows.length >= 4 && block && hint) {
             var tools = document.createElement('div');
             tools.className = 'sb-table-tools';
             var input = document.createElement('input');
             input.type = 'search';
             input.className = 'sb-table-filter';
             input.id = 'sb-table-filter-' + tIdx;
-            input.placeholder = isEn ? 'Filter rows (e.g. 16GB, USD, USB4)…' : '行を絞り込む（例: 16GB / 予算 / 用途）';
+            input.placeholder = isEn ? 'Filter rows (e.g. 16GB, USB4)…' : '行を絞り込む（例: 16GB / USB4）';
             input.setAttribute('aria-label', isEn ? 'Filter table rows' : '表の行を絞り込む');
             var badge = document.createElement('span');
             badge.className = 'sb-count-badge';
@@ -560,7 +639,7 @@ const showMobileToc = tocItems.length >= 2;
                 if (hit && r.style.display !== 'none') shown += 1;
               });
               badge.textContent = shown + ' / ' + body.rows.length;
-              syncScrollHint();
+              syncScrollState();
             };
 
             input.addEventListener('input', update);

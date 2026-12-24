@@ -145,52 +145,65 @@ export function initApiVsMacCalculator(cfg) {
     if (!elChart) return;
     while (elChart.firstChild) elChart.removeChild(elChart.firstChild);
 
-    const w = 680;
-    const h = 230;
-    const padL = 74;
-    const padR = 30;
+    const w = 360;
+    const h = 236;
+    const maxY = Math.max(1, ...res.series.map((p) => Math.max(p.cloudCum, p.hybridCum))) * 1.1;
+    const fmtTick = (val) =>
+      currency === 'USD'
+        ? `$${Math.round(val).toLocaleString('en-US')}`
+        : `¥${Math.round(val).toLocaleString('ja-JP')}`;
+    let estTopW = 4;
+    for (const ch of fmtTick(maxY)) estTopW += ch.charCodeAt(0) > 127 ? 13.8 : 8.2;
+    const padL = Math.max(86, Math.min(116, Math.ceil(estTopW + 12)));
+    const padR = 14;
     const padT = 22;
-    const padB = 30;
+    const padB = 32;
     const innerW = w - padL - padR;
     const innerH = h - padT - padB;
-    const maxY = Math.max(1, ...res.series.map((p) => Math.max(p.cloudCum, p.hybridCum))) * 1.1;
     const months = res.input.months;
-    const xOf = (m) => padL + (m / months) * innerW;
+    const xOf = (m) => padL + (m / Math.max(1, months)) * innerW;
     const yOf = (v) => padT + innerH - (v / maxY) * innerH;
 
     const svg = svgEl('svg', {
       viewBox: `0 0 ${w} ${h}`,
+      width: w,
+      height: h,
       role: 'img',
       'aria-label': isEn
         ? 'Cumulative cost comparison between Cloud API only and Mac mini hybrid'
         : 'クラウド API 単独と Mac mini ハイブリッドの累積コスト推移グラフ',
     });
 
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: w, height: h, fill: '#ffffff' }));
+
     for (let i = 0; i <= 4; i += 1) {
       const val = (maxY * i) / 4;
       const y = yOf(val);
       svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: w - padR, y2: y, class: 'tco-grid-line' }));
       svg.appendChild(
-        svgEl('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', class: 'tco-axis-label' }, fmtApiMoney(val, currency)),
+        svgEl('text', { x: padL - 6, y: y + 5, 'text-anchor': 'end', class: 'tco-axis-label' }, fmtTick(val)),
       );
     }
 
-    const tickStep = months <= 12 ? 3 : 6;
+    const tickStep = months <= 12 ? 4 : months <= 24 ? 8 : months <= 48 ? 12 : months <= 96 ? 24 : 30;
     const ticks = [];
     for (let m = 0; m <= months; m += tickStep) ticks.push(m);
     if (ticks[ticks.length - 1] !== months) {
-      if (months - ticks[ticks.length - 1] < 3) ticks.pop();
+      if (months - ticks[ticks.length - 1] < tickStep * 0.5) ticks.pop();
       ticks.push(months);
     }
-    for (const m of ticks) {
+    ticks.forEach((m, idx) => {
+      const isLast = idx === ticks.length - 1;
+      const anchor = idx === 0 ? 'start' : isLast ? 'end' : 'middle';
+      const tx = isLast ? Math.min(w - 6, xOf(m)) : xOf(m);
       svg.appendChild(
         svgEl(
           'text',
-          { x: xOf(m), y: h - 8, 'text-anchor': 'middle', class: 'tco-axis-label' },
+          { x: tx, y: h - 8, 'text-anchor': anchor, class: 'tco-axis-label' },
           isEn ? `${m}mo` : `${m}ヶ月`,
         ),
       );
-    }
+    });
 
     const hybridPts = res.series.map((p) => `${xOf(p.month).toFixed(1)},${yOf(p.hybridCum).toFixed(1)}`).join(' ');
     const cloudPts = res.series.map((p) => `${xOf(p.month).toFixed(1)},${yOf(p.cloudCum).toFixed(1)}`).join(' ');
@@ -199,18 +212,18 @@ export function initApiVsMacCalculator(cfg) {
 
     if (res.breakEvenMonth !== null && res.breakEvenMonth <= months) {
       const bx = xOf(res.breakEvenMonth);
-      const isRightEdge = bx > w - padR - 95;
+      const isRightEdge = bx > 205;
       svg.appendChild(svgEl('line', { x1: bx, y1: padT, x2: bx, y2: h - padB, class: 'tco-be-line' }));
       svg.appendChild(
         svgEl(
           'text',
           {
-            x: isRightEdge ? bx - 6 : bx + 4,
-            y: padT + 12,
+            x: isRightEdge ? bx - 6 : bx + 6,
+            y: padT + 13,
             'text-anchor': isRightEdge ? 'end' : 'start',
             class: 'tco-be-label',
           },
-          isEn ? `Payback: mo ${res.breakEvenMonth}` : `分岐: ${res.breakEvenMonth}ヶ月目`,
+          isEn ? `Payback: mo ${res.breakEvenMonth}` : `分岐: ${res.breakEvenMonth}ヶ月`,
         ),
       );
     }

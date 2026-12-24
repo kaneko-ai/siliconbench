@@ -1500,5 +1500,54 @@ const enDirectoryLinks = [
         },
       });
     </script>
+    <script is:inline>
+      // トップページの横スクロール表（制約比較・TCO比較・外部送信表）へ右端フェード誘導と左端固定を適用
+      (function () {
+        [].slice.call(document.querySelectorAll('main table, footer table')).forEach(function (table) {
+          var scrollWrap = table.parentElement;
+          if (!scrollWrap) return;
+          if (!/\b(sb-matrix-wrap|table-wrap|table-scroll|sb-table-scroll|footer-transmission-scroll)\b/.test(scrollWrap.className)) {
+            scrollWrap = document.createElement('div');
+            scrollWrap.className = 'sb-table-scroll';
+            table.parentElement.insertBefore(scrollWrap, table);
+            scrollWrap.appendChild(table);
+          }
+          var fadeWrap = scrollWrap.parentElement;
+          if (!fadeWrap || !fadeWrap.classList.contains('sb-scroll-fade')) {
+            fadeWrap = document.createElement('div');
+            fadeWrap.className = 'sb-scroll-fade';
+            fadeWrap.setAttribute('data-scroll-state', 'start');
+            scrollWrap.parentElement.insertBefore(fadeWrap, scrollWrap);
+            fadeWrap.appendChild(scrollWrap);
+          }
+          table.classList.add('sb-sticky-col');
+          var hint = fadeWrap.parentElement ? fadeWrap.parentElement.querySelector('.sb-scroll-hint') : null;
+          var sync = function () {
+            var scrollable = table.scrollWidth > scrollWrap.clientWidth + 2;
+            fadeWrap.classList.toggle('is-scrollable', scrollable);
+            if (hint) hint.classList.toggle('is-scrollable', scrollable);
+            if (!scrollable) {
+              fadeWrap.setAttribute('data-scroll-state', 'end');
+              return;
+            }
+            var left = scrollWrap.scrollLeft;
+            var maxLeft = scrollWrap.scrollWidth - scrollWrap.clientWidth;
+            var state = left <= 4 ? 'start' : left >= maxLeft - 4 ? 'end' : 'middle';
+            fadeWrap.setAttribute('data-scroll-state', state);
+            if (hint) hint.setAttribute('data-scroll-state', state);
+          };
+          scrollWrap.addEventListener('scroll', sync, { passive: true });
+          window.addEventListener('resize', sync, { passive: true });
+          if ('ResizeObserver' in window) {
+            try {
+              var ro = new ResizeObserver(sync);
+              ro.observe(scrollWrap);
+              ro.observe(table);
+            } catch (_) {}
+          }
+          requestAnimationFrame(sync);
+        });
+      })();
+    </script>
   </body>
 </html>

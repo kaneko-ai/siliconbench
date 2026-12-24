@@ -195,81 +195,79 @@ export function initSpeedKvCalculator(cfg) {
     };
   }
 
+  function estW(text) {
+    let w = 4;
+    for (const ch of String(text || '')) w += ch.charCodeAt(0) > 127 ? 13.8 : 8.2;
+    return w;
+  }
+
   function renderChipChart(rows, selectedChipId) {
     if (!elChipChart) return;
     while (elChipChart.firstChild) elChipChart.removeChild(elChipChart.firstChild);
 
-    const width = 680;
-    const height = 240;
-    const padL = 86;
-    const padR = 72;
-    const padT = 18;
-    const padB = 26;
+    const width = 360;
+    const padL = 14;
+    const padR = 14;
     const innerW = width - padL - padR;
-    const innerH = height - padT - padB;
     const maxTok = Math.max(25, ...rows.map((r) => r.tokPerSec)) * 1.12;
-    const rowH = innerH / rows.length;
-    const barH = Math.min(20, rowH * 0.62);
+
+    let cursorY = 20;
+    const laid = rows.map((row) => {
+      const name = `${row.chipName} (${row.ramGb}G)`;
+      const labelSuffix = row.status === 'oom' ? (isEn ? ' (OOM)' : ' (超過)') : '';
+      const valLabel = `${row.tokPerSec} tok/s${labelSuffix}`;
+      const twoLine = estW(name) + estW(valLabel) + 10 > innerW;
+      const labelY = cursorY;
+      const valY = twoLine ? cursorY + 17 : cursorY;
+      const valX = twoLine ? padL : width - padR;
+      const valAnchor = twoLine ? 'start' : 'end';
+      const barY = valY + 6;
+      const barH = 13;
+      const w = Math.max(4, Number(((row.tokPerSec / maxTok) * innerW).toFixed(1)));
+      const isSelected = row.chipId === selectedChipId;
+      const isOom = row.status === 'oom' || row.status === 'swap_risk';
+      const barClass = isOom ? 'kv-bar-oom' : isSelected ? 'kv-bar-selected' : 'kv-bar';
+      cursorY = barY + barH + 21;
+      return { name, valLabel, labelY, valY, valX, valAnchor, barY, barH, w, barClass };
+    });
+
+    const axisY = Math.max(40, cursorY - 12);
+    const height = axisY + 24;
 
     const svg = svgEl('svg', {
       viewBox: `0 0 ${width} ${height}`,
+      width,
+      height,
       role: 'img',
       'aria-label': isEn
         ? 'Theoretical token generation speed comparison across Apple Silicon chips'
         : 'Apple Silicon 各チップの理論推論速度 (tok/s) 比較グラフ',
     });
 
-    // 縦グリッド線
-    for (let i = 0; i <= 4; i += 1) {
-      const val = (maxTok / 4) * i;
-      const x = padL + (val / maxTok) * innerW;
-      svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: height - padB, class: 'kv-grid-line' }));
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width, height, fill: '#ffffff' }));
+
+    const ticks = [
+      { x: padL, anchor: 'start', label: '0' },
+      { x: padL + innerW * 0.5, anchor: 'middle', label: String(Math.round(maxTok * 0.5)) },
+      { x: width - padR, anchor: 'end', label: `${Math.round(maxTok)} tok/s` },
+    ];
+    ticks.forEach((tk) => {
+      svg.appendChild(svgEl('line', { x1: tk.x, y1: 12, x2: tk.x, y2: axisY, class: 'kv-grid-line' }));
       svg.appendChild(
-        svgEl(
-          'text',
-          { x, y: height - 8, 'text-anchor': 'middle', class: 'kv-axis-label' },
-          `${Math.round(val)}`,
-        ),
+        svgEl('text', { x: tk.x, y: height - 6, 'text-anchor': tk.anchor, class: 'kv-axis-label' }, tk.label),
       );
-    }
+    });
+    svg.appendChild(svgEl('line', { x1: padL, y1: axisY, x2: width - padR, y2: axisY, stroke: '#52525b', 'stroke-width': 1.1 }));
 
-    rows.forEach((row, idx) => {
-      const cy = padT + idx * rowH + rowH / 2;
-      const w = Math.max(3, (row.tokPerSec / maxTok) * innerW);
-      const isSelected = row.chipId === selectedChipId;
-      const isOom = row.status === 'oom' || row.status === 'swap_risk';
-
+    laid.forEach((b) => {
       svg.appendChild(
-        svgEl(
-          'text',
-          { x: padL - 8, y: cy + 4, 'text-anchor': 'end', class: 'kv-axis-label' },
-          `${row.chipName} (${row.ramGb}G)`,
-        ),
+        svgEl('text', { x: padL, y: b.labelY, 'text-anchor': 'start', class: 'kv-axis-label' }, b.name),
       );
-
-      let barClass = 'kv-bar';
-      if (isOom) barClass = 'kv-bar-oom';
-      else if (isSelected) barClass = 'kv-bar-selected';
-
       svg.appendChild(
-        svgEl('rect', {
-          x: padL,
-          y: cy - barH / 2,
-          width: w,
-          height: barH,
-          rx: 3,
-          class: barClass,
-        }),
+        svgEl('text', { x: b.valX, y: b.valY, 'text-anchor': b.valAnchor, class: 'kv-bar-label' }, b.valLabel),
       );
-
-      const labelSuffix = row.status === 'oom' ? (isEn ? ' (OOM)' : ' (超過)') : '';
-      svg.appendChild(
-        svgEl(
-          'text',
-          { x: padL + w + 6, y: cy + 4, class: 'kv-bar-label' },
-          `${row.tokPerSec} tok/s${labelSuffix}`,
-        ),
-      );
+      svg.appendChild(svgEl('rect', { x: padL, y: b.barY, width: innerW, height: b.barH, rx: 2, fill: '#f1f5f9' }));
+      svg.appendChild(svgEl('rect', { x: padL, y: b.barY, width: b.w, height: b.barH, rx: 2, class: b.barClass }));
     });
 
     elChipChart.appendChild(svg);
@@ -279,29 +277,33 @@ export function initSpeedKvCalculator(cfg) {
     if (!elCtxChart) return;
     while (elCtxChart.firstChild) elCtxChart.removeChild(elCtxChart.firstChild);
 
-    const width = 680;
-    const height = 220;
-    const padL = 52;
+    const width = 360;
+    const height = 236;
+    const padL = 48;
     const padR = 54;
-    const padT = 20;
-    const padB = 34;
+    const padT = 22;
+    const padB = 32;
     const innerW = width - padL - padR;
     const innerH = height - padT - padB;
 
     const maxMem = Math.max(metalLimitGb * 1.18, ...curve.map((p) => p.totalRequiredGb), 16);
     const maxTok = Math.max(20, ...curve.map((p) => p.theoreticalTokPerSec)) * 1.15;
 
-    const xOf = (idx) => padL + (idx / (curve.length - 1)) * innerW;
+    const xOf = (idx) => padL + (idx / Math.max(1, curve.length - 1)) * innerW;
     const yMem = (gb) => padT + innerH - (gb / maxMem) * innerH;
     const yTok = (t) => padT + innerH - (t / maxTok) * innerH;
 
     const svg = svgEl('svg', {
       viewBox: `0 0 ${width} ${height}`,
+      width,
+      height,
       role: 'img',
       'aria-label': isEn
         ? 'Required memory and tok/s across context lengths from 4k to 128k'
         : 'コンテキスト長 4k〜128k での必要メモリと推論速度推移グラフ',
     });
+
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width, height, fill: '#ffffff' }));
 
     // 横グリッド線
     for (let i = 0; i <= 4; i += 1) {
@@ -310,24 +312,39 @@ export function initSpeedKvCalculator(cfg) {
       const tokTick = (maxTok * (4 - i)) / 4;
       svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: width - padR, y2: y, class: 'kv-grid-line' }));
       svg.appendChild(
-        svgEl('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', class: 'kv-axis-label' }, `${gbTick.toFixed(0)}G`),
+        svgEl('text', { x: padL - 6, y: y + 5, 'text-anchor': 'end', class: 'kv-axis-label' }, `${gbTick.toFixed(0)}G`),
       );
       svg.appendChild(
-        svgEl('text', { x: width - padR + 6, y: y + 4, class: 'kv-axis-label' }, `${tokTick.toFixed(0)}/s`),
+        svgEl('text', { x: width - padR + 6, y: y + 5, class: 'kv-axis-label' }, `${tokTick.toFixed(0)}/s`),
       );
     }
 
     // Metal 作業メモリ上限ライン
     if (metalLimitGb <= maxMem) {
       const limY = yMem(metalLimitGb);
+      const labelY = Math.max(padT + 14, Math.min(padT + innerH - 6, limY - 5));
+      const first = curve[0];
+      const last = curve[curve.length - 1];
+      const clearL = first
+        ? Math.min(Math.abs(yMem(first.totalRequiredGb) - labelY), Math.abs(yTok(first.theoreticalTokPerSec) - labelY))
+        : 0;
+      const clearR = last
+        ? Math.min(Math.abs(yMem(last.totalRequiredGb) - labelY), Math.abs(yTok(last.theoreticalTokPerSec) - labelY))
+        : 0;
+      const placeRight = clearR > clearL + 2;
       svg.appendChild(
         svgEl('line', { x1: padL, y1: limY, x2: width - padR, y2: limY, class: 'kv-limit-line' }),
       );
       svg.appendChild(
         svgEl(
           'text',
-          { x: padL + 6, y: Math.max(padT + 11, limY - 5), class: 'kv-limit-label' },
-          isEn ? `Metal Limit (${metalLimitGb} GiB)` : `Metal推奨上限 (${metalLimitGb} GiB)`,
+          {
+            x: placeRight ? width - padR - 4 : padL + 4,
+            y: labelY,
+            'text-anchor': placeRight ? 'end' : 'start',
+            class: 'kv-limit-label',
+          },
+          `Metal (${metalLimitGb}G)`,
         ),
       );
     }
@@ -342,7 +359,7 @@ export function initSpeedKvCalculator(cfg) {
     curve.forEach((p, idx) => {
       const x = xOf(idx);
       svg.appendChild(
-        svgEl('text', { x, y: height - 10, 'text-anchor': 'middle', class: 'kv-axis-label' }, `${p.contextK}k`),
+        svgEl('text', { x, y: height - 8, 'text-anchor': 'middle', class: 'kv-axis-label' }, `${p.contextK}k`),
       );
       svg.appendChild(svgEl('circle', { cx: x, cy: yMem(p.totalRequiredGb), r: 3.5, fill: 'var(--accent-dark)' }));
       svg.appendChild(svgEl('circle', { cx: x, cy: yTok(p.theoreticalTokPerSec), r: 3.5, fill: 'var(--emerald)' }));

@@ -1,8 +1,8 @@
 ---
 /**
  * Pure-SVG charts for each of the 112 compatibility detail pages (56 JA + 56 EN).
- * Panel 1: 4K/8K/16K/32K stacked memory bar vs Metal ceiling + decode tok/s.
- * Panel 2: Same-model 7-Mac cost-performance scatter plot highlighting current hardware.
+ * Mobile-first 360-unit viewBox with 13.5px SVG text (>= 10px rendered on 375px),
+ * zero text overlap, and zero viewBox clipping.
  */
 interface ContextPoint {
   contextK: number;
@@ -45,21 +45,21 @@ interface Props {
 const { entry, allEntries, lang = 'ja' } = Astro.props;
 const isEn = lang === 'en';
 
-// Panel 1: Context memory stack vs Metal ceiling (viewBox 600 x 238)
-const mx0 = 76;
-const mx1 = 468;
+// Panel 1: 4K-32K stacked memory bar vs Metal ceiling (viewBox 360 x 304)
+const mx0 = 14;
+const mx1 = 346;
 const myStart = 50;
-const rowStep = 40;
-const maxMem = Math.ceil(Math.max(entry.hw.metalLimitGb, ...entry.points.map((p) => p.totalRequiredGb)) * 1.15);
+const rowStep = 52;
+const maxMem = Math.ceil(Math.max(entry.hw.metalLimitGb, ...entry.points.map((p) => p.totalRequiredGb)) * 1.12);
 const memX = (gb: number) => Number((mx0 + (Math.max(0, gb) / maxMem) * (mx1 - mx0)).toFixed(1));
 const metalLineX = memX(entry.hw.metalLimitGb);
 
-// Panel 2: Same-model 7-Mac price vs tok/s scatter (viewBox 600 x 238)
+// Panel 2: Same-model 7-Mac price vs tok/s scatter (viewBox 360 x 272)
 const peers = allEntries.filter((e) => e.model.id === entry.model.id);
-const sx0 = 64;
-const sx1 = 568;
-const sy0 = 32;
-const sy1 = 184;
+const sx0 = 46;
+const sx1 = 334;
+const sy0 = 42;
+const sy1 = 204;
 const pMin = isEn ? 500 : 80000;
 const pMax = isEn ? 5400 : 880000;
 const maxPeerTok = Math.max(10, Math.ceil(Math.max(...peers.map((p) => p.headlineTokPerSec)) / 10) * 10);
@@ -102,22 +102,20 @@ const pTicks = isEn
     </figcaption>
     <div class="sb-viz-frame">
       <svg
-        viewBox="0 0 600 238"
-        width="600"
-        height="238"
+        viewBox="0 0 360 304"
+        width="360"
+        height="304"
         role="img"
         aria-label={isEn
           ? `Stacked bar chart comparing 4K to 32K memory usage against the ${entry.hw.metalLimitGb} GiB Metal ceiling`
           : `4Kから32Kまでの重みとKVキャッシュ合計メモリとMetal上限 ${entry.hw.metalLimitGb} GiB の比較棒グラフ`}
       >
-        <rect x="0" y="0" width="600" height="238" rx="2" fill="#ffffff" />
+        <rect x="0" y="0" width="360" height="304" rx="2" fill="#ffffff" />
 
-        <line x1={mx0} y1="36" x2={mx0} y2="206" stroke="#52525b" stroke-width="1.2" />
-        <line x1={metalLineX} y1="32" x2={metalLineX} y2="208" stroke="#991b1b" stroke-width="2" stroke-dasharray="5 3" />
         <text
-          x={Math.min(520, Math.max(mx0 + 54, metalLineX))}
-          y="22"
-          font-size="13"
+          x="180"
+          y="21"
+          font-size="13.5"
           font-weight="800"
           fill="#991b1b"
           text-anchor="middle"
@@ -126,6 +124,8 @@ const pTicks = isEn
             ? `Metal ${entry.hw.metalLimitGb} GiB (${entry.hw.isMeasuredMetalLimit ? 'Meas.' : 'Est.'})`
             : `Metal上限 ${entry.hw.metalLimitGb} GiB（${entry.hw.isMeasuredMetalLimit ? '実測' : '推算'}）`}
         </text>
+        <line x1={mx0} y1="32" x2={mx0} y2="254" stroke="#52525b" stroke-width="1.2" />
+        <line x1={metalLineX} y1="30" x2={metalLineX} y2="254" stroke="#991b1b" stroke-width="2" stroke-dasharray="5 3" />
 
         {entry.points.map((pt, i) => {
           const y = myStart + i * rowStep;
@@ -137,26 +137,27 @@ const pTicks = isEn
           const tag = pt.measuredTokPerSec !== null ? (isEn ? 'Meas.' : '実測') : (isEn ? 'Est.' : '推算');
           return (
             <g>
-              <text x={mx0 - 10} y={y + 17} font-size="13" font-weight="700" fill="#0a0a0b" text-anchor="end">
+              <text x={mx0} y={y} font-size="13.5" font-weight="700" fill="#0a0a0b" text-anchor="start">
                 {`${pt.contextK}K`}
               </text>
-              <rect x={mx0} y={y} width={wBar} height="24" fill="#0f172a" />
-              <rect x={mx0 + wBar} y={y} width={kvBar} height="24" fill="#0369a1" />
-              <rect x={mx0 + wBar + kvBar} y={y} width={rtBar} height="24" fill="#64748b" />
-              <text x={mx1 + 10} y={y + 16.5} font-size="13" font-weight="700" fill={speedColor}>
+              <text x={mx1} y={y} font-size="13.5" font-weight="700" fill={speedColor} text-anchor="end">
                 {`${pt.totalRequiredGb}G · ${speed}t/s (${tag})`}
               </text>
+              <rect x={mx0} y={y + 7} width={mx1 - mx0} height="18" rx="2" fill="#f1f5f9" />
+              <rect x={mx0} y={y + 7} width={wBar} height="18" fill="#0f172a" />
+              <rect x={mx0 + wBar} y={y + 7} width={kvBar} height="18" fill="#0369a1" />
+              <rect x={mx0 + wBar + kvBar} y={y + 7} width={rtBar} height="18" fill="#64748b" />
             </g>
           );
         })}
 
-        <g transform="translate(78, 224)">
-          <rect x="0" y="-10" width="12" height="10" fill="#0f172a" />
-          <text x="17" y="-1" font-size="13" fill="#334155">{isEn ? 'Weights' : '重み'}</text>
-          <rect x="82" y="-10" width="12" height="10" fill="#0369a1" />
-          <text x="99" y="-1" font-size="13" fill="#334155">{isEn ? 'KV Cache' : 'KVキャッシュ'}</text>
-          <rect x="190" y="-10" width="12" height="10" fill="#64748b" />
-          <text x="207" y="-1" font-size="13" fill="#334155">{isEn ? 'Runtime 0.8G' : '作業領域 0.8G'}</text>
+        <g transform="translate(14, 286)">
+          <rect x="0" y="-11" width="11" height="11" fill="#0f172a" />
+          <text x="15" y="-1" font-size="13.5" fill="#334155">{isEn ? 'Weights' : '重み'}</text>
+          <rect x="96" y="-11" width="11" height="11" fill="#0369a1" />
+          <text x="111" y="-1" font-size="13.5" fill="#334155">{isEn ? 'KV Cache' : 'KV'}</text>
+          <rect x="206" y="-11" width="11" height="11" fill="#64748b" />
+          <text x="221" y="-1" font-size="13.5" fill="#334155">{isEn ? 'Run 0.8G' : '作業 0.8G'}</text>
         </g>
       </svg>
     </div>
@@ -170,15 +171,15 @@ const pTicks = isEn
     </figcaption>
     <div class="sb-viz-frame">
       <svg
-        viewBox="0 0 600 238"
-        width="600"
-        height="238"
+        viewBox="0 0 360 272"
+        width="360"
+        height="272"
         role="img"
         aria-label={isEn
           ? `Scatter plot of price versus decode speed for ${entry.model.shortName} across 7 Apple Silicon tiers`
           : `${entry.model.shortName} を7つのApple Silicon構成で動かした際の価格対速度散布図`}
       >
-        <rect x="0" y="0" width="600" height="238" rx="2" fill="#ffffff" />
+        <rect x="0" y="0" width="360" height="272" rx="2" fill="#ffffff" />
         <line x1={sx0} y1={sy0} x2={sx0} y2={sy1} stroke="#52525b" stroke-width="1.2" />
         <line x1={sx0} y1={sy1} x2={sx1} y2={sy1} stroke="#52525b" stroke-width="1.2" />
 
@@ -187,23 +188,23 @@ const pTicks = isEn
           return (
             <g>
               <line x1={sx0} y1={y} x2={sx1} y2={y} stroke="#e4e4e0" stroke-dasharray={yt === 0 ? undefined : '4 4'} />
-              <text x={sx0 - 8} y={y + 4} font-size="13" fill="#334155" text-anchor="end">{yt}</text>
+              <text x={sx0 - 6} y={y + 4.5} font-size="13.5" fill="#334155" text-anchor="end">{yt}</text>
             </g>
           );
         })}
-        <text x={sx0 - 8} y={sy0 - 12} font-size="13" font-weight="700" fill="#0a0a0b" text-anchor="end">tok/s</text>
+        <text x={sx0 - 4} y="22" font-size="13.5" font-weight="700" fill="#0a0a0b" text-anchor="end">tok/s</text>
 
         {pTicks.map((t) => {
           const x = mapPX(t.v);
           return (
             <g>
               <line x1={x} y1={sy0} x2={x} y2={sy1} stroke="#e4e4e0" stroke-dasharray="3 4" />
-              <text x={x} y={sy1 + 19} font-size="13" fill="#334155" text-anchor="middle">{t.l}</text>
+              <text x={x} y={sy1 + 21} font-size="13.5" fill="#334155" text-anchor="middle">{t.l}</text>
             </g>
           );
         })}
-        <text x={(sx0 + sx1) / 2} y="226" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">
-          {isEn ? 'Base Reference Price (log scale, USD)' : '本体参考価格（対数軸・円目安）'}
+        <text x="190" y="256" font-size="13.5" font-weight="700" fill="#334155" text-anchor="middle">
+          {isEn ? 'Base Reference Price (log, USD)' : '本体参考価格（対数軸・円目安）'}
         </text>
 
         {peers.map((p) => {
@@ -212,21 +213,24 @@ const pTicks = isEn
           const cy = mapPY(p.headlineTokPerSec);
           const isCur = p.slug === entry.slug;
           const fill = scatterColor[p.verdict] ?? '#0369a1';
-          const alignEnd = cx > 420;
+          const labelStr = `${p.hw.shortLabel} (${p.headlineTokPerSec}t/s)`;
+          const estW = labelStr.length * 8.4 + 6;
+          const labelX = Number(Math.max(sx0 + 6, Math.min(352 - estW, cx - estW / 2)).toFixed(1));
+          const labelY = cy < 86 ? Math.min(sy1 - 8, cy + 24) : Math.max(sy0 + 14, cy - 15);
           return (
             <g>
-              {isCur && <circle cx={cx} cy={cy} r="11" fill="none" stroke="#b93212" stroke-width="2.2" />}
-              <circle cx={cx} cy={cy} r={isCur ? 6.5 : 5} fill={fill} stroke="#ffffff" stroke-width="1.3" />
+              {isCur && <circle cx={cx} cy={cy} r="10.5" fill="none" stroke="#b93212" stroke-width="2.2" />}
+              <circle cx={cx} cy={cy} r={isCur ? 6 : 4.8} fill={fill} stroke="#ffffff" stroke-width="1.3" />
               {isCur && (
                 <text
-                  x={alignEnd ? cx - 14 : cx + 14}
-                  y={cy < 60 ? cy + 16 : cy - 8}
-                  font-size="13"
+                  x={labelX}
+                  y={labelY}
+                  font-size="13.5"
                   font-weight="800"
                   fill="#0a0a0b"
-                  text-anchor={alignEnd ? 'end' : 'start'}
+                  text-anchor="start"
                 >
-                  {`${p.hw.shortLabel} (${p.headlineTokPerSec} t/s)`}
+                  {labelStr}
                 </text>
               )}
             </g>

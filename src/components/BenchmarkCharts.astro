@@ -1,5 +1,5 @@
 ---
-// M4 Mac mini (16GB) 実測ベンチマーク結果を視覚化するインラインSVGグラフ
+// M4 Mac mini (16GB) 実測ベンチマーク結果を視覚化するインラインSVGグラフ（モバイル360幅基準・換算10px+）
 ---
 
 <div class="chart-grid">
@@ -7,33 +7,36 @@
     <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
       図1：中長文 Decode 生成速度（tok/s）の実測比較 — 高いほど高速
     </figcaption>
-    <svg viewBox="0 0 600 230" width="600" height="230" role="img" aria-label="中長文 Decode 速度のBefore/After実測グラフ: Before 10.30, Stock最適化 15.53, M4専用カスタム 16.21 tok/s">
-      <rect x="0" y="0" width="600" height="230" rx="8" fill="#f8fafc" />
-      <line x1="196" y1="26" x2="196" y2="188" stroke="#64748b" stroke-width="1.5" />
-      <line x1="286" y1="26" x2="286" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
-      <line x1="376" y1="26" x2="376" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
-      <line x1="466" y1="26" x2="466" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
+    <svg viewBox="0 0 360 218" width="360" height="218" role="img" aria-label="中長文 Decode 速度のBefore/After実測グラフ: Before 10.30, Stock最適化 15.53, M4専用カスタム 16.21 tok/s">
+      <rect x="0" y="0" width="360" height="218" rx="6" fill="#f8fafc" />
+      <line x1="14" y1="18" x2="14" y2="188" stroke="#64748b" stroke-width="1.4" />
+      <line x1="106.2" y1="18" x2="106.2" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
+      <line x1="198.4" y1="18" x2="198.4" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
+      <line x1="290.7" y1="18" x2="290.7" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
 
-      <text x="196" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">0</text>
-      <text x="286" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">5</text>
-      <text x="376" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">10</text>
-      <text x="466" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">15</text>
-      <text x="556" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">tok/s</text>
+      <text x="14" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="start">0</text>
+      <text x="106.2" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">5</text>
+      <text x="198.4" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">10</text>
+      <text x="290.7" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">15</text>
+      <text x="346" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="end">tok/s</text>
 
-      <!-- Before: 10.30 (18 px per tok/s) -->
-      <text x="186" y="61" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="end">Before（標準設定）</text>
-      <rect x="196" y="40" width="185.4" height="30" rx="5" fill="#475569" />
-      <text x="389" y="61" font-size="13.5" font-weight="700" fill="#0f172a">10.30 tok/s</text>
+      <!-- Before: 10.30 / 18 * 332 = 190.0 -->
+      <text x="14" y="36" font-size="13.5" font-weight="700" fill="#0f172a">Before（標準設定）</text>
+      <text x="346" y="36" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="end">10.30 tok/s</text>
+      <rect x="14" y="43" width="332" height="20" rx="4" fill="#e2e8f0" />
+      <rect x="14" y="43" width="190.0" height="20" rx="4" fill="#475569" />
 
-      <!-- After 1: 15.53 -->
-      <text x="186" y="113" font-size="13.5" font-weight="700" fill="#0c4a6e" text-anchor="end">After ①（標準最適化）</text>
-      <rect x="196" y="92" width="279.5" height="30" rx="5" fill="#0369a1" />
-      <text x="483" y="113" font-size="13.5" font-weight="700" fill="#0c4a6e">15.53 (+50.8%)</text>
+      <!-- After 1: 15.53 / 18 * 332 = 286.4 -->
+      <text x="14" y="92" font-size="13.5" font-weight="700" fill="#0c4a6e">After ①（標準最適化）</text>
+      <text x="346" y="92" font-size="13.5" font-weight="700" fill="#0c4a6e" text-anchor="end">15.53 (+50.8%)</text>
+      <rect x="14" y="99" width="332" height="20" rx="4" fill="#e2e8f0" />
+      <rect x="14" y="99" width="286.4" height="20" rx="4" fill="#0369a1" />
 
-      <!-- After 2: 16.21 -->
-      <text x="186" y="165" font-size="13.5" font-weight="700" fill="#065f46" text-anchor="end">After ②（M4カスタム）</text>
-      <rect x="196" y="144" width="291.8" height="30" rx="5" fill="#065f46" />
-      <text x="495" y="165" font-size="13.5" font-weight="800" fill="#065f46">16.21 (+57.4%)</text>
+      <!-- After 2: 16.21 / 18 * 332 = 299.0 -->
+      <text x="14" y="148" font-size="13.5" font-weight="700" fill="#065f46">After ②（M4カスタム）</text>
+      <text x="346" y="148" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="end">16.21 (+57.4%)</text>
+      <rect x="14" y="155" width="332" height="20" rx="4" fill="#e2e8f0" />
+      <rect x="14" y="155" width="299.0" height="20" rx="4" fill="#065f46" />
     </svg>
     <p style="font-size: 0.82rem; color: #334155; margin: 0.6rem 0 0;">
       条件: Apple M4 Mac mini (16GB) / Ternary-Bonsai-2.5-27B-Q2_0-mtp / ~995 tok 入力→192 tok 生成 × 4回中央値。
@@ -44,32 +47,35 @@
     <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
       図2：メモリ占有の削減（Dirty Malloc Large ヒープ MB）— 低いほど16GB機で安定稼働
     </figcaption>
-    <svg viewBox="0 0 600 230" width="600" height="230" role="img" aria-label="Dirty Malloc Large ヒープ削減の実測グラフ: Before 2374 MB, Stock最適化 213 MB, M4専用カスタム 236 MB">
-      <rect x="0" y="0" width="600" height="230" rx="8" fill="#f8fafc" />
-      <line x1="196" y1="26" x2="196" y2="188" stroke="#64748b" stroke-width="1.5" />
-      <line x1="304" y1="26" x2="304" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
-      <line x1="412" y1="26" x2="412" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
-      <line x1="520" y1="26" x2="520" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
+    <svg viewBox="0 0 360 218" width="360" height="218" role="img" aria-label="Dirty Malloc Large ヒープ削減の実測グラフ: Before 2374 MB, Stock最適化 213 MB, M4専用カスタム 236 MB">
+      <rect x="0" y="0" width="360" height="218" rx="6" fill="#f8fafc" />
+      <line x1="14" y1="18" x2="14" y2="188" stroke="#64748b" stroke-width="1.4" />
+      <line x1="124.7" y1="18" x2="124.7" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
+      <line x1="235.3" y1="18" x2="235.3" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
+      <line x1="346" y1="18" x2="346" y2="188" stroke="#cbd5e1" stroke-dasharray="4 4" />
 
-      <text x="196" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">0</text>
-      <text x="304" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">1,000</text>
-      <text x="412" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">2,000</text>
-      <text x="520" y="212" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">3,000 MB</text>
+      <text x="14" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="start">0</text>
+      <text x="124.7" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">1,000</text>
+      <text x="235.3" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">2,000</text>
+      <text x="346" y="206" font-size="13.5" font-weight="600" fill="#334155" text-anchor="end">3,000 MB</text>
 
-      <!-- Before: 2374 MB (scale: 0.108 px/MB) -->
-      <text x="186" y="61" font-size="13.5" font-weight="700" fill="#991b1b" text-anchor="end">Before（RAMキャッシュ）</text>
-      <rect x="196" y="40" width="256.4" height="30" rx="5" fill="#991b1b" />
-      <text x="460" y="61" font-size="13.5" font-weight="800" fill="#991b1b">2,374 MB</text>
+      <!-- Before: 2374 / 3000 * 332 = 262.7 -->
+      <text x="14" y="36" font-size="13.5" font-weight="700" fill="#991b1b">Before（RAMキャッシュ）</text>
+      <text x="346" y="36" font-size="13.5" font-weight="800" fill="#991b1b" text-anchor="end">2,374 MB</text>
+      <rect x="14" y="43" width="332" height="20" rx="4" fill="#e2e8f0" />
+      <rect x="14" y="43" width="262.7" height="20" rx="4" fill="#991b1b" />
 
-      <!-- After 1: 213 MB -->
-      <text x="186" y="113" font-size="13.5" font-weight="700" fill="#0c4a6e" text-anchor="end">After ①（標準最適化）</text>
-      <rect x="196" y="92" width="23.0" height="30" rx="5" fill="#0369a1" />
-      <text x="227" y="113" font-size="13.5" font-weight="700" fill="#0c4a6e">213 MB (-91.0%)</text>
+      <!-- After 1: 213 / 3000 * 332 = 23.6 -->
+      <text x="14" y="92" font-size="13.5" font-weight="700" fill="#0c4a6e">After ①（標準最適化）</text>
+      <text x="346" y="92" font-size="13.5" font-weight="700" fill="#0c4a6e" text-anchor="end">213 MB (-91.0%)</text>
+      <rect x="14" y="99" width="332" height="20" rx="4" fill="#e2e8f0" />
+      <rect x="14" y="99" width="23.6" height="20" rx="4" fill="#0369a1" />
 
-      <!-- After 2: 236 MB -->
-      <text x="186" y="165" font-size="13.5" font-weight="700" fill="#065f46" text-anchor="end">After ②（M4カスタム）</text>
-      <rect x="196" y="144" width="25.5" height="30" rx="5" fill="#065f46" />
-      <text x="230" y="165" font-size="13.5" font-weight="800" fill="#065f46">236 MB (-90.1%)</text>
+      <!-- After 2: 236 / 3000 * 332 = 26.1 -->
+      <text x="14" y="148" font-size="13.5" font-weight="700" fill="#065f46">After ②（M4カスタム）</text>
+      <text x="346" y="148" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="end">236 MB (-90.1%)</text>
+      <rect x="14" y="155" width="332" height="20" rx="4" fill="#e2e8f0" />
+      <rect x="14" y="155" width="26.1" height="20" rx="4" fill="#065f46" />
     </svg>
     <p style="font-size: 0.82rem; color: #334155; margin: 0.6rem 0 0;">
       --cache-ram 0 と --no-webui --no-slots -sm none の組み合わせにより、物理フットプリントも 2.840 GB → 0.897 GB（-68.4%）へ縮小。

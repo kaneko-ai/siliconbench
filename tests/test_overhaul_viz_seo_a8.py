@@ -318,3 +318,228 @@ def test_pure_svg_viz_and_unified_chrome_coverage() -> None:
     assert errors == [], "\n".join(errors[:30])
     assert svg_pages == 158, f"expected 158 non-policy pages with <svg>, got {svg_pages}"
     assert chrome_pages == 147, f"expected 147 article/benchmark/matrix/dataset pages, got {chrome_pages}"
+
+
+def test_verify_runtime_exact_a8_whitelist_accepts_unmodified_and_rejects_tampering() -> None:
+    """Negative & positive tests for scripts/verify_runtime.mjs exact-match A8 whitelist."""
+    script = r"""
+import assert from 'node:assert/strict';
+import { buildAffiliateWhitelists, validateAffiliateDomSnapshot } from './scripts/verify_runtime.mjs';
+
+const wl = buildAffiliateWhitelists();
+assert.equal(wl.exactA8SlotRules.size, 4);
+
+const textRule = wl.exactA8SlotRules.get('xserver-vps-cloud:text');
+const bannerRule = wl.exactA8SlotRules.get('xserver-vps-cloud:banner');
+const [regUrl, regInfo] = [...wl.exactRegisteredMap.entries()][0];
+
+// 1. Valid unmodified A8 slot + valid registered affiliate passes cleanly
+const ok = validateAffiliateDomSnapshot({
+  anchors: [
+    {
+      href: textRule.href,
+      rel: 'nofollow',
+      inActiveA8Slot: true,
+      a8SlotKey: 'xserver-vps-cloud',
+      a8Material: 'text',
+      slotPixelSrcs: [textRule.pixelSrc],
+      slotBannerSrcs: [],
+    },
+    {
+      href: bannerRule.href,
+      rel: 'nofollow',
+      inActiveA8Slot: true,
+      a8SlotKey: 'xserver-vps-cloud',
+      a8Material: 'banner',
+      slotPixelSrcs: [bannerRule.pixelSrc],
+      slotBannerSrcs: [bannerRule.bannerSrc],
+    },
+    {
+      href: regUrl,
+      rel: 'nofollow sponsored noopener',
+      inActiveA8Slot: false,
+    },
+  ],
+  pixelSrcs: [textRule.pixelSrc, bannerRule.pixelSrc, regInfo.trackingPixelUrl].filter(Boolean),
+  untagged: 0,
+}, wl);
+assert.deepEqual(ok.bad, []);
+assert.deepEqual(ok.badPixels, []);
+
+// 2. Tampered A8 rel (added noreferrer or sponsored) must FAIL
+const badRel = validateAffiliateDomSnapshot({
+  anchors: [{
+    href: textRule.href,
+    rel: 'nofollow noreferrer',
+    inActiveA8Slot: true,
+    a8SlotKey: 'xserver-vps-cloud',
+    a8Material: 'text',
+    slotPixelSrcs: [textRule.pixelSrc],
+    slotBannerSrcs: [],
+  }],
+  pixelSrcs: [textRule.pixelSrc],
+  untagged: 0,
+}, wl);
+assert.ok(badRel.bad.length === 1 && badRel.bad[0].includes('a8-rel-mismatch'));
+
+// 3. A8 issued URL placed outside .a8-slot-code must FAIL
+const leakedOutside = validateAffiliateDomSnapshot({
+  anchors: [{ href: textRule.href, rel: 'nofollow', inActiveA8Slot: false }],
+  pixelSrcs: [textRule.pixelSrc],
+  untagged: 0,
+}, wl);
+assert.ok(leakedOutside.bad.length === 1 && leakedOutside.bad[0].includes('unregistered-affiliate-url'));
+
+// 4. Tampered A8 0.gif pixel must FAIL
+const badPixel = validateAffiliateDomSnapshot({
+  anchors: [{
+    href: textRule.href,
+    rel: 'nofollow',
+    inActiveA8Slot: true,
+    a8SlotKey: 'xserver-vps-cloud',
+    a8Material: 'text',
+    slotPixelSrcs: ['https://www16.a8.net/0.gif?a8mat=TAMPERED'],
+    slotBannerSrcs: [],
+  }],
+  pixelSrcs: ['https://www16.a8.net/0.gif?a8mat=TAMPERED'],
+  untagged: 0,
+}, wl);
+assert.ok(badPixel.bad.some((x) => x.includes('a8-pixel-mismatch')));
+assert.ok(badPixel.badPixels.some((x) => x.includes('unwhitelisted-pixel')));
+
+// 5. Standard affiliate with noreferrer or missing sponsored must FAIL
+const badStd = validateAffiliateDomSnapshot({
+  anchors: [{ href: regUrl, rel: 'nofollow noreferrer', inActiveA8Slot: false }],
+  pixelSrcs: [regInfo.trackingPixelUrl].filter(Boolean),
+  untagged: 0,
+}, wl);
+assert.ok(badStd.bad.length === 1);
+
+console.log('WHITELIST_TESTS_OK');
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + "\n" + proc.stderr
+    assert "WHITELIST_TESTS_OK" in proc.stdout
+
+
+def test_3sec_verdict_cards_147_compact_and_zero_template_duplicates() -> None:
+    """All 147 3-sec verdict cards must be <=120 chars, <=4 lines at 375px, and 100% unique skeletons."""
+    json_out = Path("/tmp/ag-artifacts/verdict_audit_pytest.json")
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "audit_3sec_verdicts.py"),
+            "--dist",
+            str(DIST),
+            "--json-out",
+            str(json_out),
+            "--strict",
+        ],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + "\n" + proc.stderr
+    report = json.loads(json_out.read_text(encoding="utf-8"))
+    s = report["summary"]
+    assert s["card_count"] == 147
+    assert s["over_120_count"] == 0
+    assert s["over_4_lines_count"] == 0
+    assert s["unique_skeleton_count"] == 147
+    assert s["max_cluster_size"] == 1
+
+
+def test_legal_fv_pr_disclosure_and_external_transmission_3_items_all_161_pages() -> None:
+    """Guarantee FV PR disclosure on all ad pages + 1-click footer reachability to statutory 3-item external transmission."""
+    pages = _pages()
+    assert len(pages) == 161
+    ad_re = re.compile(r'(?:px\.a8\.net|af\.moshimo\.com|data-a8-slot=|rel="[^"]*sponsored)', re.I)
+
+    for url, p in pages:
+        raw = p.read_text(encoding="utf-8")
+        is_en = url.startswith("/en/")
+        m_pr = re.search(r'<aside\b[^>]*class="[^"]*\bsite-pr-disclosure\b[^"]*"[^>]*>(.*?)</aside>', raw, re.S | re.I)
+        assert m_pr is not None, f"{url}: missing .site-pr-disclosure"
+        pr_text = re.sub(r"<[^>]+>", " ", m_pr.group(1))
+        assert "PR" in pr_text, f"{url}: PR label missing in .site-pr-disclosure"
+        if is_en:
+            assert "affiliate" in pr_text.lower(), f"{url}: affiliate disclosure missing"
+        else:
+            assert "アフィリエイト広告" in pr_text, f"{url}: Japanese affiliate disclosure missing"
+
+        m_hdr = re.search(r"<header\b", raw, re.I)
+        assert m_hdr is not None and m_pr.start() < m_hdr.start(), f"{url}: PR disclosure must precede <header>"
+
+        m_ad = ad_re.search(raw)
+        if m_ad:
+            assert m_pr.start() < m_ad.start(), f"{url}: PR disclosure must precede first affiliate markup"
+
+        footer = raw[raw.rindex("<footer"):]
+        if is_en:
+            assert 'href="/en/privacy/' in footer, f"{url}: missing 1-click EN privacy link in footer"
+        else:
+            assert 'href="/privacy/' in footer, f"{url}: missing 1-click JA privacy link in footer"
+
+    # JA /privacy/ statutory 3-item check (総務省「外部送信規律」)
+    ja_priv = (DIST / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert 'id="external-transmission"' in ja_priv
+    assert 'class="privacy-ext-table"' in ja_priv
+    for token in (
+        "外部送信規律",
+        "① 送信される情報",
+        "② 送信先事業者名",
+        "③ 利用目的",
+        "Cookie",
+        "リファラ",
+        "株式会社ファンコミュニケーションズ",
+        "A8.net",
+        "Google LLC",
+        "GA4",
+        "Google Analytics 4",
+        "アフィリエイト広告の成果計測",
+        "アクセス解析",
+    ):
+        assert token in ja_priv, f"/privacy/: missing statutory token {token!r}"
+
+    # EN /en/privacy/ statutory 3-item check
+    en_priv = (DIST / "en" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert 'id="external-transmission"' in en_priv
+    assert 'class="privacy-ext-table"' in en_priv
+    for token in (
+        "External Transmission",
+        "(1) Information Transmitted",
+        "(2) Recipient",
+        "(3) Purpose of Use",
+        "Cookies",
+        "referrer",
+        "F@N Communications",
+        "A8.net",
+        "Google LLC",
+        "GA4",
+        "Google Analytics 4",
+    ):
+        assert token in en_priv, f"/en/privacy/: missing statutory token {token!r}"
+
+
+def test_favicon_and_head_seo_tags_all_161_pages() -> None:
+    """Verify /favicon.svg exists and every one of the 161 pages links favicon + valid head metadata."""
+    assert (DIST / "favicon.svg").is_file(), "dist/favicon.svg missing"
+    pages = _pages()
+    assert len(pages) == 161
+    for url, p in pages:
+        raw = p.read_text(encoding="utf-8")
+        m_head = re.search(r"<head\b[^>]*>(.*?)</head>", raw, flags=re.S | re.I)
+        assert m_head is not None, f"{url}: missing <head>"
+        head = m_head.group(1)
+        assert 'rel="icon"' in head and 'href="/favicon.svg"' in head, f"{url}: missing /favicon.svg link"
+        assert 'rel="canonical"' in head, f"{url}: missing canonical link"
+        assert 'property="og:url"' in head, f"{url}: missing og:url"
+        assert 'property="og:image"' in head, f"{url}: missing og:image"
+

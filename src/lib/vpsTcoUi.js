@@ -94,15 +94,20 @@ export function initTcoCalculator(cfg) {
     const host = $('chart');
     if (!host) return;
     const series = cumulativeSeries(input.macPrice, result.macPowerMonthly, result.selected.monthly, input.months);
-    const W = 640;
-    const H = 260;
-    const pad = { l: 92, r: 16, t: 16, b: 34 };
-    const maxY = Math.max(...series.map((p) => Math.max(p.mac, p.vps))) * 1.08;
-    const x = (m) => pad.l + (m / input.months) * (W - pad.l - pad.r);
+    const W = 360;
+    const H = 236;
+    const maxY = Math.max(1, ...series.map((p) => Math.max(p.mac, p.vps))) * 1.08;
+    const topLabel = fmtAxis(maxY);
+    let estTopW = 4;
+    for (const ch of String(topLabel)) estTopW += ch.charCodeAt(0) > 127 ? 13.8 : 8.2;
+    const pad = { l: Math.max(88, Math.min(116, Math.ceil(estTopW + 12))), r: 14, t: 22, b: 32 };
+    const x = (m) => pad.l + (m / Math.max(1, input.months)) * (W - pad.l - pad.r);
     const y = (v) => H - pad.b - (v / maxY) * (H - pad.t - pad.b);
 
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', t.chartAria);
 
@@ -114,22 +119,40 @@ export function initTcoCalculator(cfg) {
       return el;
     };
 
+    add('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' });
+
     // 横グリッド線と金額目盛り
     for (let i = 0; i <= 4; i += 1) {
       const v = (maxY / 4) * i;
       add('line', { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), class: 'tco-grid-line' });
-      add('text', { x: pad.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tco-axis-label' }, fmtAxis(v));
+      add('text', { x: pad.l - 6, y: y(v) + 5, 'text-anchor': 'end', class: 'tco-axis-label' }, fmtAxis(v));
     }
-    // 月目盛り（6ヶ月刻み）
-    for (let m = 0; m <= input.months; m += 6) {
-      add('text', { x: x(m), y: H - 12, 'text-anchor': 'middle', class: 'tco-axis-label' }, t.monthTick(m));
+    // 月目盛り（360px幅で重複しないステップ幅を自動選択）
+    const step = input.months <= 12 ? 4 : input.months <= 24 ? 8 : input.months <= 48 ? 12 : 24;
+    const mTicks = [];
+    for (let m = 0; m <= input.months; m += step) mTicks.push(m);
+    if (mTicks[mTicks.length - 1] !== input.months) {
+      if (input.months - mTicks[mTicks.length - 1] < step * 0.5) mTicks.pop();
+      mTicks.push(input.months);
     }
+    mTicks.forEach((m, idx) => {
+      const isLast = idx === mTicks.length - 1;
+      const anchor = idx === 0 ? 'start' : isLast ? 'end' : 'middle';
+      const tx = isLast ? Math.min(W - 6, x(m)) : x(m);
+      add('text', { x: tx, y: H - 8, 'text-anchor': anchor, class: 'tco-axis-label' }, t.monthTick(m));
+    });
 
     // 損益分岐月の縦線
     const be = result.selected.breakEven;
     if (be !== null && be <= input.months) {
-      add('line', { x1: x(be), x2: x(be), y1: pad.t, y2: H - pad.b, class: 'tco-be-line' });
-      add('text', { x: x(be) + 6, y: pad.t + 12, class: 'tco-be-label' }, t.beTick(be));
+      const bx = x(be);
+      const isRight = bx > 210;
+      add('line', { x1: bx, x2: bx, y1: pad.t, y2: H - pad.b, class: 'tco-be-line' });
+      add(
+        'text',
+        { x: isRight ? bx - 6 : bx + 6, y: pad.t + 13, 'text-anchor': isRight ? 'end' : 'start', class: 'tco-be-label' },
+        t.beTick(be),
+      );
     }
 
     const path = (key) =>

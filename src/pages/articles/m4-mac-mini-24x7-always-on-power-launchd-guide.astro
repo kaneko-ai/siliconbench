@@ -166,19 +166,23 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：自宅 M4 Mac mini 無停止運用の 4 層防御スタック</p>
-      <svg viewBox="0 0 760 220" role="img" aria-label="電源保護・OSスリープ防止・launchd制御・ログ保全の4層防御図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
-        <rect x="30" y="20" width="700" height="40" rx="8" fill="#e0f2fe" stroke="#0369a1" />
-        <text x="380" y="45" font-size="13" font-weight="800" fill="#0369a1" text-anchor="middle">第4層：スケジュール＆ログ保全（時刻ずらし launchd + ログサイズ監視 + SQLite WAL）</text>
+      <svg viewBox="0 0 360 322" width="360" height="322" role="img" aria-label="電源保護・OSスリープ防止・launchd制御・ログ保全の4層防御図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="360" height="322" rx="6" fill="#f8fafc" />
+        <rect x="14" y="14" width="332" height="66" rx="6" fill="#e0f2fe" stroke="#0369a1" />
+        <text x="26" y="38" font-size="13.5" font-weight="800" fill="#0369a1">第4層：スケジュール＆ログ保全</text>
+        <text x="26" y="62" font-size="13.5" fill="#0c4a6e">時刻ずらし launchd + ログ監視 + WAL</text>
 
-        <rect x="30" y="70" width="700" height="40" rx="8" fill="#d1fae5" stroke="#065f46" />
-        <text x="380" y="95" font-size="13" font-weight="800" fill="#065f46" text-anchor="middle">第3層：ジョブ個別スリープ防止（バッチ実行時は caffeinate -i で処理完了まで待機維持）</text>
+        <rect x="14" y="90" width="332" height="66" rx="6" fill="#d1fae5" stroke="#065f46" />
+        <text x="26" y="114" font-size="13.5" font-weight="800" fill="#065f46">第3層：ジョブ個別スリープ防止</text>
+        <text x="26" y="138" font-size="13.5" fill="#064e3b">バッチ実行中は caffeinate -i で維持</text>
 
-        <rect x="30" y="120" width="700" height="40" rx="8" fill="#fef3c7" stroke="#92400e" />
-        <text x="380" y="145" font-size="13" font-weight="800" fill="#92400e" text-anchor="middle">第2層：OS 常駐サーバー維持（llama-server は caffeinate -s + pmset 確認で常時待ち受け）</text>
+        <rect x="14" y="166" width="332" height="66" rx="6" fill="#fef3c7" stroke="#92400e" />
+        <text x="26" y="190" font-size="13.5" font-weight="800" fill="#92400e">第2層：OS 常駐サーバー維持</text>
+        <text x="26" y="214" font-size="13.5" fill="#78350f">caffeinate -s + pmset で常時待受</text>
 
-        <rect x="30" y="170" width="700" height="36" rx="8" fill="#f1f5f9" stroke="#475569" />
-        <text x="380" y="193" font-size="13" font-weight="800" fill="#1e293b" text-anchor="middle">第1層：物理電源保護（雷サージガード付きタップ + ワットチェッカーで実消費電力を監視）</text>
+        <rect x="14" y="242" width="332" height="66" rx="6" fill="#f1f5f9" stroke="#475569" />
+        <text x="26" y="266" font-size="13.5" font-weight="800" fill="#0f172a">第1層：物理電源保護</text>
+        <text x="26" y="290" font-size="13.5" fill="#334155">雷サージタップ + ワットチェッカー</text>
       </svg>
     </div>
 
@@ -220,33 +224,33 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：ポート 8080 競合を防ぐ 1 日のジョブ分散タイムライン例（JST）</p>
-      <svg viewBox="0 0 760 175" role="img" aria-label="06:30日次抽出、08:10・12:10・20:10別タスク、日曜21:00週次統合の分散スケジュール図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="760" height="175" rx="10" fill="#f8fafc" />
-        <line x1="40" y1="88" x2="720" y2="88" stroke="#475569" stroke-width="2" />
+      <svg viewBox="0 0 360 314" width="360" height="314" role="img" aria-label="06:30日次抽出、08:10・12:10・20:10別タスク、日曜21:00週次統合の分散スケジュール図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="360" height="314" rx="6" fill="#f8fafc" />
+        <line x1="28" y1="36" x2="28" y2="278" stroke="#475569" stroke-width="2" />
 
         <!-- Node 1 -->
-        <circle cx="110" cy="88" r="9" fill="#065f46" />
-        <rect x="42" y="20" width="136" height="48" rx="8" fill="#d1fae5" stroke="#065f46" />
-        <text x="110" y="40" font-size="12.5" font-weight="800" fill="#065f46" text-anchor="middle">06:30 日次バッチ</text>
-        <text x="110" y="57" font-size="12.5" fill="#064e3b" text-anchor="middle">収集＋ローカル抽出</text>
+        <circle cx="28" cy="45" r="8" fill="#065f46" />
+        <rect x="48" y="14" width="298" height="62" rx="6" fill="#d1fae5" stroke="#065f46" />
+        <text x="60" y="38" font-size="13.5" font-weight="800" fill="#065f46">06:30 日次バッチ</text>
+        <text x="60" y="60" font-size="13.5" fill="#064e3b">収集＋ローカル抽出</text>
 
         <!-- Node 2 -->
-        <circle cx="275" cy="88" r="9" fill="#0369a1" />
-        <rect x="207" y="108" width="136" height="48" rx="8" fill="#e0f2fe" stroke="#0369a1" />
-        <text x="275" y="128" font-size="12.5" font-weight="800" fill="#0369a1" text-anchor="middle">08:10 / 12:10 枠</text>
-        <text x="275" y="145" font-size="12.5" fill="#0c4a6e" text-anchor="middle">別ジョブ執筆（分離）</text>
+        <circle cx="28" cy="119" r="8" fill="#0369a1" />
+        <rect x="48" y="88" width="298" height="62" rx="6" fill="#e0f2fe" stroke="#0369a1" />
+        <text x="60" y="112" font-size="13.5" font-weight="800" fill="#0369a1">08:10 / 12:10 枠</text>
+        <text x="60" y="134" font-size="13.5" fill="#0c4a6e">別ジョブ執筆（時間帯分離）</text>
 
         <!-- Node 3 -->
-        <circle cx="465" cy="88" r="9" fill="#0369a1" />
-        <rect x="397" y="20" width="136" height="48" rx="8" fill="#e0f2fe" stroke="#0369a1" />
-        <text x="465" y="40" font-size="12.5" font-weight="800" fill="#0369a1" text-anchor="middle">20:10 夜間枠</text>
-        <text x="465" y="57" font-size="12.5" fill="#0c4a6e" text-anchor="middle">日次サマリー処理</text>
+        <circle cx="28" cy="193" r="8" fill="#0369a1" />
+        <rect x="48" y="162" width="298" height="62" rx="6" fill="#e0f2fe" stroke="#0369a1" />
+        <text x="60" y="186" font-size="13.5" font-weight="800" fill="#0369a1">20:10 夜間枠</text>
+        <text x="60" y="208" font-size="13.5" fill="#0c4a6e">日次サマリー処理</text>
 
         <!-- Node 4 -->
-        <circle cx="640" cy="88" r="9" fill="#92400e" />
-        <rect x="562" y="108" width="156" height="48" rx="8" fill="#fef3c7" stroke="#92400e" />
-        <text x="640" y="128" font-size="12.5" font-weight="800" fill="#92400e" text-anchor="middle">日曜 21:00 週次統合</text>
-        <text x="640" y="145" font-size="12.5" fill="#78350f" text-anchor="middle">採点＋レポート生成</text>
+        <circle cx="28" cy="267" r="8" fill="#92400e" />
+        <rect x="48" y="236" width="298" height="62" rx="6" fill="#fef3c7" stroke="#92400e" />
+        <text x="60" y="260" font-size="13.5" font-weight="800" fill="#92400e">日曜 21:00 週次統合</text>
+        <text x="60" y="282" font-size="13.5" fill="#78350f">採点＋レポート生成</text>
       </svg>
     </div>
 

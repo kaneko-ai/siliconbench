@@ -122,38 +122,15 @@ export function initSsdTransferCalculator(cfg) {
     while (elChart.firstChild) elChart.removeChild(elChart.firstChild);
 
     const rows = res.speedComparisons;
-    const width = 680;
-    const height = 190;
-    const padL = 225;
-    const padR = 110;
-    const padT = 18;
-    const padB = 26;
+    const width = 360;
+    const padL = 14;
+    const padR = 14;
     const innerW = width - padL - padR;
-    const innerH = height - padT - padB;
     const maxSec = Math.max(10, ...rows.map((r) => r.libraryTransferSec)) * 1.12;
-    const rowH = innerH / rows.length;
-    const barH = Math.min(22, rowH * 0.56);
 
-    const svg = svgEl('svg', {
-      viewBox: `0 0 ${width} ${height}`,
-      role: 'img',
-      'aria-label': isEn
-        ? 'Full library transfer time comparison across USB 3.2 Gen 2x2 (10Gbps fallback), USB4 (40Gbps), and internal SSD'
-        : 'USB 3.2 Gen 2x2（Mac 10Gbps 落ち）と USB4（40Gbps）の一括転送時間比較グラフ',
-    });
-
-    for (let i = 0; i <= 4; i += 1) {
-      const val = (maxSec / 4) * i;
-      const x = padL + (val / maxSec) * innerW;
-      svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: height - padB, class: 'kv-grid-line' }));
-      svg.appendChild(
-        svgEl('text', { x, y: height - 8, 'text-anchor': 'middle', class: 'kv-axis-label' }, `${Math.round(val)}s`),
-      );
-    }
-
-    rows.forEach((row, idx) => {
-      const cy = padT + idx * rowH + rowH / 2;
-      const w = Math.max(4, (row.libraryTransferSec / maxSec) * innerW);
+    let cursorY = 20;
+    const laid = rows.map((row) => {
+      const w = Math.max(4, Number(((row.libraryTransferSec / maxSec) * innerW).toFixed(1)));
       const barClass =
         row.id === 'usb32_mac_fallback'
           ? 'kv-bar-oom'
@@ -162,24 +139,60 @@ export function initSsdTransferCalculator(cfg) {
             : 'kv-bar';
       const shortLbl =
         row.id === 'usb32_mac_fallback'
-          ? (isEn ? 'USB 3.2 2x2 (10Gbps Mac fallback)' : 'USB3.2 2x2 (Mac 10Gbps落ち)')
+          ? (isEn ? 'USB 3.2 2x2 (10Gbps fallback)' : 'USB3.2 2x2 (10Gbps落ち)')
           : row.id === 'usb4_40gbps'
-            ? (isEn ? 'USB4 / TB4 (40Gbps)' : 'USB4 / TB4 (40Gbps)')
+            ? 'USB4 / TB4 (40Gbps)'
             : (isEn ? 'Internal Apple SSD' : '内蔵 Apple SSD 参考');
+      const labelY = cursorY;
+      const valY = cursorY + 17;
+      const barY = valY + 6;
+      const barH = 14;
+      cursorY = barY + barH + 22;
+      return {
+        shortLbl,
+        valLabel: `${row.libraryTransferMin} min (${row.libraryTransferSec}s)`,
+        labelY,
+        valY,
+        barY,
+        barH,
+        w,
+        barClass,
+      };
+    });
 
+    const axisY = Math.max(40, cursorY - 11);
+    const height = Math.max(226, axisY + 24);
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${width} ${height}`,
+      width,
+      height,
+      role: 'img',
+      'aria-label': isEn
+        ? 'Full library transfer time comparison across USB 3.2 Gen 2x2 (10Gbps fallback), USB4 (40Gbps), and internal SSD'
+        : 'USB 3.2 Gen 2x2（Mac 10Gbps 落ち）と USB4（40Gbps）の一括転送時間比較グラフ',
+    });
+
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width, height, fill: '#ffffff' }));
+
+    const ticks = [
+      { x: padL, anchor: 'start', label: '0s' },
+      { x: padL + innerW * 0.5, anchor: 'middle', label: `${Math.round(maxSec * 0.5)}s` },
+      { x: width - padR, anchor: 'end', label: `${Math.round(maxSec)}s` },
+    ];
+    ticks.forEach((tk) => {
+      svg.appendChild(svgEl('line', { x1: tk.x, y1: 12, x2: tk.x, y2: axisY, class: 'kv-grid-line' }));
       svg.appendChild(
-        svgEl('text', { x: padL - 8, y: cy + 4, 'text-anchor': 'end', class: 'kv-axis-label' }, shortLbl),
+        svgEl('text', { x: tk.x, y: height - 6, 'text-anchor': tk.anchor, class: 'kv-axis-label' }, tk.label),
       );
-      svg.appendChild(
-        svgEl('rect', { x: padL, y: cy - barH / 2, width: w, height: barH, rx: 3, class: barClass }),
-      );
-      svg.appendChild(
-        svgEl(
-          'text',
-          { x: padL + w + 6, y: cy + 4, class: 'kv-bar-label' },
-          `${row.libraryTransferMin} min (${row.libraryTransferSec}s)`,
-        ),
-      );
+    });
+    svg.appendChild(svgEl('line', { x1: padL, y1: axisY, x2: width - padR, y2: axisY, stroke: '#52525b', 'stroke-width': 1.1 }));
+
+    laid.forEach((b) => {
+      svg.appendChild(svgEl('text', { x: padL, y: b.labelY, 'text-anchor': 'start', class: 'kv-axis-label' }, b.shortLbl));
+      svg.appendChild(svgEl('text', { x: padL, y: b.valY, 'text-anchor': 'start', class: 'kv-bar-label' }, b.valLabel));
+      svg.appendChild(svgEl('rect', { x: padL, y: b.barY, width: innerW, height: b.barH, rx: 2, fill: '#f1f5f9' }));
+      svg.appendChild(svgEl('rect', { x: padL, y: b.barY, width: b.w, height: b.barH, rx: 2, class: b.barClass }));
     });
 
     elChart.appendChild(svg);

@@ -37,16 +37,16 @@ const jsonLd = [
       当サイトは Cloudflare 上で配信される静的Webサイトです。サーバー側で個人を特定するログイン情報・IPアドレス・Cookieを保持することはなく、リンククリック数の統計把握のみ匿名・ゼロPIIで集計しています。外部サービスへのリンク先におけるCookieや個人情報の取り扱いについては、各遷移先事業者のプライバシーポリシーをご確認ください。
     </p>
 
-    <h3 id="external-transmission">外部送信ポリシー（電気通信事業法 外部送信規律に基づく表示）</h3>
-    <p>当サイトの本番ドメイン（siliconbench.kanekiti1125.workers.dev）閲覧時、アクセス計測・成果計測および静的配信のため、以下の外部事業者へ利用者に関する情報が送信される場合があります。</p>
+    <h3 id="external-transmission">外部送信ポリシー（電気通信事業法・総務省「外部送信規律」に基づく表示）</h3>
+    <p>電気通信事業法第27条の12（総務省「外部送信規律」）に基づき、当サイトの本番ドメイン（siliconbench.kanekiti1125.workers.dev）閲覧時に外部事業者へ送信される利用者情報について、必須3項目（<strong>① 送信される情報</strong>・<strong>② 送信先事業者名</strong>・<strong>③ 利用目的</strong>）を以下のとおり公表します。</p>
     <div class="table-wrap">
-    <table class="privacy-ext-table">
-      <thead><tr><th>送信先事業者名</th><th>送信される情報</th><th>利用目的</th><th>公式ポリシー・オプトアウト</th></tr></thead>
+    <table class="privacy-ext-table" data-sb-table="static">
+      <thead><tr><th scope="col">② 送信先事業者名（サービス名）</th><th scope="col">① 送信される情報</th><th scope="col">③ 利用目的</th><th scope="col">公式ポリシー・オプトアウト</th></tr></thead>
       <tbody>
-        <tr><td>Google LLC（Google Analytics 4：G-CFVEXTXQFZ ／ www.googletagmanager.com・www.google-analytics.com）</td><td>閲覧ページURL（クエリ・ハッシュ除外）、リファラ、端末・ブラウザ情報、IPアドレス（匿名化処理対象）、Cookie識別子、セクション滞在秒数（section_dwell）、計算機操作開始・完了イベント（sim_start・sim_complete ※入力数値は非送信）、スクロール到達率（scroll_depth：25/50/75/90%）、提携リンク領域クリック時の識別イベント（outbound_affiliate_click）</td><td>本番ドメインに限定したアクセス解析・コンテンツ品質および導線改善</td><td><a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy</a> / <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">Opt-out</a></td></tr>
+        <tr><td>Google LLC（Google Analytics 4 / GA4：G-CFVEXTXQFZ ／ www.googletagmanager.com・www.google-analytics.com）</td><td>Cookie識別子、リファラ、閲覧ページURL（クエリ・ハッシュ除外）、端末・ブラウザ情報、IPアドレス（匿名化処理対象）、セクション滞在秒数（section_dwell）、計算機操作開始・完了イベント（sim_start・sim_complete ※入力数値は非送信）、スクロール到達率（scroll_depth：25/50/75/90%）、提携リンク領域クリック時の識別イベント（outbound_affiliate_click）</td><td>本番ドメインに限定したアクセス解析・コンテンツ品質および導線改善</td><td><a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy</a> / <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">Opt-out</a></td></tr>
         <tr><td>Microsoft Corporation（Microsoft Clarity ／ www.clarity.ms ※本番環境での有効化時のみ動作）</td><td>閲覧ページURL、スクロール・クリック等の操作ヒートマップ、端末・ブラウザ情報（※計算機およびフォーム入力値は <code>data-clarity-mask</code> でマスクし非送信）</td><td>本番環境で <code>PUBLIC_CLARITY_ID</code> 設定時のみ行うUI・導線改善</td><td><a href="https://www.microsoft.com/privacy/privacystatement" rel="noopener noreferrer">Microsoft Privacy Statement</a></td></tr>
-        <tr><td>株式会社もしも（もしもアフィリエイト）</td><td>IP・UA・Cookie・リファラ・成果計測ID（a_id等）</td><td>アフィリエイト成果計測・不正防止</td><td><a href="https://af.moshimo.com/af/shop/support/privacy" rel="noopener noreferrer">もしもプライバシーポリシー</a></td></tr>
-        <tr><td>株式会社ファンコミュニケーションズ（A8.net）</td><td>IP・UA・Cookie・リファラ・成果計測ID（a8mat等）</td><td>アフィリエイト成果計測・不正防止</td><td><a href="https://www.a8.net/privacy.html" rel="noopener noreferrer">A8.net プライバシーポリシー</a></td></tr>
+        <tr><td>株式会社もしも（もしもアフィリエイト）</td><td>Cookie、リファラ、IPアドレス、ユーザーエージェント（UA）、成果計測ID（a_id等）</td><td>アフィリエイト広告の成果計測および不正防止</td><td><a href="https://af.moshimo.com/af/shop/support/privacy" rel="noopener noreferrer">もしもプライバシーポリシー</a></td></tr>
+        <tr><td>株式会社ファンコミュニケーションズ（A8.net）</td><td>Cookie、リファラ、IPアドレス、ユーザーエージェント（UA）、成果計測ID（a8mat等）</td><td>アフィリエイト広告の成果計測および不正防止</td><td><a href="https://www.a8.net/privacy.html" rel="noopener noreferrer">A8.net プライバシーポリシー</a></td></tr>
         <tr><td>Cloudflare, Inc.（Cloudflare Workers ／ siliconbench.kanekiti1125.workers.dev）</td><td>接続元IPアドレス、HTTPリクエストヘッダー、アクセス時刻、リクエストパス、TLS接続情報</td><td>静的Webページの高速配信、不正アクセス遮断、配信インフラの可用性維持</td><td><a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">Cloudflare Privacy Policy</a></td></tr>
         <tr><td>当サイト一次クリック計測（/api/click-event）</td><td>匿名slug・パス名（クエリ除外）・言語コードのみ（IP/UA/Cookie非保存）</td><td>導線・UI改善</td><td>当ページ記載のとおり個人識別情報は取得しません</td></tr>
       </tbody>

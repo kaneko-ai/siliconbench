@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import CompatDetailCharts from '../../../components/CompatDetailCharts.astro';
 import { buildAllCompatibilityEntries } from '../../../lib/compatibilityEngine.js';
+import { getCompatibilityVerdictSummary } from '../../../lib/verdictSummaries.js';
 import { buildDifferentiatedProfile } from '../../../data/compatibilityDifferentiation.js';
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
@@ -125,6 +126,7 @@ const jsonLd = [
 <BaseLayout
   title={entry.titleEn}
   description={entry.descEn}
+  summary={getCompatibilityVerdictSummary(entry, 'en')}
   kpis={[
     { label: 'Verdict', value: entry.verdictLabelEn, note: entry.isMeasuredFull ? 'Measured' : 'Formula estimate' },
     { label: 'RAM needed at 4K context', value: `${entry.ctx4k.totalRequiredGb} GiB` },
