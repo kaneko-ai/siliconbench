@@ -4799,6 +4799,11 @@ th[aria-sort='descending'] .sb-sort-btn::after {
   color: var(--text);
 }
 
+.sb-home-2d .sb-fv-actions-bar .a8-slot.is-pending,
+.sb-home-2d .sb-fv-actions-bar .a8-slot-name {
+  color: rgba(255, 255, 255, 0.82);
+}
+
 .a8-slot-note,
 .a8-slot-code {
   overflow-wrap: anywhere;
