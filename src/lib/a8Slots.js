@@ -36,11 +36,14 @@ export function getA8Slot(key) {
   return resolveA8Slot(key, A8_SLOTS[key]);
 }
 
-/** affiliates.json のエントリが A8 注入枠で、まだリンクを出せない状態かどうか。 */
+/**
+ * URL 形式のリンクを組み立てられないエントリかどうか。
+ * A8 注入枠は有効化後も発行 HTML をそのまま出すだけなので、URL を使う CTA からは常に除外し、
+ * 表示は A8Slot コンポーネントに任せる。
+ */
 export function isPendingOffer(entry) {
   if (!entry) return false;
-  if (entry.a8Slot) return !getA8Slot(entry.a8Slot)?.active;
-  return entry.status === 'pending_url' || !entry.url;
+  return Boolean(entry.a8Slot) || entry.status === 'pending_url' || !entry.url;
 }
 
 export function pendingNotice(entry, lang = 'ja') {
