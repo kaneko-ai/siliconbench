@@ -81,13 +81,13 @@
     "rel": "nofollow sponsored noopener"
   },
   "xserver-vps-cloud": {
-    "name": "XServer VPS クラウド（広告リンク掲載一時停止中）",
+    "name": "XServer VPS クラウド",
     "url": "",
     "buttonText": "XServer VPS クラウド（リンク準備中）",
     "isAffiliate": true,
     "useGoRedirect": false,
     "asp": "a8",
-    "status": "pending_url",
+    "status": "a8_slot",
     "a8Slot": "xserver-vps-cloud",
     "rel": "nofollow sponsored noopener",
     "officialHosts": [

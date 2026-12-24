@@ -42,9 +42,8 @@ def _load_env_opsec_terms() -> tuple[str, ...]:
 
 # 禁止語そのものをリポジトリに残さないよう、リテラルは分割して連結する（grep 0件ゲート対応）
 RETIRED_A8_TERMS = (
-    "s0000000" + "1642",   # 旧 XServer VPS プログラム（2026-12-28 終了）
-    "EY7" + "VN6",          # 旧 XServer VPS 素材ID
-    "DXW" + "FQQ",          # 旧 XServer VPS 素材ID
+    "s0000000" + "1642013",  # 旧 XServer VPS プログラム（2026-12-28 終了）。後継の XServer VPS クラウドは末尾 026
+    "EY7" + "VN6",           # 旧 XServer VPS の a8mat
     "s0000002" + "1185",   # MF Cloud プログラム（2026-12-31 終了）
     "money" + "forward",
     "money" + " forward",
@@ -847,9 +846,9 @@ def audit_affiliates(
         entry_errors: list[str] = []
 
         # A8 注入枠（src/lib/a8Slots.js）が未発行の間は、リンク・ピクセル・公式直リンクを一切出さないことを検証する
-        if entry.get("status") == "pending_url":
+        if entry.get("a8Slot") or entry.get("status") == "pending_url":
             if expected_url or expected_pixel:
-                entry_errors.append("status=pending_url なのに url / trackingPixelUrl が残っています")
+                entry_errors.append("A8 注入枠なのに url / trackingPixelUrl が残っています")
             hosts = [h.lower() for h in entry.get("officialHosts", [])]
             for rel_path, parser in sorted(page_parsers.items()):
                 leaked = [
@@ -857,7 +856,7 @@ def audit_affiliates(
                     if any(h in link["href"].lower() for h in hosts)
                 ]
                 if leaked:
-                    entry_errors.append(f"{rel_path}: pending_url なのに公式直リンクが出力されています: {leaked[0]}")
+                    entry_errors.append(f"{rel_path}: A8 注入枠なのに公式直リンクが出力されています: {leaked[0]}")
             for err in entry_errors:
                 violations.append(f"[affiliate:{key}] {err}")
             results.append(
@@ -982,8 +981,12 @@ def collect_active_a8_slot_urls(a8_slots_path: Path) -> set[str]:
         return set()
     text = a8_slots_path.read_text(encoding="utf-8")
     urls: set[str] = set()
-    for status, html in re.findall(r"status:\s*'([a-z_]+)'\s*,\s*html:\s*String\.raw`([^`]*)`", text):
-        if status == "active" and html.strip():
+    marks = list(re.finditer(r"status:\s*'([a-z_]+)'", text))
+    for n, mark in enumerate(marks):
+        if mark.group(1) != "active":
+            continue
+        block = text[mark.end(): marks[n + 1].start() if n + 1 < len(marks) else len(text)]
+        for html in re.findall(r"String\.raw`([^`]*)`", block):
             urls.update(unescape(u) for u in re.findall(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", html))
     return urls
 
@@ -1002,7 +1005,7 @@ def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Pat
     expected_keys = {
         k: v["url"].strip()
         for k, v in affiliate_data.items()
-        if (v.get("isAffiliate") or v.get("useGoRedirect")) and v.get("status") != "pending_url"
+        if (v.get("isAffiliate") or v.get("useGoRedirect")) and v.get("status") != "pending_url" and not v.get("a8Slot")
     }
     if set(pairs.keys()) != set(expected_keys.keys()):
         missing = sorted(set(expected_keys) - set(pairs))

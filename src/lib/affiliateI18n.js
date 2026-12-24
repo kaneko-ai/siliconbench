@@ -41,7 +41,7 @@ export const EN_AFFILIATE_COPY = {
     buttonText: 'Check Domain Availability',
   },
   'xserver-vps-cloud': {
-    name: 'XServer VPS Cloud (partner link temporarily suspended)',
+    name: 'XServer VPS Cloud',
     buttonText: 'XServer VPS Cloud (link pending)',
   },
   'ablenet-vps': {

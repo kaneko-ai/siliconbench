@@ -1,4 +1,4 @@
-"""A8 injection slot (pending_url fail-closed), retired-program removal, and shared subpage chrome."""
+"""A8 injection slot (issued HTML output byte-for-byte, fail-closed while pending), retired-program removal, and shared subpage chrome."""
 import json
 import re
 import subprocess
@@ -12,9 +12,8 @@ AFFILIATES = json.loads((ROOT / "src/data/affiliates.json").read_text(encoding="
 
 # Literals are split so the retired identifiers themselves never appear in the repository.
 RETIRED = [
-    "s0000000" + "1642",
+    "s0000000" + "1642013",  # retired XServer VPS program; the successor (XServer VPS Cloud) ends in 026
     "EY7" + "VN6",
-    "DXW" + "FQQ",
     "s0000002" + "1185",
     "money" + "forward",
     "money" + " forward",
@@ -49,20 +48,55 @@ def test_retired_programs_and_separated_brands_are_absent_everywhere():
     assert hits == []
 
 
-def test_xserver_slot_is_pending_and_renders_no_link_pixel_or_official_url():
+ISSUED = {
+    "text": (
+        '<a href="https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02" rel="nofollow">XServer VPS クラウド</a>\n'
+        '<img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02" alt="">'
+    ),
+    "cta": (
+        '<a href="https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4ATCFM" rel="nofollow">VPS1台から複数台まで、用途に合わせて選ぶだけで自動構築！【XServer VPS クラウド】</a>\n'
+        '<img border="0" width="1" height="1" src="https://www19.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ATCFM" alt="">'
+    ),
+    "banner": (
+        '<a href="https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4AV9VL" rel="nofollow">\n'
+        '<img border="0" width="468" height="60" alt="" src="https://www25.a8.net/svt/bgt?aid=261128386843&wid=001&eno=01&mid=s00000001642026012000&mc=1"></a>\n'
+        '<img border="0" width="1" height="1" src="https://www19.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4AV9VL" alt="">'
+    ),
+    "rectangle": (
+        '<a href="https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4AV25T" rel="nofollow">\n'
+        '<img border="0" width="300" height="250" alt="" src="https://www22.a8.net/svt/bgt?aid=261128386843&wid=001&eno=01&mid=s00000001642026011000&mc=1"></a>\n'
+        '<img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4AV25T" alt="">'
+    ),
+}
+
+
+def test_xserver_slot_outputs_the_issued_a8_html_unmodified_and_nothing_else():
     entry = AFFILIATES["xserver-vps-cloud"]
     assert "xserver-vps" not in AFFILIATES
-    assert entry["status"] == "pending_url" and entry["url"] == ""
+    assert entry["status"] == "a8_slot" and entry["url"] == ""
     assert "trackingPixelUrl" not in entry and "params" not in entry
-    slots = 0
+    out = _node(
+        "import { getA8Slot, A8_MATERIALS } from './src/lib/a8Slots.js';"
+        "console.log(JSON.stringify(Object.fromEntries(A8_MATERIALS.map((m) => [m, getA8Slot('xserver-vps-cloud', m).html]))));"
+    )
+    assert json.loads(out) == ISSUED
+    used = {m: 0 for m in ISSUED}
     for page in _pages():
         html = page.read_text(encoding="utf-8")
-        slots += html.count('data-a8-status="pending_url"')
-        assert 'data-a8-status="active"' not in html, page
-        for href in re.findall(r'(?:href|src)="([^"]*)"', html):
+        assert 'data-a8-status="pending_url"' not in html, page
+        chunks = re.findall(r'data-a8-material="(\w+)"[^>]*>.*?<span class="a8-slot-code">(.*?)</span></(?:span|aside)>', html, flags=re.S)
+        assert len(chunks) == html.count('data-a8-status="active"'), page
+        for material, code in chunks:
+            assert code == ISSUED[material], f"{page}: {material} material was altered"
+            used[material] += 1
+        stripped = html
+        for code in ISSUED.values():
+            stripped = stripped.replace(code, "")
+        assert "+DXWFQQ+" not in stripped, f"{page}: issued A8 URL appears outside the slot"
+        for href in re.findall(r'(?:href|src)="([^"]*)"', stripped):
             assert "xserver" not in href.lower() or href.startswith("#"), f"{page}: {href}"
         assert 'href=""' not in html and 'src=""' not in html, page
-    assert slots > 0, "the pending notice must be rendered where the old CTAs were"
+    assert all(used.values()), used
 
 
 def test_active_slot_returns_issued_html_byte_for_byte_and_rejects_non_a8_code():

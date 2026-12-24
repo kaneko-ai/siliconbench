@@ -24,7 +24,7 @@ const faqItems = [
   },
   {
     q: '紹介されている 5 社すべてが広告リンクですか？',
-    a: 'いいえ。ABLENET VPS・さくらのVPS・KAGOYA CLOUD VPS の 3 社は各ASPの公式アフィリエイト広告リンクを含み、XServer VPS は提携プログラム切替のため広告リンクの掲載を一時停止中（比較データのみ）で、ConoHa VPS は比較対象として公式サイトへの通常直リンク（成果報酬なし）を掲載しています。',
+    a: 'いいえ。ABLENET VPS・XServer VPS クラウド・さくらのVPS・KAGOYA CLOUD VPS の 4 社は各ASPの公式アフィリエイト広告リンクを含み、ConoHa VPS は比較対象として公式サイトへの通常直リンク（成果報酬なし）を掲載しています。',
   },
 ];
 
@@ -62,8 +62,8 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
     highlight: '稼働率99.99%以上（公式表示）・最大 10 日間無料お試しで動作確認しやすい',
   },
   'xserver-vps-cloud': {
-    role: '比較用の参考データ（広告リンク掲載一時停止中）',
-    highlight: '参考月額のみ掲載。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
+    role: '2GB帯の参考月額＋XServer VPS クラウド（広告リンク）',
+    highlight: '料金表の月額は XServer VPS 2GB の参考値。広告リンクは XServer VPS クラウド向け。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
   },
   'sakura-vps': {
     role: '堅牢公開窓口・パケットフィルタ標準',
@@ -90,7 +90,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 >
   <article>
     <div class="pr-banner">
-      <strong>掲載リンク区分について:</strong> 本記事で紹介する 5 社のうち、<strong>ABLENET VPS・さくらのVPS・KAGOYA CLOUD VPS</strong> の 3 社には各ASPの公式成果報酬型広告リンクが含まれます。<strong>XServer VPS</strong> は提携プログラム切替のため広告リンクの掲載を一時停止しており、比較データのみ掲載しています。<strong>ConoHa VPS</strong> は比較対象として公式サイトへの通常直接リンクを掲載しており、広告対象外です。
+      <strong>掲載リンク区分について:</strong> 本記事で紹介する 5 社のうち、<strong>ABLENET VPS・XServer VPS クラウド・さくらのVPS・KAGOYA CLOUD VPS</strong> の 4 社には各ASPの公式成果報酬型広告リンクが含まれます。<strong>ConoHa VPS</strong> は比較対象として公式サイトへの通常直接リンクを掲載しており、広告対象外です。
     </div>
 
     <div class="article-meta">
@@ -165,7 +165,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 
     <h2>3. 各社サービスの個別評価と公式窓口（5社）</h2>
     <p>
-      同じ VPS でも「初期費用の有無」「無料試用」「リージョン」「課金単位」が異なります。下の 3 社（ABLENET / さくら / KAGOYA）は計測リンク経由、XServer VPS は広告リンクの掲載を一時停止中（比較データのみ）、5 社目の ConoHa VPS は公式通常リンクとして並べていますので、自分の運用に合う候補だけを開いて条件を確かめてみてください。
+      同じ VPS でも「初期費用の有無」「無料試用」「リージョン」「課金単位」が異なります。下の 4 社（ABLENET / XServer VPS クラウド / さくら / KAGOYA）は計測リンク経由、5 社目の ConoHa VPS は公式通常リンクとして並べていますので、自分の運用に合う候補だけを開いて条件を確かめてみてください。
     </p>
 
     <h3>① ABLENET VPS（常駐 Bot・長期安定稼働向け）</h3>
@@ -176,8 +176,8 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
       recommendedFor="本番投入前に 10 日間試してから Bot や自動監視を常時稼働させたい方"
     />
 
-    <h3>② XServer VPS（比較データのみ ※広告リンク掲載一時停止中）</h3>
-    <A8Slot slot="xserver-vps-cloud" />
+    <h3>② XServer VPS クラウド（PR）</h3>
+    <A8Slot slot="xserver-vps-cloud" material="banner" />
 
     <h3>③ さくらのVPS（国内老舗データセンター・外部公開防壁）</h3>
     <AffiliateBox

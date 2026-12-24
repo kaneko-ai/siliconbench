@@ -63,7 +63,7 @@ def test_invariant_e_adversarial_injection_detection():
         "AutoTool" + " Lab",
         "Chaos" + "Barrier-16G",
         "auto-tool-lab" + ".booth.pm",
-        "s0000000" + "1642",
+        "s0000000" + "1642013",
         "s0000002" + "1185",
         "Money" + "Forward",
         "マネー" + "フォワード",
@@ -120,7 +120,7 @@ def test_worker_go_redirect_retired_without_403_and_click_event_allowlist():
     """Verify worker/index.js retires /go/* with 410 (zero 403/302) and validates POST /api/click-event allowlist."""
     affiliate_data = json.loads((ROOT / "src" / "data" / "affiliates.json").read_text(encoding="utf-8"))
     assert "xserver-vps" not in affiliate_data, "旧 XServer VPS プログラムのキーは削除済みであること"
-    assert affiliate_data["xserver-vps-cloud"]["status"] == "pending_url"
+    assert affiliate_data["xserver-vps-cloud"]["status"] == "a8_slot"
     assert affiliate_data["xserver-vps-cloud"]["url"] == "" and "trackingPixelUrl" not in affiliate_data["xserver-vps-cloud"]
     assert affiliate_data["sakura-vps"]["isAffiliate"] is True
     assert affiliate_data["kagoya-vps"]["isAffiliate"] is True

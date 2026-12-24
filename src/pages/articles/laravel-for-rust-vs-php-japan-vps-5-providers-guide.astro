@@ -24,7 +24,7 @@ const faqItems = [
   },
   {
     q: '紹介されている国内 VPS 5 社すべてが広告リンクですか？',
-    a: 'いいえ。ABLENET VPS・さくらのVPS・KAGOYA CLOUD VPS の 3 枠が公式アフィリエイト広告リンクで、XServer VPS は提携プログラム切替のため広告リンクの掲載を一時停止中（比較データのみ）、ConoHa VPS（vps-hosting）は広告対象外の公式サイト直リンクです。',
+    a: 'いいえ。ABLENET VPS・XServer VPS クラウド・さくらのVPS・KAGOYA CLOUD VPS の 4 枠が公式アフィリエイト広告リンクで、ConoHa VPS（vps-hosting）は広告対象外の公式サイト直リンクです。',
   },
 ];
 
@@ -62,8 +62,8 @@ const providerRustNotes: Record<string, { role: string; fit: string }> = {
     fit: 'Rust 単一バイナリの systemd 常駐テストを無料試用で先行検証しやすい',
   },
   'xserver-vps-cloud': {
-    role: '比較用の参考データ（広告リンク掲載一時停止中）',
-    fit: '参考月額のみ掲載。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
+    role: '2GB帯の参考月額＋XServer VPS クラウド（広告リンク）',
+    fit: '料金表の月額は XServer VPS 2GB の参考値。広告リンクは XServer VPS クラウド向け。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
   },
   'sakura-vps': {
     role: 'パケットフィルタ標準・堅牢公開フロント',
@@ -94,7 +94,7 @@ const price2gbBySlug: Record<string, string> = Object.fromEntries(
 >
   <article>
     <div class="pr-banner">
-      <strong>掲載リンク区分＆未計測注記:</strong> 国内 VPS 5 社のうち <strong>ABLENET・さくら・KAGOYA</strong> の 3 社は公式成果報酬型広告リンクを含み、<strong>XServer VPS</strong> は提携プログラム切替のため広告リンクの掲載を一時停止中（比較データのみ）、<strong>ConoHa VPS</strong> は公式直リンク（広告外）です。なお <strong>Laravel Rust（公開ベータ）の速度・メモリ報告値は公式発表の参考情報であり、当ラボ未実測</strong>です。
+      <strong>掲載リンク区分＆未計測注記:</strong> 国内 VPS 5 社のうち <strong>ABLENET・XServer VPS クラウド・さくら・KAGOYA</strong> の 4 社は公式成果報酬型広告リンクを含み、<strong>ConoHa VPS</strong> は公式直リンク（広告外）です。なお <strong>Laravel Rust（公開ベータ）の速度・メモリ報告値は公式発表の参考情報であり、当ラボ未実測</strong>です。
     </div>
 
     <div class="article-meta">
@@ -192,7 +192,7 @@ const price2gbBySlug: Record<string, string> = Object.fromEntries(
     </div>
 
     <div id="vps-box-xserver-vps-cloud">
-      <A8Slot slot="xserver-vps-cloud" />
+      <A8Slot slot="xserver-vps-cloud" material="banner" />
     </div>
 
     <div id="vps-box-sakura-vps">

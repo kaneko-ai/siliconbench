@@ -33,7 +33,7 @@ npm run build
 
 ## A8.net injection slot (XServer VPS Cloud)
 
-`src/lib/a8Slots.js` holds the A8-issued ad code for XServer VPS Cloud. While `status` is `'pending_url'` every placement renders a suspension notice and no link, pixel or direct vendor URL. To go live, paste the HTML issued by A8.net into the `html` template literal without changing a character and set `status: 'active'`; `A8Slot.astro` outputs it as-is. `npm run check` fails if a pending slot leaks a vendor link or if a retired program ID (`RETIRED_A8_TERMS` in `scripts/seo_audit.py`) reappears.
+`src/lib/a8Slots.js` holds the A8-issued ad code for XServer VPS Cloud as four materials: `text` (A8 material 001, tables and in-text), `cta` (003, next to CTA buttons), `banner` (012, 468x60) and `rectangle` (011, 300x250). `A8Slot.astro` picks one with its `material` prop and outputs the issued HTML as-is; never edit a character inside the template literals (layout is adjusted in CSS only). With `status: 'pending_url'` every placement renders a suspension notice and no link, pixel or direct vendor URL. `npm run check` fails if a retired program ID (`RETIRED_A8_TERMS` in `scripts/seo_audit.py`) reappears, and `tests/test_a8_slot_and_subpage_chrome.py` fails if the built pages differ from the issued HTML.
 
 ## GA4
 

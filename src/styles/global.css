@@ -4809,6 +4809,35 @@ th[aria-sort='descending'] .sb-sort-btn::after {
   overflow-wrap: anywhere;
 }
 
+/* 発行HTMLは無改変で出力するため、タップ領域と画像の収まりは CSS だけで整える */
+.a8-slot-code a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.a8-slot-code a img {
+  max-width: 100%;
+  height: auto;
+}
+
+.a8-slot-code > img {
+  display: inline;
+  width: 1px;
+  height: 1px;
+}
+
+.a8-slot[data-a8-material='banner'],
+.a8-slot[data-a8-material='rectangle'] {
+  text-align: center;
+}
+
+.sb-home-2d .sb-fv-actions-bar .a8-slot-code a {
+  color: #fff;
+}
+
 /* フッター：外部送信規律の表示 */
 .footer-transmission {
   max-width: 1040px;

@@ -43,8 +43,8 @@ def test_affiliate_entry_ids_and_required_params(slug):
     e = AFF[slug]
     assert e["rel"] == REL
     assert "noreferrer" not in e["rel"]
-    if e.get("status") == "pending_url":
-        # A8 slot not issued yet: no URL, pixel or a8mat may exist anywhere in the entry.
+    if e.get("a8Slot"):
+        # A8 slot: the issued HTML lives in src/lib/a8Slots.js, so the entry itself carries no URL, pixel or a8mat.
         assert e["asp"] == "a8" and e["a8Slot"] == slug
         assert e["url"] == "" and "trackingPixelUrl" not in e and "params" not in e
         return

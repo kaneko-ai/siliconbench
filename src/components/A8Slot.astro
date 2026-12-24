@@ -6,19 +6,22 @@ interface Props {
   lang?: 'ja' | 'en';
   // 表やリスト内に置くときは inline、単独ブロックは box
   variant?: 'box' | 'inline';
+  // 素材の種類。省略時は inline=text（素材ID 001）、box=cta（素材ID 003）
+  material?: 'text' | 'cta' | 'banner' | 'rectangle';
 }
 
-const { slot, lang, variant = 'box' } = Astro.props;
+const { slot, lang, variant = 'box', material } = Astro.props;
+const effectiveMaterial = material ?? (variant === 'inline' ? 'text' : 'cta');
 const effectiveLang: 'ja' | 'en' = lang ?? (Astro.url.pathname.startsWith('/en/') ? 'en' : 'ja');
 const isEn = effectiveLang === 'en';
-const state = getA8Slot(slot);
+const state = getA8Slot(slot, effectiveMaterial);
 if (!state) throw new Error(`[a8-slot] unknown slot: ${slot}`);
 const label = isEn ? state.programEn : state.program;
 const Tag = variant === 'inline' ? 'span' : 'aside';
 ---
 
 {state.active ? (
-  <Tag class={`a8-slot a8-slot-${variant}`} data-a8-slot={slot} data-a8-status="active" data-cta-zone="a8_slot">
+  <Tag class={`a8-slot a8-slot-${variant}`} data-a8-slot={slot} data-a8-status="active" data-a8-material={effectiveMaterial} data-cta-zone="a8_slot">
     <span class="site-pr-badge">PR</span>
     <span class="a8-slot-code" set:html={state.html} />
   </Tag>

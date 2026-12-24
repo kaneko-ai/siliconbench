@@ -503,7 +503,7 @@ const enDirectoryLinks = [
             </div>
 
             <div class="sb-fv-actions-bar" data-cta-zone="fv_direct_offers">
-              <A8Slot slot="xserver-vps-cloud" variant="inline" />
+              <A8Slot slot="xserver-vps-cloud" variant="inline" material="cta" />
 
               <a
                 class="sb-fv-offer-link"
@@ -744,14 +744,14 @@ const enDirectoryLinks = [
                   <div id={`tco-card-${provider.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
                     <div class="vps-card-head">
                       <strong>{provider.name}</strong>
-                      <span class="affiliate-tag">{(affiliate as { a8Slot?: string }).a8Slot ? '比較データ' : 'PR'}</span>
+                      <span class="affiliate-tag">{(affiliate as { a8Slot?: string }).a8Slot ? 'PR' : 'PR'}</span>
                     </div>
                     <p class="vps-card-note">{provider.noteJa}</p>
                     <p class="vps-card-price" id={`tco-card-${provider.slug}-price`}>
                       {tcoInitial.tier.toUpperCase()} 参考 {fmtYen(row.monthly)}/月 ・ {tcoDefaults.months}ヶ月合計 {fmtYen(row.total)}
                     </p>
                     {(affiliate as { a8Slot?: string }).a8Slot ? (
-                      <A8Slot slot={(affiliate as { a8Slot?: string }).a8Slot!} variant="inline" />
+                      <A8Slot slot={(affiliate as { a8Slot?: string }).a8Slot!} variant="inline" material="cta" />
                     ) : (
                       <>
                         <a

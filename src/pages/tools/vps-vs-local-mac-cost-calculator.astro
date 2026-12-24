@@ -298,12 +298,12 @@ const jsonLd = [
           <div id={`tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
             <div class="vps-card-head">
               <strong>{p.name}</strong>
-              <span class="affiliate-tag">{(link as { a8Slot?: string }).a8Slot ? '比較データ' : isAff ? 'PR' : '公式'}</span>
+              <span class="affiliate-tag">{(link as { a8Slot?: string }).a8Slot ? 'PR' : isAff ? 'PR' : '公式'}</span>
             </div>
             <p class="vps-card-note">{p.noteJa}</p>
             <p class="vps-card-price" id={`tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} 参考 {yen(row.monthly)}/月 ・ {defaults.months}ヶ月合計 {yen(row.total)}</p>
             {(link as { a8Slot?: string }).a8Slot ? (
-              <A8Slot slot={(link as { a8Slot?: string }).a8Slot!} lang="ja" variant="inline" />
+              <A8Slot slot={(link as { a8Slot?: string }).a8Slot!} lang="ja" variant="inline" material="cta" />
             ) : (
               <>
                 <a

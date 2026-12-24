@@ -19,7 +19,7 @@ One page has one primary offer. Exactly one offer carries `data-cta="primary"` (
 | Page kind | Primary CTA | Second | Third |
 | --- | --- | --- | --- |
 | Hardware | Amazon (accent button) | Rakuten, plain text link | none |
-| VPS | ABLENET VPS (accent button) | XServer VPS Cloud A8 slot (`src/lib/a8Slots.js`; while `pending_url` it renders a notice and no link) | Sakura VPS, plain text link |
+| VPS | ABLENET VPS (accent button) | XServer VPS Cloud A8 slot (`src/lib/a8Slots.js`; outputs the A8-issued HTML unmodified) | Sakura VPS, plain text link |
 
 Never place: freee予約, Wiz, KAGOYA, エックスサーバー（共用）, or any retired A8 program (the full list is `BANNED_OFFERS` in `tests/test_cro_ssot.py` and `RETIRED_A8_TERMS` in `scripts/seo_audit.py`).
 

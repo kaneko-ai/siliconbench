@@ -33,7 +33,7 @@ def _stage_isolated_repo(tmp_path: Path) -> Path:
 
 
 def test_status_mode_is_readonly_and_matches_live_counts() -> None:
-    """--status が読み取り専用で現在の全24キー・Worker許可リスト17件（A8注入枠 pending_url は除外）・違反0件を正確に集計すること。"""
+    """--status が読み取り専用で現在の全24キー・Worker許可リスト17件（A8注入枠は除外）・違反0件を正確に集計すること。"""
     st = cma.collect_status(ROOT)
     assert st["total_keys"] == 24
     assert st["active_go_keys"] == 17
@@ -41,7 +41,7 @@ def test_status_mode_is_readonly_and_matches_live_counts() -> None:
     assert st["counts_by_kind"] == {
         "direct_non_affiliate": 6,
         "a8_vps_domain": 4,
-        "a8_slot_pending": 1,
+        "a8_slot": 1,
         "moshimo_rakuten": 4,
         "moshimo_amazon": 9,
     }
