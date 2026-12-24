@@ -259,7 +259,7 @@ const jsonLd = [
           <div id={`en-tco-card-${p.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
             <div class="vps-card-head">
               <strong>{displayName(p)}</strong>
-              <span class="affiliate-tag">{(link as { a8Slot?: string }).a8Slot ? 'Reference' : isAff ? 'Affiliate' : 'Official'}</span>
+              <span class="affiliate-tag">{(link as { a8Slot?: string }).a8Slot ? 'PR' : isAff ? 'Affiliate' : 'Official'}</span>
             </div>
             <p class="vps-card-note">{p.noteEn}</p>
             <p class="vps-card-price" id={`en-tco-card-${p.slug}-price`}>{initial.tier.toUpperCase()} ref. {usd(row.monthly)}/mo · {defaults.months}-month total {usd(row.total)}</p>

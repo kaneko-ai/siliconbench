@@ -41,8 +41,8 @@ export const VPS_PROVIDERS = [
   {
     slug: 'xserver-vps-cloud',
     name: 'XServer VPS',
-    noteJa: '比較用の参考月額（1ヶ月契約・税込・2026-12-22 確認）。4GB以上は新規受付一時停止中（公式表示）。広告リンクは XServer VPS クラウド向けです。',
-    noteEn: 'Reference monthly fee for comparison (1-mo contract, tax incl., verified 2026-12-22). 4GB+ signups temporarily paused. No partner link while the program is being switched.',
+    noteJa: '比較用の参考月額（1ヶ月契約・税込・2026-12-22 確認）。4GB以上は新規受付一時停止中（公式表示）。表示額は XServer VPS のもので、下の広告リンクは料金体系の異なる別サービス XServer VPS クラウド向けです。',
+    noteEn: 'Reference monthly fee for comparison (1-mo contract, tax incl., verified 2026-12-22). 4GB+ signups temporarily paused. The price shown is for XServer VPS; the partner link below goes to XServer VPS Cloud, a separate service with its own pricing.',
     monthlyJpy: { '2gb': 1980, '4gb': 2200, '16gb': 9500 },
   },
   {
