@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../../data/affiliates.json';
@@ -330,7 +331,7 @@ const jsonLd = [
 
     <div class="card chart-card" style="margin-bottom: 1.25rem;">
       <h3>All 7 Apple Silicon Chips: Theoretical tok/s Comparison</h3>
-      <div id="en-kv-chip-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div id="en-kv-chip-chart" class="kv-chart-wrap" aria-live="polite"><CalcSsrSvg kind="kv-chip" lang="en" chipRows={initialChipRows} selectedChipId={initialRes.chipId} /></div>
       <div class="kv-legend">
         <span class="kv-key kv-key-sel">Selected Chip</span>
         <span class="kv-key">Other Chips (theoretical)</span>
@@ -340,7 +341,7 @@ const jsonLd = [
 
     <div class="card chart-card">
       <h3>Context Window (4k to 128k): KV Cache Growth vs. Throughput</h3>
-      <div id="en-kv-ctx-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div id="en-kv-ctx-chart" class="kv-chart-wrap" aria-live="polite"><CalcSsrSvg kind="kv-ctx" lang="en" curveRows={initialCurveRows} metalLimitGb={initialRes.metalLimitGb} /></div>
       <div class="kv-legend">
         <span class="kv-key kv-key-mem">Total RAM incl. KV (GB)</span>
         <span class="kv-key kv-key-tok">Theoretical tok/s</span>

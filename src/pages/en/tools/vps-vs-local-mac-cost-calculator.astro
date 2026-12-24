@@ -1,6 +1,7 @@
 ---
 import A8Slot from '../../../components/A8Slot.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../../data/affiliates.json';
@@ -183,7 +184,7 @@ const jsonLd = [
       </div>
 
       <figure class="chart-card tco-figure">
-        <div id="en-tco-chart" class="tco-chart"></div>
+        <div id="en-tco-chart" class="tco-chart"><CalcSsrSvg kind="tco" lang="en" currency="USD" macPrice={defaults.macPrice} macPowerMonthly={initial.macPowerMonthly} vpsMonthly={initial.selected.monthly} months={defaults.months} breakEven={initial.selected.breakEven} /></div>
         <figcaption class="tco-legend">
           <span class="tco-key tco-key-mac">Mac mini (hardware + cumulative power)</span>
           <span class="tco-key tco-key-vps"><span id="en-tco-legend-vps">XServer VPS</span> (cumulative fees)</span>

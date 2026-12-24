@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'ローカルLLM KVキャッシュ量子化（q8_0/q4_0）と長文最適化ガイド';
@@ -135,6 +136,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <div class="callout callout-success">
       <span class="callout-title">KV キャッシュ込み容量の事前試算ツール</span>

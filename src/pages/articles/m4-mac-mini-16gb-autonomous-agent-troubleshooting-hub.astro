@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブル解決ハブ';
-const pageDesc = 'M4 Mac mini (16GB) でローカルLLMサーバー（127.0.0.1:8080）と launchd 定時バッチを無停止運用する際に起きる5大障害（ポート8080競合・Dirtyヒープ/Swap急増・caffeinate/FileVaultロック・外付けSSD切断・API 429/ログ肥大化）の診断フローと復旧手順を実測値ベースで集約。';
+const pageDesc = 'M4 Mac mini (16GB) のローカルLLM常駐・launchd運用で起きる5大障害（ポート競合・ヒープ/Swap膨張・スリープ・SSD切断・API 429）の30秒診断と復旧手順を実測ベースで集約しています。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -179,6 +180,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <h2 id="diagnostic-commands">2. 30秒で原因を切り分ける実測診断コマンド</h2>
     <p>

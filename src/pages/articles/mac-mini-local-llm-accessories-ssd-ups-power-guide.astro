@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini（M4/M6）ローカルLLM＆24/7運用のおすすめ周辺機器完全ガイド';
@@ -170,6 +171,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <AffiliateBox
       linkKey="ugreen-mac-mini-dock"

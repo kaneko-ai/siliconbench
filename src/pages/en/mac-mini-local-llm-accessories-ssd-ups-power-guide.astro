@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini Local LLM Gear — 40Gbps USB4 SSD, Watt Plug, UPS';
@@ -184,6 +185,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <AffiliateBox
       lang="en"

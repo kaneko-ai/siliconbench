@@ -56,6 +56,9 @@ FORBIDDEN_SUBSTRINGS = RETIRED_A8_TERMS + (
     "auto-tool-lab" + ".booth.pm",
     "autotool-lab",
     "booth.pm",
+    "hayami" + "hyo",
+    "stores" + ".jp",
+    "stores" + ".fun",
     "Gumroad",
     "/" + "U" + "sers/",
     "DMM FX",
@@ -64,6 +67,7 @@ FORBIDDEN_SUBSTRINGS = RETIRED_A8_TERMS + (
 # ・単語境界一致（英字略語などの誤検知を防ぐため \b で区切る）
 FORBIDDEN_WORD_PATTERNS = (
     re.compile(r"\bBOOTH\b", re.IGNORECASE),
+    re.compile(r"\b" + "STO" + "RES" + r"\b"),
 )
 
 # Astro 記事ソースから linkKey="..." を抽出する正規表現

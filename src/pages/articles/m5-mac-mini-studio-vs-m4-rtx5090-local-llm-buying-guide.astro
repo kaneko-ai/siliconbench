@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'Mac mini M5 Pro・Mac Studio M5 Max/Ultra vs M4 16GB vs RTX 5090 購入判断ガイド';
-const pageDesc = '2026-12-22時点の公式仕様（M5 Pro 307 GB/s・M5 Max 36GB 460 GB/s・M5 Ultra 1,228 GB/s・RTX 5090 1,792 GB/s）とM4 Mac mini 16GB一次実測（12.42 GiB / 16.21 tok/s）を基に、予算・帯域・電気代・同時利用人数での最適解を整理します。';
+const pageDesc = 'M5 Pro/Max/Ultra・RTX 5090の公式帯域幅・価格仕様とM4 Mac mini 16GB一次実測（12.42 GiB / 16.21 tok/s）を横並び比較。予算・電力・同時利用人数別の買い替え分岐点を整理します。';
 const canonicalPath = '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const enPath = '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -195,6 +196,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
     <p style="font-size: 0.9rem; color: #475569;">
       ※M4 Mac mini の発売時 Apple 直販参考価格（16GB 94,800円〜）。現行の Apple 公式販売は M6 モデル（149,800円〜）へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください（確認日: 2026-12-22）。電気代は <code>(負荷W × 6h + 待機W × 18h) / 1000 × 30.4日 × 31円/kWh</code> の理論計算です。RTX 5090 の ¥393,800〜 は国内発表時ベース価格（GPU単体）であり、実購入時はホストPC一式（CPU/RAM/1000W以上電源で+20〜35万円目安）と市場実売の上振れを別途見込む必要があります。
     </p>

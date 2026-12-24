@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../../data/affiliates.json';
@@ -255,7 +256,7 @@ const seoTitle = 'Cloud LLM API vs Mac mini ROI Calculator USD | SiliconBench';
 
     <figure class="card chart-card tco-figure">
       <h3>Cumulative Cost: Cloud API Only vs. Mac mini Hybrid</h3>
-      <div id="en-api-chart" class="tco-chart" aria-live="polite"></div>
+      <div id="en-api-chart" class="tco-chart" aria-live="polite"><CalcSsrSvg kind="api" lang="en" currency="USD" series={initialRes.series} months={initialRes.input.months} breakEven={initialRes.breakEvenMonth} /></div>
       <div class="tco-legend">
         <span class="tco-key tco-key-mac">Mac mini Hybrid (hardware + power + residual API)</span>
         <span class="tco-key tco-key-vps">Cloud API Only (cumulative monthly spend)</span>

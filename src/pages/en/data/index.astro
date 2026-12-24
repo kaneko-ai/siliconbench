@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../../components/ArticleBenchmarkViz.astro';
 import measuredDataset from '../../../../public/data/siliconbench-measured-v1.json';
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
 const canonicalPath = '/en/data/';
 const pageTitle = 'Open Benchmark Dataset v1 (JSON/CSV) | SiliconBench';
 const pageDesc =
-  'Machine-readable CC-BY-4.0 primary benchmark dataset measured on a physical Apple M4 Mac mini (16GB): 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0, and 150-round 0 thermal warnings. Strictly separated from theoretical estimates.';
+  'CC-BY-4.0 empirical dataset measured on M4 Mac mini (16GB): 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0, 0 thermal warnings across 150 rounds.';
 
 const faqItems = [
   {
@@ -156,6 +157,8 @@ const bibtexSample = `@dataset{siliconbench_measured_v1_2026,
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <h2>2. Measured Dataset vs. Formula Estimates Policy</h2>
     <div class="table-wrap">

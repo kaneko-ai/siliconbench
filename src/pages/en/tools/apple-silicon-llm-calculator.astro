@@ -192,6 +192,28 @@ const jsonLd = [
         </div>
       </div>
 
+      <figure class="sb-viz-card sb-calc-chart-card" style="margin: 1.25rem 0 1rem;">
+        <figcaption class="sb-viz-caption">Live Chart: Working Set vs. Metal Limit &amp; Monthly Spend</figcaption>
+        <div class="sb-viz-frame sb-calc-chart-frame">
+          <svg id="en-calc-vram-chart" viewBox="0 0 520 214" width="520" height="214" role="img" aria-label="Working set versus Metal cap and monthly local electricity versus cloud API cost">
+            <rect x="0" y="0" width="520" height="214" rx="8" fill="#f8fafc" />
+            <text x="16" y="28" font-size="14" font-weight="700" fill="#0f172a">Memory Working Set vs. Metal Limit (GiB)</text>
+            <rect x="16" y="42" width="488" height="24" rx="4" fill="#e2e8f0" />
+            <rect x="16" y="42" width="260" height="24" rx="4" fill="#0369a1" />
+            <rect x="276" y="42" width="64" height="24" fill="#475569" />
+            <line x1="454" y1="36" x2="454" y2="74" stroke="#991b1b" stroke-width="2.5" stroke-dasharray="4 3" />
+            <text x="16" y="92" font-size="13.5" font-weight="600" fill="#0f172a">Need 9.17 GiB / Cap 12.42 GiB (+3.25 free)</text>
+            <text x="16" y="128" font-size="14" font-weight="700" fill="#0f172a">Monthly Cost Comparison (USD / mo)</text>
+            <text x="16" y="156" font-size="13.5" font-weight="600" fill="#0f172a">Local power</text>
+            <rect x="122" y="140" width="14" height="20" rx="3" fill="#065f46" />
+            <text x="144" y="156" font-size="13.5" font-weight="700" fill="#065f46">$1.79/mo</text>
+            <text x="16" y="188" font-size="13.5" font-weight="600" fill="#0f172a">Cloud API</text>
+            <rect x="122" y="172" width="260" height="20" rx="3" fill="#991b1b" />
+            <text x="390" y="188" font-size="13.5" font-weight="700" fill="#991b1b">$40.00/mo</text>
+          </svg>
+        </div>
+      </figure>
+
       <h3>Breakdown &amp; Assumptions (24/7 Idle + Monthly Generation)</h3>
       <div class="table-wrap">
         <table>
@@ -447,6 +469,38 @@ const jsonLd = [
         document.getElementById('en-row-gen-hours').textContent = genHours.toFixed(1) + ' hrs / mo';
         document.getElementById('en-row-kwh-detail').textContent = kwhMonth.toFixed(2) + ' kWh (' + activeHours.toFixed(1) + 'h active + ' + idleHours.toFixed(1) + 'h idle)';
         document.getElementById('en-row-api-cost').textContent = fmtUsd(apiCost) + '/mo';
+
+        const svgEl = document.getElementById('en-calc-vram-chart');
+        if (svgEl) {
+          const maxMem = Math.max(needed * 1.12, metal.limit * 1.12, 1);
+          const barW = 488;
+          const xLimit = 16 + (metal.limit / maxMem) * barW;
+          const wWeights = Math.max(2, (weight / maxMem) * barW);
+          const wKv = Math.max(2, (kv / maxMem) * barW);
+          const maxCost = Math.max(powerCost, apiCost, 0.01);
+          const wPow = Math.max(6, (powerCost / maxCost) * 260);
+          const wApi = Math.max(6, (apiCost / maxCost) * 260);
+          const over = needed > metal.limit;
+          const wColor = over ? '#991b1b' : needed > metal.limit * 0.88 ? '#92400e' : '#0369a1';
+          const statusNote = over
+            ? 'Over +' + (needed - metal.limit).toFixed(2)
+            : '+' + (metal.limit - needed).toFixed(2) + ' free';
+          svgEl.innerHTML =
+            '<rect x="0" y="0" width="520" height="214" rx="8" fill="#f8fafc" />' +
+            '<text x="16" y="28" font-size="14" font-weight="700" fill="#0f172a">Memory Working Set vs. Metal Limit (GiB)</text>' +
+            '<rect x="16" y="42" width="' + barW + '" height="24" rx="4" fill="#e2e8f0" />' +
+            '<rect x="16" y="42" width="' + Math.min(barW, wWeights).toFixed(1) + '" height="24" rx="4" fill="' + wColor + '" />' +
+            '<rect x="' + (16 + Math.min(barW, wWeights)).toFixed(1) + '" y="42" width="' + Math.min(Math.max(0, barW - wWeights), wKv).toFixed(1) + '" height="24" fill="#475569" />' +
+            '<line x1="' + Math.min(502, xLimit).toFixed(1) + '" y1="36" x2="' + Math.min(502, xLimit).toFixed(1) + '" y2="74" stroke="#991b1b" stroke-width="2.5" stroke-dasharray="4 3" />' +
+            '<text x="16" y="92" font-size="13.5" font-weight="600" fill="#0f172a">Need ' + needed.toFixed(2) + ' GiB / Cap ' + metal.limit.toFixed(2) + ' GiB (' + statusNote + ')</text>' +
+            '<text x="16" y="128" font-size="14" font-weight="700" fill="#0f172a">Monthly Cost Comparison (USD / mo)</text>' +
+            '<text x="16" y="156" font-size="13.5" font-weight="600" fill="#0f172a">Local power</text>' +
+            '<rect x="122" y="140" width="' + wPow.toFixed(1) + '" height="20" rx="3" fill="#065f46" />' +
+            '<text x="' + (130 + wPow).toFixed(1) + '" y="156" font-size="13.5" font-weight="700" fill="#065f46">' + fmtUsd(powerCost) + '/mo</text>' +
+            '<text x="16" y="188" font-size="13.5" font-weight="600" fill="#0f172a">Cloud API</text>' +
+            '<rect x="122" y="172" width="' + wApi.toFixed(1) + '" height="20" rx="3" fill="#991b1b" />' +
+            '<text x="' + (130 + wApi).toFixed(1) + '" y="188" font-size="13.5" font-weight="700" fill="#991b1b">' + fmtUsd(apiCost) + '/mo</text>';
+        }
 
         // Update shareable URL and GitHub/Blog Markdown citation snippet
         const shareUrlObj = new URL(window.location.pathname, 'https://siliconbench.kanekiti1125.workers.dev');

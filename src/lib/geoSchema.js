@@ -287,7 +287,7 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
   if (!hasDataset && (canonicalPath === '/' || canonicalPath === '/about/')) {
     normalized.push(buildEmpiricalDatasetSchema(lang));
   }
-  if (!hasBreadcrumb && canonicalPath !== '/') {
+  if (!hasBreadcrumb) {
     normalized.push(buildBreadcrumbSchema({ canonicalPath, pageTitle, lang }));
   }
 

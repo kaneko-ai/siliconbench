@@ -60,6 +60,56 @@ export function buildAutoKpis({ html, lang = 'ja', tocCount = 0 }) {
   return kpis.slice(0, 4);
 }
 
+function truncateLabel(text, maxLen) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen - 1).trimEnd()}…`;
+}
+
+function extractHighlights({ html, kpis = [], lang = 'ja' }) {
+  const isEn = lang === 'en';
+  const maxLen = isEn ? 125 : 96;
+  const items = [];
+  const calloutMatch = html.match(/<div\b[^>]*class="[^"]*\bcallout-info\b[^"]*"[^>]*>[\s\S]*?<ul\b[^>]*>([\s\S]*?)<\/ul>/i);
+  if (calloutMatch) {
+    const liMatches = calloutMatch[1].match(/<li\b[^>]*>[\s\S]*?<\/li>/gi) ?? [];
+    for (const rawLi of liMatches) {
+      if (/<a\b/i.test(rawLi)) continue;
+      const rawTxt = stripTags(rawLi);
+      if (/[→↓]\s*$/.test(rawTxt)) continue;
+      const txt = truncateLabel(rawTxt, maxLen);
+      if (txt && txt.length >= 6) items.push(txt);
+      if (items.length >= 3) break;
+    }
+  }
+  if (items.length < 3 && Array.isArray(kpis)) {
+    for (const k of kpis) {
+      if (!k || !k.label || !k.value) continue;
+      const line = truncateLabel(`${k.label}: ${k.value}${k.note ? `（${k.note}）` : ''}`, maxLen);
+      const enLine = truncateLabel(`${k.label}: ${k.value}${k.note ? ` (${k.note})` : ''}`, maxLen);
+      const candidate = isEn ? enLine : line;
+      if (candidate && !items.some((x) => x.includes(k.label))) items.push(candidate);
+      if (items.length >= 3) break;
+    }
+  }
+  return items.slice(0, 3);
+}
+
+function extractConclusionSummary({ html, summary, description }) {
+  if (summary && String(summary).trim()) {
+    return String(summary).replace(/\s+/g, ' ').trim();
+  }
+  const pMatches = html.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) ?? [];
+  for (const p of pMatches.slice(0, 6)) {
+    const txt = stripTags(p);
+    if (/^(?:結論|Bottom line)\s*[:：]/i.test(txt) && txt.length >= 24) {
+      return txt.replace(/^(?:結論|Bottom line)\s*[:：]\s*/i, '').trim();
+    }
+  }
+  return String(description || '').replace(/\s+/g, ' ').trim();
+}
+
 export function buildPageChrome({ html, canonicalPath = '/', lang = 'ja', title = '', description = '', tocCount = 0, kpis, summary }) {
   const { kind, eyebrow } = resolvePageKind(canonicalPath, lang);
   const h1Match = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i);
@@ -72,13 +122,15 @@ export function buildPageChrome({ html, canonicalPath = '/', lang = 'ja', title 
   // 計算機ページは入力欄をファーストビューに残すため、ヒーローはパンくずと見出しだけにする
   const compact = kind === 'policy' || kind === 'tool';
   const resolvedKpis = compact ? [] : (Array.isArray(kpis) && kpis.length ? kpis.slice(0, 4) : buildAutoKpis({ html, lang, tocCount }));
-  const cleanSummary = String(summary || description || '').replace(/\s+/g, ' ').trim();
+  const cleanSummary = compact ? '' : extractConclusionSummary({ html, summary, description });
+  const verdictHighlights = compact ? [] : extractHighlights({ html, kpis: resolvedKpis, lang });
   return {
     kind,
     eyebrow,
     h1Html,
     bodyHtml,
-    summary: compact ? '' : cleanSummary,
+    summary: cleanSummary,
+    verdictHighlights,
     kpis: resolvedKpis,
     fallbackTitle: title,
   };

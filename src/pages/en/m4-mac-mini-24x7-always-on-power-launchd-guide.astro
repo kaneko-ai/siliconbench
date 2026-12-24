@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = '24/7 M4 Mac mini LLM Server: ~6W Idle, 26W Load, launchd';
@@ -192,6 +193,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <h2>3. Long-Run Memory &amp; Log Hygiene</h2>
     <p>

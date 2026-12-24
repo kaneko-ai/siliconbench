@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Looped Transformer（Inkling 2 Mini・Qwen 3.8・DeepSeek V4.1）と国産RTX 5090エンジンYasakani検証';
-const pageDesc = '2026年12月注目の Looped Transformer（Inkling 2 Mini・Looped-Qwen3.8-Flash-Next 132MBアダプタ・DeepSeek V4.1 Flash）と、国産 RTX 5090 専用エンジン YASAKANI（公開値最大 1,260 tok/s）について、思考トークン削減とデコード速度低下の壁時計時間トレードオフを整理します。';
+const pageDesc = 'Looped Transformer 3モデル（Inkling 2 Mini・Qwen3.8・DeepSeek V4.1）と国産RTX 5090エンジンYASAKANIの公開仕様を、思考トークン削減と壁時計時間の観点からM4 16GB実測基点で比較します。';
 const canonicalPath = '/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
 const enPath = '/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -192,6 +193,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <div class="callout callout-warn">
       <span class="callout-title">「132MB」の誤解に注意：単体モデルではなく凍結ベースモデル用の追加アダプタ</span>

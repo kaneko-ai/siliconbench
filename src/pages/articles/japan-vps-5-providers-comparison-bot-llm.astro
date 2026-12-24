@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
@@ -152,6 +153,8 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
     <p class="tool-footnote">
       ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
     </p>

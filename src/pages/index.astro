@@ -1,6 +1,7 @@
 ---
 import FooterTransmission from '../components/FooterTransmission.astro';
 import A8Slot from '../components/A8Slot.astro';
+import CalcSsrSvg from '../components/CalcSsrSvg.astro';
 import '../styles/global.css';
 import affiliateLinks from '../data/affiliates.json';
 import arenaSnapshot from '../data/heroArenaSnapshot.json';
@@ -145,6 +146,8 @@ const jaPillarLinks = [
   { href: '/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/', label: 'M4 Mac mini (16GB) 自律LLMエージェント障害復旧ハブ' },
   { href: '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/', label: 'M4 Mac mini 16GB vs 24GB 購入比較とVPS併用分岐点' },
   { href: '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/', label: 'Apple Silicon Metal OOM・Swapスラッシング解消ガイド' },
+  { href: '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/', label: 'Mac mini M5 Pro・Studio M5 Max/Ultra vs M4・RTX 5090 購入比較' },
+  { href: '/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/', label: 'Looped Transformer 3モデルと国産RTX 5090エンジンYASAKANI検証' },
 ];
 
 const jaToolAndDbLinks = [
@@ -177,6 +180,9 @@ const enDirectoryLinks = [
   { href: '/en/m4-mac-mini-24x7-always-on-power-launchd-guide/', label: 'Running a Home M4 Mac mini 24/7 for Local LLMs and Agents' },
   { href: '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/', label: 'AI Bot Traffic on Small VPS (Cloudflare Radar Data)' },
   { href: '/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/', label: 'M4 Mac mini (16GB) 150-Round Endurance Test' },
+  { href: '/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/', label: 'M5 Pro/Max/Ultra vs M4 16GB vs RTX 5090 Buying Guide' },
+  { href: '/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/', label: 'Looped Transformers & YASAKANI RTX 5090 Engine Guide' },
+  { href: '/en/privacy/', label: 'Privacy Policy & Affiliate Disclosure (EN)' },
 ];
 ---
 
@@ -197,6 +203,7 @@ const enDirectoryLinks = [
     <meta property="og:image" content={DEFAULT_IMAGE_URL} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDesc} />
     <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
     {enrichedJsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
@@ -876,7 +883,7 @@ const enDirectoryLinks = [
             </div>
 
             <figure class="chart-card tco-figure">
-              <div id="tco-chart" class="tco-chart" aria-hidden="false"></div>
+              <div id="tco-chart" class="tco-chart" aria-hidden="false"><CalcSsrSvg kind="tco" lang="ja" currency="JPY" macPrice={tcoDefaults.macPrice} macPowerMonthly={tcoInitial.macPowerMonthly} vpsMonthly={tcoInitial.selected.monthly} months={tcoDefaults.months} breakEven={tcoInitial.selected.breakEven} /></div>
               <figcaption class="tco-legend">
                 <span class="tco-key tco-key-mac">Mac mini（本体＋電気代の累計）</span>
                 <span class="tco-key tco-key-vps"><span id="tco-legend-vps">XServer VPS</span>（月額の累計）</span>
@@ -884,8 +891,10 @@ const enDirectoryLinks = [
               </figcaption>
             </figure>
 
-            <div class="table-wrap">
-              <table data-comparison-table="true">
+            <div class="sb-table-block">
+              <div class="sb-scroll-hint is-scrollable" data-scroll-state="start" aria-hidden="true">← 横スクロールで全列比較・1列目固定 →</div>
+              <div class="table-wrap">
+                <table class="sb-sticky-col" data-comparison-table="true">
                 <thead>
                   <tr>
                     <th>国内VPS</th>
@@ -909,7 +918,8 @@ const enDirectoryLinks = [
                     );
                   })}
                 </tbody>
-              </table>
+                </table>
+              </div>
             </div>
             <p class="tool-footnote">
               前提: Mac は稼働時間中に用途別の平均消費電力、待機時は {IDLE_W}W 想定。VPS 計算機の既定値は全社1ヶ月契約の税込額（確認日: 2026-12-22）。XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
@@ -979,7 +989,7 @@ const enDirectoryLinks = [
 
           <div class="sb-dir-columns">
             <div class="sb-dir-group">
-              <h3 class="sb-dir-heading">検証ピラー記事一覧（日本語・全17本）</h3>
+              <h3 class="sb-dir-heading">検証ピラー記事一覧（日本語・全19本）</h3>
               <ul class="sb-dir-list">
                 {jaPillarLinks.map((item) => (
                   <li>

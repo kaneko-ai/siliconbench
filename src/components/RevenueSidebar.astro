@@ -35,6 +35,21 @@ const bindArrow = (label: string) => `${label.trim().replace(/\s+(\S+)$/, '\u00A
 ---
 
 <div class="sb-stack">
+  {tocItems.length >= 2 && (
+    <section class="sb-card sb-toc-card" aria-label={isEn ? 'On this page' : 'ページ内目次'}>
+      <h2 class="sb-card-title">{isEn ? 'On This Page' : 'ページ内目次'}</h2>
+      <nav aria-label={isEn ? 'Quick section navigation' : 'セクション目次'}>
+        <ol class="sb-toc-list">
+          {tocItems.map((item) => (
+            <li>
+              <a class="sb-toc-link" href={`#${item.id}`}>{item.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </section>
+  )}
+
   {calculators.length > 0 && (
     <section class="sb-card" aria-label={isEn ? 'Matched interactive calculators' : '関連インタラクティブ計算機'}>
       <h2 class="sb-card-title">{isEn ? 'Matched Calculators' : 'この記事に合う計算機'}</h2>
@@ -86,21 +101,6 @@ const bindArrow = (label: string) => `${label.trim().replace(/\s+(\S+)$/, '\u00A
           </div>
         ))}
       </div>
-    </section>
-  )}
-
-  {tocItems.length >= 2 && (
-    <section class="sb-card sb-toc-card" aria-label={isEn ? 'On this page' : 'ページ内目次'}>
-      <h2 class="sb-card-title">{isEn ? 'On This Page' : 'ページ内目次'}</h2>
-      <nav aria-label={isEn ? 'Quick section navigation' : 'セクション目次'}>
-        <ol class="sb-toc-list">
-          {tocItems.map((item) => (
-            <li>
-              <a class="sb-toc-link" href={`#${item.id}`}>{item.text}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
     </section>
   )}
 </div>

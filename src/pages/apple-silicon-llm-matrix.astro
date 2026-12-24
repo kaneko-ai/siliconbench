@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import A8Slot from '../components/A8Slot.astro';
 
 const pageTitle = 'Apple Silicon × ローカルLLM 動作早見マトリクス（8GB〜64GB以上）';
-const pageDesc = 'M1/M2/M3/M4 のユニファイドメモリ別（8GB/16GB/24GB/32GB/64GB）と、Gemma 4 12B・Ternary-Bonsai-2.5-27B Q2_0・Qwen3.6 35B-A3B・Muse Glimmer 30B・Strata Q2_0・Qwen3.8 Flash Next・DeepSeek V4.1 Flash の動作可否・推奨構成を公式仕様と16GB実測値から整理。';
+const pageDesc = 'M1〜M4のメモリ容量別（8GB〜64GB以上）に、Gemma 4 12B・Bonsai 27B Q2_0・Qwen3.6 35B・Muse 30B・Strata等の動作可否を16GB実測上限12.42 GiBと公式仕様で一覧比較。最適な購入構成が即決まります。';
 const canonicalPath = '/apple-silicon-llm-matrix/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -162,6 +163,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <pre><code set:text={metalCheckCmd} /></pre>
 

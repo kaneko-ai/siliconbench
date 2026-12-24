@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import TopicClusterNav from '../components/TopicClusterNav.astro';
+import RelatedVerifications from '../components/RelatedVerifications.astro';
 import RevenueSidebar from '../components/RevenueSidebar.astro';
 import CroBlock from '../components/CroBlock.astro';
 import { getCroPage } from '../lib/cro.js';
@@ -104,7 +105,8 @@ const withIdsHtml = protectedHtml.replace(
       .replace(/\s+/g, ' ')
       .trim();
     if (cleanText) {
-      tocItems.push({ id, text: cleanText });
+      const tocLabel = cleanText.replace(/^\s*(?:\d+[.．:：]\s*|[①-⑩]\s*)/, '').trim() || cleanText;
+      tocItems.push({ id, text: tocLabel });
     }
     if (idMatch) {
       return full;
@@ -117,8 +119,11 @@ const restoredHtml = withIdsHtml.replace(
   /<!--__SB_PROTECT_(\d+)__-->/g,
   (_m, idxStr: string) => protectedBlocks[Number(idxStr)] ?? '',
 );
+const dedupedTocHtml = tocItems.length >= 2
+  ? restoredHtml.replace(/<nav\b[^>]*class="[^"]*\btoc\b[^"]*"[^>]*>[\s\S]*?<\/nav>/gi, '')
+  : restoredHtml;
 // 対象記事のみ、導入直後にコンパクトCTAを静的HTMLとして差し込む（src/data/compactCta.json）
-const processedHtml = applyCompactCta(restoredHtml, canonicalPath);
+const processedHtml = applyCompactCta(dedupedTocHtml, canonicalPath);
 
 if (activeLlmo?.sectionId && activeLlmo?.heading && !usedIds.has(activeLlmo.sectionId)) {
   tocItems.push({ id: activeLlmo.sectionId, text: activeLlmo.heading });
@@ -139,8 +144,7 @@ const chrome = buildPageChrome({
 const bodyHtml = chrome.bodyHtml;
 const breadcrumbItems = (buildBreadcrumbSchema({ canonicalPath, pageTitle: title, lang }).itemListElement ?? []) as { name: string; item: string }[];
 const crumbHref = (url: string) => { const u = new URL(url); return u.pathname + u.hash; };
-const hasInlineToc = /<nav\b[^>]*class="[^"]*\btoc\b/i.test(processedHtml);
-const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
+const showMobileToc = tocItems.length >= 2;
 ---
 
 <!doctype html>
@@ -163,6 +167,7 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
     <meta property="og:image" content={DEFAULT_IMAGE_URL} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
     {enrichedJsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
@@ -252,7 +257,17 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
         <p class="sb-page-eyebrow">{chrome.eyebrow}</p>
         {chrome.h1Html && <Fragment set:html={chrome.h1Html} />}
         {chrome.summary && (
-          <p class="sb-page-summary"><strong>{isEn ? 'Bottom line: ' : '結論: '}</strong>{chrome.summary}</p>
+          <div class="sb-quick-verdict-card" data-ui="3sec-summary-card">
+            <div class="sb-quick-verdict-head">
+              <span class="sb-quick-verdict-badge">{isEn ? '3-SEC VERDICT' : '3秒結論サマリー'}</span>
+            </div>
+            <p class="sb-page-summary"><strong>{isEn ? 'Bottom line: ' : '結論: '}</strong>{chrome.summary}</p>
+            {chrome.verdictHighlights.length > 0 && (
+              <ul class="sb-quick-verdict-points">
+                {chrome.verdictHighlights.map((pt) => <li>{pt}</li>)}
+              </ul>
+            )}
+          </div>
         )}
         {chrome.kpis.length > 0 && (
           <ul class="sb-kpi-grid" aria-label={isEn ? 'Key figures' : '主要KPI'}>
@@ -273,18 +288,21 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
       <div class="page-shell">
         <main class="main-col">
           {showMobileToc && (
-            <details class="sb-mobile-toc">
-              <summary>{isEn ? 'On this page' : 'ページ内目次'}<span class="sb-count-badge">{tocItems.length}</span></summary>
-              <ol>
-                {tocItems.map((item) => (
-                  <li><a href={`#${item.id}`}>{item.text}</a></li>
-                ))}
-              </ol>
-            </details>
+            <nav class="sb-mobile-toc-nav" aria-label={isEn ? 'Mobile table of contents' : 'モバイル目次'}>
+              <details class="sb-mobile-toc">
+                <summary>{isEn ? 'On this page' : 'ページ内目次'}<span class="sb-count-badge">{tocItems.length}</span></summary>
+                <ol>
+                  {tocItems.map((item) => (
+                    <li><a href={`#${item.id}`}>{item.text}</a></li>
+                  ))}
+                </ol>
+              </details>
+            </nav>
           )}
           <Fragment set:html={bodyHtml} />
           {croPage && <CroBlock canonicalPath={canonicalPath} />}
           {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
+          {canonicalPath !== '/' && <RelatedVerifications canonicalPath={canonicalPath} lang={lang} />}
           {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
         </main>
         <aside class="sidebar-col" aria-label={isEn ? 'Calculators, picks & contents' : '計算機・比較・目次サイドバー'}>
@@ -299,6 +317,7 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
     ) : (
       <main class="container">
         {showMobileToc && (
+          <nav class="sb-mobile-toc-nav" aria-label={isEn ? 'Mobile table of contents' : 'モバイル目次'}>
             <details class="sb-mobile-toc">
               <summary>{isEn ? 'On this page' : 'ページ内目次'}<span class="sb-count-badge">{tocItems.length}</span></summary>
               <ol>
@@ -307,10 +326,12 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
                 ))}
               </ol>
             </details>
-          )}
-          <Fragment set:html={bodyHtml} />
+          </nav>
+        )}
+        <Fragment set:html={bodyHtml} />
         {croPage && <CroBlock canonicalPath={canonicalPath} />}
         {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
+        {canonicalPath !== '/' && <RelatedVerifications canonicalPath={canonicalPath} lang={lang} />}
         {canonicalPath !== '/' && <TopicClusterNav lang={lang} currentPath={canonicalPath} />}
       </main>
     )}
@@ -359,88 +380,280 @@ const showMobileToc = tocItems.length >= 2 && !hasInlineToc;
       );
     </script>
     <script is:inline>
-      // 比較テーブルの列ソート・行絞り込み・横スクロール（JS無効時は素の表のまま読める）
+      // 比較テーブルの即時絞り込み（予算帯・用途・VRAM）・列ソート・1列目sticky固定・横スクロールインジケーター
+      // セル内の A8 発行 HTML は絶対に書き換えず、<tr> の並び替えと class 切替のみを行う
       (function () {
         var isEn = document.documentElement.lang === 'en';
-        var num = function (text) {
-          var m = String(text).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
-          return m ? parseFloat(m[0]) : NaN;
+        var parseNum = function (text) {
+          var s = String(text || '').replace(/,/g, '').replace(/[¥￥$,]/g, '').replace(/\u00a0/g, ' ').trim();
+          if (!s || /^[-—–−]+$/.test(s) || /^(n\/a|na|不可|超過|非対応|未計測|tbd)$/i.test(s)) return NaN;
+          var m = s.match(/([+-]?\d+(?:\.\d+)?)\s*(万|億)?/);
+          if (!m) return NaN;
+          var v = parseFloat(m[1]);
+          if (isNaN(v)) return NaN;
+          if (m[2] === '万') v *= 10000;
+          else if (m[2] === '億') v *= 100000000;
+          return v;
         };
+
+        var buildFacets = function (rows) {
+          var candidates = isEn
+            ? [
+                { key: '16gb', label: '16GB', re: /\b16\s?gb\b|\b16g\b/i },
+                { key: '24gb', label: '24GB', re: /\b24\s?gb\b|\b24g\b/i },
+                { key: '32plus', label: '32GB+', re: /\b(32|36|48|64|96|128)\s?gb\b|\b(32|36|48|64|96|128)g\b/i },
+                { key: 'under1k', label: 'Under $1k', re: /\$[1-9]\d{1,2}\b|\$[0-9](?:\.\d+)?\/mo|\$[1-4]\d\/mo/i },
+                { key: 'midbudget', label: '$1k–$3k', re: /\$[12],?\d{3}\b|\$5\d\/mo|\$[6-9]\d\/mo/i },
+                { key: 'measured', label: 'Measured', re: /\bmeasured\b/i },
+                { key: 'comfortable', label: 'Comfortable', re: /\bcomfortable\b|\bsafe\b/i },
+                { key: 'usb4', label: 'USB4', re: /\busb4\b|\btb4\b|\b40\s?gbps\b/i },
+                { key: 'bot', label: 'Bot / 2–4GB', re: /\bbot\b|\b2\s?gb\b|\b4\s?gb\b/i },
+              ]
+            : [
+                { key: '16gb', label: '16GB', re: /16\s?GB|16G\b/i },
+                { key: '24gb', label: '24GB', re: /24\s?GB|24G\b/i },
+                { key: '32plus', label: '32GB+', re: /(32|36|48|64|96|128)\s?GB|(32|36|48|64|96|128)G\b/i },
+                { key: 'lowprice', label: '〜¥2,000/月', re: /(?:[5-9]\d{2}|1,?\d{3})\s*(?:円|\/月)/ },
+                { key: 'mac10', label: '10万円前後', re: /(?:9|10|11|12|13|14|15)\.\d万|¥?(?:9[0-9]|1[0-5][0-9]),?\d{3}/ },
+                { key: 'mac20', label: '20万円〜', re: /(?:[2-9]\d|1\d\d)\.\d万|¥?[2-9]\d{2},?\d{3}/ },
+                { key: 'comfort', label: '快適・安全', re: /快適|安全圏|余裕/ },
+                { key: 'measured', label: '実測', re: /実測/ },
+                { key: 'bot2g', label: 'Bot・2GB', re: /Bot|2GB/i },
+                { key: 'usb4', label: 'USB4', re: /USB4|40Gbps/i },
+              ];
+          var out = [];
+          candidates.forEach(function (c) {
+            if (out.length >= 6) return;
+            var hits = 0;
+            rows.forEach(function (r) {
+              if (c.re.test(r.textContent || '')) hits += 1;
+            });
+            if (hits >= 1 && hits < rows.length) out.push(c);
+          });
+          return out;
+        };
+
+        var compatOwned = Boolean(document.getElementById('compat-filters'));
+
         [].slice.call(document.querySelectorAll('main table')).forEach(function (table, tIdx) {
-          if (table.getAttribute('data-sb-table') === 'static' || table.closest('.cro-block')) return;
+          if (
+            table.getAttribute('data-sb-table') === 'static' ||
+            table.closest('.cro-block, .privacy-ext-table, .footer-transmission-table')
+          ) return;
           var head = table.tHead;
           var body = table.tBodies[0];
           if (!head || !body || table.querySelector('[rowspan],[colspan]')) return;
           var rows = [].slice.call(body.rows);
-          if (rows.length < 3) return;
+          if (rows.length < 2) return;
 
-          var parent = table.parentElement;
-          if (!/\b(table-wrap|table-scroll|sb-table-scroll)\b/.test(parent.className)) {
-            var wrap = document.createElement('div');
-            wrap.className = 'sb-table-scroll';
-            parent.insertBefore(wrap, table);
-            wrap.appendChild(table);
-            parent = wrap;
+          var scrollWrap = table.parentElement;
+          if (!scrollWrap || !/\b(table-wrap|table-scroll|sb-table-scroll)\b/.test(scrollWrap.className)) {
+            scrollWrap = document.createElement('div');
+            scrollWrap.className = 'sb-table-scroll';
+            table.parentElement.insertBefore(scrollWrap, table);
+            scrollWrap.appendChild(table);
           }
 
-          var cells = [].slice.call(head.rows[head.rows.length - 1].cells);
-          cells.forEach(function (th, col) {
-            if (!th.textContent.trim()) return;
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'sb-sort-btn';
-            while (th.firstChild) btn.appendChild(th.firstChild);
-            th.appendChild(btn);
-            btn.addEventListener('click', function () {
-              var asc = th.getAttribute('aria-sort') !== 'ascending';
-              cells.forEach(function (c) { c.removeAttribute('aria-sort'); });
-              th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
-              var current = [].slice.call(body.rows);
-              var vals = current.map(function (r) { return r.cells[col] ? r.cells[col].textContent.trim() : ''; });
-              var numeric = vals.every(function (v) { return !v || !isNaN(num(v)); }) && vals.some(function (v) { return /^[^\dA-Za-z]{0,3}\d/.test(v); });
-              current
-                .map(function (r, i) { return { r: r, v: vals[i], i: i }; })
-                .sort(function (a, b) {
-                  var d = numeric ? (num(a.v) || 0) - (num(b.v) || 0) : a.v.localeCompare(b.v, isEn ? 'en' : 'ja');
-                  return (asc ? d : -d) || a.i - b.i;
-                })
-                .forEach(function (x) { body.appendChild(x.r); });
-            });
-          });
+          var block = scrollWrap.closest('.sb-table-block');
+          if (!block) {
+            block = document.createElement('div');
+            block.className = 'sb-table-block';
+            scrollWrap.parentElement.insertBefore(block, scrollWrap);
+            block.appendChild(scrollWrap);
+          }
 
-          if (rows.length >= 6) {
+          var headCells = [].slice.call(head.rows[head.rows.length - 1].cells);
+          if (headCells.length >= 4) {
+            table.classList.add('sb-sticky-col');
+          }
+
+          var hint = document.createElement('div');
+          hint.className = 'sb-scroll-hint';
+          hint.setAttribute('data-scroll-state', 'start');
+          hint.setAttribute('aria-hidden', 'true');
+          hint.textContent = isEn
+            ? '← Swipe horizontally to compare · Col 1 pinned →'
+            : '← 横スクロールで全列比較・1列目固定 →';
+          block.insertBefore(hint, scrollWrap);
+
+          var syncScrollHint = function () {
+            var scrollable = table.scrollWidth > scrollWrap.clientWidth + 4;
+            hint.classList.toggle('is-scrollable', scrollable);
+            if (!scrollable) return;
+            var left = scrollWrap.scrollLeft;
+            var maxLeft = scrollWrap.scrollWidth - scrollWrap.clientWidth;
+            var state = left <= 4 ? 'start' : left >= maxLeft - 4 ? 'end' : 'middle';
+            hint.setAttribute('data-scroll-state', state);
+          };
+          scrollWrap.addEventListener('scroll', syncScrollHint, { passive: true });
+          window.addEventListener('resize', syncScrollHint, { passive: true });
+          if ('ResizeObserver' in window) {
+            try {
+              var ro = new ResizeObserver(syncScrollHint);
+              ro.observe(scrollWrap);
+              ro.observe(table);
+            } catch (_) {}
+          }
+          requestAnimationFrame(syncScrollHint);
+
+          if (rows.length >= 3) {
+            headCells.forEach(function (th, col) {
+              if (!th.textContent.trim()) return;
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'sb-sort-btn';
+              while (th.firstChild) btn.appendChild(th.firstChild);
+              th.appendChild(btn);
+              btn.addEventListener('click', function () {
+                var asc = th.getAttribute('aria-sort') !== 'ascending';
+                headCells.forEach(function (c) { c.removeAttribute('aria-sort'); });
+                th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+                var current = [].slice.call(body.rows);
+                var vals = current.map(function (r) { return r.cells[col] ? r.cells[col].textContent.trim() : ''; });
+                var numCount = vals.filter(function (v) { return !isNaN(parseNum(v)); }).length;
+                var numeric = numCount >= Math.max(2, Math.floor(vals.length * 0.5));
+                current
+                  .map(function (r, i) { return { r: r, v: vals[i], n: parseNum(vals[i]), i: i }; })
+                  .sort(function (a, b) {
+                    if (numeric) {
+                      var aNa = isNaN(a.n);
+                      var bNa = isNaN(b.n);
+                      if (aNa && bNa) return a.i - b.i;
+                      if (aNa) return 1;
+                      if (bNa) return -1;
+                      return (asc ? a.n - b.n : b.n - a.n) || a.i - b.i;
+                    }
+                    return (asc ? a.v.localeCompare(b.v, isEn ? 'en' : 'ja') : b.v.localeCompare(a.v, isEn ? 'en' : 'ja')) || a.i - b.i;
+                  })
+                  .forEach(function (x) { body.appendChild(x.r); });
+              });
+            });
+          }
+
+          var isCompatTable = compatOwned && Boolean(table.closest('section, main')) && rows.length >= 20;
+          if (rows.length >= 4) {
             var tools = document.createElement('div');
             tools.className = 'sb-table-tools';
             var input = document.createElement('input');
             input.type = 'search';
             input.className = 'sb-table-filter';
             input.id = 'sb-table-filter-' + tIdx;
-            input.placeholder = isEn ? 'Filter rows…' : '行を絞り込む（例: 16GB）';
+            input.placeholder = isEn ? 'Filter rows (e.g. 16GB, USD, USB4)…' : '行を絞り込む（例: 16GB / 予算 / 用途）';
             input.setAttribute('aria-label', isEn ? 'Filter table rows' : '表の行を絞り込む');
             var badge = document.createElement('span');
             badge.className = 'sb-count-badge';
             badge.setAttribute('aria-live', 'polite');
+
+            var activeFacet = null;
+            var facets = isCompatTable ? [] : buildFacets(rows);
+            var chipBtns = [];
+
             var update = function () {
               var q = input.value.trim().toLowerCase();
               var shown = 0;
               [].slice.call(body.rows).forEach(function (r) {
-                var hit = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+                var txt = r.textContent || '';
+                var hitSearch = !q || txt.toLowerCase().indexOf(q) !== -1;
+                var hitFacet = !activeFacet || activeFacet.re.test(txt);
+                var hit = hitSearch && hitFacet;
                 r.classList.toggle('sb-row-hidden', !hit);
                 if (hit && r.style.display !== 'none') shown += 1;
               });
               badge.textContent = shown + ' / ' + body.rows.length;
+              syncScrollHint();
             };
+
             input.addEventListener('input', update);
-            // ページ固有のフィルタ（ハードウェアチップ等）が行を隠したときも件数を追従させる
+            tools.appendChild(input);
+            tools.appendChild(badge);
+
+            if (facets.length > 0) {
+              var chipBar = document.createElement('div');
+              chipBar.className = 'sb-table-chips';
+              chipBar.setAttribute('role', 'group');
+              chipBar.setAttribute('aria-label', isEn ? 'Quick table filters' : '簡易絞り込み条件');
+              var allBtn = document.createElement('button');
+              allBtn.type = 'button';
+              allBtn.className = 'sb-filter-chip is-active';
+              allBtn.setAttribute('aria-pressed', 'true');
+              allBtn.textContent = isEn ? 'All' : 'すべて';
+              allBtn.addEventListener('click', function () {
+                activeFacet = null;
+                chipBtns.forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+                allBtn.classList.add('is-active');
+                allBtn.setAttribute('aria-pressed', 'true');
+                update();
+              });
+              chipBar.appendChild(allBtn);
+              facets.forEach(function (f) {
+                var cb = document.createElement('button');
+                cb.type = 'button';
+                cb.className = 'sb-filter-chip';
+                cb.setAttribute('aria-pressed', 'false');
+                cb.textContent = f.label;
+                cb.addEventListener('click', function () {
+                  activeFacet = f;
+                  allBtn.classList.remove('is-active');
+                  allBtn.setAttribute('aria-pressed', 'false');
+                  chipBtns.forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+                  cb.classList.add('is-active');
+                  cb.setAttribute('aria-pressed', 'true');
+                  update();
+                });
+                chipBtns.push(cb);
+                chipBar.appendChild(cb);
+              });
+              tools.appendChild(chipBar);
+            }
+
             if ('MutationObserver' in window) {
               new MutationObserver(update).observe(body, { attributes: true, attributeFilter: ['style'], subtree: true });
             }
-            tools.appendChild(input);
-            tools.appendChild(badge);
-            parent.parentElement.insertBefore(tools, parent);
+            block.insertBefore(tools, hint);
             update();
           }
         });
+      })();
+    </script>
+    <script is:inline>
+      // デスクトップ追従目次の現在地ハイライト（CLS 0・軽量 IntersectionObserver）
+      (function () {
+        var links = [].slice.call(document.querySelectorAll('.sb-toc-link[href^="#"]'));
+        if (!links.length || !('IntersectionObserver' in window)) return;
+        var map = {};
+        var targets = [];
+        links.forEach(function (a) {
+          var id = a.getAttribute('href').slice(1);
+          var el = id ? document.getElementById(id) : null;
+          if (el) {
+            map[id] = a;
+            targets.push(el);
+          }
+        });
+        if (!targets.length) return;
+        var setActive = function (id) {
+          links.forEach(function (a) {
+            a.classList.remove('is-active');
+            a.removeAttribute('aria-current');
+          });
+          if (map[id]) {
+            map[id].classList.add('is-active');
+            map[id].setAttribute('aria-current', 'location');
+          }
+        };
+        setActive(targets[0].id);
+        var io = new IntersectionObserver(
+          function (entries) {
+            var visible = entries
+              .filter(function (e) { return e.isIntersecting; })
+              .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+            if (visible.length > 0 && visible[0].target && visible[0].target.id) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: '-12% 0px -70% 0px', threshold: [0, 1] },
+        );
+        targets.forEach(function (el) { io.observe(el); });
       })();
     </script>
   </body>

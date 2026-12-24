@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../data/affiliates.json';
@@ -126,7 +127,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Apple Silicon ローカルLLM 推論速度（tok/s）・KVキャッシュ計算機"
+  title="Apple Silicon LLM推論速度・KVキャッシュ計算機｜SiliconBench"
   description="M1/M2/M3/M4/M4 Pro/M4 Max/M2 Ultra のメモリ帯域幅から理論推論速度（tok/s）・KVキャッシュ込み必要メモリ・実用快適度・1日の電気代をリアルタイム計算・グラフ比較します。"
   canonicalPath="/tools/apple-silicon-llm-speed-kv-calculator/"
   ogType="website"
@@ -280,7 +281,7 @@ const jsonLd = [
 
     <div class="card chart-card" style="margin-bottom: 1.25rem;">
       <h3>Apple Silicon 7チップ 理論推論速度比較（選択モデル・量子化・コンテキスト固定）</h3>
-      <div id="kv-chip-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div id="kv-chip-chart" class="kv-chart-wrap" aria-live="polite"><CalcSsrSvg kind="kv-chip" lang="ja" chipRows={initialChipRows} selectedChipId={initialRes.chipId} /></div>
       <div class="kv-legend">
         <span class="kv-key kv-key-sel">選択中のチップ</span>
         <span class="kv-key">他チップ（帯域幅理論値）</span>
@@ -290,7 +291,7 @@ const jsonLd = [
 
     <div class="card chart-card">
       <h3>コンテキスト長 4k → 128k による KV キャッシュ増大と速度変化</h3>
-      <div id="kv-ctx-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div id="kv-ctx-chart" class="kv-chart-wrap" aria-live="polite"><CalcSsrSvg kind="kv-ctx" lang="ja" curveRows={initialCurveRows} metalLimitGb={initialRes.metalLimitGb} /></div>
       <div class="kv-legend">
         <span class="kv-key kv-key-mem">KV込み必要メモリ (GB)</span>
         <span class="kv-key kv-key-tok">理論速度カーブ (tok/s)</span>

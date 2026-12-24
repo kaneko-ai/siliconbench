@@ -1,0 +1,44 @@
+---
+/**
+ * Unified "Related Verifications" (3–5 curated cards) block for all subpages.
+ * Placed inside <aside><nav> so SEO sameness body extractor treats it as chrome.
+ */
+import { getRelatedVerifications } from '../lib/relatedVerifications.js';
+
+interface Props {
+  canonicalPath: string;
+  lang?: 'ja' | 'en';
+}
+
+const { canonicalPath, lang = 'ja' } = Astro.props;
+const isEn = lang === 'en';
+const items = getRelatedVerifications(canonicalPath, lang, 4);
+---
+
+{items.length >= 3 && (
+  <aside
+    class="sb-next-reads"
+    data-ui="related-verifications"
+    aria-label={isEn ? 'Related benchmarks and guides' : '関連検証・次のステップ'}
+  >
+    <p class="sb-next-eyebrow">{isEn ? 'NEXT BENCHMARKS / CURATED' : 'NEXT / 関連検証ピックアップ'}</p>
+    <h2 class="sb-next-heading">
+      {isEn ? 'Related Verifications to Read Next' : 'あわせて読みたい関連検証'}
+      <span class="sb-count-badge">{items.length}</span>
+    </h2>
+    <nav aria-label={isEn ? 'Recommended next verification pages' : 'おすすめの関連検証リンク'}>
+      <ul class="sb-next-grid">
+        {items.map((item) => (
+          <li>
+            <a class="sb-next-card" href={item.href}>
+              <span class="sb-next-kind">{item.kind}</span>
+              <strong class="sb-next-title">{item.title}</strong>
+              <span class="sb-next-desc">{item.desc}</span>
+              <span class="sb-next-cta">{isEn ? 'Read verification →' : '検証を読む →'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}

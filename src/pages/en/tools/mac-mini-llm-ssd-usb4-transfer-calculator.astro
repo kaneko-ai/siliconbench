@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 import {
@@ -218,7 +219,7 @@ const jsonLd = [
 
     <div class="card chart-card" style="margin-bottom: 1.25rem;">
       <h3>Full Library Transfer Time: USB 3.2 (10Gbps Fallback) vs. USB4 (40Gbps Ref)</h3>
-      <div id="en-ssd-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div id="en-ssd-chart" class="kv-chart-wrap" aria-live="polite"><CalcSsrSvg kind="ssd" lang="en" speedComparisons={initialRes.speedComparisons} /></div>
       <div class="kv-legend">
         <span class="kv-key kv-key-oom">USB 3.2 Gen 2x2 (10Gbps fallback on Mac)</span>
         <span class="kv-key kv-key-sel">USB4 / Thunderbolt 4 (40Gbps ref)</span>
