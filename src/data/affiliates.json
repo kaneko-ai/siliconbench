@@ -80,31 +80,19 @@
     },
     "rel": "nofollow sponsored noopener"
   },
-  "xserver-vps": {
-    "name": "XServer VPS（月額1,265円〜［36ヶ月換算・税込／1ヶ月契約は1,980円］・2GB/3コア・NVMe SSD）",
-    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
-    "trackingPixelUrl": "https://www11.a8.net/0.gif?a8mat=4BGVYA+EY7VN6+CO4+25EKCY",
-    "buttonText": "XServer VPS 公式サイトでプランを見る",
-    "isAffiliate": true,
-    "useGoRedirect": false,
-    "asp": "a8",
-    "params": {
-      "a8mat": "4BGVYA+EY7VN6+CO4+25EKCY"
-    },
-    "rel": "nofollow sponsored noopener"
-  },
   "xserver-vps-cloud": {
-    "name": "XServer VPS クラウド（月額2,480円〜・1ヶ月契約／在庫逼迫により申込一時停止中・2026-12-22公式表示）",
-    "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
-    "trackingPixelUrl": "https://www16.a8.net/0.gif?a8mat=4BGVYA+DXWFQQ+CO4+4ASX02",
-    "buttonText": "XServer VPS クラウド公式で仕様・料金を見る",
+    "name": "XServer VPS クラウド（広告リンク掲載一時停止中）",
+    "url": "",
+    "buttonText": "XServer VPS クラウド（リンク準備中）",
     "isAffiliate": true,
     "useGoRedirect": false,
     "asp": "a8",
-    "params": {
-      "a8mat": "4BGVYA+DXWFQQ+CO4+4ASX02"
-    },
-    "rel": "nofollow sponsored noopener"
+    "status": "pending_url",
+    "a8Slot": "xserver-vps-cloud",
+    "rel": "nofollow sponsored noopener",
+    "officialHosts": [
+      "xserver.ne.jp"
+    ]
   },
   "ablenet-vps": {
     "name": "ABLENET VPS（稼働率99.99%以上［公式表示］・最大10日間無料お試し）",

@@ -1,0 +1,34 @@
+---
+import { getA8Slot } from '../lib/a8Slots.js';
+
+interface Props {
+  slot: string;
+  lang?: 'ja' | 'en';
+  // 表やリスト内に置くときは inline、単独ブロックは box
+  variant?: 'box' | 'inline';
+}
+
+const { slot, lang, variant = 'box' } = Astro.props;
+const effectiveLang: 'ja' | 'en' = lang ?? (Astro.url.pathname.startsWith('/en/') ? 'en' : 'ja');
+const isEn = effectiveLang === 'en';
+const state = getA8Slot(slot);
+if (!state) throw new Error(`[a8-slot] unknown slot: ${slot}`);
+const label = isEn ? state.programEn : state.program;
+const Tag = variant === 'inline' ? 'span' : 'aside';
+---
+
+{state.active ? (
+  <Tag class={`a8-slot a8-slot-${variant}`} data-a8-slot={slot} data-a8-status="active" data-cta-zone="a8_slot">
+    <span class="site-pr-badge">PR</span>
+    <span class="a8-slot-code" set:html={state.html} />
+  </Tag>
+) : (
+  <Tag class={`a8-slot a8-slot-${variant} is-pending`} data-a8-slot={slot} data-a8-status="pending_url">
+    <strong class="a8-slot-name">{label}</strong>
+    <span class="a8-slot-note">
+      {isEn
+        ? 'Partner link temporarily suspended while the program is being switched.'
+        : '提携プログラム切替のため広告リンクの掲載を一時停止しています。'}
+    </span>
+  </Tag>
+)}

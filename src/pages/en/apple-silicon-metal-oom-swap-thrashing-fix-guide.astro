@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'Fix Apple Silicon Metal OOM & Swap Thrashing (Measured Fixes)';
 const seoTitle = 'Fix Apple Silicon Metal OOM & Swap Thrashing | SiliconBench';
@@ -297,13 +298,7 @@ const jsonLd = [
       recommendedFor="Swapping between quantized models cleanly without wearing down the internal drive"
       buttonLabel="View UGREEN USB4 enclosure on Amazon Japan"
     />
-    <AffiliateBox
-      lang="en"
-      linkKey="xserver-vps"
-      categoryLabel="RAM-Pressure Offload"
-      summary="Move non-GPU background services, MCP relays, and reverse proxies onto a domestic VPS so every spare megabyte stays available to Metal."
-      recommendedFor="Preventing OOM/swap contention caused by resident web containers"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2 id="faq">6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (

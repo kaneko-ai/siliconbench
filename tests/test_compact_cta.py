@@ -45,6 +45,7 @@ class MainScanner(HTMLParser):
         self.ctas = []
         self.compact = []
         self.pr_badges = []
+        self.top_pr_badge = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -53,6 +54,9 @@ class MainScanner(HTMLParser):
             self.in_main = True
             return
         if not self.in_main:
+            # The page-top PR bar is rendered above <main> on every page (same position as the home page).
+            if "site-pr-badge" in classes and not self.chars:
+                self.top_pr_badge = True
             return
         if tag in SKIPPED:
             self.skip += 1
@@ -136,7 +140,7 @@ def test_first_cta_position_and_disclosure(dist, path):
     assert s.ctas[0][0] == pos, "compact CTA must be the first CTA in <main>"
     first_cta_rel_pos = pos / s.chars
     assert REL_MIN <= first_cta_rel_pos <= REL_MAX, f"{path}: first_cta_rel_pos={first_cta_rel_pos:.4f}"
-    assert s.pr_badges and s.pr_badges[0] == 0, "page-top PR disclosure missing"
+    assert s.top_pr_badge, "page-top PR disclosure missing"
     if cfg["kind"] == "tool":
         assert attrs["href"] == cfg["tool"]
         assert "rel" not in attrs

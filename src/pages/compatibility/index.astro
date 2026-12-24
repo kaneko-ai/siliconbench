@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../lib/compatibilityEngine.js';
 import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
@@ -93,7 +94,7 @@ const jsonLd = [
     </div>
 
     <div class="compat-filter-bar" aria-label="ハードウェア絞り込み">
-      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">すべて表示 ({entries.length})</button>
+      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">すべて表示 <span class="sb-count-badge">{entries.length}</span></button>
       {HARDWARE_LIST.map((hw) => (
         <button type="button" class="compat-chip-btn" data-hw-filter={hw.id}>{hw.shortLabel}</button>
       ))}
@@ -158,12 +159,7 @@ const jsonLd = [
       summary="当サイトの実測ベンチマーク（12.42 GiB上限・27B Q2_0 16.21 tok/s）を取得したM4世代のApple整備済み品です。在庫や価格はリンク先でご確認ください。"
       recommendedFor="7〜9GB級モデルを中心に、実測データのある構成で始めたい方"
     />
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="常駐・外部窓口 VPS"
-      summary="Webhook受付やリバースプロキシ・軽量APIを自宅Macから分離し、Metal作業メモリをローカル推論専用に確保できる国内VPSです。"
-      recommendedFor="16GB機を推論に専念させつつ24時間稼働エンドポイントを維持したい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2>よくある質問（FAQ）</h2>
     {faqItems.map((f) => (

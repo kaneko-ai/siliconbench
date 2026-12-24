@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 import radarSnapshot from '../../data/radarSnapshot.json';
 
 const globalBotPct = radarSnapshot.botClass.global.bot;
@@ -414,13 +415,7 @@ const jsonLd = [
     <p>
       Once static pages sit behind Cloudflare's edge CDN and Free WAF rules, isolate dynamic APIs, webhooks, and rate-limited Nginx origins on a modest domestic VPS (Japan-market affiliate links below; confirm current intake status and contract terms on each vendor site).
     </p>
-    <AffiliateBox
-      lang="en"
-      linkKey="xserver-vps"
-      categoryLabel="NVMe Balanced Origin"
-      summary="2GB / 3-vCPU domestic NVMe VPS suited for reverse proxies, lightweight APIs, and isolated webhook handling behind Cloudflare."
-      recommendedFor="Solo builders moving dynamic routes off static edge hosting"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
     <AffiliateBox
       lang="en"
       linkKey="sakura-vps"

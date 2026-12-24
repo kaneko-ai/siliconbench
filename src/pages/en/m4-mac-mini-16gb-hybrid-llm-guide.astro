@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini 16GB Hybrid Local LLM: +57% Speed & -90% Heap';
 const seoTitle = 'M4 Mac mini 16GB Hybrid LLM: +57% tok/s Guide | SiliconBench';
@@ -297,13 +298,7 @@ const jsonLd = [
       recommendedFor="Keeping 256GB/512GB internal NVMe drives uncluttered across multiple model quantizations"
       buttonLabel="View Nextorage USB4 SSD on Amazon Japan"
     />
-    <AffiliateBox
-      lang="en"
-      linkKey="xserver-vps"
-      categoryLabel="Always-On Gateway VPS"
-      summary="Domestic NVMe VPS for hosting public webhooks, schedulers, and Open WebUI proxies while your M4 Mac handles local inference inside the LAN."
-      recommendedFor="Separating 24/7 external traffic from a single 16GB desktop node"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2>6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (

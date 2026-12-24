@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = '軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC構築';
 const pageDesc = '頻繁なGitHub障害による開発停止リスク、tmux/SSHやポーリング型TUIの1秒入力遅延問題、AWSコンソール手作業からのCDK移行停滞をまとめて解消する、軽量VPS×ローカルMacの独立開発基盤設計を解説。';
@@ -347,19 +348,7 @@ const jsonLd = [
       「副系を置くといっても、どのサービスを選べばいいのか分からない」という方のために、用途別に候補を並べました。最初から完璧な構成を目指す必要はありません。Git ミラーだけなら最小プランで十分なことも多く、まず1台を借りて動かしてみるのがいちばんの近道です。VPS を借りるか、自宅の Mac mini に任せるかで迷っている場合は、<a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs ローカル Mac mini 総保有コスト計算機</a>で総額を比べてから選ぶと安心です。
     </p>
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="軽量セルフホスト Git VPS"
-      summary="2GB / 3コア・NVMe SSD は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）から利用でき、Gitea / Forgejo によるセルフホスト Git ミラーや低遅延リモート CLI の常設先として使えます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="NVMe SSD 搭載の軽量 VPS で GitHub 障害時の副系リポジトリを常時稼働させたい方"
-    />
-
-    <AffiliateBox
-      linkKey="xserver-vps-cloud"
-      categoryLabel="4GB〜クラウド VPS（申込一時停止中）"
-      summary="XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。今すぐ 4GB 以上が必要な場合は他社プランをご検討ください。"
-      recommendedFor="受付再開後に複数台構成や日次自動バックアップ標準の環境を比較したい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <AffiliateBox
       linkKey="sakura-vps"
@@ -422,7 +411,7 @@ const jsonLd = [
         <li><strong>最後に IaC を整える</strong>：「ステートフル基盤」と「ステートレスアプリ」の 2 層に分けて CDK 化し、デプロイロックを避ける。</li>
       </ol>
       <p>
-        VPS 選びに迷ったら、XServer VPS 2GB 帯（月額1,265円〜［36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円］）や KAGOYA CLOUD VPS（2GB 月額上限770円・日額課金）のような軽量プランで副系を一つ作ってみるところからで十分です。自宅の Mac mini はローカル計算と開発の母艦に、外向きの窓口はデータセンターの VPS に——この役割分担さえ押さえておけば、大きく外すことはありません。
+        VPS 選びに迷ったら、KAGOYA CLOUD VPS（2GB 月額上限770円・日額課金）のような軽量プランで副系を一つ作ってみるところからで十分です。自宅の Mac mini はローカル計算と開発の母艦に、外向きの窓口はデータセンターの VPS に——この役割分担さえ押さえておけば、大きく外すことはありません。
       </p>
     </section>
 

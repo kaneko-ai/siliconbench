@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
 
 const pageTitle = '常駐Bot・ローカルLLM併用向け 国内VPS 5社徹底比較ガイド';
@@ -23,7 +24,7 @@ const faqItems = [
   },
   {
     q: '紹介されている 5 社すべてが広告リンクですか？',
-    a: 'いいえ。ABLENET VPS・XServer VPS・さくらのVPS・KAGOYA CLOUD VPS の 4 社は各ASPの公式アフィリエイト広告リンクを含み、ConoHa VPS は比較対象として公式サイトへの通常直リンク（成果報酬なし）を掲載しています。',
+    a: 'いいえ。ABLENET VPS・さくらのVPS・KAGOYA CLOUD VPS の 3 社は各ASPの公式アフィリエイト広告リンクを含み、XServer VPS は提携プログラム切替のため広告リンクの掲載を一時停止中（比較データのみ）で、ConoHa VPS は比較対象として公式サイトへの通常直リンク（成果報酬なし）を掲載しています。',
   },
 ];
 
@@ -60,9 +61,9 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
     role: '常駐Bot・長期無停止（無料お試しあり）',
     highlight: '稼働率99.99%以上（公式表示）・最大 10 日間無料お試しで動作確認しやすい',
   },
-  'xserver-vps': {
-    role: '2GB帯Web/API（4GB以上は受付一時停止中）',
-    highlight: '2GB / 3コア NVMe で月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。4GB以上は新規受付一時停止中',
+  'xserver-vps-cloud': {
+    role: '比較用の参考データ（広告リンク掲載一時停止中）',
+    highlight: '参考月額のみ掲載。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
   },
   'sakura-vps': {
     role: '堅牢公開窓口・パケットフィルタ標準',
@@ -89,7 +90,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 >
   <article>
     <div class="pr-banner">
-      <strong>掲載リンク区分について:</strong> 本記事で紹介する 5 社のうち、<strong>ABLENET VPS・XServer VPS・さくらのVPS・KAGOYA CLOUD VPS</strong> の 4 社には各ASPの公式成果報酬型広告リンクが含まれます。<strong>ConoHa VPS</strong> は比較対象として公式サイトへの通常直接リンクを掲載しており、広告対象外です。
+      <strong>掲載リンク区分について:</strong> 本記事で紹介する 5 社のうち、<strong>ABLENET VPS・さくらのVPS・KAGOYA CLOUD VPS</strong> の 3 社には各ASPの公式成果報酬型広告リンクが含まれます。<strong>XServer VPS</strong> は提携プログラム切替のため広告リンクの掲載を一時停止しており、比較データのみ掲載しています。<strong>ConoHa VPS</strong> は比較対象として公式サイトへの通常直接リンクを掲載しており、広告対象外です。
     </div>
 
     <div class="article-meta">
@@ -152,13 +153,13 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
       </table>
     </div>
     <p class="tool-footnote">
-      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
+      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
     </p>
 
     <h2>2. 用途別に迷わず決める 3 つの選定ルール</h2>
     <ul>
       <li><strong>① 常駐 Bot・定期収集スクリプト（2GB 帯）</strong>：長期無停止の運用確認や無料お試しで事前テストしたいなら <strong>ABLENET VPS</strong>、費用を抑えて手早く使い捨て・検証したいなら初期費用無料・2GB 月額上限770円（日額課金・税込）の <strong>KAGOYA CLOUD VPS</strong> が扱いやすい選択肢です。</li>
-      <li><strong>② Web アプリ・API ゲートウェイ・Webhook 公開（2GB〜4GB 帯）</strong>：2GB 帯で 3コア＋NVMe SSD 構成なら <strong>XServer VPS</strong>（月額1,265円〜［36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円］。ただし4GB以上は新規受付一時停止中）、4GB 帯を新規契約したい場合やパケットフィルタ標準・複数リージョン（東京・大阪・石狩）重視なら <strong>さくらのVPS</strong>、4GB 日額上限 1,760 円の <strong>KAGOYA CLOUD VPS</strong> が噛み合います。</li>
+      <li><strong>② Web アプリ・API ゲートウェイ・Webhook 公開（2GB〜4GB 帯）</strong>：4GB 帯を新規契約したい場合やパケットフィルタ標準・複数リージョン（東京・大阪・石狩）重視なら <strong>さくらのVPS</strong>、4GB 日額上限 1,760 円の <strong>KAGOYA CLOUD VPS</strong> が噛み合います。</li>
       <li><strong>③ 自宅 M4 Mac mini とのハイブリッド構成（ローカル推論 × VPS 窓口）</strong>：27B 以上の推論（当ラボ M4 16GB 実測 <code>16.21 tok/s</code>）まで VPS で賄おうとすると 16GB 帯（月額 8,800〜15,730 円）となり、数ヶ月〜1年強で Mac mini 本体の元が取れます。<strong>重い LLM は自宅 Mac、軽量な受付・定期ジョブは月額上限 770〜1,980 円台の 2GB VPS</strong> に分けるのが最も支出を抑えられる構成です。</li>
     </ul>
 
@@ -175,13 +176,8 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
       recommendedFor="本番投入前に 10 日間試してから Bot や自動監視を常時稼働させたい方"
     />
 
-    <h3>② XServer VPS（2GB帯のWeb/API向け ※4GB以上は受付一時停止中）</h3>
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="2GB NVMe VPS（4GB〜停止中）"
-      summary="2GB / 3コア・NVMe SSD 構成は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。"
-      recommendedFor="2GB 帯で 3 コア・NVMe SSD の常設拠点を作りたい方（4GB 以上を今すぐ契約したい場合は他社を検討）"
-    />
+    <h3>② XServer VPS（比較データのみ ※広告リンク掲載一時停止中）</h3>
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h3>③ さくらのVPS（国内老舗データセンター・外部公開防壁）</h3>
     <AffiliateBox

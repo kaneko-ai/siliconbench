@@ -1,4 +1,6 @@
 ---
+import FooterTransmission from '../components/FooterTransmission.astro';
+import A8Slot from '../components/A8Slot.astro';
 import '../styles/global.css';
 import affiliateLinks from '../data/affiliates.json';
 import arenaSnapshot from '../data/heroArenaSnapshot.json';
@@ -13,10 +15,9 @@ const canonicalPath = '/';
 const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 
-const fvXserver = affiliateLinks['xserver-vps'];
 const fvRakutenMac = affiliateLinks['rakuten-m4-mac-mini'];
 
-const vpsSlugs3 = ['xserver-vps', 'ablenet-vps', 'sakura-vps'] as const;
+const vpsSlugs3 = ['xserver-vps-cloud', 'ablenet-vps', 'sakura-vps'] as const;
 const vpsProviders3 = vpsSlugs3.map((slug) => ({
   provider: VPS_PROVIDERS.find((p) => p.slug === slug)!,
   affiliate: affiliateLinks[slug],
@@ -31,7 +32,7 @@ const tcoDefaults = {
   mac: '16',
   macPrice: MAC_MODELS[16].jpy,
   currency: 'JPY' as const,
-  vpsSlug: 'xserver-vps',
+  vpsSlug: 'xserver-vps-cloud',
 };
 const tcoInitial = computeTco(tcoDefaults);
 const fmtYen = (v: number) => {
@@ -502,15 +503,7 @@ const enDirectoryLinks = [
             </div>
 
             <div class="sb-fv-actions-bar" data-cta-zone="fv_direct_offers">
-              <a
-                class="sb-fv-offer-link"
-                href={fvXserver.url}
-                target="_blank"
-                rel={fvXserver.rel}
-                data-sb-slug="xserver-vps"
-                data-fv-slot="9"
-              >【PR】XServer VPS 公式サイトでプランを見る →</a>
-              <img border="0" width="1" height="1" src={fvXserver.trackingPixelUrl} class="affiliate-pixel" alt="" />
+              <A8Slot slot="xserver-vps-cloud" variant="inline" />
 
               <a
                 class="sb-fv-offer-link"
@@ -716,7 +709,7 @@ const enDirectoryLinks = [
                 <tr>
                   <th scope="row">初期費用</th>
                   <td>M4 Mac mini の発売時 Apple 直販参考価格（16GB 94,800円〜／24GB 124,800円）。現行の Apple 公式販売は M6 モデル（149,800円〜）へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください（確認日: 2026-12-22）＋周辺機器費</td>
-                  <td>月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円。KAGOYA 2GBは日額課金・月額上限770円）で初期投資を抑えて小さく始められる</td>
+                  <td>2GB帯は月額上限770円〜（KAGOYA・日額課金・税込／2026-12-22 公式表示）で初期投資を抑えて小さく始められる</td>
                 </tr>
                 <tr>
                   <th scope="row">24時間稼働</th>
@@ -751,29 +744,35 @@ const enDirectoryLinks = [
                   <div id={`tco-card-${provider.slug}`} class={row.vpsCheaper ? 'vps-card is-best' : 'vps-card'}>
                     <div class="vps-card-head">
                       <strong>{provider.name}</strong>
-                      <span class="affiliate-tag">PR</span>
+                      <span class="affiliate-tag">{(affiliate as { a8Slot?: string }).a8Slot ? '比較データ' : 'PR'}</span>
                     </div>
                     <p class="vps-card-note">{provider.noteJa}</p>
                     <p class="vps-card-price" id={`tco-card-${provider.slug}-price`}>
                       {tcoInitial.tier.toUpperCase()} 参考 {fmtYen(row.monthly)}/月 ・ {tcoDefaults.months}ヶ月合計 {fmtYen(row.total)}
                     </p>
-                    <a
-                      class="affiliate-btn"
-                      href={affiliate.url}
-                      target="_blank"
-                      rel={affiliate.rel}
-                      data-sb-slug={provider.slug}
-                    >
-                      {affiliate.buttonText} →
-                    </a>
-                    <img
-                      border="0"
-                      width="1"
-                      height="1"
-                      src={affiliate.trackingPixelUrl}
-                      class="affiliate-pixel"
-                      alt=""
-                    />
+                    {(affiliate as { a8Slot?: string }).a8Slot ? (
+                      <A8Slot slot={(affiliate as { a8Slot?: string }).a8Slot!} variant="inline" />
+                    ) : (
+                      <>
+                        <a
+                          class="affiliate-btn"
+                          href={affiliate.url}
+                          target="_blank"
+                          rel={affiliate.rel}
+                          data-sb-slug={provider.slug}
+                        >
+                          {affiliate.buttonText} →
+                        </a>
+                        <img
+                          border="0"
+                          width="1"
+                          height="1"
+                          src={affiliate.trackingPixelUrl}
+                          class="affiliate-pixel"
+                          alt=""
+                        />
+                      </>
+                    )}
                   </div>
                 );
               })}
@@ -1025,6 +1024,8 @@ const enDirectoryLinks = [
           <a href="/about/">運営・検証ポリシー</a> ・ <a href="/privacy/">プライバシーポリシー / PR表記</a>
         </div>
       </div>
+
+      <FooterTransmission lang="ja" />
 
       <div class="sb-footer-legal">
         <p>

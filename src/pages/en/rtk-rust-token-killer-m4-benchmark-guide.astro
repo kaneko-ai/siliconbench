@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'rtk (Rust Token Killer) M4 Benchmark: CLI Token Reduction';
 const seoTitle = 'rtk M4 Benchmark: -87.3% CLI Token Reduction | SiliconBench';
@@ -259,13 +260,7 @@ const jsonLd = [
       recommendedFor="Single-cable dev boxes keeping logs, caches, and GGUF artifacts organized"
       buttonLabel="View UGREEN dock on Amazon Japan"
     />
-    <AffiliateBox
-      lang="en"
-      linkKey="xserver-vps"
-      categoryLabel="CI &amp; Webhook Offload"
-      summary="Domestic NVMe VPS for hosting always-on webhook receivers and lightweight CI helpers alongside local coding agents."
-      recommendedFor="Separating internet-facing endpoints from your local workstation"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2>6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (

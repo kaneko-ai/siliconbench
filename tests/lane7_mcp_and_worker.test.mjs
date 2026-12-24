@@ -119,14 +119,14 @@ test('Worker resolveUtcDateBucket falls back safely when Temporal is unavailable
   assert.equal(recovered.date, '2026-12-03');
 
   // buildClickEvent の厳密7キー（ゼロPII）契約維持
-  const reqUrl = new URL('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps');
+  const reqUrl = new URL('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps');
   const req = new Request(reqUrl, {
     headers: {
       'User-Agent': 'Mozilla/5.0 Chrome/131.0.0.0',
       'CF-Connecting-IP': '198.51.100.77',
     },
   });
-  const ev = buildClickEvent('xserver-vps', req, reqUrl, fixedDate, createMockTemporal());
+  const ev = buildClickEvent('ablenet-vps', req, reqUrl, fixedDate, createMockTemporal());
   assert.deepEqual(Object.keys(ev).sort(), ['date', 'lang', 'ref', 'slug', 'ts', 'type', 'v']);
   assert.equal(ev.date, '2026-12-03');
 });
@@ -178,7 +178,7 @@ test('Worker /api/feedback-guide serves SIGNALZ JSON to bots and browsers and ma
 test('Worker retires /go/* with 410 (no 403/302) and accepts passive POST /api/click-event', async () => {
   for (const ua of ['Mozilla/5.0 Chrome/131.0.0.0', 'curl/8.5.0', 'GPTBot/1.0', 'Amazonbot/0.1']) {
     const goRes = await worker.fetch(
-      new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', {
+      new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', {
         method: 'GET',
         headers: { 'User-Agent': ua },
       }),
@@ -194,7 +194,7 @@ test('Worker retires /go/* with 410 (no 403/302) and accepts passive POST /api/c
     new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ slug: 'xserver-vps', ref: '/tools/apple-silicon-llm-calculator/', lang: 'ja' }),
+      body: JSON.stringify({ slug: 'ablenet-vps', ref: '/tools/apple-silicon-llm-calculator/', lang: 'ja' }),
     }),
     {
       CLICK_METRICS_KV: {

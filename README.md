@@ -31,9 +31,13 @@ npm run build
 - **Build output directory**: `dist`
 - **Root directory**: `/`
 
-## GA4 (optional)
+## A8.net injection slot (XServer VPS Cloud)
 
-`gtag.js` is emitted on every page only when `PUBLIC_GA_ID` is set to a GA4 measurement ID (`G-XXXXXXXX`) at build time. When it is unset or malformed, no GA4 code is output.
+`src/lib/a8Slots.js` holds the A8-issued ad code for XServer VPS Cloud. While `status` is `'pending_url'` every placement renders a suspension notice and no link, pixel or direct vendor URL. To go live, paste the HTML issued by A8.net into the `html` template literal without changing a character and set `status: 'active'`; `A8Slot.astro` outputs it as-is. `npm run check` fails if a pending slot leaks a vendor link or if a retired program ID (`RETIRED_A8_TERMS` in `scripts/seo_audit.py`) reappears.
+
+## GA4
+
+A standard build emits `gtag.js` for the production measurement ID (`DEFAULT_GA4_ID` in `src/lib/telemetry.js`) on every page. The loader only fires on the production hostname, so previews and local builds send nothing. Set `PUBLIC_GA_ID` to another `G-XXXXXXXX` ID to override it, or to an empty / invalid value to disable GA4.
 
 ```bash
 PUBLIC_GA_ID=G-XXXXXXXX npm run build

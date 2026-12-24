@@ -21,16 +21,6 @@ const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
 const jaUrl = `/compatibility/${entry.slug}/`;
 
 const affiliateCopy = (key: string) => {
-  if (key === 'xserver-vps') {
-    return {
-      categoryLabel: 'Public API & Bot VPS',
-      summary: `Offload public webhooks, API gateways, and static mirrors from JPY 1,265/mo (36-mo equiv.; JPY 1,980 1-mo term) while keeping ${hw.shortLabel} focused on local inference (4GB+ new signups paused as of 2026-12-22).`,
-      recommendedFor:
-        entry.verdict === 'oom_vps'
-          ? `Developers routing oversized ${model.shortName} prompts externally while keeping local batches offline`
-          : 'Builders isolating public internet traffic from home hardware',
-    };
-  }
   if (key === 'kagoya-vps') {
     return {
       categoryLabel: 'Daily-Billed Test VPS',
@@ -134,6 +124,12 @@ const jsonLd = [
 <BaseLayout
   title={entry.titleEn}
   description={entry.descEn}
+  kpis={[
+    { label: 'Verdict', value: entry.verdictLabelEn, note: entry.isMeasuredFull ? 'Measured' : 'Formula estimate' },
+    { label: 'RAM needed at 4K context', value: `${entry.ctx4k.totalRequiredGb} GiB` },
+    { label: 'Decode speed', value: `${entry.headlineTokPerSec} tok/s`, note: entry.isMeasuredFull ? 'Measured' : 'Bandwidth-based estimate' },
+    { label: 'Max safe context', value: entry.maxSafeContextK > 0 ? `${entry.maxSafeContextK}K` : 'Exceeded (0K)' },
+  ]}
   canonicalPath={canonicalPath}
   ogType="article"
   lang="en"
@@ -377,7 +373,7 @@ const jsonLd = [
                   </tr>
                   {entry.vpsComparisons.map((v) => (
                     <tr>
-                      <td>{v.nameEn} (16GB Tier Ref{v.slug === 'xserver-vps' ? '; 4GB+ paused' : ''})</td>
+                      <td>{v.nameEn} (16GB Tier Ref{v.slug === 'xserver-vps-cloud' ? '; 4GB+ paused' : ''})</td>
                       <td class="num">${v.monthlyUsd}/mo (JPY {v.monthlyJpy.toLocaleString()})</td>
                       <td class="num">~${Math.round(v.monthlyUsd * 36).toLocaleString()}</td>
                       <td class="num">{v.breakEvenMonth ? `Month ${v.breakEvenMonth}` : '—'}</td>

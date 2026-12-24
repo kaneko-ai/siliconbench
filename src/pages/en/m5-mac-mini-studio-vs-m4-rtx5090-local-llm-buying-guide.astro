@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'Mac mini M5 Pro & Studio M5 Max/Ultra vs. M4 16GB vs. RTX 5090 (Dec 2026 Guide)';
 const seoTitle = 'M5 Pro/Max/Ultra vs M4 16GB & RTX 5090 Guide | SiliconBench';
@@ -302,13 +303,7 @@ const jsonLd = [
       recommendedFor="Always-on Mac mini and Mac Studio setups"
       lang="en"
     />
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="Edge VPS Separation"
-      summary="Low-cost 2GB VPS for public webhooks and WAF isolation while keeping heavy LLM inference on your private Mac."
-      recommendedFor="Separating public API endpoints from home desktop hardware"
-      lang="en"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2 id="faq">6. Frequently Asked Questions (FAQ)</h2>
     {faqItems.map((item) => (

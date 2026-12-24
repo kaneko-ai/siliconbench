@@ -55,7 +55,7 @@ def test_extract_sitemap_urls_rejects_go_and_old_domain(tmp_path: Path) -> None:
     bad_sm.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        "<url><loc>https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps</loc></url>"
+        "<url><loc>https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps</loc></url>"
         "</urlset>",
         encoding="utf-8",
     )

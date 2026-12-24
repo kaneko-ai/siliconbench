@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini 16GB vs 24GB LLM比較：動作境界とVPS分岐点';
 const pageDesc = 'M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s 実測）と 24GB を、1-bit/Q4/Q8 量子化別のモデル互換性・外付けNVMe＋VPS併用のコスト分岐点・未検証ポイントの切り分けから徹底比較します。';
@@ -337,12 +338,7 @@ const jsonLd = [
       recommendedFor="自宅 Mac mini を夜間バッチ・ローカル推論サーバーとして止めたくない方"
     />
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="公開窓口分離 VPS"
-      summary="2GB / 3コア・NVMe SSD は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。公開サイトや Webhook 受信、セルフホスト Git ミラーを自宅 Mac から切り離せます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="自宅 Mac は計算専用にとどめ、外部公開面の安定性を確保したい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h3 id="ssd-gear">Amazon で選べる USB4 / 40Gbps 対応ストレージ</h3>
     <p>

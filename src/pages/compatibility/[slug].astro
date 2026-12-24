@@ -21,13 +21,6 @@ const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
 const enUrl = `/en/compatibility/${entry.slug}/`;
 
 const affiliateCopy = (key: string) => {
-  if (key === 'xserver-vps') {
-    return {
-      categoryLabel: '外部公開・API分離 VPS',
-      summary: `月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）の常時公開窓口を VPS へ切り出し、${hw.shortLabel} を純粋なローカル推論ノードに専念させます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。`,
-      recommendedFor: entry.verdict === 'oom_vps' ? `${model.shortName} のようにローカル超過する構成を外部API/軽量Webへ逃がしたい方` : '自宅 Mac のポート開放を避けたい方',
-    };
-  }
   if (key === 'kagoya-vps') {
     return {
       categoryLabel: '日額課金・検証用 VPS',
@@ -132,6 +125,12 @@ const jsonLd = [
 <BaseLayout
   title={entry.titleJa}
   description={entry.descJa}
+  kpis={[
+    { label: '判定', value: entry.verdictLabelJa, note: entry.isMeasuredFull ? '実測' : '数式推算' },
+    { label: '4K文脈の所要RAM', value: `${entry.ctx4k.totalRequiredGb} GiB` },
+    { label: '推論速度', value: `${entry.headlineTokPerSec} tok/s`, note: entry.isMeasuredFull ? '実測' : '帯域幅ベース推算' },
+    { label: '安全な最大文脈', value: entry.maxSafeContextK > 0 ? `${entry.maxSafeContextK}K` : '超過 (0K)' },
+  ]}
   canonicalPath={canonicalPath}
   ogType="article"
   jsonLd={jsonLd}
@@ -376,7 +375,7 @@ const jsonLd = [
                   </tr>
                   {entry.vpsComparisons.map((v) => (
                     <tr>
-                      <td>{v.name}（16GB帯参考{v.slug === 'xserver-vps' ? '・4GB以上受付一時停止中' : ''}）</td>
+                      <td>{v.name}（16GB帯参考{v.slug === 'xserver-vps-cloud' ? '・4GB以上受付一時停止中' : ''}）</td>
                       <td class="num">¥{v.monthlyJpy.toLocaleString()} / 月</td>
                       <td class="num">¥{v.total36Jpy.toLocaleString()}</td>
                       <td class="num">{v.breakEvenMonth ? `${v.breakEvenMonth}ヶ月目` : '—'}</td>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'rtk (Rust Token Killer) M4実測：CLIトークン削減効果と限界';
 const pageDesc = 'rtk 1.2.1 を M4 Mac mini に導入し、git status・git log・pytest・npm run build の生出力 vs rtk 圧縮出力のバイト数・推定トークン削減率（最大87.3%）と情報欠落リスクを実測検証。';
@@ -268,12 +269,7 @@ const jsonLd = [
       recommendedFor="開発ワークフロー全体のトークン消費とAPI課金を根本から抑えたい開発者"
     />
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="外部公開・セルフホスト分離 VPS"
-      summary="2GB / 3コア・NVMe SSD は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。セルフホスト Git ミラーや Webhook 受信を手元 Mac から分離して常時稼働させられます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="ローカル開発機と外向きサーバーを安全に分離したい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <AffiliateBox
       linkKey="ablenet-vps"

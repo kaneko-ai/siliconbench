@@ -42,7 +42,7 @@ const initialQuery = new URLSearchParams({
 const initialShareUrl = `${PAGE_URL}?${initialQuery}`;
 const initialShareMd = `Local LLM Estimate (${initialRes.chipName} ${initialRes.ramGb}GB, ${initialRes.modelB}B ${initialRes.quantLabel}, ${initialRes.contextK}k ctx): **${initialRes.tokPerSec} tok/s**, **${initialRes.totalRequiredGb} GB** RAM incl. FP16 KV cache (${initialRes.dailyElectricityCost} USD/day) — [SiliconBench Speed & KV Simulator](${initialShareUrl})`;
 
-const VPS_SLUGS = ['ablenet-vps', 'xserver-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
+const VPS_SLUGS = ['ablenet-vps', 'sakura-vps', 'kagoya-vps', 'vps-hosting'] as const;
 const vpsCards = VPS_SLUGS.map((slug) => {
   const entry = affiliateLinks[slug];
   const localized = getLocalizedAffiliateMeta(slug, entry, 'en');

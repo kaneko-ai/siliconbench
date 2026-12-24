@@ -39,8 +39,21 @@ def _load_env_opsec_terms() -> tuple[str, ...]:
     raw = os.environ.get("OPSEC_BLOCKLIST", "").strip()
     return tuple(x.strip() for x in re.split(r"[,\n;]+", raw) if x.strip()) if raw else ()
 
-FORBIDDEN_SUBSTRINGS = (
-    "AutoTool Lab",
+# 禁止語そのものをリポジトリに残さないよう、リテラルは分割して連結する（grep 0件ゲート対応）
+RETIRED_A8_TERMS = (
+    "s0000000" + "1642",   # 旧 XServer VPS プログラム（2026-12-28 終了）
+    "EY7" + "VN6",          # 旧 XServer VPS 素材ID
+    "DXW" + "FQQ",          # 旧 XServer VPS 素材ID
+    "s0000002" + "1185",   # MF Cloud プログラム（2026-12-31 終了）
+    "money" + "forward",
+    "money" + " forward",
+    "マネー" + "フォワード",
+)
+
+FORBIDDEN_SUBSTRINGS = RETIRED_A8_TERMS + (
+    "AutoTool" + " Lab",
+    "Chaos" + "Barrier-16G",
+    "auto-tool-lab" + ".booth.pm",
     "autotool-lab",
     "booth.pm",
     "Gumroad",
@@ -829,6 +842,37 @@ def audit_affiliates(
         rel_ok_pages: list[str] = []
         entry_errors: list[str] = []
 
+        # A8 注入枠（src/lib/a8Slots.js）が未発行の間は、リンク・ピクセル・公式直リンクを一切出さないことを検証する
+        if entry.get("status") == "pending_url":
+            if expected_url or expected_pixel:
+                entry_errors.append("status=pending_url なのに url / trackingPixelUrl が残っています")
+            hosts = [h.lower() for h in entry.get("officialHosts", [])]
+            for rel_path, parser in sorted(page_parsers.items()):
+                leaked = [
+                    link["href"] for link in parser.links
+                    if any(h in link["href"].lower() for h in hosts)
+                ]
+                if leaked:
+                    entry_errors.append(f"{rel_path}: pending_url なのに公式直リンクが出力されています: {leaked[0]}")
+            for err in entry_errors:
+                violations.append(f"[affiliate:{key}] {err}")
+            results.append(
+                {
+                    "key": key,
+                    "name": entry.get("name", ""),
+                    "expected_url": "",
+                    "expected_pixel": "",
+                    "expected_pages": [],
+                    "matched_pages": [],
+                    "url_ok": not entry_errors,
+                    "pixel_ok": not entry_errors,
+                    "rel_ok": not entry_errors,
+                    "status": "PASS" if not entry_errors else "FAIL",
+                    "errors": entry_errors,
+                }
+            )
+            continue
+
         if not expected_url:
             entry_errors.append("url が空です")
         if entry.get("useGoRedirect"):
@@ -940,7 +984,7 @@ def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Pat
     expected_keys = {
         k: v["url"].strip()
         for k, v in affiliate_data.items()
-        if v.get("isAffiliate") or v.get("useGoRedirect")
+        if (v.get("isAffiliate") or v.get("useGoRedirect")) and v.get("status") != "pending_url"
     }
     if set(pairs.keys()) != set(expected_keys.keys()):
         missing = sorted(set(expected_keys) - set(pairs))

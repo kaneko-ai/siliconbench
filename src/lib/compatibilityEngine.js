@@ -122,9 +122,9 @@ function buildCliCommand(hw, model, verdict, maxSafeContextK, isMeasuredFull, fa
 function pickGoKeys(hw, verdict) {
   let keys;
   if (verdict === 'oom_vps') {
-    keys = ['xserver-vps', 'kagoya-vps', 'ablenet-vps'];
+    keys = ['ablenet-vps', 'kagoya-vps', 'sakura-vps'];
   } else if (verdict === 'swap_risk' || verdict === 'tight_4k') {
-    keys = [hw.primaryGoKey, 'xserver-vps', hw.storageGoKey];
+    keys = [hw.primaryGoKey, 'ablenet-vps', hw.storageGoKey];
   } else {
     keys = [hw.primaryGoKey, hw.storageGoKey, 'apc-br550s-ups', 'rakuten-m4-mac-mini'];
   }

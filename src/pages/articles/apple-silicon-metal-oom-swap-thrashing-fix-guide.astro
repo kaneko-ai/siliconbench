@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'Apple Silicon Metal OOM・Swapスラッシング解消と実測対策';
 const pageDesc = '16GB Mac mini でローカルLLMが急激に遅くなる Swap スラッシングと Metal OOM の因果関係を実測値（10.30→16.21 tok/s、physical footprint 2.840→0.897 GB -68.4%、Dirty Malloc Large 2,374→236 MB -90.1%、Swap +2,621.2→-122.8 MB）で解説し、30秒診断と NG 設定回避策を提示。';
@@ -298,12 +299,7 @@ const jsonLd = [
       recommendedFor="複数の量子化モデルを切り替えながら 16GB 機を安定稼働させたい方"
     />
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="メモリ負荷を逃がす VPS"
-      summary="2GB 帯は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。Web サーバーや常時 Webhook 待機を自宅 Mac から切り離し、16GB メモリのほぼ全量を推論へ集中させます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="他アプリとのメモリ競合を減らして 12.42 GiB 上限内に余裕を作りたい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2 id="faq">6. よくある質問（FAQ）</h2>
     {faqItems.map((item) => (

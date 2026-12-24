@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 import affiliateLinks from '../../data/affiliates.json';
 import radarSnapshot from '../../data/radarSnapshot.json';
 
@@ -561,15 +562,9 @@ const jsonLd = [
           </tr>
           <tr>
             <td><strong>XServer VPS クラウド</strong></td>
-            <td>月額2,480円〜・1ヶ月契約（在庫逼迫により申込一時停止中・2026-12-22公式表示）</td>
-            <td>受付再開時の本番API・複数台構成向け</td>
-            <td><a href={affiliateLinks['xserver-vps-cloud'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="xserver-vps-cloud">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['xserver-vps-cloud'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
-          </tr>
-          <tr>
-            <td><strong>XServer VPS</strong></td>
-            <td>月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円・2GB / 3コア・NVMe SSD。4GB以上は受付一時停止中）</td>
-            <td>軽量 API・Webhook・セルフホスト Git</td>
-            <td><a href={affiliateLinks['xserver-vps'].url} target="_blank" rel="nofollow sponsored noopener" data-sb-slug="xserver-vps">公式プラン →</a><img border="0" width="1" height="1" src={affiliateLinks['xserver-vps'].trackingPixelUrl} class="affiliate-pixel" alt="" /></td>
+            <td>提携プログラム切替のため広告リンクの掲載を一時停止中</td>
+            <td>—</td>
+            <td><A8Slot slot="xserver-vps-cloud" variant="inline" /></td>
           </tr>
           <tr>
             <td><strong>さくらのVPS</strong></td>
@@ -587,19 +582,9 @@ const jsonLd = [
       </table>
     </div>
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="エッジ背後の動的基盤 VPS"
-      summary="2GB / 3コア・NVMe SSD は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。静的サイトから分離した軽量 API・Webhook 受信に利用できます（4GB以上は新規受付を一時停止中・2026-12-22公式表示）。"
-      recommendedFor="静的フロントと分離した 2GB 帯の動的バックエンド VPS を探している方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
-    <AffiliateBox
-      linkKey="xserver-vps-cloud"
-      categoryLabel="4GB〜（申込一時停止中）"
-      summary="XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。今すぐ 4GB 以上が必要な場合は他社プランをご検討ください。"
-      recommendedFor="受付再開後に日次バックアップ標準の本番API基盤を比較したい方"
-    />
+    
 
     <AffiliateBox
       linkKey="ablenet-vps"

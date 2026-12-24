@@ -7,6 +7,7 @@ import affiliates from '../data/affiliates.json';
 import evidence from '../data/evidence.json';
 import { getLocalizedAffiliateMeta } from './affiliateI18n.js';
 import { gaugePercent } from './croGauge.js';
+import { isPendingOffer } from './a8Slots.js';
 
 export { gaugePercent };
 
@@ -31,6 +32,8 @@ function resolveOffer(slug, lang) {
     url: entry.url,
     rel: entry.rel,
     trackingPixelUrl: entry.trackingPixelUrl,
+    pending: isPendingOffer(entry),
+    a8Slot: entry.a8Slot ?? null,
   };
 }
 

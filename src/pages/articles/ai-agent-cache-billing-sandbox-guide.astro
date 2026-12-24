@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'AIエージェントのキャッシュ課金とDocker隔離リスク対策ガイド';
 const pageDesc = 'Claude Code等のプロンプトキャッシュ失効によるAPI課金急増と、標準Dockerコンテナのカーネル共有リスク（間接プロンプトインジェクション対策）を整理し、低予算プランと強隔離サンドボックスを両立する設計パターンを解説。';
@@ -334,12 +335,7 @@ const jsonLd = [
       recommendedFor="学習利用や履歴保存に不安を感じず、プライバシー重視でAIチャットを併用したい開発者"
     />
 
-    <AffiliateBox
-      linkKey="xserver-vps"
-      categoryLabel="隔離サンドボックス VPS"
-      summary="2GB / 3コア・NVMe SSD は月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）。自宅PCの認証情報から切り離した AI エージェント専用の隔離実行環境を構築できます（4GB以上は新規受付一時停止中・2026-12-22公式表示）。"
-      recommendedFor="手元の開発機を守りつつ、NVMe SSD 搭載の独立した仮想環境で自律エージェントを試したい方"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <AffiliateBox
       linkKey="ablenet-vps"

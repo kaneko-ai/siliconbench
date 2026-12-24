@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../../components/AffiliateBox.astro';
+import A8Slot from '../../../components/A8Slot.astro';
 import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../../lib/compatibilityEngine.js';
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
@@ -93,7 +94,7 @@ const jsonLd = [
     </div>
 
     <div class="compat-filter-bar" aria-label="Hardware filter">
-      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">All ({entries.length})</button>
+      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">All <span class="sb-count-badge">{entries.length}</span></button>
       {HARDWARE_LIST.map((hw) => (
         <button type="button" class="compat-chip-btn" data-hw-filter={hw.id}>{hw.shortLabel}</button>
       ))}
@@ -160,13 +161,7 @@ const jsonLd = [
       recommendedFor="Builders running 7–9 GB quantized models on verified hardware"
       buttonLabel="Check M4 refurb on Amazon Japan"
     />
-    <AffiliateBox
-      lang="en"
-      linkKey="xserver-vps"
-      categoryLabel="24/7 VPS Offload"
-      summary="Domestic NVMe VPS suited for isolating Open WebUI, reverse proxies, and scheduled crons away from local unified memory."
-      recommendedFor="Keeping Metal memory free for local inference while running public endpoints"
-    />
+    <A8Slot slot="xserver-vps-cloud" />
 
     <h2>Frequently Asked Questions</h2>
     {faqItems.map((f) => (

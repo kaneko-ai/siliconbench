@@ -52,7 +52,7 @@ const res = await worker.fetch(
       'CF-Connecting-IP': '203.0.113.42',
       'Cookie': 'session=secret-cookie-value',
     },
-    body: JSON.stringify({ slug: 'xserver-vps' }),
+    body: JSON.stringify({ slug: 'ablenet-vps' }),
   }),
   { ASSETS: { fetch: async () => new Response('ok') } }
 );
@@ -64,7 +64,7 @@ console.log(JSON.stringify({ result: { status: res.status } }));
     assert len(out["logs"]) == 1
     ev = out["logs"][0]
     assert ev["type"] == "sb_click"
-    assert ev["slug"] == "xserver-vps"
+    assert ev["slug"] == "ablenet-vps"
     assert ev["ref"] == "/compatibility/m4-16gb-llama-33-70b-q4-k-m/"
     assert ev["lang"] == "ja"
     assert set(ev.keys()) == {"type", "v", "ts", "date", "slug", "ref", "lang"}
@@ -203,10 +203,10 @@ const env = {
   },
 };
 
-const rGoCurl = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'curl/8.5.0' } }), env);
-const rGoGpt = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'GPTBot/1.0' } }), env);
-const rGoBrowser = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
-const rGoPost = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/xserver-vps', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
+const rGoCurl = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', { headers: { 'User-Agent': 'curl/8.5.0' } }), env);
+const rGoGpt = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', { headers: { 'User-Agent': 'GPTBot/1.0' } }), env);
+const rGoBrowser = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', { headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
+const rGoPost = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/go/ablenet-vps', { method: 'POST', headers: { 'User-Agent': 'Mozilla/5.0' } }), env);
 const rClickGet = await worker.fetch(new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', { method: 'GET' }), env);
 const rClickUnknown = await worker.fetch(
   new Request('https://siliconbench.kanekiti1125.workers.dev/api/click-event', {
@@ -269,7 +269,7 @@ def test_aggregator_parses_jsonl_and_wrangler_tail_logs_and_drops_pii() -> None:
                     "v": 1,
                     "ts": "2026-12-02T01:00:00Z",
                     "date": "2026-12-02",
-                    "slug": "xserver-vps",
+                    "slug": "ablenet-vps",
                     "ref": "/compatibility/m4-16gb-llama-33-70b-q4-k-m/?secret=ignore",
                     "lang": "ja",
                     "ip": "198.51.100.1",
@@ -289,7 +289,7 @@ def test_aggregator_parses_jsonl_and_wrangler_tail_logs_and_drops_pii() -> None:
                                         "v": 1,
                                         "ts": "2026-12-02T02:00:00Z",
                                         "date": "2026-12-02",
-                                        "slug": "xserver-vps",
+                                        "slug": "ablenet-vps",
                                         "ref": "/en/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
                                         "lang": "en",
                                     }
@@ -316,7 +316,7 @@ def test_aggregator_parses_jsonl_and_wrangler_tail_logs_and_drops_pii() -> None:
     agg = aggregate_click_metrics.aggregate_events(events, generated_at="2026-12-02T03:00:00Z")
 
     assert agg["total_clicks"] == 2
-    assert agg["by_slug"] == [{"slug": "xserver-vps", "clicks": 2}]
+    assert agg["by_slug"] == [{"slug": "ablenet-vps", "clicks": 2}]
     assert agg["by_lang"] == {"en": 1, "ja": 1}
     dumped = json.dumps(agg)
     assert "198.51.100.1" not in dumped

@@ -182,7 +182,14 @@ export function initTcoCalculator(cfg) {
     if (primaryCta && offers) {
       if (r.verdict === 'vps') {
         const offer = offers[sel.slug];
-        if (offer) {
+        if (offer && !offer.url) {
+          // A8 注入枠が未発行のプロバイダーはリンクもピクセルも出さない
+          primaryCta.hidden = true;
+          primaryCta.removeAttribute('href');
+          primaryCta.removeAttribute('data-sb-slug');
+          syncPixel('');
+        } else if (offer) {
+          primaryCta.hidden = false;
           primaryCta.href = offer.url;
           if (offer.isAffiliate) {
             primaryCta.rel = 'nofollow sponsored noopener';
@@ -200,6 +207,7 @@ export function initTcoCalculator(cfg) {
       } else {
         const macOffer = offers['mac-mini-m4-refurb'];
         if (macOffer) {
+          primaryCta.hidden = false;
           primaryCta.href = macOffer.url;
           primaryCta.rel = 'nofollow sponsored noopener';
           primaryCta.setAttribute('data-sb-slug', 'mac-mini-m4-refurb');

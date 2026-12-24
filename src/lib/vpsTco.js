@@ -39,10 +39,10 @@ export const VPS_PROVIDERS = [
     monthlyJpy: { '2gb': 1800, '4gb': 3500, '16gb': 13000 },
   },
   {
-    slug: 'xserver-vps',
+    slug: 'xserver-vps-cloud',
     name: 'XServer VPS',
-    noteJa: '月額1,265円〜（36ヶ月契約時の月額換算・税込／1ヶ月契約は1,980円）・2GB / 3コア・NVMe SSD。XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。',
-    noteEn: 'From JPY 1,265/mo (36-mo contract equiv., tax incl.; 1-mo contract is JPY 1,980), 2GB / 3 vCPU, NVMe SSD. New signups for 4GB+ (incl. XServer VPS Cloud from JPY 2,480/mo) are temporarily paused (verified 2026-12-22).',
+    noteJa: '比較用の参考月額（1ヶ月契約・税込・2026-12-22 確認）。4GB以上は新規受付一時停止中（公式表示）。提携プログラム切替のため広告リンクは掲載していません。',
+    noteEn: 'Reference monthly fee for comparison (1-mo contract, tax incl., verified 2026-12-22). 4GB+ signups temporarily paused. No partner link while the program is being switched.',
     monthlyJpy: { '2gb': 1980, '4gb': 2200, '16gb': 9500 },
   },
   {
