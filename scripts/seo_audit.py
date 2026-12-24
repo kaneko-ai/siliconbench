@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from html import unescape
 import math
 import os
 import re
@@ -829,6 +830,9 @@ def audit_affiliates(
         if v.get("isAffiliate") and v.get("url", "").strip()
     }
 
+    # 有効化済み A8 注入枠の発行 HTML は無改変で出力するため、その URL は登録済みとして扱い rel / Pixel 検査の対象外にする
+    a8_slot_urls = collect_active_a8_slot_urls(affiliate_json_path.parent.parent / "lib" / "a8Slots.js")
+
     for key, entry in affiliate_data.items():
         if not entry.get("isAffiliate"):
             continue
@@ -951,6 +955,8 @@ def audit_affiliates(
             if any(marker in href for marker in AFFILIATE_HOST_MARKERS):
                 if href == "https://af.moshimo.com/af/shop/support/privacy":
                     continue
+                if href in a8_slot_urls:
+                    continue
                 if href not in registered_affiliate_urls:
                     violations.append(
                         f"[affiliate:unregistered_url] {rel_path} に affiliates.json 未登録のASP URLがあります: {href}"
@@ -968,6 +974,18 @@ def audit_affiliates(
                     )
 
     return results, violations
+
+
+def collect_active_a8_slot_urls(a8_slots_path: Path) -> set[str]:
+    """src/lib/a8Slots.js で status が active の枠に貼られた発行 HTML から href / src の URL を集める。"""
+    if not a8_slots_path.exists():
+        return set()
+    text = a8_slots_path.read_text(encoding="utf-8")
+    urls: set[str] = set()
+    for status, html in re.findall(r"status:\s*'([a-z_]+)'\s*,\s*html:\s*String\.raw`([^`]*)`", text):
+        if status == "active" and html.strip():
+            urls.update(unescape(u) for u in re.findall(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", html))
+    return urls
 
 
 def audit_worker_redirects(worker_redirects_path: Path, affiliate_json_path: Path) -> list[str]:
