@@ -4829,6 +4829,15 @@ th[aria-sort='descending'] .sb-sort-btn::after {
   height: 1px;
 }
 
+.a8-slot-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .a8-slot[data-a8-material='banner'],
 .a8-slot[data-a8-material='rectangle'] {
   text-align: center;

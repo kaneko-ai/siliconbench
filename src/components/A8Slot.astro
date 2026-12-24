@@ -23,6 +23,9 @@ const Tag = variant === 'inline' ? 'span' : 'aside';
 {state.active ? (
   <Tag class={`a8-slot a8-slot-${variant}`} data-a8-slot={slot} data-a8-status="active" data-a8-material={effectiveMaterial} data-cta-zone="a8_slot">
     <span class="site-pr-badge">PR</span>
+    {(effectiveMaterial === 'banner' || effectiveMaterial === 'rectangle') && (
+      <span class="a8-slot-sr">{isEn ? `${label} (ad banner)` : `${label}（広告バナー）`}</span>
+    )}
     <span class="a8-slot-code" set:html={state.html} />
   </Tag>
 ) : (
