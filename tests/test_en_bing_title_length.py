@@ -164,6 +164,46 @@ class TestEnBingTitleLength(unittest.TestCase):
             self.assertLessEqual(len(desc), 155, f"<meta description> が155文字を超過しています ({len(desc)}文字): {rel_path}")
             self.assertIn("calculator", desc.lower(), f"<meta description> に calculator 表記がありません: {rel_path}")
 
+    def test_five_bing_zeroclick_landing_pages_strict_ctr_and_fv_deslop(self) -> None:
+        cases = (
+            (
+                "en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html",
+                ("1tb (~740gb", "16.21 tok/s", "0%"),
+            ),
+            (
+                "en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/index.html",
+                ("0%", "16.21 tok/s", "53s"),
+            ),
+            (
+                "en/tools/apple-silicon-llm-speed-kv-calculator/index.html",
+                ("12.42 gib", "16.21 tok/s", "2026"),
+            ),
+        )
+        for rel_path, expected_desc_tokens in cases:
+            page_path = DIST_DIR / rel_path
+            self.assertTrue(page_path.is_file(), f"ビルド済みHTMLが存在しません: {rel_path}")
+            doc = page_path.read_text(encoding="utf-8")
+
+            parser = seo_audit.PageAuditParser()
+            parser.feed(doc)
+            title = parser.titles[0]
+            self.assertGreaterEqual(len(title), 55, f"<title> < 55 chars ({len(title)}): {rel_path}")
+            self.assertLessEqual(len(title), 60, f"<title> > 60 chars ({len(title)}): {rel_path}")
+            self.assertLessEqual(seo_audit.calc_title_width(title), 60, f"<title> width > 60: {rel_path}")
+
+            desc = _extract_meta_content(doc, "name", "description")
+            self.assertGreaterEqual(len(desc), 110, f"<meta description> < 110 chars ({len(desc)}): {rel_path}")
+            self.assertLessEqual(len(desc), 140, f"<meta description> > 140 chars ({len(desc)}): {rel_path}")
+            desc_lower = desc.lower()
+            for tok in expected_desc_tokens:
+                self.assertIn(tok, desc_lower, f"description missing {tok!r}: {rel_path} -> {desc!r}")
+
+            main_match = re.search(r"<main\b[^>]*>(.*?)</main>", doc, flags=re.S | re.I)
+            self.assertIsNotNone(main_match, f"<main> not found: {rel_path}")
+            main_html = main_match.group(1)
+            self.assertNotIn("fv-verdict-card", main_html, f"fv-verdict-card remains in <main>: {rel_path}")
+            self.assertNotIn('class="pill"', main_html, f"decorative pill remains in <main>: {rel_path}")
+
 
 if __name__ == "__main__":
     unittest.main()

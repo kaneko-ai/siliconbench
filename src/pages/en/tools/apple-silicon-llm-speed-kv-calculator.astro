@@ -60,8 +60,23 @@ const vpsCards = VPS_SLUGS.map((slug) => {
 });
 
 const pageTitle = 'Apple Silicon LLM KV Cache and tok/s Calculator (4k–128k)';
-const seoTitle = 'Mac LLM KV Cache Calc: 12.4GiB, Q8/Q4 & 128K | SiliconBench';
-const pageDesc = 'Apple Silicon KV cache & tok/s calculator (4K-128K, FP16 vs Q8_0/Q4_0): M4 16GB measured 12.42 GiB Metal cap & 16.21 tok/s, plus 16GB-192GB RAM guide.';
+const seoTitle = 'Apple Silicon KV Cache Calc: 12.42GiB & 128K | SiliconBench';
+const pageDesc =
+  '16GB M4 caps Metal at 12.42 GiB (16.21 tok/s measured); Q8/Q4 cuts 4K-128K KV RAM ~47-72%. 2026 unified memory & tok/s calculator.';
+const ssrStatusLabel = (status: string) => {
+  switch (status) {
+    case 'comfortable':
+      return 'Comfortable (fast real-time)';
+    case 'usable':
+      return 'Usable (steady interactive)';
+    case 'slow':
+      return 'Slow (batch / overnight)';
+    case 'swap_risk':
+      return 'Metal Limit Exceeded (swap risk)';
+    default:
+      return 'Out of Memory (won’t fit RAM)';
+  }
+};
 
 const jsonLd = [
   {
@@ -144,20 +159,16 @@ const jsonLd = [
     { lang: 'x-default', href: '/tools/apple-silicon-llm-speed-kv-calculator/' },
   ]}
 >
-  <div class="article-meta">
-    <span class="pill">Interactive Tool #3</span>
-    <span class="pill">M1 – M4 / Ultra</span>
-  </div>
-
+  <div class="fv-compact sb-fv-clean">
   <h1>Apple Silicon LLM KV Cache and tok/s Calculator <span class="u-nowrap">(4k–128k)</span></h1>
   <p class="tool-lede">
     2026 <strong>unified memory KV cache calculation</strong> across 4k–128k context length (FP16 / <code>Q8_0</code> / <code>Q4_0</code>, llama.cpp &amp; MLX) and bandwidth <code>tok/s</code> model. Baseline: <strong>12.42&nbsp;GiB</strong> Metal cap (16GB M4 measured).
   </p>
 
-  <section class="card tool-section" aria-labelledby="en-kv-controls-heading">
+  <section class="card tool-section fv-controls" aria-labelledby="en-kv-controls-heading">
     <h2 id="en-kv-controls-heading" class="section-heading">1. Configure Hardware, Model &amp; Context</h2>
     <div class="calc-grid">
-      <div class="calc-field">
+      <div class="calc-field calc-field-wide">
         <label for="en-kv-chip">Apple Silicon Chip (Memory Bandwidth)</label>
         <select id="en-kv-chip" class="calc-input">
           {CHIPS.map((c) => (
@@ -177,7 +188,7 @@ const jsonLd = [
         </select>
       </div>
 
-      <div class="calc-field">
+      <div class="calc-field calc-field-wide">
         <label for="en-kv-model">Model Parameter Size</label>
         <select id="en-kv-model" class="calc-input">
           {MODELS.map((m) => (
@@ -186,7 +197,7 @@ const jsonLd = [
         </select>
       </div>
 
-      <div class="calc-field">
+      <div class="calc-field calc-field-wide">
         <label for="en-kv-quant">Quantization Format</label>
         <select id="en-kv-quant" class="calc-input">
           {QUANTS.map((q) => (
@@ -219,7 +230,7 @@ const jsonLd = [
     </div>
   </section>
 
-  <section class="tool-section" aria-labelledby="en-kv-result-heading">
+  <section class="tool-section fv-results" aria-labelledby="en-kv-result-heading">
     <h2 id="en-kv-result-heading" class="section-heading">2. Speed, KV Cache Footprint &amp; Power Verdict</h2>
     <div class="kpi-grid kpi-grid-quad">
       <div class="kpi-card">
@@ -259,12 +270,9 @@ const jsonLd = [
       </p>
     </div>
 
-    <div class="callout callout-info">
-      <p class="callout-title">Measured Baseline vs. Bandwidth Estimate Notice</p>
-      <p id="en-kv-truth-note" class="callout-body">
-        Measured M4 Mac mini (16GB) reference note: On our physical testbench (Metal limit {MEASURED_M4_16GB_REFERENCE.metalLimitGb} GiB), {MEASURED_M4_16GB_REFERENCE.notes[0].labelEn} reached {MEASURED_M4_16GB_REFERENCE.notes[0].tokPerSec} tok/s ({MEASURED_M4_16GB_REFERENCE.notes[0].ctx1kTokPerSec} tok/s at 1K, {MEASURED_M4_16GB_REFERENCE.notes[0].ctx8kTokPerSec} tok/s at 8K). Figures for other models/quants are bandwidth-based estimates.
-      </p>
-    </div>
+    <p id="en-kv-truth-note" class="tool-footnote">
+      Measured M4 Mac mini (16GB) reference note: On our physical testbench (Metal limit {MEASURED_M4_16GB_REFERENCE.metalLimitGb} GiB), {MEASURED_M4_16GB_REFERENCE.notes[0].labelEn} reached {MEASURED_M4_16GB_REFERENCE.notes[0].tokPerSec} tok/s ({MEASURED_M4_16GB_REFERENCE.notes[0].ctx1kTokPerSec} tok/s at 1K, {MEASURED_M4_16GB_REFERENCE.notes[0].ctx8kTokPerSec} tok/s at 8K). Figures for other models/quants are bandwidth-based estimates.
+    </p>
 
     <div class="kv-triage-grid">
       <div class="kv-triage-card">
@@ -285,10 +293,9 @@ const jsonLd = [
     </div>
   </section>
 
-  <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="2026 KV Cache Formula and Context Verdict">
+  <aside class="card tool-section" data-telemetry-section="hero" aria-label="2026 KV Cache Formula and Context Verdict">
     <div class="fv-verdict-head">
       <p class="fv-verdict-title">2026 KV Cache Formula &amp; Long-Context tok/s Cheat Sheet (Formula Ref + M4 16GB Measured)</p>
-      <span class="pill">FP16 vs Q8_0 vs Q4_0</span>
     </div>
     <p style="margin: 0 0 0.55rem; font-size: 0.86rem;">
       <strong>Per-Token Formula:</strong> <code>KV_Bytes/token = 2 × n_layers × n_kv_heads × head_dim × bytes_per_elem</code> (FP16 = 2&nbsp;B, Q8_0 ≈ 1.06&nbsp;B, Q4_0 ≈ 0.56&nbsp;B). Total Metal budget = <code class="u-nowrap">~75%</code> of Unified RAM (measured <strong>12.42&nbsp;GiB</strong> on 16GB M4 Mac mini; <code class="u-nowrap">17.67&nbsp;tok/s @ 1K</code> → <code class="u-nowrap">15.11&nbsp;tok/s @ 8K</code> on 27B Q2_0).
@@ -310,19 +317,12 @@ const jsonLd = [
         <span class="fv-verdict-note">Stay under 12.42&nbsp;GiB Metal cap + pass <code class="u-nowrap">--cache-ram 0</code> (-90.1% heap, 236&nbsp;MB measured) to avoid swap collapse.</span>
       </div>
     </div>
-    <div class="fv-verdict-actions">
-      <a class="fv-verdict-link" href="#en-kv-controls-heading">Run Interactive KV Calculator ↓</a>
-      <a class="fv-verdict-link fv-verdict-link-secondary" href="#en-kv-quant-matrix">16GB–128GB FP16 vs Q8 Table ↓</a>
-      <a class="fv-verdict-link fv-verdict-link-secondary" href="#en-kv-cta-heading">24GB–64GB Upgrade Picks ↓</a>
+    <div class="sb-fv-actions">
+      <a class="sb-fv-btn sb-fv-btn-primary" href="#en-kv-controls-heading">Run Interactive KV Calculator ↓</a>
+      <a class="sb-fv-btn" href="#en-kv-quant-matrix">16GB–128GB FP16 vs Q8 Table ↓</a>
+      <a class="sb-fv-btn" href="#en-kv-cta-heading">24GB–64GB Upgrade Picks ↓</a>
     </div>
   </aside>
-
-  <div class="callout callout-info" style="margin-bottom: 1.5rem;">
-    <p class="callout-title">Related SiliconBench Calculators</p>
-    <p class="callout-body">
-      Check static model fit &amp; API break-even in the <a href="/en/tools/apple-silicon-llm-calculator/">VRAM &amp; Power Calculator</a>, or model 3-year hardware vs. rental costs in the <a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs. Mac mini TCO Calculator</a>.
-    </p>
-  </div>
 
   <CalculatorThreeTierRoutes lang="en" />
 
@@ -374,7 +374,7 @@ const jsonLd = [
               <td class="num">{row.tokPerSec} tok/s</td>
               <td>
                 <span class={row.status === 'oom' ? 'kv-badge-err' : row.status === 'swap_risk' || row.status === 'slow' ? 'kv-badge-warn' : 'kv-badge-ok'}>
-                  {row.status}
+                  {ssrStatusLabel(row.status)}
                 </span>
               </td>
             </tr>
@@ -403,7 +403,7 @@ const jsonLd = [
               <td class="num">{row.tokPerSec} tok/s</td>
               <td>
                 <span class={row.status === 'oom' ? 'kv-badge-err' : row.status === 'swap_risk' || row.status === 'slow' ? 'kv-badge-warn' : 'kv-badge-ok'}>
-                  {row.status}
+                  {ssrStatusLabel(row.status)}
                 </span>
               </td>
             </tr>
@@ -584,6 +584,8 @@ const jsonLd = [
       <li><a href="/en/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini 16GB Hybrid LLM Production Guide</a></li>
       <li><a href="/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/">Fixing Metal OOM &amp; Swap Thrashing on Apple Silicon</a></li>
       <li><a href="/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/">USB4 NVMe External Storage Benchmark for LLM Weights</a></li>
+      <li><a href="/en/tools/apple-silicon-llm-calculator/">VRAM &amp; Power Calculator (Static Model Fit &amp; API Break-Even)</a></li>
+      <li><a href="/en/tools/vps-vs-local-mac-cost-calculator/">VPS vs. Mac mini 3-Year TCO Calculator</a></li>
     </ol>
   </section>
 
@@ -597,4 +599,5 @@ const jsonLd = [
       pageUrl: 'https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-speed-kv-calculator/',
     });
   </script>
+  </div>
 </BaseLayout>
