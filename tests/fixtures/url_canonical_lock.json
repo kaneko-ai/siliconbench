@@ -1,0 +1,1137 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_commit": "bec113c6df583fe8d60321d24a1f2413b2c9670a",
+  "page_count": 161,
+  "sitemap_loc_count": 161,
+  "routes": [
+    {
+      "rel_path": "about/index.html",
+      "url_path": "/about/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/about/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/about/"
+    },
+    {
+      "rel_path": "apple-silicon-llm-matrix/index.html",
+      "url_path": "/apple-silicon-llm-matrix/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/apple-silicon-llm-matrix/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/apple-silicon-llm-matrix/"
+    },
+    {
+      "rel_path": "articles/ai-agent-cache-billing-sandbox-guide/index.html",
+      "url_path": "/articles/ai-agent-cache-billing-sandbox-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/ai-agent-cache-billing-sandbox-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/ai-agent-cache-billing-sandbox-guide/"
+    },
+    {
+      "rel_path": "articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/index.html",
+      "url_path": "/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"
+    },
+    {
+      "rel_path": "articles/apple-silicon-llm-kv-cache-quantization-context-guide/index.html",
+      "url_path": "/articles/apple-silicon-llm-kv-cache-quantization-context-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/apple-silicon-llm-kv-cache-quantization-context-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/apple-silicon-llm-kv-cache-quantization-context-guide/"
+    },
+    {
+      "rel_path": "articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/index.html",
+      "url_path": "/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/"
+    },
+    {
+      "rel_path": "articles/japan-vps-5-providers-comparison-bot-llm/index.html",
+      "url_path": "/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/japan-vps-5-providers-comparison-bot-llm/"
+    },
+    {
+      "rel_path": "articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/index.html",
+      "url_path": "/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/"
+    },
+    {
+      "rel_path": "articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/index.html",
+      "url_path": "/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/index.html",
+      "url_path": "/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/index.html",
+      "url_path": "/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-16gb-hybrid-llm-guide/index.html",
+      "url_path": "/articles/m4-mac-mini-16gb-hybrid-llm-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-hybrid-llm-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-hybrid-llm-guide/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/index.html",
+      "url_path": "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-24x7-always-on-power-launchd-guide/index.html",
+      "url_path": "/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/index.html",
+      "url_path": "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"
+    },
+    {
+      "rel_path": "articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/index.html",
+      "url_path": "/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/"
+    },
+    {
+      "rel_path": "articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/index.html",
+      "url_path": "/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/"
+    },
+    {
+      "rel_path": "articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/index.html",
+      "url_path": "/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/"
+    },
+    {
+      "rel_path": "articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/index.html",
+      "url_path": "/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/"
+    },
+    {
+      "rel_path": "articles/rtk-rust-token-killer-m4-benchmark-guide/index.html",
+      "url_path": "/articles/rtk-rust-token-killer-m4-benchmark-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/rtk-rust-token-killer-m4-benchmark-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/rtk-rust-token-killer-m4-benchmark-guide/"
+    },
+    {
+      "rel_path": "articles/selfhosted-git-low-latency-cli-iac-guide/index.html",
+      "url_path": "/articles/selfhosted-git-low-latency-cli-iac-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/articles/selfhosted-git-low-latency-cli-iac-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/articles/selfhosted-git-low-latency-cli-iac-guide/"
+    },
+    {
+      "rel_path": "compatibility/index.html",
+      "url_path": "/compatibility/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-16gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-16gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-16gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-16gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-16gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-24gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-24gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-24gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-24gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-24gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-24gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-24gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-32gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-32gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-32gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-32gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-32gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-32gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-128gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-max-64gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "data/index.html",
+      "url_path": "/data/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/data/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/data/"
+    },
+    {
+      "rel_path": "en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/index.html",
+      "url_path": "/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/"
+    },
+    {
+      "rel_path": "en/apple-silicon-metal-oom-swap-thrashing-fix-guide/index.html",
+      "url_path": "/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/"
+    },
+    {
+      "rel_path": "en/compatibility/index.html",
+      "url_path": "/en/compatibility/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-16gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-16gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-16gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-16gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-16gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-24gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-24gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-24gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-24gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-24gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-24gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-24gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-32gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-32gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-32gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-32gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-32gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-32gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/index.html",
+      "url_path": "/en/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/"
+    },
+    {
+      "rel_path": "en/data/index.html",
+      "url_path": "/en/data/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/data/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/data/"
+    },
+    {
+      "rel_path": "en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/index.html",
+      "url_path": "/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/"
+    },
+    {
+      "rel_path": "en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/index.html",
+      "url_path": "/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/"
+    },
+    {
+      "rel_path": "en/m4-mac-mini-16gb-hybrid-llm-guide/index.html",
+      "url_path": "/en/m4-mac-mini-16gb-hybrid-llm-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-hybrid-llm-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-hybrid-llm-guide/"
+    },
+    {
+      "rel_path": "en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/index.html",
+      "url_path": "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/"
+    },
+    {
+      "rel_path": "en/m4-mac-mini-24x7-always-on-power-launchd-guide/index.html",
+      "url_path": "/en/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-24x7-always-on-power-launchd-guide/"
+    },
+    {
+      "rel_path": "en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/index.html",
+      "url_path": "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/"
+    },
+    {
+      "rel_path": "en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/index.html",
+      "url_path": "/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/"
+    },
+    {
+      "rel_path": "en/mac-mini-local-llm-accessories-ssd-ups-power-guide/index.html",
+      "url_path": "/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/"
+    },
+    {
+      "rel_path": "en/privacy/index.html",
+      "url_path": "/en/privacy/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/privacy/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/privacy/"
+    },
+    {
+      "rel_path": "en/rtk-rust-token-killer-m4-benchmark-guide/index.html",
+      "url_path": "/en/rtk-rust-token-killer-m4-benchmark-guide/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/rtk-rust-token-killer-m4-benchmark-guide/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/rtk-rust-token-killer-m4-benchmark-guide/"
+    },
+    {
+      "rel_path": "en/tools/apple-silicon-llm-calculator/index.html",
+      "url_path": "/en/tools/apple-silicon-llm-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-calculator/"
+    },
+    {
+      "rel_path": "en/tools/apple-silicon-llm-speed-kv-calculator/index.html",
+      "url_path": "/en/tools/apple-silicon-llm-speed-kv-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-speed-kv-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-speed-kv-calculator/"
+    },
+    {
+      "rel_path": "en/tools/llm-api-vs-mac-mini-breakeven-calculator/index.html",
+      "url_path": "/en/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"
+    },
+    {
+      "rel_path": "en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html",
+      "url_path": "/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
+    },
+    {
+      "rel_path": "en/tools/vps-vs-local-mac-cost-calculator/index.html",
+      "url_path": "/en/tools/vps-vs-local-mac-cost-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/en/tools/vps-vs-local-mac-cost-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/en/tools/vps-vs-local-mac-cost-calculator/"
+    },
+    {
+      "rel_path": "index.html",
+      "url_path": "/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/"
+    },
+    {
+      "rel_path": "privacy/index.html",
+      "url_path": "/privacy/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/privacy/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/privacy/"
+    },
+    {
+      "rel_path": "tools/apple-silicon-llm-calculator/index.html",
+      "url_path": "/tools/apple-silicon-llm-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-calculator/"
+    },
+    {
+      "rel_path": "tools/apple-silicon-llm-speed-kv-calculator/index.html",
+      "url_path": "/tools/apple-silicon-llm-speed-kv-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-speed-kv-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-speed-kv-calculator/"
+    },
+    {
+      "rel_path": "tools/llm-api-vs-mac-mini-breakeven-calculator/index.html",
+      "url_path": "/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/"
+    },
+    {
+      "rel_path": "tools/mac-mini-llm-ssd-usb4-transfer-calculator/index.html",
+      "url_path": "/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
+    },
+    {
+      "rel_path": "tools/vps-vs-local-mac-cost-calculator/index.html",
+      "url_path": "/tools/vps-vs-local-mac-cost-calculator/",
+      "canonical": "https://siliconbench.kanekiti1125.workers.dev/tools/vps-vs-local-mac-cost-calculator/",
+      "og_url": "https://siliconbench.kanekiti1125.workers.dev/tools/vps-vs-local-mac-cost-calculator/"
+    }
+  ],
+  "sitemap_locs": [
+    "https://siliconbench.kanekiti1125.workers.dev/",
+    "https://siliconbench.kanekiti1125.workers.dev/about/",
+    "https://siliconbench.kanekiti1125.workers.dev/apple-silicon-llm-matrix/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/ai-agent-cache-billing-sandbox-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/apple-silicon-llm-kv-cache-quantization-context-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/japan-vps-5-providers-comparison-bot-llm/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-hybrid-llm-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/rtk-rust-token-killer-m4-benchmark-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/articles/selfhosted-git-low-latency-cli-iac-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-16gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-24gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-32gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/data/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-16gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-24gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-32gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-128gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-max-64gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-24gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-bonsai-25-27b-q2-0-mtp/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-deepseek-r1-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-deepseek-r1-32b-q8-0/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-gemma-3-27b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-llama-33-70b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-14b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-32b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/compatibility/m4-pro-48gb-qwen25-7b-q4-k-m/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/data/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-hybrid-llm-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/privacy/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/rtk-rust-token-killer-m4-benchmark-guide/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/tools/apple-silicon-llm-speed-kv-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/en/tools/vps-vs-local-mac-cost-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/privacy/",
+    "https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/tools/apple-silicon-llm-speed-kv-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/tools/llm-api-vs-mac-mini-breakeven-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/tools/mac-mini-llm-ssd-usb4-transfer-calculator/",
+    "https://siliconbench.kanekiti1125.workers.dev/tools/vps-vs-local-mac-cost-calculator/"
+  ]
+}

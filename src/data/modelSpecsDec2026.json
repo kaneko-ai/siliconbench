@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "siliconbench-model-specs-dec2026",
+  "updated_at": "2026-12-25T17:44:20Z",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "unmeasured_display_label": "Unmeasured (scheduled post-1/19)",
+  "policy": {
+    "fail_closed_unmeasured": true,
+    "commercial_compatible_only": true,
+    "hardware_baseline_ref": "/data/siliconbench-measured-v1.json"
+  },
+  "entries": [
+    {
+      "id": "minicpm5-15b-a2-5b",
+      "name": "MiniCPM5-15B-A2.5B",
+      "entry_type": "llm_model",
+      "developer": "OpenBMB",
+      "commercial_compatible": true,
+      "specs": {
+        "total_params_b": {
+          "value": 15.0,
+          "unit": "B",
+          "source_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "active_params_b": {
+          "value": 2.5,
+          "unit": "B",
+          "source_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "architecture": {
+          "value": "MiniCPM5MoEForCausalLM (Sparse MoE, 28 layers, GQA 32Q/2KV, 160 routed + 1 shared experts, 16+1 active, 524,288 ctx)",
+          "source_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "license": {
+          "value": "Apache-2.0",
+          "source_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "official_quantization_size_gb": {
+          "value": 9.12,
+          "unit": "GB",
+          "format": "GGUF Q4_K_M (MiniCPM5-15B-A2.5B-Q4_K_M.gguf)",
+          "source_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+          "fetched_at": "2026-12-25T17:42:42Z"
+        }
+      },
+      "hardware_benchmarks": {
+        "m4_16gb": {
+          "measurement_status": "unmeasured",
+          "display_label": "Unmeasured (scheduled post-1/19)",
+          "decode_tok_s": null,
+          "prefill_tok_s": null,
+          "ttft_ms": null,
+          "peak_ram_gib": null,
+          "swap_used_mb": null,
+          "thermal_warnings": null,
+          "measured_record_id": null
+        }
+      }
+    },
+    {
+      "id": "qwen3-5-9b",
+      "name": "Qwen3.5-9B",
+      "entry_type": "llm_model",
+      "developer": "Qwen",
+      "commercial_compatible": true,
+      "specs": {
+        "total_params_b": {
+          "value": 9.0,
+          "unit": "B",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "active_params_b": {
+          "value": 9.0,
+          "unit": "B",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "architecture": {
+          "value": "Hybrid Gated DeltaNet + Gated Attention VLM (32 layers: 8x[3 DeltaNet + 1 GQA 16Q/4KV], MTP head, 262,144 native ctx)",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "license": {
+          "value": "Apache-2.0",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "official_quantization_size_gb": {
+          "value": 5.68,
+          "unit": "GB",
+          "format": "GGUF Q4_K_M (Qwen3.5-9B-Q4_K_M.gguf)",
+          "source_url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-Q4_K_M.gguf",
+          "fetched_at": "2026-12-25T17:44:20Z"
+        }
+      },
+      "hardware_benchmarks": {
+        "m4_16gb": {
+          "measurement_status": "unmeasured",
+          "display_label": "Unmeasured (scheduled post-1/19)",
+          "decode_tok_s": null,
+          "prefill_tok_s": null,
+          "ttft_ms": null,
+          "peak_ram_gib": null,
+          "swap_used_mb": null,
+          "thermal_warnings": null,
+          "measured_record_id": null
+        }
+      }
+    },
+    {
+      "id": "glm-4-7-flash",
+      "name": "GLM-4.7-Flash",
+      "entry_type": "llm_model",
+      "developer": "Z.ai",
+      "commercial_compatible": true,
+      "specs": {
+        "total_params_b": {
+          "value": 30.0,
+          "unit": "B",
+          "source_url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "active_params_b": {
+          "value": 3.0,
+          "unit": "B",
+          "source_url": "https://huggingface.co/docs/transformers/model_doc/glm4_moe_lite",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "architecture": {
+          "value": "Glm4MoeLiteForCausalLM (30B-A3B Sparse MoE, 47 layers, MLA attention, 64 routed + 1 shared experts, 4+1 active, 202,752 ctx)",
+          "source_url": "https://huggingface.co/docs/transformers/model_doc/glm4_moe_lite",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "license": {
+          "value": "MIT",
+          "source_url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+          "fetched_at": "2026-12-25T17:42:25Z"
+        },
+        "official_quantization_size_gb": {
+          "value": 18.3,
+          "unit": "GB",
+          "format": "GGUF Q4_K_M (GLM-4.7-Flash-Q4_K_M.gguf)",
+          "source_url": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/blob/main/GLM-4.7-Flash-Q4_K_M.gguf",
+          "fetched_at": "2026-12-25T17:42:59Z"
+        }
+      },
+      "hardware_benchmarks": {
+        "m4_16gb": {
+          "measurement_status": "unmeasured",
+          "display_label": "Unmeasured (scheduled post-1/19)",
+          "decode_tok_s": null,
+          "prefill_tok_s": null,
+          "ttft_ms": null,
+          "peak_ram_gib": null,
+          "swap_used_mb": null,
+          "thermal_warnings": null,
+          "measured_record_id": null
+        }
+      }
+    },
+    {
+      "id": "dflash-mlx",
+      "name": "dflash-mlx",
+      "entry_type": "speculative_decoding_note",
+      "developer": "dflash-mlx / z-lab DFlash",
+      "commercial_compatible": true,
+      "specs": {
+        "total_params_b": {
+          "value": 0.32,
+          "unit": "B (reference 5-layer DFlash block-diffusion drafter; requires paired target MLX verifier LLM)",
+          "source_url": "https://github.com/z-lab/dflash/issues/173",
+          "fetched_at": "2026-12-25T17:42:59Z"
+        },
+        "active_params_b": {
+          "value": 0.32,
+          "unit": "B (parallel block-diffusion draft step; lossless 1-pass target verification)",
+          "source_url": "https://github.com/Aryagm/dflash-mlx",
+          "fetched_at": "2026-12-25T17:42:59Z"
+        },
+        "architecture": {
+          "value": "Apple Silicon MLX Block-Diffusion Speculative Decoding Runtime (arXiv:2602.06036; drafter taps target hidden states with per-layer KV rollback)",
+          "source_url": "https://github.com/Aryagm/dflash-mlx",
+          "fetched_at": "2026-12-25T17:42:59Z"
+        },
+        "license": {
+          "value": "MIT",
+          "source_url": "https://github.com/Aryagm/dflash-mlx",
+          "fetched_at": "2026-12-25T17:42:59Z"
+        },
+        "official_quantization_size_gb": {
+          "value": 0.772,
+          "unit": "GB",
+          "format": "Safetensors Drafter Checkpoint (772 MB z-lab/Qwen3.5-35B-A3B-DFlash model.safetensors; target LLM weights counted separately)",
+          "source_url": "https://huggingface.co/z-lab/Qwen3.5-35B-A3B-DFlash/blob/main/model.safetensors",
+          "fetched_at": "2026-12-25T17:44:20Z"
+        },
+        "speculative_decoding_note": {
+          "value": "Speculative decoding runtime & companion block-diffusion drafter (not a standalone LLM). Proposes multi-token blocks on Metal/MLX and verifies in a single target forward pass with lossless output parity; M4 Mac mini 16GB tok/s and dual-checkpoint Metal working-set overhead are unmeasured until post-1/19 runs.",
+          "source_url": "https://github.com/Aryagm/dflash-mlx",
+          "fetched_at": "2026-12-25T17:42:59Z"
+        }
+      },
+      "hardware_benchmarks": {
+        "m4_16gb": {
+          "measurement_status": "unmeasured",
+          "display_label": "Unmeasured (scheduled post-1/19)",
+          "decode_tok_s": null,
+          "prefill_tok_s": null,
+          "ttft_ms": null,
+          "peak_ram_gib": null,
+          "swap_used_mb": null,
+          "thermal_warnings": null,
+          "measured_record_id": null
+        }
+      }
+    }
+  ]
+}
