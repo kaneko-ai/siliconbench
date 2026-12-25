@@ -123,11 +123,11 @@
       "unit": "JPY/month",
       "display": "2,200 JPY",
       "label": {
-        "ja": "XServer VPS 4GB 参考月額（新規受付一時停止中）",
-        "en": "XServer VPS 4GB reference monthly fee (new signups paused)"
+        "ja": "XServer VPS 4GB 参考月額（12/28 14:00〜2027/3/1新規受付一時停止予定）",
+        "en": "XServer VPS 4GB reference monthly fee (signups paused 2026-12-28 to 2027-03-01)"
       },
       "confirmedAt": "2026-12-22",
-      "formula": "Provider reference 4GB tier (new signups for 4GB+ and XServer VPS Cloud from JPY 2,480/mo temporarily paused as of 2026-12-22)"
+      "formula": "Provider reference 4GB tier (XServer VPS pauses new signups from 2026-12-28 14:00 JST to 2027-03-01; partner links point to alternative XServer VPS Cloud from JPY 2,480/mo)"
     },
     "vps-4gb-monthly-sakura-vps": {
       "evidence_type": "spec_estimated",

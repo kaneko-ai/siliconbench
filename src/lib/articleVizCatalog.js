@@ -137,7 +137,7 @@ export const ARTICLE_VIZ_CATALOG = {
         title: '国内VPS 5社 2GB帯・参考月額（1ヶ月契約・税込／2026-12-22確認）',
         unit: '円/月',
         max: 2400,
-        note: '全社1ヶ月契約の税込参考値（KAGOYAは日額課金・月額上限）。XServerは4GB以上新規受付一時停止中。',
+        note: '全社1ヶ月契約の税込参考値（KAGOYAは日額課金・月額上限）。XServer VPSは2026/12/28 14:00〜2027/3/1新規受付一時停止（広告枠は代替のXServer VPS クラウド）。',
         rows: [
           { label: 'KAGOYA (2GB上限)', value: 770, text: '770円/月', color: '#065f46' },
           { label: 'さくらのVPS (2GB)', value: 1738, text: '1,738円/月', color: '#0369a1' },

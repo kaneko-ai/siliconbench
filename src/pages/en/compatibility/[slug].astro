@@ -377,7 +377,7 @@ const jsonLd = [
                   </tr>
                   {entry.vpsComparisons.map((v) => (
                     <tr>
-                      <td>{v.nameEn} (16GB Tier Ref{v.slug === 'xserver-vps-cloud' ? '; 4GB+ paused' : ''})</td>
+                      <td>{v.nameEn} (16GB Tier Ref{v.slug === 'xserver-vps-cloud' ? '; signups paused 2026-12-28 to 2027-03-01' : ''})</td>
                       <td class="num">${v.monthlyUsd}/mo (JPY {v.monthlyJpy.toLocaleString()})</td>
                       <td class="num">~${Math.round(v.monthlyUsd * 36).toLocaleString()}</td>
                       <td class="num">{v.breakEvenMonth ? `Month ${v.breakEvenMonth}` : '—'}</td>
