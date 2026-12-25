@@ -5,9 +5,9 @@ import measuredDataset from '../../../../public/data/siliconbench-measured-v1.js
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
 const canonicalPath = '/en/data/';
-const pageTitle = 'Open Benchmark Dataset v1 (JSON/CSV) | SiliconBench';
+const pageTitle = 'M4 16GB Open LLM Dataset: 13 Rows (Dec 2026) | SiliconBench';
 const pageDesc =
-  'CC-BY-4.0 empirical dataset measured on M4 Mac mini (16GB): 12.42 GiB Metal limit, 16.21 tok/s on 27B Q2_0, 0 thermal warnings across 150 rounds.';
+  'Updated Dec 2026: CC-BY-4.0 JSON/CSV dataset with 13 measured M4 16GB rows (12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0, 0 thermal warnings in 150 runs).';
 
 const faqItems = [
   {
@@ -34,6 +34,7 @@ const jsonLd = [
     url: `${SITE_ORIGIN}/en/data/`,
     version: measuredDataset.version,
     datePublished: measuredDataset.published_at,
+    dateModified: '2026-12-25',
     license: measuredDataset.license,
     isAccessibleForFree: true,
     inLanguage: 'en',

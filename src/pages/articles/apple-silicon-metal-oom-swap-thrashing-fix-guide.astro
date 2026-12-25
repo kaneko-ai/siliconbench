@@ -4,7 +4,8 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'Apple Silicon Metal OOM・Swapスラッシング解消と実測対策';
-const pageDesc = '16GB Mac miniでLLMが失速するMetal OOM・Swapスラッシングを実測値（10.30→16.21 tok/s・Dirtyヒープ-90.1%・物理常駐-68.4%）で徹底解説。30秒診断コマンドとNG起動設定の回避策を提示します。';
+const seoTitle = 'Metal OOM・Swapスラッシング解消｜10.3→16.21tok/s実測【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月検証。16GB Mac miniのMetal上限12.42 GiB超過とSwap失速を実測改善（10.30→16.21 tok/s・Dirtyヒープ-90.1%の236 MB）。30秒診断コマンドと--cache-ram 0対策を解説。';
 const canonicalPath = '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -58,7 +59,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-11-29',
-    dateModified: '2026-11-29',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -79,7 +80,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

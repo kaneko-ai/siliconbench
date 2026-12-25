@@ -51,8 +51,9 @@ const jsonLd = [
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'macOS, Web',
     inLanguage: 'ja',
+    dateModified: '2026-12-25',
     description:
-      '保管したいローカル LLM 本数・量子化・キャッシュ容量から内蔵 SSD 過不足と推奨外付け NVMe 容量を算出し、Mac 特有の USB 3.2 (10Gbps落ち参考) vs USB4 (40Gbps参考) の転送時間を比較するツール。',
+      '2026年12月版。7B〜70Bモデル本数と256GB/512GB内蔵SSDから不足容量と推奨外付けNVMe（1〜4TB）を算出。MacのUSB3.2(10Gbps落ち) vs USB4(40Gbps)転送時間差を即時比較。',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
     featureList: [
       '256GB入門・512GB実験・70Bアーカイブの 3 ペルソナプリセット',
@@ -75,8 +76,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="LLM向けSSD容量・USB4転送時間計算機｜SiliconBench"
-  description="7B〜70B モデルの本数と内蔵 SSD 容量から不足容量・推奨外付け NVMe 容量（1TB〜4TB）を算出し、Mac 上で起きる USB 3.2（10Gbps落ち）と USB4 40Gbps の一括転送時間差を比較試算する無料ツール。"
+  title="Mac mini LLM用SSD容量・USB4(40Gbps)転送計算機【2026年12月】｜SiliconBench"
+  description="2026年12月版。7B〜70Bモデル本数と256GB/512GB内蔵SSDから不足容量と推奨外付けNVMe（1〜4TB）を算出。MacのUSB3.2(10Gbps落ち) vs USB4(40Gbps)転送時間差を即時比較。"
   canonicalPath="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
   jsonLd={jsonLd}

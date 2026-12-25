@@ -5,8 +5,8 @@ import { inlineNumericRuntime } from '../../../lib/numericInput.js';
 import CalculatorThreeTierRoutes from '../../../components/CalculatorThreeTierRoutes.astro';
 
 const pageTitle = 'Apple Silicon Local LLM VRAM, Speed & Cost Calculator';
-const seoTitle = 'Apple Silicon LLM RAM, Speed & USD Calculator | SiliconBench';
-const pageDesc = 'Estimate Metal GPU working-set fit, monthly USD electricity cost (US/EU presets), and cloud API break-even for local LLMs on Apple Silicon Macs (16GB–64GB).';
+const seoTitle = 'Apple Silicon LLM VRAM Calc (16-64GB, Dec 26) | SiliconBench';
+const pageDesc = 'Updated Dec 2026: check 16GB-64GB Apple Silicon Metal fit (12.42 GiB M4 16GB measured cap), 7B-70B RAM needs, USD power cost & cloud API break-even.';
 const canonicalPath = '/en/tools/apple-silicon-llm-calculator/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const pageUrl = new URL(canonicalPath, siteBase).toString();
@@ -39,6 +39,7 @@ const jsonLd = [
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Web',
     inLanguage: 'en',
+    dateModified: '2026-12-25',
     description: pageDesc,
     offers: {
       '@type': 'Offer',
