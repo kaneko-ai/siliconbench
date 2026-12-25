@@ -410,7 +410,7 @@
   "/en/tools/vps-vs-local-mac-cost-calculator/": {
     "sectionId": "llmo-vps-tco-verdict-en",
     "heading": "AI Overview Matrix: Japan VPS Rental vs. Local M4 Mac mini 36-Month TCO",
-    "directAnswer": "Over 6–36 months, lightweight 2GB Japan VPS plans (JPY 770–2,033/mo 1-month tax-incl. reference rates, verified 2026-12-22) remain cheaper than buying an M4 Mac mini ($599 / JPY 94,800 launch direct ref; current Apple Store sells M6 from JPY 149,800) for always-on bots and webhooks, whereas 16GB local LLM workloads flip in favor of owning an M4 Mac mini around month 11 against a JPY 9,500/mo 16GB VPS (XServer 4GB+ signups paused as of 2026-12-22).",
+    "directAnswer": "Over 6–36 months, lightweight 2GB Japan VPS plans (JPY 770–2,033/mo 1-month tax-incl. reference rates, verified 2026-12-22) remain cheaper than buying an M4 Mac mini ($599 / JPY 94,800 launch direct ref; current Apple Store sells M6 from JPY 149,800) for always-on bots and webhooks, whereas 16GB local LLM workloads flip in favor of owning an M4 Mac mini around month 11 against a JPY 9,500/mo 16GB VPS (XServer VPS pauses new signups from 2026-12-28 14:00 JST to 2027-03-01; partner links go to XServer VPS Cloud).",
     "columns": [
       "Workload Tier",
       "VPS Reference Range (5 JP Providers)",
@@ -426,7 +426,7 @@
       ],
       [
         "Web App / Public API (4GB tier)",
-        "JPY 1,760–3,969/mo (XServer 4GB+ paused)",
+        "JPY 1,760–3,969/mo (XServer VPS paused 2026-12-28 to 2027-03-01)",
         "12W load / 6W idle ref",
         "VPS wins short term; Mac wins after ~2–4 years"
       ],
@@ -446,7 +446,7 @@
     "faqs": [
       {
         "q": "At what month does buying an M4 Mac mini beat renting a 16GB Japan VPS for LLM tasks?",
-        "a": "Under SiliconBench's TCO formula (M4 Mac mini 16GB at JPY 94,800 launch direct ref, 8 hours/day LLM load at 26W and 16 hours idle at 6W, JPY 31/kWh electricity vs. XServer VPS 16GB reference at JPY 9,500/mo; note 4GB+ signups are paused as of 2026-12-22), local hardware breaks even at month 11."
+        "a": "Under SiliconBench's TCO formula (M4 Mac mini 16GB at JPY 94,800 launch direct ref, 8 hours/day LLM load at 26W and 16 hours idle at 6W, JPY 31/kWh electricity vs. XServer VPS 16GB reference at JPY 9,500/mo; note XServer VPS pauses new signups from 2026-12-28 14:00 JST to 2027-03-01, with partner links pointing to XServer VPS Cloud), local hardware breaks even at month 11."
       },
       {
         "q": "Why does a 2GB VPS beat a local Mac mini for 24/7 Discord/Slack bots over 24 months?",
@@ -461,7 +461,7 @@
   "/tools/vps-vs-local-mac-cost-calculator/": {
     "sectionId": "llmo-vps-tco-verdict-ja",
     "heading": "AI引用向け要点：国内VPS 5社 vs M4 Mac mini 総保有コスト分岐表",
-    "directAnswer": "24時間常駐Bot向けの2GB帯VPS（国内5社1ヶ月契約税込目安770〜2,033円、確認日: 2026-12-22）は24〜36ヶ月でもVPS継続が割安ですが、16GB帯のローカルLLM用途（参考月額8,800〜15,730円）ではM4 Mac mini 16GB（発売時Apple直販参考94,800円・現行Apple公式はM6モデル149,800円〜へ移行済・1日8時間稼働）がXServer 16GB帯比で11ヶ月目に損益分岐します（XServer 4GB以上は新規受付一時停止中）。",
+    "directAnswer": "24時間常駐Bot向けの2GB帯VPS（国内5社1ヶ月契約税込目安770〜2,033円、確認日: 2026-12-22）は24〜36ヶ月でもVPS継続が割安ですが、16GB帯のローカルLLM用途（参考月額8,800〜15,730円）ではM4 Mac mini 16GB（発売時Apple直販参考94,800円・現行Apple公式はM6モデル149,800円〜へ移行済・1日8時間稼働）がXServer 16GB帯比で11ヶ月目に損益分岐します（XServer VPS は 2026/12/28 14:00〜2027/3/1 新規受付一時停止予定・広告枠は代替の XServer VPS クラウド）。",
     "columns": [
       "想定用途（メモリ帯）",
       "国内VPS 5社 参考月額",
@@ -477,7 +477,7 @@
       ],
       [
         "Webアプリ・公開API（4GB帯）",
-        "1,760〜3,969円/月（XServer 4GB〜停止中）",
+        "1,760〜3,969円/月（XServer VPS 12/28〜2027/3/1停止予定）",
         "稼働12W / 待機6W目安",
         "短期はVPS有利、2〜4年超の長期稼働でMacが逆転"
       ],
@@ -485,7 +485,7 @@
         "ローカルLLM推論（16GB帯）",
         "8,800〜15,730円/月",
         "稼働26W / 待機6W（8h/日で約9.24 kWh/月）",
-        "XServer 16GB帯（9,500円目安・停止中）比で11ヶ月目にMac逆転"
+        "XServer 16GB帯（9,500円目安・12/28〜停止予定）比で11ヶ月目にMac逆転"
       ],
       [
         "推奨ハイブリッド二層構成",
@@ -783,8 +783,8 @@
       ],
       [
         "XServer VPS",
-        "1,980円（1ヶ月契約） / 4GB以上受付一時停止中",
-        "2GB帯の参考月額（広告リンクは XServer VPS クラウド向け）",
+        "1,980円（1ヶ月契約） / 12/28 14:00〜2027/3/1新規受付一時停止予定",
+        "2GB帯の参考月額（代替の広告リンクは XServer VPS クラウド向け）",
         "2GB帯のWeb/API常時公開窓口"
       ],
       [

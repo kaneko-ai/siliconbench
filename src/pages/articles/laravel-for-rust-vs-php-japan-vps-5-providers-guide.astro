@@ -64,7 +64,7 @@ const providerRustNotes: Record<string, { role: string; fit: string }> = {
   },
   'xserver-vps-cloud': {
     role: '2GB帯の参考月額＋XServer VPS クラウド（広告リンク）',
-    fit: '料金表の月額は XServer VPS 2GB の参考値。広告リンクは XServer VPS クラウド向け。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
+    fit: '料金表の月額は XServer VPS 2GB の参考値。XServer VPS は 2026/12/28 14:00 以降新規受付一時停止（2027/3/1 再開予定）。広告リンクは代替の XServer VPS クラウド向け',
   },
   'sakura-vps': {
     role: 'パケットフィルタ標準・堅牢公開フロント',
@@ -160,7 +160,7 @@ const price2gbBySlug: Record<string, string> = Object.fromEntries(
 
     <ArticleBenchmarkViz canonicalPath={canonicalPath} />
     <p class="tool-footnote">
-      ※料金は <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac mini TCO 計算機</a> と共通の税込・全社1ヶ月契約基準（確認日: 2026-12-22）です。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
+      ※料金は <a href="/tools/vps-vs-local-mac-cost-calculator/">VPS vs Mac mini TCO 計算機</a> と共通の税込・全社1ヶ月契約基準（確認日: 2026-12-22）です。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）。なお、XServer VPS は 2026年12月28日 14:00 以降、新規受付を一時停止（2027年3月1日再開予定／4GB以上は先行停止中）のため、広告リンクは代替の XServer VPS クラウド（月額2,480円〜・1ヶ月契約、最新の在庫・受付状況は公式参照）を案内しています。
     </p>
 
     <h2>3. ローカル M4 Mac で開発・LLM推論、VPS で 24/7 Web 公開する構成</h2>

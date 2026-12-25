@@ -17,7 +17,7 @@ const faqItems = [
   },
   {
     q: '常駐 Bot だけならどのスペック帯（メモリ容量）から始めれば十分ですか？',
-    a: '定期実行 Bot や軽量リバースプロキシ・監視処理が中心なら、初期は 2GB 帯（1ヶ月契約税込 770円〜2,033円目安、確認日: 2026-12-22）で十分です。Web アプリや Docker コンテナ・DB を同居させる場合は 4GB 帯以上を目安にしてください（なお XServer VPS 4GB以上は新規受付を一時停止中です）。',
+    a: '定期実行 Bot や軽量リバースプロキシ・監視処理が中心なら、初期は 2GB 帯（1ヶ月契約税込 770円〜2,033円目安、確認日: 2026-12-22）で十分です。Web アプリや Docker コンテナ・DB を同居させる場合は 4GB 帯以上を目安にしてください（なお XServer VPS は 2026年12月28日 14:00〜2027年3月1日の間、新規受付を一時停止予定です）。',
   },
   {
     q: 'Mac mini を買い切るのと VPS を借り続けるのでは、何ヶ月目で逆転しますか？',
@@ -64,7 +64,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
   },
   'xserver-vps-cloud': {
     role: '2GB帯の参考月額＋XServer VPS クラウド（広告リンク）',
-    highlight: '料金表の月額は XServer VPS 2GB の参考値。広告リンクは XServer VPS クラウド向け。4GB以上は新規受付一時停止中（2026-12-22 公式表示）',
+    highlight: '料金表の月額は XServer VPS 2GB の参考値。XServer VPS は 2026/12/28 14:00 以降新規受付一時停止（2027/3/1 再開予定）。広告リンクは代替の XServer VPS クラウド向け',
   },
   'sakura-vps': {
     role: '堅牢公開窓口・パケットフィルタ標準',
@@ -156,7 +156,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 
     <ArticleBenchmarkViz canonicalPath={canonicalPath} />
     <p class="tool-footnote">
-      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS 4GB以上は新規受付を一時停止中（2026-12-22 公式表示）。同社の4GB以上は XServer VPS クラウド（月額2,480円〜・1ヶ月契約）で、在庫逼迫により申込一時停止中と表示されています。
+      ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS は 2026年12月28日 14:00 以降、新規受付を一時停止（2027年3月1日再開予定／4GB以上は先行停止中）のため、広告リンクは代替の XServer VPS クラウド（月額2,480円〜・1ヶ月契約、最新の在庫・受付状況は公式参照）を案内しています。
     </p>
 
     <h2>2. 用途別に迷わず決める 3 つの選定ルール</h2>

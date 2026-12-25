@@ -32,7 +32,7 @@ const displayName = (p: (typeof VPS_PROVIDERS)[number]) => ('nameEn' in p && p.n
 const faqItems = [
   {
     q: 'Where do the Mac mini and VPS prices come from?',
-    a: `M4 Mac mini figures ($599 / $799 / $999; JPY 94,800+ at launch) are launch Apple direct reference prices. Apple's official store has transitioned to the M6 Mac mini (from JPY 149,800), so confirm M4 stock and street pricing at retailers (verified 2026-12-22). VPS defaults use tax-included 1-month contract public rates in Japan verified 2026-12-22 (XServer VPS 2GB is JPY 1,980 on a 1-month term; KAGOYA daily billing caps are JPY 770 for 2GB and JPY 1,760 for 4GB; XServer VPS 4GB+ and XServer VPS Cloud from JPY 2,480/mo are temporarily paused for new signups), converted at JPY ${FX_JPY_PER_USD} per USD. Always verify current rates on each provider's official site. You can overwrite the hardware price field.`,
+    a: `M4 Mac mini figures ($599 / $799 / $999; JPY 94,800+ at launch) are launch Apple direct reference prices. Apple's official store has transitioned to the M6 Mac mini (from JPY 149,800), so confirm M4 stock and street pricing at retailers (verified 2026-12-22). VPS defaults use tax-included 1-month contract public rates in Japan verified 2026-12-22 (XServer VPS 2GB is JPY 1,980 on a 1-month term; KAGOYA daily billing caps are JPY 770 for 2GB and JPY 1,760 for 4GB; XServer VPS pauses all new signups from 2026-12-28 14:00 JST until 2027-03-01 (scheduled; 4GB+ already paused), and partner links point to the alternative XServer VPS Cloud (from JPY 2,480/mo; check official availability)), converted at JPY ${FX_JPY_PER_USD} per USD. Always verify current rates on each provider's official site. You can overwrite the hardware price field.`,
   },
   {
     q: 'Is it fair to compare a 16GB VPS with a Mac mini for local LLMs?',
@@ -221,7 +221,7 @@ const jsonLd = [
         </table>
       </div>
       <p class="tool-footnote">
-        Assumptions: the Mac stays on 24/7, drawing the workload average during load hours and {IDLE_W}W idle otherwise. VPS prices are month-to-month, tax-included reference list prices in Japan (JPY {FX_JPY_PER_USD} = $1), no setup fee. All figures are estimates, not measurements.
+        Assumptions: the Mac stays on 24/7, drawing the workload average during load hours and {IDLE_W}W idle otherwise. VPS prices are month-to-month, tax-included reference list prices in Japan (JPY {FX_JPY_PER_USD} = $1), no setup fee. Note: XServer VPS pauses new signups from 2026-12-28 14:00 JST (scheduled to resume 2027-03-01); partner links go to XServer VPS Cloud. All figures are estimates, not measurements.
       </p>
 
       <div class="share-panel" aria-label="Share and cite this scenario">
