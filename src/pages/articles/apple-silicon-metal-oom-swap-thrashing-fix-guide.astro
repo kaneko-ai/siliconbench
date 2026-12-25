@@ -4,7 +4,7 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'Apple Silicon Metal OOM・Swapスラッシング解消と実測対策';
-const pageDesc = '16GB Mac mini でローカルLLMが急激に遅くなる Swap スラッシングと Metal OOM の因果関係を実測値（10.30→16.21 tok/s、physical footprint 2.840→0.897 GB -68.4%、Dirty Malloc Large 2,374→236 MB -90.1%、Swap +2,621.2→-122.8 MB）で解説し、30秒診断と NG 設定回避策を提示。';
+const pageDesc = '16GB Mac miniでLLMが失速するMetal OOM・Swapスラッシングを実測値（10.30→16.21 tok/s・Dirtyヒープ-90.1%・物理常駐-68.4%）で徹底解説。30秒診断コマンドとNG起動設定の回避策を提示します。';
 const canonicalPath = '/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -161,26 +161,33 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：Dirty Malloc Large と Physical Footprint の改善（16GB M4 実測）</p>
-      <svg viewBox="0 0 760 205" role="img" aria-label="Before vs After での Physical Footprint 2.840 から 0.897 GB 削減、Dirty Malloc Large 2374 から 236 MB 削減の比較図">
-        <rect x="0" y="0" width="760" height="205" rx="10" fill="#f8fafc" />
-        <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">Physical Footprint（実専有ダーティメモリ：低いほど安全）</text>
-        <text x="205" y="56" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before（既定設定）</text>
-        <rect x="215" y="40" width="284" height="22" rx="4" fill="#ef4444" />
-        <text x="507" y="56" font-size="12" font-weight="700" fill="#b91c1c">2.840 GB（Swap +2,621.2 MB）</text>
+      <svg viewBox="0 0 360 336" width="360" height="336" role="img" aria-label="Before vs After での Physical Footprint 2.840 から 0.897 GB 削減、Dirty Malloc Large 2374 から 236 MB 削減の比較図">
+        <rect x="0" y="0" width="360" height="336" rx="6" fill="#f8fafc" />
+        <text x="14" y="24" font-size="13.5" font-weight="800" fill="#0f172a">Physical Footprint（低いほど安全）</text>
 
-        <text x="205" y="88" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After（最適化済）</text>
-        <rect x="215" y="72" width="89.7" height="22" rx="4" fill="#059669" />
-        <text x="313" y="88" font-size="12" font-weight="800" fill="#047857">0.897 GB (-68.4%)｜Swap -122.8 MB</text>
+        <text x="14" y="48" font-size="13.5" font-weight="700" fill="#991b1b">Before（既定設定）</text>
+        <text x="14" y="66" font-size="13.5" font-weight="700" fill="#991b1b">2.840 GB（Swap +2,621.2 MB）</text>
+        <rect x="14" y="73" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="73" width="332" height="14" rx="3" fill="#991b1b" />
 
-        <line x1="20" y1="110" x2="740" y2="110" stroke="#e2e8f0" />
-        <text x="20" y="134" font-size="13" font-weight="800" fill="#0f172a">Dirty Malloc Large（モデル外常駐ヒープ：低いほど安全）</text>
-        <text x="205" y="162" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before（RAMキャッシュ有）</text>
-        <rect x="215" y="146" width="380" height="20" rx="4" fill="#ef4444" />
-        <text x="603" y="161" font-size="12" font-weight="700" fill="#b91c1c">2,374 MB</text>
+        <text x="14" y="109" font-size="13.5" font-weight="800" fill="#065f46">After（最適化済）</text>
+        <text x="14" y="127" font-size="13.5" font-weight="800" fill="#065f46">0.897 GB (-68.4%) / Swap -122.8 MB</text>
+        <rect x="14" y="134" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="134" width="104.9" height="14" rx="3" fill="#065f46" />
 
-        <text x="205" y="190" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After（--cache-ram 0）</text>
-        <rect x="215" y="174" width="38" height="20" rx="4" fill="#059669" />
-        <text x="261" y="189" font-size="12" font-weight="800" fill="#047857">236 MB (-90.1%) / Stock最良 213 MB (-91.0%)</text>
+        <line x1="14" y1="164" x2="346" y2="164" stroke="#cbd5e1" />
+        <text x="14" y="186" font-size="13.5" font-weight="800" fill="#0f172a">Dirty Malloc Large（低いほど安全）</text>
+
+        <text x="14" y="210" font-size="13.5" font-weight="700" fill="#991b1b">Before（RAMキャッシュ有）</text>
+        <text x="346" y="210" font-size="13.5" font-weight="700" fill="#991b1b" text-anchor="end">2,374 MB</text>
+        <rect x="14" y="217" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="217" width="332" height="14" rx="3" fill="#991b1b" />
+
+        <text x="14" y="256" font-size="13.5" font-weight="800" fill="#065f46">After（--cache-ram 0）</text>
+        <text x="14" y="274" font-size="13.5" font-weight="800" fill="#065f46">236 MB (-90.1%) / Stock 213 MB</text>
+        <rect x="14" y="281" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="281" width="33" height="14" rx="3" fill="#065f46" />
+        <text x="14" y="320" font-size="13.5" fill="#334155">Stock最良比: -91.0%（16GB M4 実測）</text>
       </svg>
     </div>
 

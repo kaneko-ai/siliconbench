@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'External USB4 NVMe vs Internal SSD or NAS for Mac mini LLM';
@@ -175,6 +176,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
     <pre><code set:text={envSnippet} /></pre>
 
     <h2 id="storage-5way">3. Internal SSD vs. USB4 vs. 10Gbps Fallback vs. Network Share (NAS) vs. mmap Streaming</h2>

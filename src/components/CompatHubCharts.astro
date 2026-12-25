@@ -1,0 +1,288 @@
+---
+/**
+ * Pure-SVG benchmark charts for /compatibility/ and /en/compatibility/ hubs.
+ * Mobile-first 360-unit viewBox with 13.5px text (>= 10px rendered on 375px),
+ * zero external libraries, WCAG AA >= 4.5:1 fills, and reactive highlight hooks.
+ */
+interface CompatEntry {
+  slug: string;
+  hw: {
+    id: string;
+    shortLabel: string;
+    priceJpy: number;
+    priceUsd: number;
+    metalLimitGb: number;
+    bandwidthGBs: number;
+    isMeasuredMetalLimit: boolean;
+  };
+  model: {
+    id: string;
+    shortName: string;
+    quantLabel: string;
+  };
+  headlineTokPerSec: number;
+  verdict: 'comfortable' | 'tight_4k' | 'swap_risk' | 'oom_vps';
+  verdictLabelJa: string;
+  verdictLabelEn: string;
+  isMeasuredFull: boolean;
+}
+
+interface HardwareItem {
+  id: string;
+  shortLabel: string;
+  metalLimitGb: number;
+  bandwidthGBs: number;
+  isMeasuredMetalLimit: boolean;
+  priceJpy: number;
+  priceUsd: number;
+}
+
+interface Props {
+  entries: CompatEntry[];
+  hardwareList: HardwareItem[];
+  lang?: 'ja' | 'en';
+}
+
+const { entries, hardwareList, lang = 'ja' } = Astro.props;
+const isEn = lang === 'en';
+
+// Scatter plot geometry (viewBox 360 x 324)
+const sx0 = 46;
+const sx1 = 334;
+const sy0 = 38;
+const sy1 = 216;
+
+const priceMin = isEn ? 500 : 80000;
+const priceMax = isEn ? 5400 : 880000;
+const maxTokRaw = Math.max(...entries.map((e) => e.headlineTokPerSec), 40);
+const maxTok = Math.ceil(maxTokRaw / 10) * 10;
+
+const mapX = (val: number) => {
+  const clamped = Math.max(priceMin, Math.min(priceMax, val));
+  const ratio = (Math.log(clamped) - Math.log(priceMin)) / (Math.log(priceMax) - Math.log(priceMin));
+  return Number((sx0 + ratio * (sx1 - sx0)).toFixed(1));
+};
+const mapY = (tok: number) => {
+  const ratio = Math.max(0, Math.min(1, tok / maxTok));
+  return Number((sy1 - ratio * (sy1 - sy0)).toFixed(1));
+};
+
+const xTicks = isEn
+  ? [
+      { val: 599, label: '$599' },
+      { val: 1399, label: '$1.4k' },
+      { val: 2499, label: '$2.5k' },
+      { val: 4699, label: '$4.7k' },
+    ]
+  : [
+      { val: 94800, label: '¥9.5万' },
+      { val: 218800, label: '¥21.9万' },
+      { val: 398800, label: '¥39.9万' },
+      { val: 768800, label: '¥76.9万' },
+    ];
+
+const yTicks = [0, Math.round(maxTok / 2), maxTok];
+
+const verdictStyle: Record<string, { fill: string; stroke: string }> = {
+  comfortable: { fill: '#065f46', stroke: '#ffffff' },
+  tight_4k: { fill: '#0369a1', stroke: '#ffffff' },
+  swap_risk: { fill: '#92400e', stroke: '#ffffff' },
+  oom_vps: { fill: '#991b1b', stroke: '#ffffff' },
+};
+
+const modelOrder = Array.from(new Set(entries.map((e) => e.model.id)));
+const scatterPoints = entries.map((e) => {
+  const mIdx = modelOrder.indexOf(e.model.id);
+  const dx = ((mIdx % 4) - 1.5) * 3.0;
+  const price = isEn ? e.hw.priceUsd : e.hw.priceJpy;
+  const cx = Number(Math.max(sx0 + 6, Math.min(sx1 - 6, mapX(price) + dx)).toFixed(1));
+  const cy = mapY(e.headlineTokPerSec);
+  const vs = verdictStyle[e.verdict] ?? verdictStyle.tight_4k;
+  const label = isEn
+    ? `${e.hw.shortLabel} × ${e.model.shortName}: ${e.headlineTokPerSec} tok/s (${e.verdictLabelEn})`
+    : `${e.hw.shortLabel} × ${e.model.shortName}: ${e.headlineTokPerSec} tok/s（${e.verdictLabelJa}）`;
+  return {
+    slug: e.slug,
+    hwId: e.hw.id,
+    verdict: e.verdict,
+    modelId: e.model.id,
+    price,
+    cx,
+    cy,
+    fill: vs.fill,
+    stroke: vs.stroke,
+    measured: e.isMeasuredFull,
+    label,
+  };
+});
+
+const measuredPt = scatterPoints.find((p) => p.measured);
+
+// Hardware bar chart geometry (viewBox 360 x 382)
+const bx0 = 14;
+const bx1 = 346;
+const maxMetal = Math.max(...hardwareList.map((h) => h.metalLimitGb), 100);
+const rowStep = 44;
+const barStartY = 48;
+---
+
+<div class="sb-viz-grid" data-viz="compat-hub">
+  <figure class="chart-card sb-viz-card">
+    <figcaption class="sb-viz-caption">
+      {isEn
+        ? 'Cost-Performance Scatter: Reference Price vs. 4K Decode Speed (56 Configs)'
+        : 'コスパ散布図：本体参考価格 vs 4K推論速度（全56構成）'}
+    </figcaption>
+    <div class="sb-viz-frame">
+      <svg
+        viewBox="0 0 360 324"
+        width="360"
+        height="324"
+        role="img"
+        aria-label={isEn
+          ? 'Cost-performance scatter plot of 56 Apple Silicon LLM configurations comparing price and tokens per second'
+          : '全56構成の本体参考価格と4K推論速度 tok/s を比較するコスパ散布図'}
+      >
+        <rect x="0" y="0" width="360" height="324" rx="2" fill="#ffffff" />
+        <line x1={sx0} y1={sy0} x2={sx0} y2={sy1} stroke="#52525b" stroke-width="1.2" />
+        <line x1={sx0} y1={sy1} x2={sx1} y2={sy1} stroke="#52525b" stroke-width="1.2" />
+
+        {yTicks.map((yt) => {
+          const y = mapY(yt);
+          return (
+            <g>
+              <line x1={sx0} y1={y} x2={sx1} y2={y} stroke="#e4e4e0" stroke-dasharray={yt === 0 ? undefined : '4 4'} />
+              <text x={sx0 - 6} y={y + 4.5} font-size="13.5" fill="#334155" text-anchor="end">{yt}</text>
+            </g>
+          );
+        })}
+        <text x={sx0 - 4} y="20" font-size="13.5" font-weight="700" fill="#0a0a0b" text-anchor="end">tok/s</text>
+
+        {xTicks.map((xt) => {
+          const x = mapX(xt.val);
+          return (
+            <g>
+              <line x1={x} y1={sy0} x2={x} y2={sy1} stroke="#e4e4e0" stroke-dasharray="3 4" />
+              <text x={x} y={sy1 + 20} font-size="13.5" fill="#334155" text-anchor="middle">{xt.label}</text>
+            </g>
+          );
+        })}
+        <text x="190" y="260" font-size="13.5" font-weight="700" fill="#334155" text-anchor="middle">
+          {isEn ? 'Base Reference Price (log, USD)' : '本体参考価格（対数軸・円目安）'}
+        </text>
+
+        {scatterPoints.map((pt) => (
+          <g
+            class={`sb-scatter-pt${pt.measured ? ' is-measured-anchor' : ''}`}
+            data-hw={pt.hwId}
+            data-verdict={pt.verdict}
+            data-price={String(pt.price)}
+            data-workload={pt.modelId}
+          >
+            {pt.measured && (
+              <circle cx={pt.cx} cy={pt.cy} r="9.5" fill="none" stroke="#b93212" stroke-width="2.2" />
+            )}
+            <circle
+              cx={pt.cx}
+              cy={pt.cy}
+              r={pt.measured ? 5.6 : 4.2}
+              fill={pt.fill}
+              stroke={pt.stroke}
+              stroke-width="1.1"
+              aria-label={pt.label}
+            />
+          </g>
+        ))}
+
+        {measuredPt && (
+          <g>
+            <line x1={measuredPt.cx + 9} y1={measuredPt.cy - 6} x2={measuredPt.cx + 28} y2={measuredPt.cy - 22} stroke="#b93212" stroke-width="1.4" />
+            <text x={measuredPt.cx + 32} y={measuredPt.cy - 18} font-size="13.5" font-weight="800" fill="#991b1b">
+              {isEn ? 'Measured 16.21 t/s' : '実測 16.21 tok/s'}
+            </text>
+          </g>
+        )}
+
+        <g transform="translate(22, 288)">
+          <circle cx="0" cy="-4.5" r="4.5" fill="#065f46" />
+          <text x="10" y="0" font-size="13.5" fill="#065f46" font-weight="700">{isEn ? 'Comfortable Fit' : '快適動作'}</text>
+          <circle cx="172" cy="-4.5" r="4.5" fill="#0369a1" />
+          <text x="182" y="0" font-size="13.5" fill="#0369a1" font-weight="700">{isEn ? 'Tight 4K' : '4K短文注意'}</text>
+        </g>
+        <g transform="translate(22, 311)">
+          <circle cx="0" cy="-4.5" r="4.5" fill="#92400e" />
+          <text x="10" y="0" font-size="13.5" fill="#92400e" font-weight="700">{isEn ? 'Swap Risk' : 'Swap警戒'}</text>
+          <circle cx="172" cy="-4.5" r="4.5" fill="#991b1b" />
+          <text x="182" y="0" font-size="13.5" fill="#991b1b" font-weight="700">{isEn ? 'OOM / VPS' : '容量超過/VPS'}</text>
+        </g>
+      </svg>
+    </div>
+    <p class="sb-viz-note">
+      {isEn
+        ? 'Filters below highlight matching points. Only M4 16GB × Bonsai 27B Q2_0 (ringed) is physically measured; other 55 points are bandwidth-based estimates.'
+        : '下の絞り込みボタンと連動して該当構成を強調表示します。赤枠二重丸（M4 16GB × Bonsai 27B Q2_0）のみ実測値、他55点は帯域幅ベースの数式推算です。'}
+    </p>
+  </figure>
+
+  <figure class="chart-card sb-viz-card">
+    <figcaption class="sb-viz-caption">
+      {isEn
+        ? 'Metal Working-Set Ceiling (GiB) & Memory Bandwidth by Hardware Tier'
+        : 'ハード別 Metal 作業上限（GiB）＆メモリ帯域幅の横並び比較'}
+    </figcaption>
+    <div class="sb-viz-frame">
+      <svg
+        viewBox="0 0 360 382"
+        width="360"
+        height="382"
+        role="img"
+        aria-label={isEn
+          ? 'Horizontal bar chart comparing Metal working-set limits and memory bandwidth across 7 Apple Silicon hardware tiers'
+          : 'Apple Silicon 7構成のMetal作業上限GiBとメモリ帯域幅GB/sを比較する横棒グラフ'}
+      >
+        <rect x="0" y="0" width="360" height="382" rx="2" fill="#ffffff" />
+        <text x="180" y="21" font-size="13.5" font-weight="700" fill="#334155" text-anchor="middle">
+          {isEn ? 'Metal Ceiling (GiB) · Bandwidth' : 'Metal GPU 作業上限（GiB）・帯域幅'}
+        </text>
+        <line x1={bx0} y1="32" x2={bx0} y2={barStartY + hardwareList.length * rowStep - 8} stroke="#52525b" stroke-width="1.2" />
+
+        {[0, 25, 50, 75, 100].map((tick) => {
+          const x = Number((bx0 + (tick / maxMetal) * (bx1 - bx0)).toFixed(1));
+          const anchor = tick === 0 ? 'start' : tick === 100 ? 'end' : 'middle';
+          return (
+            <g>
+              <line x1={x} y1="32" x2={x} y2={barStartY + hardwareList.length * rowStep - 8} stroke="#e4e4e0" stroke-dasharray={tick === 0 ? undefined : '3 4'} />
+              <text x={x} y="368" font-size="13.5" fill="#334155" text-anchor={anchor}>{tick === 100 ? '100G' : String(tick)}</text>
+            </g>
+          );
+        })}
+
+        {hardwareList.map((hw, i) => {
+          const y = barStartY + i * rowStep;
+          const w = Math.max(6, Number(((hw.metalLimitGb / maxMetal) * (bx1 - bx0)).toFixed(1)));
+          const barFill = hw.isMeasuredMetalLimit ? '#065f46' : '#0369a1';
+          const badgeTxt = hw.isMeasuredMetalLimit
+            ? (isEn ? 'Meas.' : '実測')
+            : (isEn ? 'Est.' : '推算');
+          return (
+            <g>
+              <text x={bx0} y={y} font-size="13.5" font-weight="700" fill="#0a0a0b" text-anchor="start">
+                {hw.shortLabel}
+              </text>
+              <text x={bx1} y={y} font-size="13.5" font-weight="700" fill={barFill} text-anchor="end">
+                {`${hw.metalLimitGb}G(${badgeTxt}) · ${hw.bandwidthGBs}GB/s`}
+              </text>
+              <rect x={bx0} y={y + 7} width={bx1 - bx0} height="16" rx="2" fill="#f1f5f9" />
+              <rect x={bx0} y={y + 7} width={w} height="16" rx="2" fill={barFill} />
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+    <p class="sb-viz-note">
+      {isEn
+        ? 'Green bar = physically measured Metal ceiling (M4 16GB: 12.42 GiB). Blue bars = 76% unified-memory formula estimates.'
+        : '緑棒＝M4 16GB 実機計測（12.42 GiB）。青棒＝搭載RAM×76%の数式推算上限。'}
+    </p>
+  </figure>
+</div>

@@ -169,33 +169,33 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：GitHub 主系＋軽量VPS セルフホスト Git ミラーの耐障害トポロジー</p>
-      <svg viewBox="0 0 760 220" role="img" aria-label="ローカルMacからGitHubと軽量VPSセルフホストGitへ二重Pushする構成図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
+      <svg viewBox="0 0 360 366" width="360" height="366" role="img" aria-label="ローカルMacからGitHubと軽量VPSセルフホストGitへ二重Pushする構成図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="360" height="366" rx="6" fill="#f8fafc" />
         <!-- Local -->
-        <rect x="25" y="72" width="185" height="76" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
-        <text x="117" y="104" font-size="13" font-weight="800" fill="#0369a1" text-anchor="middle">ローカル開発機 (Mac)</text>
-        <text x="117" y="126" font-size="11.5" fill="#0c4a6e" text-anchor="middle">git push origin main</text>
+        <rect x="14" y="14" width="332" height="62" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="2" />
+        <text x="180" y="39" font-size="14" font-weight="800" fill="#0369a1" text-anchor="middle">ローカル開発機 (Mac)</text>
+        <text x="180" y="61" font-size="13.5" fill="#0c4a6e" text-anchor="middle">git push origin main（二重Push）</text>
 
-        <!-- Arrows -->
-        <line x1="210" y1="95" x2="310" y2="55" stroke="#0284c7" stroke-width="2.5" />
-        <line x1="210" y1="125" x2="310" y2="165" stroke="#059669" stroke-width="2.5" />
+        <line x1="180" y1="76" x2="180" y2="98" stroke="#0369a1" stroke-width="2" />
 
         <!-- Primary GitHub -->
-        <rect x="315" y="22" width="215" height="68" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
-        <text x="422" y="49" font-size="13" font-weight="800" fill="#0f172a" text-anchor="middle">主系：GitHub</text>
-        <text x="422" y="70" font-size="11" fill="#475569" text-anchor="middle">PR / 外部連携 / Pages連携</text>
+        <rect x="14" y="98" width="332" height="62" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="180" y="123" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">主系：GitHub</text>
+        <text x="180" y="145" font-size="13.5" fill="#334155" text-anchor="middle">PR / 外部連携 / Pages連携</text>
+
+        <line x1="180" y1="160" x2="180" y2="182" stroke="#065f46" stroke-width="2" />
 
         <!-- Secondary VPS Git -->
-        <rect x="315" y="130" width="215" height="68" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2" />
-        <text x="422" y="157" font-size="13" font-weight="800" fill="#065f46" text-anchor="middle">副系：軽量VPS セルフホストGit</text>
-        <text x="422" y="178" font-size="11" fill="#064e3b" text-anchor="middle">Forgejo / Bare Git + SSH Mirror</text>
+        <rect x="14" y="182" width="332" height="64" rx="6" fill="#d1fae5" stroke="#065f46" stroke-width="2" />
+        <text x="180" y="207" font-size="14" font-weight="800" fill="#065f46" text-anchor="middle">副系：軽量VPS セルフホストGit</text>
+        <text x="180" y="230" font-size="13.5" fill="#064e3b" text-anchor="middle">Forgejo / Bare Git + SSH Mirror</text>
 
         <!-- Failover -->
-        <line x1="530" y1="164" x2="585" y2="164" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" />
-        <rect x="590" y="122" width="145" height="84" rx="10" fill="#f0fdf4" stroke="#059669" />
-        <text x="662" y="152" font-size="12" font-weight="800" fill="#047857" text-anchor="middle">障害時フェイルオーバー</text>
-        <text x="662" y="172" font-size="11" fill="#065f46" text-anchor="middle">別端末 clone / 本番</text>
-        <text x="662" y="188" font-size="11" fill="#065f46" text-anchor="middle">デプロイを即時継続</text>
+        <line x1="180" y1="246" x2="180" y2="272" stroke="#065f46" stroke-width="2" stroke-dasharray="4 3" />
+        <rect x="14" y="272" width="332" height="80" rx="6" fill="#f0fdf4" stroke="#065f46" />
+        <text x="180" y="298" font-size="14" font-weight="800" fill="#065f46" text-anchor="middle">障害時フェイルオーバー</text>
+        <text x="180" y="322" font-size="13.5" fill="#064e3b" text-anchor="middle">別端末 clone / 本番デプロイを</text>
+        <text x="180" y="342" font-size="13.5" fill="#064e3b" text-anchor="middle">副系ミラーから即時継続</text>
       </svg>
     </div>
 
@@ -280,21 +280,21 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：変更頻度と削除リスクで分ける AWS CDK 2層スタック設計</p>
-      <svg viewBox="0 0 760 190" role="img" aria-label="AWS CDKのFoundationStackとAppStackの2層分割図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="760" height="190" rx="10" fill="#f8fafc" />
-        <rect x="25" y="28" width="335" height="132" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
-        <text x="192" y="58" font-size="13.5" font-weight="800" fill="#92400e" text-anchor="middle">1. FoundationStack（ステートフル基盤）</text>
-        <text x="192" y="84" font-size="12" fill="#78350f" text-anchor="middle">VPC / サブネット / RDS / S3 / IAM ロール</text>
-        <text x="192" y="108" font-size="11.5" fill="#78350f" text-anchor="middle">・変更頻度：低い（月数回以下）</text>
-        <text x="192" y="130" font-size="11.5" fill="#78350f" text-anchor="middle">・誤削除保護（RemovalPolicy.RETAIN）を必須設定</text>
+      <svg viewBox="0 0 360 302" width="360" height="302" role="img" aria-label="AWS CDKのFoundationStackとAppStackの2層分割図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="360" height="302" rx="6" fill="#f8fafc" />
+        <rect x="14" y="14" width="332" height="124" rx="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.8" />
+        <text x="26" y="38" font-size="14" font-weight="800" fill="#92400e">1. FoundationStack（基盤層）</text>
+        <text x="26" y="64" font-size="13.5" fill="#78350f">VPC / RDS / S3 / IAM ロール</text>
+        <text x="26" y="88" font-size="13.5" fill="#78350f">・変更頻度：低い（月数回以下）</text>
+        <text x="26" y="112" font-size="13.5" fill="#78350f">・誤削除保護 RemovalPolicy.RETAIN</text>
 
-        <line x1="360" y1="94" x2="400" y2="94" stroke="#475569" stroke-width="2" />
+        <line x1="180" y1="138" x2="180" y2="164" stroke="#475569" stroke-width="2" />
 
-        <rect x="400" y="28" width="335" height="132" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
-        <text x="567" y="58" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">2. AppStack（ステートレスアプリ層）</text>
-        <text x="567" y="84" font-size="12" fill="#0c4a6e" text-anchor="middle">ECS / Lambda / API Gateway / CloudFront</text>
-        <text x="567" y="108" font-size="11.5" fill="#0c4a6e" text-anchor="middle">・変更頻度：高い（毎日の CI/CD 対象）</text>
-        <text x="567" y="130" font-size="11.5" fill="#0c4a6e" text-anchor="middle">・値は SSM Parameter 等で疎結合に参照</text>
+        <rect x="14" y="164" width="332" height="124" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8" />
+        <text x="26" y="188" font-size="14" font-weight="800" fill="#0369a1">2. AppStack（アプリ層）</text>
+        <text x="26" y="214" font-size="13.5" fill="#0c4a6e">ECS / Lambda / API GW / CF</text>
+        <text x="26" y="238" font-size="13.5" fill="#0c4a6e">・変更頻度：高い（毎日 CI/CD）</text>
+        <text x="26" y="262" font-size="13.5" fill="#0c4a6e">・SSM Parameter 等で疎結合参照</text>
       </svg>
     </div>
 

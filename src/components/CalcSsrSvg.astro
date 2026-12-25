@@ -1,0 +1,312 @@
+---
+/**
+ * SSR initial pure-SVG charts rendered inside client-hydrated calculator containers
+ * so static HTML delivers pure <svg role="img"> with CLS = 0 across all calculators.
+ * Uses 360-wide mobile-first viewBoxes with >= 13.5px labels matching client UI renderers.
+ */
+interface Props {
+  kind: 'tco' | 'api' | 'kv-chip' | 'kv-ctx' | 'ssd';
+  lang?: 'ja' | 'en';
+  currency?: 'JPY' | 'USD';
+  macPrice?: number;
+  macPowerMonthly?: number;
+  vpsMonthly?: number;
+  months?: number;
+  breakEven?: number | null;
+  series?: Array<{ month: number; cloudCum: number; hybridCum: number }>;
+  chipRows?: Array<{ chipId: string; chipName: string; ramGb: number; tokPerSec: number; status: string }>;
+  selectedChipId?: string;
+  curveRows?: Array<{ contextK: number; totalRequiredGb: number; theoreticalTokPerSec: number }>;
+  metalLimitGb?: number;
+  speedComparisons?: Array<{ id: string; libraryTransferSec: number; libraryTransferMin: number }>;
+}
+
+const {
+  kind,
+  lang = 'ja',
+  currency = lang === 'en' ? 'USD' : 'JPY',
+  macPrice = 0,
+  macPowerMonthly = 0,
+  vpsMonthly = 0,
+  months = 24,
+  breakEven = null,
+  series = [],
+  chipRows = [],
+  selectedChipId = '',
+  curveRows = [],
+  metalLimitGb = 12.42,
+  speedComparisons = [],
+} = Astro.props;
+
+const isEn = lang === 'en';
+const fmtMoney = (v: number) =>
+  currency === 'USD'
+    ? `$${Math.round(v).toLocaleString('en-US')}`
+    : `¥${Math.round(v).toLocaleString('ja-JP')}`;
+
+const estW = (text: string) => {
+  let w = 0;
+  for (const ch of String(text || '')) {
+    w += ch.charCodeAt(0) > 127 ? 13.8 : 8.2;
+  }
+  return w + 4;
+};
+
+const buildMonthTicks = (totalMonths: number) => {
+  const step = totalMonths <= 12 ? 4 : totalMonths <= 24 ? 8 : totalMonths <= 48 ? 12 : totalMonths <= 96 ? 24 : 30;
+  const nums: number[] = [];
+  for (let m = 0; m <= totalMonths; m += step) nums.push(m);
+  if (nums[nums.length - 1] !== totalMonths) {
+    if (totalMonths - nums[nums.length - 1] < step * 0.5) nums.pop();
+    nums.push(totalMonths);
+  }
+  return nums;
+};
+
+// --- TCO (360 x 236) ---
+const tcoW = 360, tcoH = 236, tcoR = 14, tcoT = 22, tcoB = 32;
+const tcoPts = Array.from({ length: months + 1 }, (_, m) => ({
+  month: m,
+  mac: macPrice + macPowerMonthly * m,
+  vps: vpsMonthly * m,
+}));
+const tcoMaxY = Math.max(1, ...tcoPts.map((p) => Math.max(p.mac, p.vps))) * 1.08;
+const tcoL = Math.max(88, Math.min(112, Math.ceil(estW(fmtMoney(tcoMaxY)) + 12)));
+const tcoX = (m: number) => tcoL + (m / Math.max(1, months)) * (tcoW - tcoL - tcoR);
+const tcoY = (v: number) => tcoH - tcoB - (v / tcoMaxY) * (tcoH - tcoT - tcoB);
+const tcoMacPath = tcoPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${tcoX(p.month).toFixed(1)},${tcoY(p.mac).toFixed(1)}`).join(' ');
+const tcoVpsPath = tcoPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${tcoX(p.month).toFixed(1)},${tcoY(p.vps).toFixed(1)}`).join(' ');
+const tcoYTicks = [0, 1, 2, 3, 4].map((i) => ({ y: tcoY((tcoMaxY / 4) * i), label: fmtMoney((tcoMaxY / 4) * i) }));
+const tcoMTicks = buildMonthTicks(months).map((m, idx, arr) => ({
+  x: idx === arr.length - 1 ? Math.min(tcoW - 6, tcoX(m)) : tcoX(m),
+  anchor: idx === 0 ? 'start' : idx === arr.length - 1 ? 'end' : 'middle',
+  label: isEn ? `${m}m` : `${m}ヶ月`,
+}));
+const tcoShowBe = breakEven !== null && breakEven <= months;
+const tcoBeX = tcoShowBe ? tcoX(breakEven!) : 0;
+const tcoBeRight = tcoBeX > 210;
+
+// --- API (360 x 236) ---
+const apiW = 360, apiH = 236, apiR = 14, apiT = 22, apiB = 32;
+const apiMaxY = Math.max(1, ...series.map((p) => Math.max(p.cloudCum, p.hybridCum))) * 1.1;
+const apiL = Math.max(88, Math.min(112, Math.ceil(estW(fmtMoney(apiMaxY)) + 12)));
+const apiIW = apiW - apiL - apiR, apiIH = apiH - apiT - apiB;
+const apiX = (m: number) => apiL + (m / Math.max(1, months)) * apiIW;
+const apiY = (v: number) => apiT + apiIH - (v / apiMaxY) * apiIH;
+const apiYTicks = [0, 1, 2, 3, 4].map((i) => {
+  const val = (apiMaxY * i) / 4;
+  return { y: apiY(val), label: fmtMoney(val) };
+});
+const apiMTicks = buildMonthTicks(months).map((m, idx, arr) => ({
+  x: idx === arr.length - 1 ? Math.min(apiW - 6, apiX(m)) : apiX(m),
+  anchor: idx === 0 ? 'start' : idx === arr.length - 1 ? 'end' : 'middle',
+  label: isEn ? `${m}mo` : `${m}ヶ月`,
+}));
+const apiHybridPts = series.map((p) => `${apiX(p.month).toFixed(1)},${apiY(p.hybridCum).toFixed(1)}`).join(' ');
+const apiCloudPts = series.map((p) => `${apiX(p.month).toFixed(1)},${apiY(p.cloudCum).toFixed(1)}`).join(' ');
+const apiShowBe = breakEven !== null && breakEven <= months;
+const apiBeX = apiShowBe ? apiX(breakEven!) : 0;
+const apiBeRight = apiBeX > 205;
+
+// --- KV CHIP (360 x H, 2-line / adaptive per chip across x=14..346) ---
+const kcW = 360, kcL = 14, kcR = 14, kcSpan = kcW - kcL - kcR;
+const kcMax = Math.max(25, ...chipRows.map((r) => r.tokPerSec)) * 1.12;
+let kcCursorY = 20;
+const kcBars = chipRows.map((row) => {
+  const name = `${row.chipName} (${row.ramGb}G)`;
+  const suffix = row.status === 'oom' ? (isEn ? ' (OOM)' : ' (超過)') : '';
+  const valLabel = `${row.tokPerSec} tok/s${suffix}`;
+  const twoLine = estW(name) + estW(valLabel) + 10 > kcSpan;
+  const labelY = kcCursorY;
+  const valY = twoLine ? kcCursorY + 17 : kcCursorY;
+  const valX = twoLine ? kcL : kcW - kcR;
+  const valAnchor = twoLine ? 'start' : 'end';
+  const barY = valY + 6;
+  const barH = 13;
+  const w = Math.max(4, Number(((row.tokPerSec / kcMax) * kcSpan).toFixed(1)));
+  const isOom = row.status === 'oom' || row.status === 'swap_risk';
+  const cls = isOom ? 'kv-bar-oom' : row.chipId === selectedChipId ? 'kv-bar-selected' : 'kv-bar';
+  kcCursorY = barY + barH + 21;
+  return { labelY, valY, valX, valAnchor, barY, barH, w, cls, name, valLabel };
+});
+const kcAxisY = Math.max(40, kcCursorY - 12);
+const kcH = kcAxisY + 24;
+const kcTicks = [
+  { x: kcL, anchor: 'start', label: '0' },
+  { x: kcL + kcSpan * 0.5, anchor: 'middle', label: String(Math.round(kcMax * 0.5)) },
+  { x: kcW - kcR, anchor: 'end', label: `${Math.round(kcMax)} tok/s` },
+];
+
+// --- KV CTX (360 x 236) ---
+const kxW = 360, kxH = 236, kxL = 48, kxR = 54, kxT = 22, kxB = 32;
+const kxIW = kxW - kxL - kxR, kxIH = kxH - kxT - kxB;
+const kxMaxMem = Math.max(metalLimitGb * 1.18, ...curveRows.map((p) => p.totalRequiredGb), 16);
+const kxMaxTok = Math.max(20, ...curveRows.map((p) => p.theoreticalTokPerSec)) * 1.15;
+const kxX = (idx: number) => kxL + (idx / Math.max(1, curveRows.length - 1)) * kxIW;
+const kxYMem = (gb: number) => kxT + kxIH - (gb / kxMaxMem) * kxIH;
+const kxYTok = (t: number) => kxT + kxIH - (t / kxMaxTok) * kxIH;
+const kxTicks = [0, 1, 2, 3, 4].map((i) => ({
+  y: kxT + (kxIH / 4) * i,
+  memLabel: `${((kxMaxMem * (4 - i)) / 4).toFixed(0)}G`,
+  tokLabel: `${((kxMaxTok * (4 - i)) / 4).toFixed(0)}/s`,
+}));
+const kxMemPts = curveRows.map((p, i) => `${kxX(i).toFixed(1)},${kxYMem(p.totalRequiredGb).toFixed(1)}`).join(' ');
+const kxTokPts = curveRows.map((p, i) => `${kxX(i).toFixed(1)},${kxYTok(p.theoreticalTokPerSec).toFixed(1)}`).join(' ');
+const kxShowLim = metalLimitGb <= kxMaxMem;
+const kxLimY = kxYMem(metalLimitGb);
+const kxDots = curveRows.map((p, i) => ({
+  x: kxX(i),
+  ym: kxYMem(p.totalRequiredGb),
+  yt: kxYTok(p.theoreticalTokPerSec),
+  label: `${p.contextK}k`,
+}));
+
+// --- SSD (360 x 226, 2-line per drive across x=14..346) ---
+const sdW = 360, sdL = 14, sdR = 14, sdSpan = sdW - sdL - sdR;
+const sdMax = Math.max(10, ...speedComparisons.map((r) => r.libraryTransferSec)) * 1.12;
+let sdCursorY = 20;
+const sdBars = speedComparisons.map((row) => {
+  const lbl =
+    row.id === 'usb32_mac_fallback'
+      ? (isEn ? 'USB 3.2 2x2 (10Gbps fallback)' : 'USB3.2 2x2 (10Gbps落ち)')
+      : row.id === 'usb4_40gbps'
+        ? 'USB4 / TB4 (40Gbps)'
+        : (isEn ? 'Internal Apple SSD' : '内蔵 Apple SSD 参考');
+  const valLabel = `${row.libraryTransferMin}m (${row.libraryTransferSec}s)`;
+  const labelY = sdCursorY;
+  const valY = sdCursorY + 17;
+  const barY = valY + 6;
+  const barH = 14;
+  const w = Math.max(4, Number(((row.libraryTransferSec / sdMax) * sdSpan).toFixed(1)));
+  const cls = row.id === 'usb32_mac_fallback' ? 'kv-bar-oom' : row.id === 'usb4_40gbps' ? 'kv-bar-selected' : 'kv-bar';
+  sdCursorY = barY + barH + 22;
+  return { labelY, valY, barY, barH, w, cls, lbl, valLabel };
+});
+const sdAxisY = Math.max(40, sdCursorY - 11);
+const sdH = Math.max(226, sdAxisY + 24);
+const sdTicks = [
+  { x: sdL, anchor: 'start', label: '0s' },
+  { x: sdL + sdSpan * 0.5, anchor: 'middle', label: `${Math.round(sdMax * 0.5)}s` },
+  { x: sdW - sdR, anchor: 'end', label: `${Math.round(sdMax)}s` },
+];
+---
+
+{kind === 'tco' && (
+  <svg viewBox={`0 0 ${tcoW} ${tcoH}`} width={tcoW} height={tcoH} role="img" aria-label={isEn ? 'Cumulative cost of Mac mini versus VPS' : 'Mac mini と VPS の累計コスト推移グラフ'}>
+    <rect x="0" y="0" width={tcoW} height={tcoH} fill="#ffffff" />
+    {tcoYTicks.map((tk) => (
+      <g>
+        <line x1={tcoL} x2={tcoW - tcoR} y1={tk.y} y2={tk.y} class="tco-grid-line" />
+        <text x={tcoL - 6} y={tk.y + 5} text-anchor="end" class="tco-axis-label">{tk.label}</text>
+      </g>
+    ))}
+    {tcoMTicks.map((tk) => (
+      <text x={tk.x} y={tcoH - 8} text-anchor={tk.anchor} class="tco-axis-label">{tk.label}</text>
+    ))}
+    {tcoShowBe && (
+      <g>
+        <line x1={tcoBeX} x2={tcoBeX} y1={tcoT} y2={tcoH - tcoB} class="tco-be-line" />
+        <text x={tcoBeRight ? tcoBeX - 6 : tcoBeX + 6} y={tcoT + 13} text-anchor={tcoBeRight ? 'end' : 'start'} class="tco-be-label">
+          {isEn ? `BE mo ${breakEven}` : `分岐 ${breakEven}ヶ月`}
+        </text>
+      </g>
+    )}
+    <path d={tcoVpsPath} class="tco-line-vps" />
+    <path d={tcoMacPath} class="tco-line-mac" />
+  </svg>
+)}
+
+{kind === 'api' && (
+  <svg viewBox={`0 0 ${apiW} ${apiH}`} width={apiW} height={apiH} role="img" aria-label={isEn ? 'Cumulative cost comparison between Cloud API only and Mac mini hybrid' : 'クラウド API 単独と Mac mini ハイブリッドの累積コスト推移グラフ'}>
+    <rect x="0" y="0" width={apiW} height={apiH} fill="#ffffff" />
+    {apiYTicks.map((tk) => (
+      <g>
+        <line x1={apiL} y1={tk.y} x2={apiW - apiR} y2={tk.y} class="tco-grid-line" />
+        <text x={apiL - 6} y={tk.y + 5} text-anchor="end" class="tco-axis-label">{tk.label}</text>
+      </g>
+    ))}
+    {apiMTicks.map((tk) => (
+      <text x={tk.x} y={apiH - 8} text-anchor={tk.anchor} class="tco-axis-label">{tk.label}</text>
+    ))}
+    <polyline points={apiHybridPts} class="tco-line-mac" />
+    <polyline points={apiCloudPts} class="tco-line-vps" />
+    {apiShowBe && (
+      <g>
+        <line x1={apiBeX} y1={apiT} x2={apiBeX} y2={apiH - apiB} class="tco-be-line" />
+        <text x={apiBeRight ? apiBeX - 6 : apiBeX + 6} y={apiT + 13} text-anchor={apiBeRight ? 'end' : 'start'} class="tco-be-label">
+          {isEn ? `Payback: mo ${breakEven}` : `分岐: ${breakEven}ヶ月`}
+        </text>
+      </g>
+    )}
+  </svg>
+)}
+
+{kind === 'kv-chip' && (
+  <svg viewBox={`0 0 ${kcW} ${kcH}`} width={kcW} height={kcH} role="img" aria-label={isEn ? 'Theoretical token generation speed comparison across Apple Silicon chips' : 'Apple Silicon 各チップの理論推論速度 (tok/s) 比較グラフ'}>
+    <rect x="0" y="0" width={kcW} height={kcH} fill="#ffffff" />
+    {kcTicks.map((tk) => (
+      <g>
+        <line x1={tk.x} y1="12" x2={tk.x} y2={kcAxisY} class="kv-grid-line" />
+        <text x={tk.x} y={kcH - 6} text-anchor={tk.anchor} class="kv-axis-label">{tk.label}</text>
+      </g>
+    ))}
+    <line x1={kcL} y1={kcAxisY} x2={kcW - kcR} y2={kcAxisY} stroke="#52525b" stroke-width="1.1" />
+    {kcBars.map((b) => (
+      <g>
+        <text x={kcL} y={b.labelY} text-anchor="start" class="kv-axis-label">{b.name}</text>
+        <text x={b.valX} y={b.valY} text-anchor={b.valAnchor} class="kv-bar-label">{b.valLabel}</text>
+        <rect x={kcL} y={b.barY} width={kcSpan} height={b.barH} rx="2" fill="#f1f5f9" />
+        <rect x={kcL} y={b.barY} width={b.w} height={b.barH} rx="2" class={b.cls} />
+      </g>
+    ))}
+  </svg>
+)}
+
+{kind === 'kv-ctx' && (
+  <svg viewBox={`0 0 ${kxW} ${kxH}`} width={kxW} height={kxH} role="img" aria-label={isEn ? 'Required memory and tok/s across context lengths from 4k to 128k' : 'コンテキスト長 4k〜128k での必要メモリと推論速度推移グラフ'}>
+    <rect x="0" y="0" width={kxW} height={kxH} fill="#ffffff" />
+    {kxTicks.map((tk) => (
+      <g>
+        <line x1={kxL} y1={tk.y} x2={kxW - kxR} y2={tk.y} class="kv-grid-line" />
+        <text x={kxL - 6} y={tk.y + 5} text-anchor="end" class="kv-axis-label">{tk.memLabel}</text>
+        <text x={kxW - kxR + 6} y={tk.y + 5} class="kv-axis-label">{tk.tokLabel}</text>
+      </g>
+    ))}
+    {kxShowLim && (
+      <g>
+        <line x1={kxL} y1={kxLimY} x2={kxW - kxR} y2={kxLimY} class="kv-limit-line" />
+        <text x={kxL + 4} y={Math.max(kxT + 14, Math.min(kxT + kxIH - 6, kxLimY - 5))} class="kv-limit-label">{`Metal (${metalLimitGb}G)`}</text>
+      </g>
+    )}
+    <polyline points={kxMemPts} class="kv-line-mem" />
+    <polyline points={kxTokPts} class="kv-line-tok" />
+    {kxDots.map((d) => (
+      <g>
+        <text x={d.x} y={kxH - 8} text-anchor="middle" class="kv-axis-label">{d.label}</text>
+        <circle cx={d.x} cy={d.ym} r="3.5" fill="#075985" />
+        <circle cx={d.x} cy={d.yt} r="3.5" fill="#065f46" />
+      </g>
+    ))}
+  </svg>
+)}
+
+{kind === 'ssd' && (
+  <svg viewBox={`0 0 ${sdW} ${sdH}`} width={sdW} height={sdH} role="img" aria-label={isEn ? 'Full library transfer time comparison across USB 3.2 Gen 2x2, USB4, and internal SSD' : 'USB 3.2 Gen 2x2 と USB4 の一括転送時間比較グラフ'}>
+    <rect x="0" y="0" width={sdW} height={sdH} fill="#ffffff" />
+    {sdTicks.map((tk) => (
+      <g>
+        <line x1={tk.x} y1="12" x2={tk.x} y2={sdAxisY} class="kv-grid-line" />
+        <text x={tk.x} y={sdH - 6} text-anchor={tk.anchor} class="kv-axis-label">{tk.label}</text>
+      </g>
+    ))}
+    <line x1={sdL} y1={sdAxisY} x2={sdW - sdR} y2={sdAxisY} stroke="#52525b" stroke-width="1.1" />
+    {sdBars.map((b) => (
+      <g>
+        <text x={sdL} y={b.labelY} text-anchor="start" class="kv-axis-label">{b.lbl}</text>
+        <text x={sdL} y={b.valY} text-anchor="start" class="kv-bar-label">{b.valLabel}</text>
+        <rect x={sdL} y={b.barY} width={sdSpan} height={b.barH} rx="2" fill="#f1f5f9" />
+        <rect x={sdL} y={b.barY} width={b.w} height={b.barH} rx="2" class={b.cls} />
+      </g>
+    ))}
+  </svg>
+)}

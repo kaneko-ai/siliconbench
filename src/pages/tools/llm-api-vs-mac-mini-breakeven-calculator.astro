@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../data/affiliates.json';
@@ -92,8 +93,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="LLM API課金 vs Mac mini 月額損益分岐点計算機"
-  description="クラウド LLM API の月間料金と M4 Mac mini（16GB実測基点）ハイブリッド運用の節約額を比較し、本体回収月（損益分岐点）を試算する無料シミュレーター。"
+  title="LLM API vs Mac mini 損益分岐点計算機｜SiliconBench"
+  description="クラウド LLM API の月間料金と M4 Mac mini（16GB実測基点・電気代約346円/月）ハイブリッド運用の節約額を比較し、利用期間別の本体回収月（損益分岐点）と引用Markdownを即時試算できる無料シミュレーター。"
   canonicalPath="/tools/llm-api-vs-mac-mini-breakeven-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -262,7 +263,7 @@ const jsonLd = [
 
     <figure class="card chart-card tco-figure">
       <h3>累積総コスト推移：クラウド API 単独 vs Mac mini ハイブリッド</h3>
-      <div id="api-chart" class="tco-chart" aria-live="polite"></div>
+      <div id="api-chart" class="tco-chart" aria-live="polite"><CalcSsrSvg kind="api" lang="ja" currency="JPY" series={initialRes.series} months={initialRes.input.months} breakEven={initialRes.breakEvenMonth} /></div>
       <div class="tco-legend">
         <span class="tco-key tco-key-mac">Mac mini ハイブリッド累計（本体代＋電気代＋残API）</span>
         <span class="tco-key tco-key-vps">クラウド API 単独累計（毎月従量課金）</span>

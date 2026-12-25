@@ -147,35 +147,38 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：Apple Silicon (M4 Mac mini) 接続時の規格別・理論リンク帯域の違い</p>
-      <svg viewBox="0 0 760 220" role="img" aria-label="Apple SiliconにおけるUSB 3.2 Gen 2、Gen 2x2フォールバック、USB4 40Gbpsのリンク帯域比較図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="760" height="220" rx="10" fill="#f8fafc" />
-        <line x1="250" y1="30" x2="250" y2="185" stroke="#cbd5e1" stroke-width="1.5" />
-        <line x1="365" y1="30" x2="365" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="480" y1="30" x2="480" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="595" y1="30" x2="595" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="710" y1="30" x2="710" y2="185" stroke="#e2e8f0" stroke-dasharray="4 4" />
-
-        <text x="250" y="205" font-size="11" fill="#64748b" text-anchor="middle">0</text>
-        <text x="365" y="205" font-size="11" fill="#64748b" text-anchor="middle">10 Gbps</text>
-        <text x="480" y="205" font-size="11" fill="#64748b" text-anchor="middle">20 Gbps</text>
-        <text x="595" y="205" font-size="11" fill="#64748b" text-anchor="middle">30 Gbps</text>
-        <text x="710" y="205" font-size="11" fill="#64748b" text-anchor="middle">40 Gbps</text>
+      <svg viewBox="0 0 360 264" width="360" height="264" role="img" aria-label="Apple SiliconにおけるUSB 3.2 Gen 2、Gen 2x2フォールバック、USB4 40Gbpsのリンク帯域比較図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="360" height="264" rx="6" fill="#f8fafc" />
+        <line x1="14" y1="16" x2="14" y2="232" stroke="#cbd5e1" stroke-width="1" />
+        <line x1="97" y1="16" x2="97" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="180" y1="16" x2="180" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="263" y1="16" x2="263" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="346" y1="16" x2="346" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="14" y1="232" x2="346" y2="232" stroke="#52525b" stroke-width="1.2" />
 
         <!-- USB 3.2 Gen 2 -->
-        <text x="238" y="62" font-size="12.5" font-weight="700" fill="#334155" text-anchor="end">USB 3.2 Gen 2（標準10Gbps）</text>
-        <rect x="250" y="42" width="115" height="28" rx="6" fill="#64748b" />
-        <text x="373" y="61" font-size="12" font-weight="700" fill="#334155">10 Gbps（実用・安価）</text>
+        <text x="14" y="34" font-size="13.5" font-weight="700" fill="#0f172a">USB 3.2 Gen 2（標準10Gbps）</text>
+        <text x="14" y="52" font-size="13.5" font-weight="700" fill="#334155">10 Gbps（実用・安価）</text>
+        <rect x="14" y="59" width="332" height="16" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="59" width="83" height="16" rx="3" fill="#334155" />
 
         <!-- USB 3.2 Gen 2x2 -->
-        <text x="238" y="112" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="end">USB 3.2 Gen 2x2（20Gbps製品）</text>
-        <rect x="250" y="92" width="115" height="28" rx="6" fill="#f59e0b" />
-        <rect x="365" y="92" width="115" height="28" rx="6" fill="none" stroke="#f59e0b" stroke-dasharray="4 3" />
-        <text x="488" y="111" font-size="12" font-weight="700" fill="#b45309">Macでは 10 Gbps へ低下（非対応）</text>
+        <text x="14" y="102" font-size="13.5" font-weight="700" fill="#92400e">USB 3.2 Gen 2x2（20Gbps製品）</text>
+        <text x="14" y="120" font-size="13.5" font-weight="700" fill="#92400e">Macでは 10 Gbps へ低下（非対応）</text>
+        <rect x="14" y="127" width="332" height="16" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="127" width="83" height="16" rx="3" fill="#92400e" />
+        <rect x="97" y="127" width="83" height="16" rx="3" fill="none" stroke="#92400e" stroke-dasharray="4 3" />
 
         <!-- USB4 / TB4 -->
-        <text x="238" y="162" font-size="12.5" font-weight="800" fill="#047857" text-anchor="end">USB4 / Thunderbolt 4（40Gbps）</text>
-        <rect x="250" y="142" width="460" height="28" rx="6" fill="#059669" />
-        <text x="480" y="161" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">40 Gbps フル対応（大容量モデル高速ロード）</text>
+        <text x="14" y="170" font-size="13.5" font-weight="800" fill="#065f46">USB4 / Thunderbolt 4（40Gbps）</text>
+        <text x="14" y="188" font-size="13.5" font-weight="800" fill="#065f46">40 Gbps フル対応（高速ロード）</text>
+        <rect x="14" y="195" width="332" height="16" rx="3" fill="#065f46" />
+
+        <text x="14" y="254" font-size="13.5" fill="#334155" text-anchor="start">0</text>
+        <text x="97" y="254" font-size="13.5" fill="#334155" text-anchor="middle">10G</text>
+        <text x="180" y="254" font-size="13.5" fill="#334155" text-anchor="middle">20G</text>
+        <text x="263" y="254" font-size="13.5" fill="#334155" text-anchor="middle">30G</text>
+        <text x="346" y="254" font-size="13.5" fill="#334155" text-anchor="end">40 Gbps</text>
       </svg>
     </div>
 
@@ -219,21 +222,21 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">図2：M4 Mac mini（256GB / 512GB）と外付け NVMe SSD の役割分担マップ</p>
-      <svg viewBox="0 0 760 195" role="img" aria-label="内蔵SSDと外付けNVMe SSDのデータ役割分担図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="760" height="195" rx="10" fill="#f8fafc" />
-        <rect x="25" y="25" width="335" height="145" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
-        <text x="192" y="54" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="middle">内蔵 SSD（常時空き 50GB+ 維持）</text>
-        <text x="192" y="82" font-size="12" fill="#0c4a6e" text-anchor="middle">・macOS / Swap 領域 / 開発エディタ</text>
-        <text x="192" y="106" font-size="12" fill="#0c4a6e" text-anchor="middle">・稼働中の本番スクリプト・SQLite (WAL)</text>
-        <text x="192" y="130" font-size="12" fill="#0c4a6e" text-anchor="middle">・よく使う常駐モデル 1 本（任意）</text>
+      <svg viewBox="0 0 360 296" width="360" height="296" role="img" aria-label="内蔵SSDと外付けNVMe SSDのデータ役割分担図" style="width: 100%; height: auto; display: block;">
+        <rect x="0" y="0" width="360" height="296" rx="6" fill="#f8fafc" />
+        <rect x="14" y="14" width="332" height="122" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8" />
+        <text x="26" y="38" font-size="14" font-weight="800" fill="#0369a1">内蔵 SSD（常時空き 50GB+ 維持）</text>
+        <text x="26" y="64" font-size="13.5" fill="#0c4a6e">・macOS / Swap / 開発エディタ</text>
+        <text x="26" y="88" font-size="13.5" fill="#0c4a6e">・稼働スクリプト・SQLite (WAL)</text>
+        <text x="26" y="112" font-size="13.5" fill="#0c4a6e">・よく使う常駐モデル 1 本（任意）</text>
 
-        <line x1="360" y1="97" x2="400" y2="97" stroke="#475569" stroke-width="2" />
+        <line x1="180" y1="136" x2="180" y2="160" stroke="#475569" stroke-width="2" />
 
-        <rect x="400" y="25" width="335" height="145" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.8" />
-        <text x="567" y="54" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="middle">外付け NVMe SSD（1TB〜2TB / APFS）</text>
-        <text x="567" y="82" font-size="12" fill="#064e3b" text-anchor="middle">・複数の GGUF / MLX 量子化モデル群</text>
-        <text x="567" y="106" font-size="12" fill="#064e3b" text-anchor="middle">・HF_HOME キャッシュディレクトリ</text>
-        <text x="567" y="130" font-size="12" fill="#064e3b" text-anchor="middle">・ベンチマーク結果ログ・過去アーカイブ</text>
+        <rect x="14" y="160" width="332" height="122" rx="6" fill="#d1fae5" stroke="#065f46" stroke-width="1.8" />
+        <text x="26" y="184" font-size="14" font-weight="800" fill="#065f46">外付け NVMe SSD（1〜2TB / APFS）</text>
+        <text x="26" y="210" font-size="13.5" fill="#064e3b">・複数の GGUF / MLX 量子化モデル</text>
+        <text x="26" y="234" font-size="13.5" fill="#064e3b">・HF_HOME キャッシュディレクトリ</text>
+        <text x="26" y="258" font-size="13.5" fill="#064e3b">・ベンチマークログ・過去アーカイブ</text>
       </svg>
     </div>
 

@@ -16,7 +16,7 @@ const jsonLd = [
 ---
 <BaseLayout
   title="Privacy Policy & Affiliate Disclosure | SiliconBench"
-  description="FTC affiliate disclosure, Amazon Associates notice, and external transmission policy for SiliconBench."
+  description="FTC affiliate disclosure, Amazon Associates notice, external transmission table, cookie handling, and disclaimer policies for SiliconBench."
   canonicalPath="/en/privacy/"
   lang="en"
   jsonLd={jsonLd}
@@ -26,16 +26,16 @@ const jsonLd = [
     <h2>1. FTC Material Connection &amp; Amazon Associates Disclosure</h2>
     <p>PR / Affiliate Disclosure: This page contains affiliate links; we may earn a commission from qualifying purchases at no additional cost to you.</p>
     <p>As an Amazon Associate I earn from qualifying purchases.</p>
-    <h2>2. External Transmission Disclosure</h2>
-    <p>When browsing the production host (siliconbench.kanekiti1125.workers.dev), the following services may receive technical and anonymized interaction signals. Calculator numeric inputs are processed locally in your browser and are never transmitted.</p>
+    <h2 id="external-transmission">2. External Transmission Disclosure (Telecommunications Business Act)</h2>
+    <p>Under Japan's Telecommunications Business Act (External Transmission Rule), we disclose the three required items — <strong>(1) Information Transmitted</strong> (cookies, referrer, etc.), <strong>(2) Recipient Operator &amp; Service</strong>, and <strong>(3) Purpose of Use</strong> — when browsing the production host (siliconbench.kanekiti1125.workers.dev). Calculator numeric inputs are processed locally in your browser and are never transmitted.</p>
     <div class="table-wrap">
-    <table class="privacy-ext-table">
-      <thead><tr><th>Recipient</th><th>Data Transmitted</th><th>Purpose</th><th>Opt-Out &amp; Policy</th></tr></thead>
+    <table class="privacy-ext-table" data-sb-table="static">
+      <thead><tr><th scope="col">(2) Recipient (Operator &amp; Service)</th><th scope="col">(1) Information Transmitted (Cookies, Referrer, etc.)</th><th scope="col">(3) Purpose of Use</th><th scope="col">Opt-Out &amp; Policy</th></tr></thead>
       <tbody>
-        <tr><td>Google LLC (Google Analytics 4: G-CFVEXTXQFZ / www.googletagmanager.com, www.google-analytics.com)</td><td>Page URL (query/hash stripped), referrer, device/browser info, IP address, cookies, section dwell seconds (section_dwell), calculator start/completion events (sim_start, sim_complete — input numbers never sent), scroll depth milestones (scroll_depth: 25/50/75/90%), outbound partner zone clicks (outbound_affiliate_click)</td><td>Production-host site analytics and UX/content quality improvement</td><td><a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy</a> / <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">GA Opt-out</a></td></tr>
+        <tr><td>Google LLC (Google Analytics 4 / GA4: G-CFVEXTXQFZ / www.googletagmanager.com, www.google-analytics.com)</td><td>Cookies, referrer, page URL (query/hash stripped), device/browser info, IP address, section dwell seconds (section_dwell), calculator start/completion events (sim_start, sim_complete — input numbers never sent), scroll depth milestones (scroll_depth: 25/50/75/90%), outbound partner zone clicks (outbound_affiliate_click)</td><td>Production-host site analytics and UX/content quality improvement</td><td><a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy</a> / <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">GA Opt-out</a></td></tr>
         <tr><td>Microsoft Corporation (Microsoft Clarity / www.clarity.ms — active on production host only when enabled)</td><td>Page URL, anonymized scroll/click heatmap interactions, device/browser metadata (calculator and form inputs are masked with <code>data-clarity-mask</code>)</td><td>UX and navigation improvement only when <code>PUBLIC_CLARITY_ID</code> is set in production</td><td><a href="https://www.microsoft.com/privacy/privacystatement" rel="noopener noreferrer">Microsoft Privacy Statement</a></td></tr>
-        <tr><td>Moshimo Co., Ltd. (Moshimo Affiliate)</td><td>IP, UA, cookies, referrer, attribution IDs (a_id)</td><td>Affiliate attribution and fraud prevention</td><td><a href="https://af.moshimo.com/af/shop/support/privacy" rel="noopener noreferrer">Moshimo Privacy Policy</a></td></tr>
-        <tr><td>F@N Communications, Inc. (A8.net)</td><td>IP, UA, cookies, referrer, attribution IDs (a8mat)</td><td>Affiliate attribution and fraud prevention</td><td><a href="https://www.a8.net/privacy.html" rel="noopener noreferrer">A8.net Privacy Policy</a></td></tr>
+        <tr><td>Moshimo Co., Ltd. (Moshimo Affiliate)</td><td>Cookies, referrer, IP address, user agent (UA), attribution IDs (a_id)</td><td>Affiliate attribution and fraud prevention</td><td><a href="https://af.moshimo.com/af/shop/support/privacy" rel="noopener noreferrer">Moshimo Privacy Policy</a></td></tr>
+        <tr><td>F@N Communications, Inc. (A8.net)</td><td>Cookies, referrer, IP address, user agent (UA), attribution IDs (a8mat)</td><td>Affiliate attribution and fraud prevention</td><td><a href="https://www.a8.net/privacy.html" rel="noopener noreferrer">A8.net Privacy Policy</a></td></tr>
         <tr><td>Cloudflare, Inc. (Cloudflare Workers / siliconbench.kanekiti1125.workers.dev)</td><td>Source IP address, HTTP request headers, access timestamp, request path, TLS metadata</td><td>Static page delivery, DDoS mitigation, and infrastructure availability</td><td><a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">Cloudflare Privacy Policy</a></td></tr>
         <tr><td>First-party click telemetry (/api/click-event)</td><td>Anonymous slug, pathname (no query strings), language only (no IP/UA/cookies stored)</td><td>UI and navigation improvement</td><td>Zero-PII first-party counter</td></tr>
       </tbody>

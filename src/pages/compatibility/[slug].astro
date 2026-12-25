@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import CompatDetailCharts from '../../components/CompatDetailCharts.astro';
 import { buildAllCompatibilityEntries } from '../../lib/compatibilityEngine.js';
+import { getCompatibilityVerdictSummary } from '../../lib/verdictSummaries.js';
 import { buildDifferentiatedProfile } from '../../data/compatibilityDifferentiation.js';
 import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
@@ -125,6 +127,7 @@ const jsonLd = [
 <BaseLayout
   title={entry.titleJa}
   description={entry.descJa}
+  summary={getCompatibilityVerdictSummary(entry, 'ja')}
   kpis={[
     { label: '判定', value: entry.verdictLabelJa, note: entry.isMeasuredFull ? '実測' : '数式推算' },
     { label: '4K文脈の所要RAM', value: `${entry.ctx4k.totalRequiredGb} GiB` },
@@ -243,6 +246,7 @@ const jsonLd = [
             <h2>{secNo}. {profile.headings.context}</h2>
             <p>{profile.modelProfile.kvBehavior}</p>
             <p>{profile.hwProfile.thermalNote}</p>
+            <CompatDetailCharts entry={entry} allEntries={buildAllCompatibilityEntries()} lang="ja" />
             <div class="table-wrap">
               <table>
                 <thead>

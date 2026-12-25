@@ -1,0 +1,322 @@
+---
+/**
+ * Reusable pure-SVG benchmark bar chart & cost-performance scatter plot renderer.
+ * Driven by src/lib/articleVizCatalog.js — zero JS, CLS = 0, WCAG AA >= 4.8:1 fills.
+ * Uses 360-wide mobile-first viewBox with >= 13.5px typography and deterministic collision avoidance.
+ */
+import { ARTICLE_VIZ_CATALOG } from '../lib/articleVizCatalog.js';
+
+interface Props {
+  canonicalPath: string;
+}
+
+const { canonicalPath } = Astro.props;
+const entry = ARTICLE_VIZ_CATALOG[canonicalPath] ?? null;
+
+const W = 360;
+
+// Estimate rendered text width in SVG units at font-size=13.5px
+function estTextW(text: string): number {
+  let w = 0;
+  for (const ch of String(text || '')) {
+    const code = ch.charCodeAt(0);
+    w += code > 127 ? 13.8 : 8.2;
+  }
+  return w + 4;
+}
+
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+function overlaps(a: Box, b: Box, pad = 2): boolean {
+  return !(a.x1 + pad <= b.x0 || b.x1 + pad <= a.x0 || a.y1 + pad <= b.y0 || b.y1 + pad <= a.y0);
+}
+
+// Scatter plot geometry (viewBox 360 x 292)
+const sx0 = 56;
+const sx1 = 342;
+const sy0 = 28;
+const sy1 = 224;
+const scatterH = 292;
+const mapSX = (val: number, min: number, max: number) => {
+  const c = Math.max(min, Math.min(max, val));
+  return Number((sx0 + ((Math.log(c) - Math.log(min)) / (Math.log(max) - Math.log(min))) * (sx1 - sx0)).toFixed(1));
+};
+const mapSY = (val: number, max: number) => Number((sy1 - Math.max(0, Math.min(1, val / max)) * (sy1 - sy0)).toFixed(1));
+
+function layoutScatterTicks(xTicks: Array<{ value: number; label: string }>, xMin: number, xMax: number) {
+  const row0Boxes: Box[] = [];
+  return xTicks.map((xt) => {
+    const rawX = mapSX(xt.value, xMin, xMax);
+    const w = estTextW(xt.label);
+    let anchor: 'start' | 'middle' | 'end' = 'middle';
+    let tx = rawX;
+    if (tx - w / 2 < sx0 - 6) {
+      anchor = 'start';
+      tx = Math.max(sx0 - 4, rawX - 6);
+    } else if (tx + w / 2 > W - 6) {
+      anchor = 'end';
+      tx = Math.min(W - 6, rawX + 6);
+    }
+    const x0 = anchor === 'start' ? tx : anchor === 'end' ? tx - w : tx - w / 2;
+    const box0: Box = { x0, y0: sy1 + 6, x1: x0 + w, y1: sy1 + 22 };
+    const hitRow0 = row0Boxes.some((b) => overlaps(b, box0, 4));
+    const stagger = hitRow0;
+    if (!stagger) row0Boxes.push(box0);
+    return {
+      rawX,
+      tx: Number(tx.toFixed(1)),
+      ty: stagger ? sy1 + 36 : sy1 + 19,
+      anchor,
+      stagger,
+      label: xt.label,
+    };
+  });
+}
+
+function layoutScatterPoints(
+  points: Array<{ label: string; x: number; y: number; color: string; anchor?: boolean }>,
+  xMin: number,
+  xMax: number,
+  yMax: number,
+) {
+  const placedText: Box[] = [];
+  const pointDots: Box[] = points.map((pt) => {
+    const cx = mapSX(pt.x, xMin, xMax);
+    const cy = mapSY(pt.y, yMax);
+    return { x0: cx - 7, y0: cy - 7, x1: cx + 7, y1: cy + 7 };
+  });
+
+  return points.map((pt, pIdx) => {
+    const cx = mapSX(pt.x, xMin, xMax);
+    const cy = mapSY(pt.y, yMax);
+    const w = estTextW(pt.label);
+    const h = 15;
+    const candidates: Array<{ x: number; y: number; anchor: 'start' | 'end' | 'middle' }> = [
+      { x: cx + 10, y: cy - 8, anchor: 'start' },
+      { x: cx - 10, y: cy - 8, anchor: 'end' },
+      { x: cx + 10, y: cy + 16, anchor: 'start' },
+      { x: cx - 10, y: cy + 16, anchor: 'end' },
+      { x: cx, y: cy - 16, anchor: 'middle' },
+      { x: cx, y: cy + 24, anchor: 'middle' },
+      { x: cx + 10, y: cy - 24, anchor: 'start' },
+      { x: cx - 10, y: cy - 24, anchor: 'end' },
+      { x: cx - 10, y: cy + 30, anchor: 'end' },
+      { x: cx + 10, y: cy + 30, anchor: 'start' },
+    ];
+
+    let chosen: { x: number; y: number; anchor: 'start' | 'end' | 'middle'; box: Box } | null = null;
+    for (const cand of candidates) {
+      let x0 = cand.anchor === 'start' ? cand.x : cand.anchor === 'end' ? cand.x - w : cand.x - w / 2;
+      let x1 = x0 + w;
+      let tx = cand.x;
+      if (x0 < sx0 + 2) {
+        const shift = sx0 + 2 - x0;
+        x0 += shift;
+        x1 += shift;
+        tx += shift;
+      }
+      if (x1 > W - 6) {
+        const shift = x1 - (W - 6);
+        x0 -= shift;
+        x1 -= shift;
+        tx -= shift;
+      }
+      const ty = Math.max(sy0 + 14, Math.min(sy1 - 6, cand.y));
+      const box: Box = { x0, y0: ty - h + 2, x1, y1: ty + 2 };
+      const collidesText = placedText.some((b) => overlaps(b, box, 3));
+      const collidesOtherDot = pointDots.some((d, idx) => idx !== pIdx && overlaps(d, box, 2));
+      if (!collidesText && !collidesOtherDot) {
+        chosen = { x: Number(tx.toFixed(1)), y: Number(ty.toFixed(1)), anchor: cand.anchor, box };
+        break;
+      }
+    }
+    if (!chosen) {
+      // Fallback: place with non-overlapping Y inside plot
+      const fallbackAnchor: 'start' | 'end' = cx > 210 ? 'end' : 'start';
+      const tx = fallbackAnchor === 'end' ? Math.max(sx0 + w + 2, cx - 10) : Math.min(W - 6 - w, cx + 10);
+      let ty = Math.max(sy0 + 14, Math.min(sy1 - 6, cy - 10));
+      let box: Box = {
+        x0: fallbackAnchor === 'end' ? tx - w : tx,
+        y0: ty - h + 2,
+        x1: fallbackAnchor === 'end' ? tx : tx + w,
+        y1: ty + 2,
+      };
+      for (let step = 0; step < 12 && placedText.some((b) => overlaps(b, box, 3)); step += 1) {
+        ty = sy0 + 16 + ((step * 18) % (sy1 - sy0 - 24));
+        box = { ...box, y0: ty - h + 2, y1: ty + 2 };
+      }
+      chosen = { x: Number(tx.toFixed(1)), y: Number(ty.toFixed(1)), anchor: fallbackAnchor, box };
+    }
+    placedText.push(chosen.box);
+    return { ...pt, cx, cy, lx: chosen.x, ly: chosen.y, lAnchor: chosen.anchor };
+  });
+}
+
+// Horizontal bar chart geometry (viewBox 360 x H, adaptive 2-line / 3-line rows)
+const bx0 = 14;
+const bx1 = 346;
+const barSpan = bx1 - bx0;
+
+function layoutBarRows(
+  rows: Array<{ label: string; value: number; text: string; color: string }>,
+  maxVal: number,
+  hasMarker: boolean,
+) {
+  let cursorY = hasMarker ? 42 : 24;
+  const laid = rows.map((row) => {
+    const labelW = estTextW(row.label);
+    const valW = estTextW(row.text);
+    const twoLineHeader = labelW + valW + 12 > barSpan;
+    const labelY = cursorY;
+    const valY = twoLineHeader ? cursorY + 18 : cursorY;
+    const valX = twoLineHeader ? bx0 : bx1;
+    const valAnchor: 'start' | 'end' = twoLineHeader ? 'start' : 'end';
+    const barY = valY + 6;
+    const barH = 14;
+    const barW = Math.max(6, Number(((Math.min(row.value, maxVal) / maxVal) * barSpan).toFixed(1)));
+    cursorY = barY + barH + 22;
+    return { ...row, labelY, valY, valX, valAnchor, barY, barH, barW };
+  });
+  const axisY = cursorY - 12;
+  const h = axisY + 26;
+  return { laid, axisY, h };
+}
+---
+
+{entry && (
+  <div class={`sb-viz-grid${entry.charts.length === 1 ? ' sb-viz-single' : ''}`} data-viz="article-benchmark">
+    {entry.charts.map((chart) => {
+      if (chart.type === 'scatter') {
+        const yTicks = [0, Math.round(chart.yMax / 2), chart.yMax];
+        const xTicksLaid = layoutScatterTicks(chart.xTicks, chart.xMin, chart.xMax);
+        const ptsLaid = layoutScatterPoints(chart.points, chart.xMin, chart.xMax, chart.yMax);
+        const hasStagger = xTicksLaid.some((t) => t.stagger);
+        const xLabelY = hasStagger ? scatterH - 10 : scatterH - 18;
+        return (
+          <figure class="chart-card sb-viz-card">
+            <figcaption class="sb-viz-caption">{chart.title}</figcaption>
+            <div class="sb-viz-frame">
+              <svg viewBox={`0 0 ${W} ${scatterH}`} width={W} height={scatterH} role="img" aria-label={chart.title}>
+                <rect x="0" y="0" width={W} height={scatterH} rx="2" fill="#ffffff" />
+                <line x1={sx0} y1={sy0} x2={sx0} y2={sy1} stroke="#52525b" stroke-width="1.2" />
+                <line x1={sx0} y1={sy1} x2={sx1} y2={sy1} stroke="#52525b" stroke-width="1.2" />
+                {yTicks.map((yt) => {
+                  const y = mapSY(yt, chart.yMax);
+                  return (
+                    <g>
+                      <line x1={sx0} y1={y} x2={sx1} y2={y} stroke="#e4e4e0" stroke-dasharray={yt === 0 ? undefined : '4 4'} />
+                      <text x={sx0 - 6} y={y + 4} font-size="13.5" fill="#334155" text-anchor="end">{yt}</text>
+                    </g>
+                  );
+                })}
+                <text x={sx0 - 6} y={sy0 - 10} font-size="13.5" font-weight="700" fill="#0a0a0b" text-anchor="end">{chart.yLabel}</text>
+                {xTicksLaid.map((xt) => (
+                  <g>
+                    <line x1={xt.rawX} y1={sy0} x2={xt.rawX} y2={sy1} stroke="#e4e4e0" stroke-dasharray="3 4" />
+                    {xt.stagger && <line x1={xt.rawX} y1={sy1} x2={xt.rawX} y2={sy1 + 22} stroke="#94a3b8" stroke-width="1" />}
+                    <text x={xt.tx} y={xt.ty} font-size="13.5" fill="#334155" text-anchor={xt.anchor}>{xt.label}</text>
+                  </g>
+                ))}
+                <text x={(sx0 + sx1) / 2} y={xLabelY} font-size="13.5" font-weight="700" fill="#334155" text-anchor="middle">{chart.xLabel}</text>
+                {ptsLaid.map((pt) => (
+                  <g>
+                    {pt.anchor && <circle cx={pt.cx} cy={pt.cy} r="10" fill="none" stroke="#065f46" stroke-width="2.2" />}
+                    <circle cx={pt.cx} cy={pt.cy} r="5.5" fill={pt.color} stroke="#ffffff" stroke-width="1.3" />
+                    <text
+                      x={pt.lx}
+                      y={pt.ly}
+                      font-size="13.5"
+                      font-weight="700"
+                      fill="#0a0a0b"
+                      text-anchor={pt.lAnchor}
+                    >
+                      {pt.label}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            </div>
+            <p class="sb-viz-note">{chart.note}</p>
+          </figure>
+        );
+      }
+
+      const { laid, axisY, h } = layoutBarRows(chart.rows, chart.max, Boolean(chart.marker));
+      const markerX = chart.marker
+        ? Number(Math.min(bx1, Math.max(bx0, bx0 + (chart.marker.value / chart.max) * barSpan)).toFixed(1))
+        : null;
+      const markerLabelW = chart.marker ? estTextW(chart.marker.label) : 0;
+      const markerAnchor: 'start' | 'middle' | 'end' =
+        markerX === null
+          ? 'start'
+          : markerX - markerLabelW / 2 < bx0
+            ? 'start'
+            : markerX + markerLabelW / 2 > bx1
+              ? 'end'
+              : 'middle';
+      const markerTextX =
+        markerX === null
+          ? bx0
+          : markerAnchor === 'start'
+            ? bx0
+            : markerAnchor === 'end'
+              ? bx1
+              : markerX;
+
+      return (
+        <figure class="chart-card sb-viz-card">
+          <figcaption class="sb-viz-caption">{chart.title}</figcaption>
+          <div class="sb-viz-frame">
+            <svg viewBox={`0 0 ${W} ${h}`} width={W} height={h} role="img" aria-label={chart.title}>
+              <rect x="0" y="0" width={W} height={h} rx="2" fill="#ffffff" />
+              <line x1={bx0} y1={chart.marker ? 26 : 10} x2={bx0} y2={axisY} stroke="#cbd5e1" stroke-width="1" />
+              <line x1={bx0 + barSpan * 0.5} y1={chart.marker ? 26 : 10} x2={bx0 + barSpan * 0.5} y2={axisY} stroke="#e4e4e0" stroke-dasharray="4 4" />
+              <line x1={bx1} y1={chart.marker ? 26 : 10} x2={bx1} y2={axisY} stroke="#e4e4e0" stroke-dasharray="4 4" />
+              <line x1={bx0} y1={axisY} x2={bx1} y2={axisY} stroke="#52525b" stroke-width="1.2" />
+              <text x={bx0} y={h - 6} font-size="13.5" fill="#334155" text-anchor="start">0</text>
+              <text x={bx0 + barSpan * 0.5} y={h - 6} font-size="13.5" fill="#334155" text-anchor="middle">
+                {`${Math.round(chart.max / 2)}`}
+              </text>
+              <text x={bx1} y={h - 6} font-size="13.5" fill="#334155" text-anchor="end">{`${chart.max} ${chart.unit}`}</text>
+
+              {markerX !== null && chart.marker && (
+                <g>
+                  <line x1={markerX} y1="24" x2={markerX} y2={axisY} stroke={chart.marker.color} stroke-width="2" stroke-dasharray="5 3" />
+                  <text
+                    x={markerTextX}
+                    y="18"
+                    font-size="13.5"
+                    font-weight="800"
+                    fill={chart.marker.color}
+                    text-anchor={markerAnchor}
+                  >
+                    {chart.marker.label}
+                  </text>
+                </g>
+              )}
+
+              {laid.map((row) => (
+                <g>
+                  <text x={bx0} y={row.labelY} font-size="13.5" font-weight="700" fill="#0a0a0b" text-anchor="start">
+                    {row.label}
+                  </text>
+                  <text x={row.valX} y={row.valY} font-size="13.5" font-weight="700" fill="#334155" text-anchor={row.valAnchor}>
+                    {row.text}
+                  </text>
+                  <rect x={bx0} y={row.barY} width={barSpan} height={row.barH} rx="2" fill="#f1f5f9" />
+                  <rect x={bx0} y={row.barY} width={row.barW} height={row.barH} rx="2" fill={row.color} />
+                </g>
+              ))}
+            </svg>
+          </div>
+          <p class="sb-viz-note">{chart.note}</p>
+        </figure>
+      );
+    })}
+  </div>
+)}

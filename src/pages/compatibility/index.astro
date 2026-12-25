@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
+import CompatHubCharts from '../../components/CompatHubCharts.astro';
 import { buildAllCompatibilityEntries, HARDWARE_LIST, MODEL_LIST } from '../../lib/compatibilityEngine.js';
 import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
@@ -31,9 +32,22 @@ const jsonLd = [
     description: pageDesc,
     url: `${SITE_ORIGIN}/compatibility/`,
     license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
     isBasedOn: `${SITE_ORIGIN}/data/`,
     inLanguage: 'ja',
     creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.json`,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: `${SITE_ORIGIN}/data/siliconbench-measured-v1.csv`,
+      },
+    ],
     variableMeasured: [
       { '@type': 'PropertyValue', name: 'Total Evaluated Configurations', value: entries.length, unitText: 'count' },
       { '@type': 'PropertyValue', name: 'Measured M4 16GB Metal Ceiling', value: 12.42, unitText: 'GiB' },
@@ -93,11 +107,38 @@ const jsonLd = [
       <a class="fv-verdict-link fv-verdict-link-secondary" href="#compat-picks">構成別の定番機材・VPS ↓</a>
     </div>
 
-    <div class="compat-filter-bar" aria-label="ハードウェア絞り込み">
-      <button type="button" class="compat-chip-btn is-active" data-hw-filter="all">すべて表示 <span class="sb-count-badge">{entries.length}</span></button>
-      {HARDWARE_LIST.map((hw) => (
-        <button type="button" class="compat-chip-btn" data-hw-filter={hw.id}>{hw.shortLabel}</button>
-      ))}
+    <CompatHubCharts entries={entries} hardwareList={HARDWARE_LIST} lang="ja" />
+
+    <div class="compat-facet-panel" aria-label="多軸絞り込みフィルター">
+      <div class="compat-filter-group" role="group" aria-label="ハードウェア・メモリ絞り込み">
+        <span class="compat-filter-label">メモリ・構成</span>
+        <div class="compat-filter-bar">
+          <button type="button" class="compat-chip-btn is-active" data-hw-filter="all" aria-pressed="true">すべて <span class="sb-count-badge" id="compat-count-badge">{entries.length}</span></button>
+          {HARDWARE_LIST.map((hw) => (
+            <button type="button" class="compat-chip-btn" data-hw-filter={hw.id} aria-pressed="false">{hw.shortLabel}</button>
+          ))}
+        </div>
+      </div>
+      <div class="compat-filter-group" role="group" aria-label="予算帯絞り込み">
+        <span class="compat-filter-label">予算帯</span>
+        <div class="compat-filter-bar">
+          <button type="button" class="compat-chip-btn is-active" data-budget-filter="all" aria-pressed="true">全予算帯</button>
+          <button type="button" class="compat-chip-btn" data-budget-filter="under15" aria-pressed="false">〜15万円</button>
+          <button type="button" class="compat-chip-btn" data-budget-filter="mid35" aria-pressed="false">15〜35万円</button>
+          <button type="button" class="compat-chip-btn" data-budget-filter="over35" aria-pressed="false">35万円超</button>
+        </div>
+      </div>
+      <div class="compat-filter-group" role="group" aria-label="用途・判定絞り込み">
+        <span class="compat-filter-label">用途・判定</span>
+        <div class="compat-filter-bar">
+          <button type="button" class="compat-chip-btn is-active" data-use-filter="all" aria-pressed="true">すべて</button>
+          <button type="button" class="compat-chip-btn" data-use-filter="comfortable" aria-pressed="false">快適動作</button>
+          <button type="button" class="compat-chip-btn" data-use-filter="tight_4k" aria-pressed="false">4K短文圏</button>
+          <button type="button" class="compat-chip-btn" data-use-filter="coder" aria-pressed="false">コード/推論</button>
+          <button type="button" class="compat-chip-btn" data-use-filter="light" aria-pressed="false">軽量常駐</button>
+          <button type="button" class="compat-chip-btn" data-use-filter="oom_vps" aria-pressed="false">VPS併用推奨</button>
+        </div>
+      </div>
     </div>
 
     <div class="table-wrap">
@@ -114,7 +155,14 @@ const jsonLd = [
         </thead>
         <tbody id="compat-matrix-body">
           {entries.map((item) => (
-            <tr data-hw={item.hw.id} class={item.isMeasuredFull ? 'highlight-row' : undefined}>
+            <tr
+              data-hw={item.hw.id}
+              data-ram={String(item.hw.ramGb)}
+              data-price-jpy={String(item.hw.priceJpy)}
+              data-verdict={item.verdict}
+              data-workload={item.model.id}
+              class={item.isMeasuredFull ? 'highlight-row' : undefined}
+            >
               <td>{item.hw.shortLabel}</td>
               <td>
                 <a href={`/compatibility/${item.slug}/`}>
@@ -181,18 +229,64 @@ const jsonLd = [
   </article>
 
   <script>
-    const btns = document.querySelectorAll('[data-hw-filter]');
+    const state = { hw: 'all', budget: 'all', use: 'all' };
     const rows = document.querySelectorAll('#compat-matrix-body tr');
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const hw = btn.getAttribute('data-hw-filter') || 'all';
-        btns.forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        rows.forEach((row) => {
-          const match = hw === 'all' || row.getAttribute('data-hw') === hw;
-          (row as HTMLElement).style.display = match ? '' : 'none';
+    const dots = document.querySelectorAll('[data-viz="compat-hub"] .sb-scatter-pt');
+    const badge = document.getElementById('compat-count-badge');
+
+    const matchesBudget = (price: number) => {
+      if (state.budget === 'under15') return price <= 150000;
+      if (state.budget === 'mid35') return price > 150000 && price <= 350000;
+      if (state.budget === 'over35') return price > 350000;
+      return true;
+    };
+    const matchesUse = (verdict: string, workload: string) => {
+      if (state.use === 'all') return true;
+      if (state.use === 'coder') return workload.includes('coder') || workload.includes('r1-');
+      if (state.use === 'light') return workload.includes('7b') || workload.includes('bonsai');
+      return verdict === state.use;
+    };
+
+    const applyFilters = () => {
+      let shown = 0;
+      rows.forEach((row) => {
+        const hw = row.getAttribute('data-hw') || '';
+        const price = Number(row.getAttribute('data-price-jpy') || '0');
+        const verdict = row.getAttribute('data-verdict') || '';
+        const workload = row.getAttribute('data-workload') || '';
+        const ok = (state.hw === 'all' || hw === state.hw) && matchesBudget(price) && matchesUse(verdict, workload);
+        (row as HTMLElement).style.display = ok ? '' : 'none';
+        if (ok) shown += 1;
+      });
+      dots.forEach((dot) => {
+        const hw = dot.getAttribute('data-hw') || '';
+        const price = Number(dot.getAttribute('data-price') || '0');
+        const verdict = dot.getAttribute('data-verdict') || '';
+        const workload = dot.getAttribute('data-workload') || '';
+        const ok = (state.hw === 'all' || hw === state.hw) && matchesBudget(price) && matchesUse(verdict, workload);
+        dot.classList.toggle('is-dimmed', !ok);
+      });
+      if (badge) badge.textContent = String(shown);
+    };
+
+    const bindGroup = (attr: string, key: 'hw' | 'budget' | 'use') => {
+      const btns = document.querySelectorAll(`[${attr}]`);
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state[key] = btn.getAttribute(attr) || 'all';
+          btns.forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
+          applyFilters();
         });
       });
-    });
+    };
+
+    bindGroup('data-hw-filter', 'hw');
+    bindGroup('data-budget-filter', 'budget');
+    bindGroup('data-use-filter', 'use');
   </script>
 </BaseLayout>

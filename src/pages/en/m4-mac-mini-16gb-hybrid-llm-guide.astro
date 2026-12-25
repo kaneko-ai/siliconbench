@@ -223,31 +223,39 @@ const jsonLd = [
 
     <div class="chart-card" style="margin: 1.5rem 0;">
       <p style="font-weight: 800; margin: 0 0 0.75rem;">Figure 1: Medium-Context Decode Speed (tok/s) &amp; Dirty Malloc Heap (MB)</p>
-      <svg viewBox="0 0 760 240" role="img" aria-label="Before vs After 1 vs After 2 decode speed 10.30 to 16.21 tok/s and Dirty Malloc heap 2374 MB to 236 MB">
-        <rect x="0" y="0" width="760" height="240" rx="10" fill="#f8fafc" />
-        <text x="20" y="28" font-size="13" font-weight="800" fill="#0f172a">Medium Decode Throughput (Higher is Better)</text>
-        <text x="205" y="58" font-size="12" font-weight="700" fill="#334155" text-anchor="end">Before (Default)</text>
-        <rect x="215" y="42" width="216" height="22" rx="4" fill="#94a3b8" />
-        <text x="439" y="58" font-size="12" font-weight="700" fill="#334155">10.30 tok/s</text>
+      <svg viewBox="0 0 360 356" width="360" height="356" role="img" aria-label="Before vs After 1 vs After 2 decode speed 10.30 to 16.21 tok/s and Dirty Malloc heap 2374 MB to 236 MB">
+        <rect x="0" y="0" width="360" height="356" rx="6" fill="#f8fafc" />
+        <text x="14" y="24" font-size="13.5" font-weight="800" fill="#0f172a">Medium Decode (Higher = Better)</text>
 
-        <text x="205" y="88" font-size="12" font-weight="700" fill="#0369a1" text-anchor="end">After 1 (Stock Tuned)</text>
-        <rect x="215" y="72" width="326" height="22" rx="4" fill="#0284c7" />
-        <text x="549" y="88" font-size="12" font-weight="700" fill="#0369a1">15.53 tok/s (+50.8%)</text>
+        <text x="14" y="50" font-size="13.5" font-weight="700" fill="#334155">Before (Default)</text>
+        <text x="346" y="50" font-size="13.5" font-weight="700" fill="#334155" text-anchor="end">10.30 tok/s</text>
+        <rect x="14" y="57" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="57" width="171.0" height="14" rx="3" fill="#475569" />
 
-        <text x="205" y="118" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After 2 (M4 Custom)</text>
-        <rect x="215" y="102" width="340" height="22" rx="4" fill="#059669" />
-        <text x="563" y="118" font-size="12" font-weight="800" fill="#047857">16.21 tok/s (+57.4%)</text>
+        <text x="14" y="96" font-size="13.5" font-weight="700" fill="#0369a1">After 1 (Stock Tuned)</text>
+        <text x="346" y="96" font-size="13.5" font-weight="700" fill="#0369a1" text-anchor="end">15.53 tok/s (+50.8%)</text>
+        <rect x="14" y="103" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="103" width="257.8" height="14" rx="3" fill="#0369a1" />
 
-        <line x1="20" y1="138" x2="740" y2="138" stroke="#e2e8f0" />
-        <text x="20" y="160" font-size="13" font-weight="800" fill="#0f172a">Dirty Malloc Large Heap (Lower is Better)</text>
+        <text x="14" y="142" font-size="13.5" font-weight="800" fill="#065f46">After 2 (M4 Custom)</text>
+        <text x="346" y="142" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="end">16.21 tok/s (+57.4%)</text>
+        <rect x="14" y="149" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="149" width="269.1" height="14" rx="3" fill="#065f46" />
 
-        <text x="205" y="186" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="end">Before (RAM Cache On)</text>
-        <rect x="215" y="170" width="380" height="20" rx="4" fill="#ef4444" />
-        <text x="603" y="185" font-size="12" font-weight="800" fill="#b91c1c">2,374 MB</text>
+        <line x1="14" y1="180" x2="346" y2="180" stroke="#cbd5e1" />
+        <text x="14" y="204" font-size="13.5" font-weight="800" fill="#0f172a">Dirty Malloc Heap (Lower = Better)</text>
 
-        <text x="205" y="214" font-size="12" font-weight="800" fill="#047857" text-anchor="end">After 2 (M4 Custom)</text>
-        <rect x="215" y="198" width="38" height="20" rx="4" fill="#059669" />
-        <text x="261" y="213" font-size="12" font-weight="800" fill="#047857">236 MB (-90.1%) | Physical: 0.897 GB (-68.4%)</text>
+        <text x="14" y="230" font-size="13.5" font-weight="700" fill="#991b1b">Before (RAM Cache On)</text>
+        <text x="346" y="230" font-size="13.5" font-weight="800" fill="#991b1b" text-anchor="end">2,374 MB</text>
+        <rect x="14" y="237" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="237" width="332" height="14" rx="3" fill="#991b1b" />
+
+        <text x="14" y="276" font-size="13.5" font-weight="800" fill="#065f46">After 2 (M4 Custom)</text>
+        <text x="346" y="276" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="end">236 MB (-90.1%)</text>
+        <rect x="14" y="283" width="332" height="14" rx="3" fill="#e2e8f0" />
+        <rect x="14" y="283" width="33.0" height="14" rx="3" fill="#065f46" />
+        <text x="14" y="320" font-size="13.5" font-weight="700" fill="#065f46">Physical Footprint: 0.897 GB (-68.4%)</text>
+        <text x="14" y="340" font-size="13.5" fill="#334155">Apple M4 16GB (27B Q2_0, 4-run median)</text>
       </svg>
     </div>
 

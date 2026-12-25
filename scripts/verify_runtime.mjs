@@ -6,18 +6,20 @@
  *
  * Starts `astro preview` on a free port, drives headless Chromium over every
  * page in src/data/croPages.json at four viewports, and exits non-zero on any
- * failed assertion. Requests to other origins (ASP links, tracking pixels) are
- * answered locally, so no production ASP endpoint is ever hit, and no
- * affiliate link is clicked: clickability is checked with elementFromPoint.
+ * failed assertion. Requests to other origins are strictly restricted to the
+ * exact-match whitelist derived from src/lib/a8Slots.js and src/data/affiliates.json;
+ * unauthorized third-party traffic and 404/broken links always fail.
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { A8_SLOTS } from '../src/lib/a8Slots.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(ROOT, 'dist');
 const SHOT_DIR = join(ROOT, 'artifacts', 'screenshots');
 const REPORT_PATH = join(ROOT, 'artifacts', 'verify_runtime_report.json');
 const VIEWPORTS = [
@@ -28,7 +30,170 @@ const VIEWPORTS = [
 ];
 const SCREENSHOT_VIEWPORTS = new Set(['390x844', '1280x800']);
 const PAGES = Object.entries(JSON.parse(readFileSync(join(ROOT, 'src/data/croPages.json'), 'utf8')).pages);
+const AFFILIATES = JSON.parse(readFileSync(join(ROOT, 'src/data/affiliates.json'), 'utf8'));
 const TRANSPARENT_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+const MOSHIMO_PRIVACY_URL = 'https://af.moshimo.com/af/shop/support/privacy';
+
+function decodeBasicEntities(s) {
+  return String(s || '').replace(/&amp;/g, '&');
+}
+
+/**
+ * Build exact-match whitelists strictly from SSOT:
+ * - src/lib/a8Slots.js (active A8 issued materials: exact href, exact rel="nofollow", exact 0.gif & bgt src)
+ * - src/data/affiliates.json (registered non-a8_slot affiliate URLs & tracking pixels)
+ */
+export function buildAffiliateWhitelists(a8Slots = A8_SLOTS, affiliates = AFFILIATES) {
+  const exactA8SlotRules = new Map();
+  const allowedExternalImageUrls = new Set();
+
+  for (const [slotKey, slotDef] of Object.entries(a8Slots || {})) {
+    if (!slotDef || slotDef.status !== 'active') continue;
+    const materials = slotDef.materials || {};
+    for (const [material, rawHtml] of Object.entries(materials)) {
+      if (typeof rawHtml !== 'string' || !rawHtml.trim()) continue;
+      const aMatch = rawHtml.match(/<a\b[^>]*\bhref="([^"]+)"[^>]*\brel="([^"]+)"[^>]*>/i);
+      if (!aMatch) {
+        throw new Error(`[verify_runtime] Could not parse issued A8 anchor for ${slotKey}:${material}`);
+      }
+      const href = decodeBasicEntities(aMatch[1]);
+      const rel = aMatch[2].trim();
+      const pixelMatch = rawHtml.match(
+        /<img\b[^>]*\bwidth="1"[^>]*\bheight="1"[^>]*\bsrc="([^"]+)"[^>]*>/i,
+      );
+      if (!pixelMatch) {
+        throw new Error(`[verify_runtime] Could not parse issued A8 0.gif pixel for ${slotKey}:${material}`);
+      }
+      const pixelSrc = decodeBasicEntities(pixelMatch[1]);
+      const bannerMatch = rawHtml.match(
+        /<a\b[^>]*>[\s\S]*?<img\b[^>]*\bsrc="([^"]+)"[^>]*>[\s\S]*?<\/a>/i,
+      );
+      const bannerSrc = bannerMatch ? decodeBasicEntities(bannerMatch[1]) : null;
+
+      // Exact-match security guard: only official A8 domains and 0.gif / svt/bgt endpoints
+      const hrefHost = new URL(href).hostname;
+      const pixelUrl = new URL(pixelSrc);
+      if (hrefHost !== 'px.a8.net') {
+        throw new Error(`[verify_runtime] Unexpected A8 anchor host: ${hrefHost}`);
+      }
+      if (!/^www\d+\.a8\.net$/.test(pixelUrl.hostname) || pixelUrl.pathname !== '/0.gif') {
+        throw new Error(`[verify_runtime] Unexpected A8 pixel endpoint: ${pixelSrc}`);
+      }
+      if (rel !== 'nofollow') {
+        throw new Error(`[verify_runtime] Unexpected A8 issued rel for ${slotKey}:${material}: ${rel}`);
+      }
+
+      exactA8SlotRules.set(`${slotKey}:${material}`, {
+        slotKey,
+        material,
+        href,
+        rel,
+        pixelSrc,
+        bannerSrc,
+      });
+      allowedExternalImageUrls.add(pixelSrc);
+      if (bannerSrc) allowedExternalImageUrls.add(bannerSrc);
+    }
+  }
+
+  const exactRegisteredMap = new Map();
+  for (const [slug, entry] of Object.entries(affiliates || {})) {
+    if (!entry || !entry.isAffiliate || entry.status === 'a8_slot' || !entry.url) continue;
+    const url = decodeBasicEntities(entry.url);
+    const trackingPixelUrl = entry.trackingPixelUrl ? decodeBasicEntities(entry.trackingPixelUrl) : '';
+    exactRegisteredMap.set(url, { slug, trackingPixelUrl });
+    if (trackingPixelUrl) allowedExternalImageUrls.add(trackingPixelUrl);
+  }
+
+  return {
+    exactA8SlotRules,
+    exactRegisteredMap,
+    allowedExternalImageUrls,
+  };
+}
+
+/**
+ * Pure validator for DOM affiliate snapshot (exported for unit & adversarial tests).
+ * Only exact-match unmodified A8 issued slot tags (official A8 host + exact 0.gif + exact rel="nofollow")
+ * are exempt from the standard `nofollow sponsored` (without `noreferrer`) requirement.
+ */
+export function validateAffiliateDomSnapshot(snapshot, whitelists = buildAffiliateWhitelists()) {
+  const { exactA8SlotRules, exactRegisteredMap, allowedExternalImageUrls } = whitelists;
+  const pagePixels = new Set((snapshot.pixelSrcs || []).map(decodeBasicEntities));
+  const bad = [];
+  const badPixels = [];
+
+  for (const src of pagePixels) {
+    if (!allowedExternalImageUrls.has(src)) {
+      badPixels.push(`unwhitelisted-pixel:${src}`);
+    }
+  }
+
+  for (const anchor of snapshot.anchors || []) {
+    const href = decodeBasicEntities(anchor.href || '');
+    if (href === MOSHIMO_PRIVACY_URL) continue;
+    const relRaw = String(anchor.rel || '').trim();
+    const relTokens = relRaw ? relRaw.toLowerCase().split(/\s+/) : [];
+
+    if (anchor.inActiveA8Slot) {
+      const ruleKey = `${anchor.a8SlotKey}:${anchor.a8Material}`;
+      const rule = exactA8SlotRules.get(ruleKey);
+      const slotPixelSrcs = (anchor.slotPixelSrcs || []).map(decodeBasicEntities);
+      const slotBannerSrcs = (anchor.slotBannerSrcs || []).map(decodeBasicEntities);
+      if (!rule) {
+        bad.push(`unknown-a8-slot(${ruleKey}) -> ${href.slice(0, 60)}`);
+        continue;
+      }
+      if (href !== rule.href) {
+        bad.push(`a8-href-mismatch(${ruleKey}) -> ${href.slice(0, 60)}`);
+        continue;
+      }
+      if (relRaw !== rule.rel) {
+        bad.push(`a8-rel-mismatch(${ruleKey}): "${relRaw}" !== "${rule.rel}"`);
+        continue;
+      }
+      if (!slotPixelSrcs.includes(rule.pixelSrc)) {
+        bad.push(`a8-pixel-mismatch(${ruleKey}): missing ${rule.pixelSrc}`);
+        continue;
+      }
+      if (rule.bannerSrc && !slotBannerSrcs.includes(rule.bannerSrc)) {
+        bad.push(`a8-banner-mismatch(${ruleKey}): missing ${rule.bannerSrc}`);
+        continue;
+      }
+      continue;
+    }
+
+    // Standard (non-A8Slot) affiliate link: must be registered in affiliates.json and have exact rel + pixel
+    const reg = exactRegisteredMap.get(href);
+    if (!reg) {
+      bad.push(`unregistered-affiliate-url -> ${href.slice(0, 80)}`);
+      continue;
+    }
+    if (relTokens.includes('noreferrer') || !relTokens.includes('nofollow') || !relTokens.includes('sponsored')) {
+      bad.push(`${relRaw} -> ${href.slice(0, 60)}`);
+      continue;
+    }
+    if (reg.trackingPixelUrl && !pagePixels.has(reg.trackingPixelUrl)) {
+      badPixels.push(`missing-pixel-for-${reg.slug}:${reg.trackingPixelUrl}`);
+    }
+  }
+
+  return {
+    count: (snapshot.anchors || []).length,
+    pixelCount: pagePixels.size,
+    untagged: Number(snapshot.untagged || 0),
+    bad,
+    badPixels,
+  };
+}
+
+const WHITELISTS = buildAffiliateWhitelists();
+
+function hasBuiltTarget(pathname) {
+  const clean = decodeURIComponent(String(pathname || '/'));
+  const target = join(DIST, clean);
+  return (existsSync(target) && statSync(target).isFile()) || existsSync(join(target, 'index.html'));
+}
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -109,20 +274,53 @@ async function verifyPage(browser, origin, path, cfg, viewport) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const consoleErrors = [];
+  const httpErrors = [];
+  const unauthorizedExternal = [];
+
   page.on('console', (msg) => msg.type() === 'error' && consoleErrors.push(msg.text()));
   page.on('pageerror', (err) => consoleErrors.push(String(err)));
+  page.on('response', (res) => {
+    if (res.url().startsWith(origin) && res.status() >= 400) {
+      httpErrors.push(`${res.status()}:${res.url().slice(origin.length)}`);
+    }
+  });
+
   await context.route(
     (url) => url.origin !== origin,
-    (route) =>
-      route.request().resourceType() === 'image'
-        ? route.fulfill({ status: 200, contentType: 'image/gif', body: TRANSPARENT_GIF })
-        : route.fulfill({ status: 204, body: '' }),
+    (route) => {
+      const req = route.request();
+      const reqUrl = req.url();
+      if (req.resourceType() === 'image' && WHITELISTS.allowedExternalImageUrls.has(reqUrl)) {
+        return route.fulfill({ status: 200, contentType: 'image/gif', body: TRANSPARENT_GIF });
+      }
+      unauthorizedExternal.push(`${req.resourceType()}:${reqUrl}`);
+      return route.abort('blockedbyclient');
+    },
   );
 
   try {
     const response = await page.goto(origin + path, { waitUntil: 'load' });
     await settle(page);
-    check('http-200', response && response.status() === 200, `status ${response && response.status()}`);
+
+    const internalPaths = await page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('a[href]')]
+          .filter((a) => a.origin === location.origin)
+          .map((a) => a.pathname),
+      ),
+    ]);
+    const brokenInternalLinks = internalPaths.filter((p) => !hasBuiltTarget(p));
+
+    check(
+      'http-200',
+      response && response.status() === 200 && httpErrors.length === 0 && brokenInternalLinks.length === 0 && unauthorizedExternal.length === 0,
+      JSON.stringify({
+        status: response && response.status(),
+        httpErrors: httpErrors.slice(0, 3),
+        brokenInternalLinks: brokenInternalLinks.slice(0, 3),
+        unauthorizedExternal: unauthorizedExternal.slice(0, 3),
+      }),
+    );
 
     // 1. No horizontal overflow, no truncated text in unwrapped tables
     const layout = await page.evaluate(() => {
@@ -171,25 +369,45 @@ async function verifyPage(browser, origin, path, cfg, viewport) {
       await page.screenshot({ path: join(SHOT_DIR, `${cfg.shotName}__${vpName}__fv.png`) });
     }
 
-    // 3b. Affiliate link rel tokens + tracking pixel next to each link
-    const links = await page.evaluate(() => {
-      const anchors = [...document.querySelectorAll('a[href]')].filter((a) => /(^|\.)moshimo\.com$|(^|\.)a8\.net$/.test(new URL(a.href).hostname));
-      const pixels = new Set([...document.querySelectorAll('img[width="1"][height="1"]')].map((i) => i.getAttribute('src')));
-      return {
-        count: anchors.length,
-        pixelCount: pixels.size,
-        bad: anchors
-          .filter((a) => {
-            const rel = (a.getAttribute('rel') || '').toLowerCase().split(/\s+/);
-            return rel.includes('noreferrer') || !rel.includes('nofollow') || !rel.includes('sponsored');
-          })
-          .map((a) => `${a.getAttribute('rel')} -> ${a.href.slice(0, 60)}`),
-        untagged: [...document.querySelectorAll('a[data-sb-slug]')].filter((a) => !anchors.includes(a)).length,
-      };
+    // 3b. Affiliate link rel tokens + exact-match A8 slot whitelist + tracking pixel validation
+    const rawSnapshot = await page.evaluate(() => {
+      const affAnchors = [...document.querySelectorAll('a[href]')].filter((a) => {
+        try {
+          return /(^|\.)moshimo\.com$|(^|\.)a8\.net$/.test(new URL(a.href).hostname);
+        } catch {
+          return false;
+        }
+      });
+      const anchors = affAnchors.map((a) => {
+        const codeWrap = a.closest('.a8-slot-code');
+        const slotEl = codeWrap ? codeWrap.closest('.a8-slot[data-a8-status="active"]') : null;
+        const inActiveA8Slot = Boolean(codeWrap && slotEl);
+        return {
+          href: a.getAttribute('href') || '',
+          rel: a.getAttribute('rel') || '',
+          inActiveA8Slot,
+          a8SlotKey: slotEl ? slotEl.getAttribute('data-a8-slot') || '' : '',
+          a8Material: slotEl ? slotEl.getAttribute('data-a8-material') || '' : '',
+          slotPixelSrcs: codeWrap
+            ? [...codeWrap.querySelectorAll('img[width="1"][height="1"]')].map((i) => i.getAttribute('src') || '')
+            : [],
+          slotBannerSrcs: [...a.querySelectorAll('img[src]')].map((i) => i.getAttribute('src') || ''),
+        };
+      });
+      const pixelSrcs = [...document.querySelectorAll('img[width="1"][height="1"]')]
+        .map((i) => i.getAttribute('src') || '')
+        .filter(Boolean);
+      const untagged = [...document.querySelectorAll('a[data-sb-slug]')].filter((a) => !affAnchors.includes(a)).length;
+      return { anchors, pixelSrcs, untagged };
     });
+    const links = validateAffiliateDomSnapshot(rawSnapshot, WHITELISTS);
     check('affiliate-links-present', links.count > 0 && links.untagged === 0, JSON.stringify(links));
     check('affiliate-rel-nofollow-sponsored-no-noreferrer', links.bad.length === 0, links.bad.slice(0, 3).join(' | '));
-    check('tracking-pixels-present', links.pixelCount > 0, 'no 1x1 tracking pixel in DOM');
+    check(
+      'tracking-pixels-present',
+      links.pixelCount > 0 && links.badPixels.length === 0,
+      links.badPixels.length ? links.badPixels.slice(0, 3).join(' | ') : 'no 1x1 tracking pixel in DOM',
+    );
 
     // 4. One FAQPage block, text identical to the DOM
     const faq = await page.evaluate(() => {
@@ -364,10 +582,12 @@ async function main() {
   return failed === 0 ? 0 : 1;
 }
 
-main().then(
-  (code) => process.exit(code),
-  (err) => {
-    console.error(err);
-    process.exit(1);
-  },
-);
+if (process.argv[1] && resolvePath(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error(err);
+      process.exit(1);
+    },
+  );
+}

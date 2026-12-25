@@ -1,13 +1,14 @@
 ---
 import A8Slot from '../../components/A8Slot.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import affiliateLinks from '../../data/affiliates.json';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../../lib/vpsTco.js';
 
 const pageTitle = 'VPS vs ローカル Mac mini (M4) 総保有コスト・損益分岐点シミュレーター';
-const pageDesc = '利用期間（6〜36ヶ月）・1日の稼働時間・用途（常駐Bot / Webアプリ / ローカルLLM）・電気代単価から、M4 Mac mini 購入と国内VPS 5社（ABLENET / XServer VPS / さくらのVPS / KAGOYA CLOUD VPS / ConoHa）の総保有コスト（TCO）と何ヶ月で元が取れるかを即時試算する無料ツール。';
+const pageDesc = '利用期間（6〜36ヶ月）・1日の稼働時間・用途・電気代単価から、M4 Mac mini購入と国内VPS 5社の総保有コスト（TCO）および損益分岐月を即時試算・グラフ比較できる無料シミュレーターです。';
 const canonicalPath = '/tools/vps-vs-local-mac-cost-calculator/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const pageUrl = new URL(canonicalPath, siteBase).toString();
@@ -222,7 +223,7 @@ const jsonLd = [
       </div>
 
       <figure class="chart-card tco-figure">
-        <div id="tco-chart" class="tco-chart" aria-hidden="false"></div>
+        <div id="tco-chart" class="tco-chart" aria-hidden="false"><CalcSsrSvg kind="tco" lang="ja" currency="JPY" macPrice={defaults.macPrice} macPowerMonthly={initial.macPowerMonthly} vpsMonthly={initial.selected.monthly} months={defaults.months} breakEven={initial.selected.breakEven} /></div>
         <figcaption class="tco-legend">
           <span class="tco-key tco-key-mac">Mac mini（本体＋電気代の累計）</span>
           <span class="tco-key tco-key-vps"><span id="tco-legend-vps">XServer VPS</span>（月額の累計）</span>

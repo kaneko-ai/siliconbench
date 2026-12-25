@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CalcSsrSvg from '../../components/CalcSsrSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import CalculatorThreeTierRoutes from '../../components/CalculatorThreeTierRoutes.astro';
 import {
@@ -74,8 +75,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="必要 SSD 容量＆USB 3.2 vs USB4 転送時間計算機"
-  description="7B〜70B モデルの本数と内蔵 SSD 容量から不足 GB と推奨外付け NVMe 容量を算出し、Mac の USB 3.2 (10Gbps落ち) と USB4 の転送時間差を比較します。"
+  title="LLM向けSSD容量・USB4転送時間計算機｜SiliconBench"
+  description="7B〜70B モデルの本数と内蔵 SSD 容量から不足容量・推奨外付け NVMe 容量（1TB〜4TB）を算出し、Mac 上で起きる USB 3.2（10Gbps落ち）と USB4 40Gbps の一括転送時間差を比較試算する無料ツール。"
   canonicalPath="/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -219,7 +220,7 @@ const jsonLd = [
 
     <div class="card chart-card" style="margin-bottom: 1.25rem;">
       <h3>ライブラリ一括転送時間の比較（USB 3.2 10Gbps 落ち vs USB4 40Gbps 参考値）</h3>
-      <div id="ssd-chart" class="kv-chart-wrap" aria-live="polite"></div>
+      <div id="ssd-chart" class="kv-chart-wrap" aria-live="polite"><CalcSsrSvg kind="ssd" lang="ja" speedComparisons={initialRes.speedComparisons} /></div>
       <div class="kv-legend">
         <span class="kv-key kv-key-oom">USB 3.2 Gen 2x2（Mac では 10Gbps 落ち）</span>
         <span class="kv-key kv-key-sel">USB4 / Thunderbolt 4（40Gbps 参考）</span>

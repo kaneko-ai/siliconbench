@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Looped Transformers (Inkling 2 Mini, Qwen 3.8, DeepSeek V4.1) & Yasakani RTX 5090 Guide';
@@ -193,6 +194,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+
+    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
 
     <div class="callout callout-warn">
       <span class="callout-title">Clarifying the "132MB Loop": It Is an Adapter, Not a Standalone Model</span>
