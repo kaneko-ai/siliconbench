@@ -5,7 +5,8 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) 自律LLMエージェント常時稼働トラブル解決ハブ';
-const pageDesc = 'M4 Mac mini (16GB) のローカルLLM常駐・launchd運用で起きる5大障害（ポート競合・ヒープ/Swap膨張・スリープ・SSD切断・API 429）の30秒診断と復旧手順を実測ベースで集約しています。';
+const seoTitle = 'M4 Mac mini 16GB 自律LLMエージェント5大障害復旧ハブ【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月最新。M4 Mac mini 16GB（Metal上限12.42 GiB）のLLM常駐・launchd運用で起きる5大障害（ポート競合・Swap膨張・スリープ・SSD切断・API 429）の30秒診断と復旧手順。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-autonomous-agent-troubleshooting-hub/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -61,7 +62,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-11-29',
-    dateModified: '2026-11-29',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -82,7 +83,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

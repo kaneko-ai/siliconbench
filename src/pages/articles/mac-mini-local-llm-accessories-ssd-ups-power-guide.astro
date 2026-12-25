@@ -4,7 +4,8 @@ import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini（M4/M6）ローカルLLM＆24/7運用のおすすめ周辺機器完全ガイド';
-const pageDesc = 'M4 Mac mini（16GB）実測基盤をもとに、本体選び（M4整備済み vs M6※未計測）、USB4 40Gbps 外付けSSD＆ドック、Tapo P110M電力計・正弦波UPSまでの必須周辺機器9選を順序立てて解説します。';
+const seoTitle = 'Mac mini LLM＆24時間運用おすすめ周辺機器9選【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月更新。M4 Mac mini 16GB実測基盤（12.42 GiB/16.21 tok/s）をもとに、本体選び・USB4 40Gbps外付けSSD＆ドック・電力計・正弦波UPSまで必須周辺機器9選を比較解説。';
 const canonicalPath = '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -36,7 +37,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -57,7 +58,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

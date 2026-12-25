@@ -4,7 +4,8 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'rtk (Rust Token Killer) M4実測：CLIトークン削減効果と限界';
-const pageDesc = 'rtk 1.2.1 を M4 Mac mini に導入し、git status・git log・pytest・npm run build の生出力 vs rtk 圧縮出力のバイト数・推定トークン削減率（最大87.3%）と情報欠落リスクを実測検証。';
+const seoTitle = 'rtk(Rust Token Killer) M4実測｜最大87.3%削減【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月実測。rtk 1.2.1をM4 Mac mini 16GBで検証。pytest -87.3%（726B→92B）・git log -39.3%・git status -6.5%・npm run build -1.7%の削減率と情報欠落リスクを比較。';
 const canonicalPath = '/articles/rtk-rust-token-killer-m4-benchmark-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -49,7 +50,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-29',
-    dateModified: '2026-11-29',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -70,7 +71,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

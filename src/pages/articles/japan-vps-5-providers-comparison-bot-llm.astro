@@ -6,7 +6,8 @@ import A8Slot from '../../components/A8Slot.astro';
 import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
 
 const pageTitle = '常駐Bot・ローカルLLM併用向け 国内VPS 5社徹底比較ガイド';
-const pageDesc = 'ABLENET VPS / XServer VPS / さくらのVPS / KAGOYA CLOUD VPS / ConoHa VPS の国内5社を用途別（常駐Bot・Web/API・開発隔離環境）に比較し、自宅 M4 Mac mini との TCO 損益分岐を整理します。';
+const seoTitle = '国内VPS 5社比較｜月額上限770円〜Bot・LLM併用【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月22日料金確認済。ABLENET・XServer VPSクラウド・さくら・KAGOYA（月額上限770円〜）・ConoHaの国内VPS 5社を24時間Bot/API・M4 Mac mini併用観点で徹底比較。';
 const canonicalPath = '/articles/japan-vps-5-providers-comparison-bot-llm/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -38,7 +39,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-22',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -82,7 +83,7 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

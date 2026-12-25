@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini 24時間常時稼働の電源・スリープ・launchd設定';
-const pageDesc = '自宅M4 Mac miniでローカルLLMサーバーや定期収集スクリプトを24時間安定稼働させるためのcaffeinate -s/-i、pmset設定、launchd時刻ずらし設計、ログ肥大化防止、雷サージ・電力監視の実務ガイド。';
+const seoTitle = 'M4 Mac mini 24時間常時稼働｜caffeinate・launchd設定【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月版。自宅M4 Mac mini 16GB（150周熱警告0件実測・待機6W目安）でローカルLLMと定期バッチを24時間安定稼働させるcaffeinate・pmset・launchd時刻ずらし設定を解説。';
 const canonicalPath = '/articles/m4-mac-mini-24x7-always-on-power-launchd-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -69,7 +70,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-12-25',
     author: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -99,7 +100,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

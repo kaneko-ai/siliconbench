@@ -4,7 +4,7 @@ import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Looped Transformer（Inkling 2 Mini・Qwen 3.8・DeepSeek V4.1）と国産RTX 5090エンジンYasakani検証';
-const pageDesc = 'Looped Transformer 3モデル（Inkling 2 Mini・Qwen3.8・DeepSeek V4.1）と国産RTX 5090エンジンYASAKANIの公開仕様を、思考トークン削減と壁時計時間の観点からM4 16GB実測基点で比較します。';
+const pageDesc = '2026年12月解説。Looped Transformer 3モデル（Inkling 2 Mini・132MB Looped-Qwen3.8・DeepSeek V4.1）とRTX 5090エンジンYASAKANI（公開1,260 tok/s※未実測）をM4 16GB基準で比較。';
 const canonicalPath = '/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
 const enPath = '/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
@@ -45,7 +45,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-03',
-    dateModified: '2026-12-03',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -66,7 +66,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Looped Transformer・Yasakani RTX 5090 ローカルLLM検証｜SiliconBench"
+  title="Looped Transformer 3種×RTX 5090 Yasakani検証【2026年12月】｜SiliconBench"
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
