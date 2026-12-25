@@ -5645,3 +5645,108 @@ select {
 .tier-route-link {
   justify-content: flex-start;
 }
+
+/* Scoped FV de-slop & CLS=0 polish for EN Bing zero-click CTR landing pages */
+.sb-fv-clean .callout {
+  border-left: 1px solid var(--border);
+}
+
+.sb-fv-clean .kv-triage-card {
+  border-top: 1px solid var(--border);
+  background: #ffffff;
+}
+
+.main-col:has(> .sb-fv-clean) > .sb-mobile-toc-nav .sb-mobile-toc {
+  border-left: 1px solid var(--border);
+}
+
+.sb-fv-clean .kv-chart-wrap {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+.sb-fv-clean #en-ssd-verdict-box,
+.sb-fv-clean #en-kv-verdict-box {
+  min-height: 84px;
+}
+
+.sb-fv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.sb-fv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #0a0a0b;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #0a0a0b;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.sb-fv-btn:hover {
+  background: #f4f4f5;
+  color: #0a0a0b;
+}
+
+.sb-fv-btn-primary {
+  background: #0a0a0b;
+  color: #ffffff;
+}
+
+.sb-fv-btn-primary:hover {
+  background: #27272a;
+  color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .main-col:has(> .fv-compact.sb-fv-clean) > .sb-mobile-toc-nav {
+    display: none;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid .calc-field {
+    grid-column: span 4;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid .calc-field:has(> input[id^="en-ssd-m"]) {
+    grid-column: span 3;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid .calc-field:has(> #en-kv-ram) {
+    grid-column: span 3;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid .calc-field:has(> #en-kv-context) {
+    grid-column: span 5;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid .calc-field:has(> #en-kv-rate) {
+    grid-column: span 4;
+  }
+
+  .sb-fv-clean .fv-controls .calc-grid .calc-field.calc-field-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) {
+  .sb-fv-clean .fv-controls:has(#en-kv-chip) .calc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

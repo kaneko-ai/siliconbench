@@ -4,8 +4,15 @@ import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'External USB4 NVMe vs Internal SSD or NAS for Mac mini LLM';
-const seoTitle = 'External SSD Mac LLM: 0% Slowdown, 1-4TB Calc | SiliconBench';
-const pageDesc = 'M4 16GB measured 16.21 tok/s (0% RAM slowdown inside 12.42 GiB): TB4/USB4 (~5.3s load) vs 10Gbps (17.9s) & NAS (53s+), 1-4TB sizing & load calculator.';
+const seoTitle = 'Mac LLM SSD vs NAS: 0% tok/s Loss, 5.3s Calc | SiliconBench';
+const pageDesc =
+  '0% tok/s loss in RAM (M4 16GB measured 16.21 tok/s, 12.42 GiB cap), but SMB NAS stalls 53s+ vs ~5.3s TB4 & 5.0s internal. Load calculator.';
+const heroKpis = [
+  { label: 'In-RAM Decode Speed', value: '0% tok/s loss', note: '16.21 tok/s in 12.42 GiB (M4 16GB measured)' },
+  { label: '27B Q4 Cold Load', value: '~5.3s vs ~5.0s', note: 'USB4/TB4 APFS vs internal SSD (protocol ref)' },
+  { label: 'USB 3.2 Gen 2x2 on Mac', value: '10Gbps (~17.9s)', note: 'No 20Gbps lanes on Apple Silicon (~920 MB/s ref)' },
+  { label: 'SMB / NFS Network Share', value: '53s–132s+ stall', note: 'Per-page mmap LAN latency; archive only' },
+];
 const canonicalPath = '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -78,65 +85,27 @@ const jsonLd = [
   ogType="article"
   jsonLd={jsonLd}
   lang="en"
+  kpis={heroKpis}
   alternates={[
     { lang: 'ja', href: '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
     { lang: 'en', href: '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
     { lang: 'x-default', href: '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
   ]}
 >
-  <article>
+  <article class="sb-fv-clean">
     <div class="article-meta">
-      <span class="pill">English Guide #2｜NVMe Storage</span>
       <span>Published: 2026-11-29</span>
       <span>Target: Apple Silicon Mac mini (256GB / 512GB)</span>
     </div>
 
     <h1>{pageTitle}</h1>
     <p class="tool-lede">
-      External SSD speed causes <strong>0% steady-state <code>tok/s</code> loss</strong> once weights and KV cache fit in unified RAM (<strong>16.21&nbsp;tok/s</strong> inside <strong>12.42&nbsp;GiB</strong> Metal cap, M4 16GB measured). Cold <code>mmap</code> load (27B Q4 ref): ~5.3s local APFS Thunderbolt 4 / USB4 vs. ~5.0s internal SSD, ~17.9s 10Gbps USB fallback, and 53s–132s+ SMB/NFS network share.
+      External SSD speed causes <strong>0% steady-state <code>tok/s</code> loss</strong> once weights and KV cache fit in unified RAM (<strong>16.21&nbsp;tok/s</strong> inside <strong>12.42&nbsp;GiB</strong> Metal cap, M4 16GB measured). Keep <strong>50&nbsp;GB+ free on the internal SSD</strong> for macOS swap, and offload weights to local APFS <strong>Thunderbolt 4 / USB4</strong> (~5.3s 27B cold load vs. ~5.0s internal SSD, ~17.9s 10Gbps fallback, and 53s–132s+ SMB/NFS network share).
     </p>
 
-    <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Storage Verdict Summary">
-      <div class="fv-verdict-head">
-        <p class="fv-verdict-title">Bottom Line: External USB4 NVMe vs. Internal SSD vs. Network Share (NAS)</p>
-        <span class="pill">M4 16GB Measured + Protocol Ref</span>
-      </div>
-      <div class="fv-verdict-grid fv-verdict-grid-quad">
-        <div class="fv-verdict-item">
-          <span class="fv-verdict-label">Steady-State Decode Speed</span>
-          <span class="fv-verdict-val">0% tok/s Penalty</span>
-          <span class="fv-verdict-note">Once weights + KV fit in Unified RAM (12.42&nbsp;GiB Metal cap, 16.21&nbsp;tok/s measured on 27B Q2_0).</span>
-        </div>
-        <div class="fv-verdict-item">
-          <span class="fv-verdict-label">27B Q4 (16.5&nbsp;GB) Cold Load</span>
-          <span class="fv-verdict-val">~5.3s vs ~5.0s</span>
-          <span class="fv-verdict-note">USB4/TB4 APFS (~3,100&nbsp;MB/s ref) nearly matches internal SSD (~3,300&nbsp;MB/s ref).</span>
-        </div>
-        <div class="fv-verdict-item">
-          <span class="fv-verdict-label">USB 3.2 Gen 2x2 (20Gbps)</span>
-          <span class="fv-verdict-val">Drops to 10Gbps</span>
-          <span class="fv-verdict-note">Apple Silicon lacks Gen 2x2 lanes (~920&nbsp;MB/s ref, ~17.9s load — 3.4x slower).</span>
-        </div>
-        <div class="fv-verdict-item">
-          <span class="fv-verdict-label">SMB/NFS Network Share</span>
-          <span class="fv-verdict-val">53s–132s+ Stalls</span>
-          <span class="fv-verdict-note">Per-page mmap faults over 1GbE/2.5GbE stall warmup; archive on NAS, serve from local APFS SSD.</span>
-        </div>
-      </div>
-      <div class="fv-verdict-actions">
-        <a class="fv-verdict-link" href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Size 1–4TB NVMe Calculator →</a>
-        <a class="fv-verdict-link fv-verdict-link-secondary" href="#storage-5way">5-Tier Storage Table ↓</a>
-        <a class="fv-verdict-link fv-verdict-link-secondary" href="#ssd-gear">40Gbps USB4 Hardware Picks ↓</a>
-      </div>
-    </aside>
-
-    <div class="callout callout-info">
-      <span class="callout-title">Key Takeaways</span>
-      <ul style="margin: 0.25rem 0 0; padding-left: 1.2rem;">
-        <li>On a 256GB or 512GB Mac mini, 7–15 GB quantized weights and <code>~/.cache/huggingface</code> duplicates quickly starve the <strong>50 GB+ internal free space</strong> macOS needs for swap.</li>
-        <li>Apple Silicon does <strong>not</strong> support USB 3.2 Gen 2x2 (20Gbps); 20Gbps enclosures silently fall back to <strong>10Gbps (~920 MB/s ref)</strong>. Buy USB4 / Thunderbolt 4 (40Gbps) if you switch models often.</li>
-        <li>Keep macOS, swap, SQLite WAL files, and Python/Node toolchains on the internal SSD; offload GGUF/MLX weights, <code>HF_HOME</code>, and archived logs onto an APFS-formatted external NVMe drive.</li>
-      </ul>
+    <div class="sb-fv-actions">
+      <a class="sb-fv-btn sb-fv-btn-primary" href="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/">Size 1–4TB NVMe Calculator →</a>
+      <a class="sb-fv-btn" href="#storage-5way">5-Tier Storage Table ↓</a>
     </div>
 
     <h2>1. Why the Internal SSD Fills Up First</h2>

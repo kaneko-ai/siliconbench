@@ -51,7 +51,9 @@ const faqItems = [
 ];
 
 const pageTitle = 'What Size NVMe for Local LLMs? 1–4TB USB4 Load Calculator';
-const seoTitle = 'What Size NVMe for LLMs? 1-4TB Load Calc | SiliconBench';
+const seoTitle = 'LLM NVMe Size: 1TB (~740GB) vs 2TB TB4 Calc | SiliconBench';
+const pageDesc =
+  '1TB (~740GB safe) fits 10-25 LLMs; 70B needs 2TB+. Measured 16.21 tok/s (0% RAM loss); ~5.3s TB4 vs 5.0s internal & 53s NAS calculator.';
 
 const jsonLd = [
   {
@@ -62,8 +64,7 @@ const jsonLd = [
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
-    description:
-      'What size NVMe drive for 7B-70B LLMs (1TB vs 2TB/4TB)? Test Mac mini Internal vs TB4/USB4 (~5.3s) & NAS load times, 0% RAM tok/s drop + interactive sizer.',
+    description: pageDesc,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [
       '3-persona storage presets (256GB Base Mac, 512GB Multi-Model Lab, 70B Research Archive)',
@@ -87,7 +88,7 @@ const jsonLd = [
 
 <BaseLayout
   title={seoTitle}
-  description="What size NVMe drive for 7B-70B LLMs (1TB vs 2TB/4TB)? Test Mac mini Internal vs TB4/USB4 (~5.3s) & NAS load times, 0% RAM tok/s drop + interactive sizer."
+  description={pageDesc}
   canonicalPath="/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/"
   ogType="website"
   jsonLd={jsonLd}
@@ -98,12 +99,7 @@ const jsonLd = [
     { lang: 'x-default', href: '/tools/mac-mini-llm-ssd-usb4-transfer-calculator/' },
   ]}
 >
-  <div class="fv-compact">
-  <div class="article-meta">
-    <span class="pill">Interactive Tool #5｜Storage Planner</span>
-    <span class="pill">USB4 40Gbps vs. 10Gbps Fallback</span>
-  </div>
-
+  <div class="fv-compact sb-fv-clean">
   <h1>What Size NVMe for Local LLMs? <span class="u-nowrap">1–4TB</span> USB4 Load Calculator</h1>
   <p class="tool-lede">
     <strong>1TB</strong> (~740GB safe) · <strong>2TB</strong> (~1.48TB) · <strong>4TB</strong> (~2.97TB, 25% margin). External SSDs add <strong>0% steady-state <code>tok/s</code> loss</strong> in RAM (16.21 tok/s, 12.42 GiB cap). Cold load: ~5.3s Thunderbolt 4/USB4 vs. ~5.0s internal vs. 53s+ SMB network share (ref).
@@ -121,7 +117,7 @@ const jsonLd = [
             data-en-ssd-preset={p.id}
             aria-pressed={p.id === 'entry256' ? 'true' : 'false'}
           >
-            {p.labelEn}
+            {p.id === 'entry256' ? '256GB Starter' : p.id === 'mid512' ? '512GB Lab' : '70B Archive'}
           </button>
         ))}
       </div>
@@ -148,7 +144,7 @@ const jsonLd = [
         <input id="en-ssd-m70" type="number" inputmode="decimal" class="calc-input" min="0" max="20" step="1" value={DEFAULT_INPUT.count70b} />
       </div>
 
-      <div class="calc-field">
+      <div class="calc-field calc-field-wide">
         <label for="en-ssd-quant">Quantization</label>
         <select id="en-ssd-quant" class="calc-input">
           {QUANT_OPTIONS.map((q) => (
@@ -250,35 +246,6 @@ const jsonLd = [
       </table>
     </div>
   </section>
-
-  <aside class="fv-verdict-card" data-telemetry-section="hero" aria-label="Quick Storage and Speed Verdict">
-    <div class="fv-verdict-head">
-      <p class="fv-verdict-title">Quick Verdict: 2026 Mac mini Local LLM NVMe Size, Load Time &amp; tok/s Impact</p>
-      <span class="pill">M4 16GB Measured + Protocol Ref</span>
-    </div>
-    <div class="fv-verdict-grid">
-      <div class="fv-verdict-item">
-        <span class="fv-verdict-label">Inference Speed (tok/s)</span>
-        <span class="fv-verdict-val">0% Drop in RAM</span>
-        <span class="fv-verdict-note">16.21 tok/s measured on M4 16GB (27B Q2_0) inside 12.42 GiB Metal cap; SSD only governs cold load &amp; mmap warmup.</span>
-      </div>
-      <div class="fv-verdict-item">
-        <span class="fv-verdict-label">27B Q4 (16.5 GB) Cold Load</span>
-        <span class="fv-verdict-val">~5.3s USB4 vs ~5.0s Int</span>
-        <span class="fv-verdict-note">Protocol ref: 3,100 MB/s USB4/TB4 vs 17.9s 10Gbps fallback (920 MB/s), 53s–132s+ SMB NAS, 3+ min USB HDD.</span>
-      </div>
-      <div class="fv-verdict-item">
-        <span class="fv-verdict-label">NVMe Capacity (25% SLC)</span>
-        <span class="fv-verdict-val">1TB / 2TB / 4TB</span>
-        <span class="fv-verdict-note">1TB (~740 GB safe: 10–25 models), 2TB (~1.48 TB: multi-quant + 70B), 4TB (~2.97 TB: FP16 + RAG).</span>
-      </div>
-    </div>
-    <div class="fv-verdict-actions">
-      <a class="fv-verdict-link" href="#en-ssd-controls-heading">Calculate My NVMe Size ↓</a>
-      <a class="fv-verdict-link fv-verdict-link-secondary" href="#en-ssd-quick-answers">USB4 vs Internal vs NAS Table ↓</a>
-      <a class="fv-verdict-link fv-verdict-link-secondary" href="#en-ssd-cta-heading">40Gbps USB4 Enclosures ↓</a>
-    </div>
-  </aside>
 
   <CalculatorThreeTierRoutes lang="en" />
 
