@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) 外付けNVMe SSD選びとLLM保管設計';
-const pageDesc = '256GB/512GB内蔵SSDをGGUFモデルやキャッシュで圧迫しないための外付けNVMe SSD選定基準（USB4 40Gbps vs USB 3.2 Gen 2x2の10Gbpsフォールバック罠）と、モデル保管・Swap余白を守るストレージ配置設計を解説。';
+const seoTitle = 'M4 Mac mini外付けNVMe SSD設計｜USB4 40Gbps vs 10Gbps【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月版。256GB/512GB内蔵SSDをGGUF重みで圧迫しない外付けNVMe選定基準（MacのUSB3.2 10Gbps落ち罠 vs USB4 40Gbps）と12.42 GiB Swap余白を守る保管設計。';
 const canonicalPath = '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -51,7 +52,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-12-25',
     author: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -81,7 +82,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

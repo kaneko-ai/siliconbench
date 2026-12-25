@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "audit": "python3 scripts/seo_audit.py && python3 scripts/analyze_internal_link_graph.py",
+    "audit": "python3 scripts/seo_audit.py && python3 scripts/analyze_internal_link_graph.py && python3 scripts/validate_model_specs.py --check && python3 scripts/verify_url_canonical_lock.py",
     "check": "npm run build && npm run audit"
   },
   "dependencies": {

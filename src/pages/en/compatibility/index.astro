@@ -9,9 +9,9 @@ import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 const entries = buildAllCompatibilityEntries();
 const canonicalPath = '/en/compatibility/';
 const pageTitle = 'Apple Silicon × Open LLM 56-Config Compatibility Matrix | SiliconBench';
-const seoTitle = 'Apple Silicon Local LLM 56-Config Fit Matrix | SiliconBench';
+const seoTitle = 'Apple Silicon 56-Config LLM Matrix (Dec 2026) | SiliconBench';
 const pageDesc =
-  '56 Apple Silicon (M4/Pro/Max, 16GB–128GB) × open LLM configs: 4K–32K KV headroom, tok/s & power bills. Measured M4 16GB data separated from estimates.';
+  'Updated Dec 2026: 56 Apple Silicon (16GB-128GB) x 8 open LLM configs with 4K-32K KV headroom, tok/s & power cost. Measured 12.42 GiB M4 16GB baseline.';
 
 const faqItems = [
   {
@@ -36,6 +36,7 @@ const jsonLd = [
     isAccessibleForFree: true,
     isBasedOn: `${SITE_ORIGIN}/en/data/`,
     inLanguage: 'en',
+    dateModified: '2026-12-25',
     creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
     distribution: [
       {

@@ -8,8 +8,8 @@ import affiliateLinks from '../../../data/affiliates.json';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, FX_JPY_PER_USD, computeTco } from '../../../lib/vpsTco.js';
 
 const pageTitle = 'VPS vs Local Mac mini (M4) TCO & Break-Even Calculator (USD)';
-const seoTitle = 'VPS vs M4 Mac mini 3-Yr TCO & ROI Calculator | SiliconBench';
-const pageDesc = 'Compare M4 Mac mini vs 5 Japan VPS providers (6–36 months): set daily load, workload (bot, web app, local LLM) & USD/kWh to find break-even month.';
+const seoTitle = 'VPS vs M4 Mac mini 36-Mo TCO Calc (Dec 2026) | SiliconBench';
+const pageDesc = 'Updated Dec 2026: compare M4 Mac mini (16-32GB) + power vs 5 Japan VPS providers over 6-36 months by daily load & USD/kWh to find exact break-even month.';
 const canonicalPath = '/en/tools/vps-vs-local-mac-cost-calculator/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const pageUrl = new URL(canonicalPath, siteBase).toString();
@@ -53,6 +53,7 @@ const jsonLd = [
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Web',
     inLanguage: 'en',
+    dateModified: '2026-12-25',
     description: pageDesc,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [

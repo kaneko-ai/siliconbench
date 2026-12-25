@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
+import Dec2026ModelSpecSection from '../../components/Dec2026ModelSpecSection.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) Ollama・llama.cpp・MLX比較と選び方';
+const seoTitle = 'M4 Mac mini 16GB Ollama・llama.cpp・MLX比較【2026年12月】｜SiliconBench';
 const pageDesc =
-  'M4 Mac mini（16GB）の llama.cpp 実測基準（16.21 tok/s・Metal 12.42 GiB）を土台に、Ollama・llama.cpp・MLX の構造差と使い分け、モデル保管用 USB4 SSD・VPS 併用の判断基準を整理します。';
+  '2026年12月更新。M4 Mac mini 16GBのllama.cpp実測（16.21 tok/s・Metal上限12.42 GiB・ヒープ236 MB）を基点に、Ollama・llama.cpp・MLXのメモリ構造差と選び方を比較解説。';
 const canonicalPath = '/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -38,7 +40,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -59,7 +61,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"
@@ -205,6 +207,8 @@ const jsonLd = [
       summary="大型アルミ筐体がヒートシンクとして働く USB4 40Gbps エンクロージャ。大容量モデルの頻繁な読み込み・差し替えを想定する開発環境向けです（※単体未計測）。"
       recommendedFor="放熱性と長期的な安定運用を重視する方"
     />
+
+    <Dec2026ModelSpecSection lang="ja" variant="runtime" />
 
     <h2>4. 16GB の限界を超えた処理は国内 VPS へ逃がす</h2>
     <p>

@@ -6,7 +6,8 @@ import A8Slot from '../../components/A8Slot.astro';
 import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
 
 const pageTitle = 'Laravel for Rust × 国内 VPS 5社比較';
-const pageDesc = 'Laravel Rust公開ベータ（単一バイナリ・公開発表値※未実測）を軸に、国内VPS 5社の2GB帯月額（770〜2,033円・税込、2026-12-22確認）とMac mini併用構成を徹底比較します。';
+const seoTitle = 'Laravel for Rust×国内VPS 5社比較｜770円〜2GB帯【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月22日確認。Laravel Rust公開ベータ（単一バイナリ・公開発表値※未実測）と国内VPS 5社の2GB帯月額（770〜2,033円・税込）・M4 16GB実測16.21 tok/s併用構成を比較。';
 const canonicalPath = '/articles/laravel-for-rust-vs-php-japan-vps-5-providers-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -38,7 +39,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-22',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -86,7 +87,7 @@ const price2gbBySlug: Record<string, string> = Object.fromEntries(
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

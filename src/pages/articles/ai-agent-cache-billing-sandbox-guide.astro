@@ -4,7 +4,8 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'AIエージェントのキャッシュ課金とDocker隔離リスク対策ガイド';
-const pageDesc = 'Claude Code等のプロンプトキャッシュ失効によるAPI課金急増と、標準Dockerコンテナのカーネル共有リスク（間接プロンプトインジェクション対策）を整理し、低予算プランと強隔離サンドボックスを両立する設計パターンを解説。';
+const seoTitle = 'AIエージェントAPIキャッシュ課金とDocker隔離対策【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月版。Claude Code等のプロンプトキャッシュ失効によるAPI課金急増と標準Dockerのカーネル共有リスクを整理。月20ドル定額＋ローカル16GB Mac/強隔離VPS設計を解説。';
 const canonicalPath = '/articles/ai-agent-cache-billing-sandbox-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -53,7 +54,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-12-25',
     author: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -83,7 +84,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

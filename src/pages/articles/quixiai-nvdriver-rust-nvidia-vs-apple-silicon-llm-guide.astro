@@ -4,7 +4,8 @@ import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'QuixiAI「nvdriver」vs M4 Mac mini 比較';
-const pageDesc = 'M4 Mac mini (16GB) 一次実測（27B Q2_0 16.21 tok/s・Metal上限 12.42 GiB・150ラウンド熱警告 0件）と、Rust製オープンソース NVIDIA ドライバ QuixiAI nvdriver の公開仕様・未計測境界を比較整理します。';
+const seoTitle = 'QuixiAI nvdriver vs M4 Mac mini 16GB実測比較【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月検証。M4 Mac mini 16GB一次実測（Metal上限12.42 GiB・27B Q2_0 16.21 tok/s・150周熱警告0件）とRust製NVIDIAドライバQuixiAI nvdriver公開仕様・未計測境界を比較。';
 const canonicalPath = '/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -36,7 +37,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-12-02',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -57,7 +58,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

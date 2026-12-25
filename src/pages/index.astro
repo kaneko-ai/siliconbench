@@ -9,9 +9,9 @@ import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../lib/vpsTco.js';
 
-const pageTitle = 'SiliconBench｜ローカルAI・Apple Silicon・開発基盤の実測検証';
+const pageTitle = 'SiliconBench｜M4 16GB LLM実測16.21tok/s・56構成＆VPS比較【2026年12月】';
 const pageDesc =
-  'Apple Silicon Mac（M4 16GB実測基点）と国内VPS 5社の総保有コスト・推論速度・API損益分岐・USB4 SSD転送を比較試算できる独立検証メディア。実測値と未検証推定値を厳密分離して公開しています。';
+  '2026年12月更新。Apple M4 Mac mini 16GB一次実測（Metal上限12.42 GiB・27B Q2_0 16.21 tok/s）と56構成マトリクス・国内VPS 5社TCO・API損益を比較試算できる独立検証ラボ。';
 const canonicalPath = '/';
 const siteOrigin = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
@@ -105,8 +105,8 @@ const jsonLd = [
     name: 'SiliconBench',
     url: 'https://siliconbench.kanekiti1125.workers.dev/',
     inLanguage: 'ja',
-    description:
-      'クラウドAI課金の高騰を抑え、手元の Apple Silicon Mac と低コスト VPS で安定した開発・自動化基盤を運用するための実測ベンチマーク・設計検証メディア。',
+    dateModified: '2026-12-25',
+    description: pageDesc,
     publisher: {
       '@type': 'Organization',
       name: 'SiliconBench',

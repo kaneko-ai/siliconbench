@@ -4,7 +4,8 @@ import BenchmarkCharts from '../../components/BenchmarkCharts.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) ローカルLLM × API ハイブリッド常時運用';
-const pageDesc = 'M4 Mac mini (16GB) で27BローカルLLMを10.30→16.21 tok/s、ヒープ2,374→236 MBへ最適化した実測データと、追加費用0円で日次バッチを回すハイブリッド設計・16GB機の限界（StrataやMagnitude上位モデルが乗らない理由）を解説。';
+const seoTitle = 'M4 Mac mini 16GB LLM×APIハイブリッド｜16.21tok/s実測【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月版。M4 Mac mini 16GBで27B Q2_0を10.30→16.21 tok/s（+57.4%）・ヒープ2,374→236 MBへ最適化した実測データと、限界費用0円の日次バッチ併用設計を解説。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-hybrid-llm-guide/';
 
 const faqItems = [
@@ -43,7 +44,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-12-25',
     author: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -73,7 +74,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

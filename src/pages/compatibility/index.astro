@@ -8,9 +8,9 @@ import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
 const entries = buildAllCompatibilityEntries();
 const canonicalPath = '/compatibility/';
-const pageTitle = 'Apple Silicon × オープンLLM 56構成 互換性・速度・電気代マトリクス｜SiliconBench';
+const pageTitle = 'Apple Silicon×LLM 56構成一覧｜16〜128GB・12.42GiB【2026年12月】｜SiliconBench';
 const pageDesc =
-  'M4/M4 Pro/M4 Max（16GB〜128GB）× 主要オープンLLM 8モデルの互換性・KVキャッシュ余裕・推論速度・月額電気代を56ページ個別検証で網羅。実測（M4 16GB）と数式推算を明確に分離しています。';
+  '2026年12月版。M4/Pro/Max（16GB〜128GB）×オープンLLM 8モデル全56構成のKVキャッシュ余裕・速度tok/s・月額電気代を網羅比較。M4 16GB実測（12.42 GiB/16.21 tok/s）と推算を厳密分離。';
 
 const faqItems = [
   {
@@ -35,6 +35,7 @@ const jsonLd = [
     isAccessibleForFree: true,
     isBasedOn: `${SITE_ORIGIN}/data/`,
     inLanguage: 'ja',
+    dateModified: '2026-12-25',
     creator: { '@type': 'Organization', '@id': ORG_ID, name: 'SiliconBench' },
     distribution: [
       {

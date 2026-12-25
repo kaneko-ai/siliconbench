@@ -4,7 +4,8 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = 'M4 Mac mini 16GB vs 24GB LLM比較：動作境界とVPS分岐点';
-const pageDesc = 'M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s 実測）と 24GB を、1-bit/Q4/Q8 量子化別のモデル互換性・外付けNVMe＋VPS併用のコスト分岐点・未検証ポイントの切り分けから徹底比較します。';
+const seoTitle = 'M4 Mac mini 16GB vs 24GB比較｜12.42GiB実測とVPS分岐【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月検証。M4 Mac mini 16GB実測（Metal上限12.42 GiB・27B Q2_0 16.21 tok/s）vs 24GB（推定約18 GiB）を7B〜35B動作境界・外付けNVMe＋VPS併用コスト分岐で徹底比較。';
 const canonicalPath = '/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -51,7 +52,7 @@ const jsonLd = [
     description: pageDesc,
     inLanguage: 'ja',
     datePublished: '2026-11-29',
-    dateModified: '2026-11-29',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'SiliconBench' },
     publisher: { '@type': 'Organization', name: 'SiliconBench' },
     mainEntityOfPage: {
@@ -72,7 +73,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

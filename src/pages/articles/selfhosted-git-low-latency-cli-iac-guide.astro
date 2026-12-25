@@ -4,7 +4,8 @@ import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
 const pageTitle = '軽量VPSとMacで作るセルフホストGit・低遅延CLI・IaC構築';
-const pageDesc = '頻繁なGitHub障害による開発停止リスク、tmux/SSHやポーリング型TUIの1秒入力遅延問題、AWSコンソール手作業からのCDK移行停滞をまとめて解消する、軽量VPS×ローカルMacの独立開発基盤設計を解説。';
+const seoTitle = '軽量VPS×MacセルフホストGit・低遅延CLI・IaC設計【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月版。GitHub障害への二重Pushミラー対策・tmux/TUI 1秒入力遅延解消・AWS CDK 2層スタック移行を、国内軽量VPS（月額770円〜）×自宅M4 Mac mini独立基盤で解説。';
 const canonicalPath = '/articles/selfhosted-git-low-latency-cli-iac-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -56,7 +57,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-12-25',
     author: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -86,7 +87,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

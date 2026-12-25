@@ -545,14 +545,29 @@ export function buildAllCompatibilityEntries() {
       return candidates.find((c) => c.length >= 57 && c.length <= 60) || candidates[candidates.length - 1];
     })();
 
-    const descJa =
-      `${item.hw.nameJa}（Metal上限${item.hw.metalLimitGb}GiB${item.isMeasuredMetal ? '実測' : '推算'}）で ` +
-      `${item.model.name} ${item.model.quantLabel}（重み${item.model.weightsGb}GiB）を動かす互換性判定（${item.verdictLabelJa}）。` +
-      `4K余裕${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb}GiB・速度${basisWordJa}${item.headlineTokPerSec}tok/s・月額電気代¥${item.monthlyElectricityJpy}を比較。`;
-    const descEn =
-      `${item.hw.nameEn} (${item.hw.metalLimitGb} GiB Metal ${item.isMeasuredMetal ? 'measured' : 'est.'}): ` +
-      `${item.model.name} ${item.model.quantLabel} (${item.model.weightsGb} GiB) — ${item.verdictLabelEn}, ` +
-      `${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb} GiB 4K, ${item.headlineTokPerSec} tok/s, $${item.monthlyElectricityUsd}/mo.`;
+    const DEC2026_CTR_HW_TIERS = new Set(['m4-16gb', 'm4-24gb', 'm4-32gb', 'm4-pro-24gb', 'm4-pro-48gb', 'm4-max-64gb', 'm4-max-128gb']);
+    const useDec2026Ctr = DEC2026_CTR_HW_TIERS.has(item.hw.id);
+    const vEnShort = item.verdict === 'oom_vps'
+      ? 'OOM/Offload'
+      : item.verdict === 'swap_risk'
+        ? 'Swap Risk'
+        : item.verdict === 'tight_4k'
+          ? '4K Tight'
+          : 'Smooth Fit';
+    const descJa = useDec2026Ctr
+      ? `2026年12月｜${item.hw.shortLabel}（Metal ${item.hw.metalLimitGb}GiB${item.isMeasuredMetal ? '実測' : '推算'}）×` +
+        `${item.model.name} ${item.model.quantLabel}（${item.model.weightsGb}GiB）：${item.verdictLabelJa}、` +
+        `4K余裕${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb}GiB・${basisWordJa}${item.headlineTokPerSec}tok/s・電気代¥${item.monthlyElectricityJpy}/月（8モデル56構成）。`
+      : `${item.hw.nameJa}（Metal上限${item.hw.metalLimitGb}GiB${item.isMeasuredMetal ? '実測' : '推算'}）で ` +
+        `${item.model.name} ${item.model.quantLabel}（重み${item.model.weightsGb}GiB）を動かす互換性判定（${item.verdictLabelJa}）。` +
+        `4K余裕${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb}GiB・速度${basisWordJa}${item.headlineTokPerSec}tok/s・月額電気代¥${item.monthlyElectricityJpy}を比較。`;
+    const descEn = useDec2026Ctr
+      ? `Dec 2026: ${item.hw.shortLabel} (${item.hw.metalLimitGb} GiB Metal ${item.isMeasuredMetal ? 'meas.' : 'est.'}) x ` +
+        `${item.model.shortName} ${item.model.quantLabel} (${item.model.weightsGb} GiB) — ${vEnShort}, ` +
+        `${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb} GiB 4K, ${item.headlineTokPerSec} tok/s, $${item.monthlyElectricityUsd}/mo (8-LLM 56-config).`
+      : `${item.hw.nameEn} (${item.hw.metalLimitGb} GiB Metal ${item.isMeasuredMetal ? 'measured' : 'est.'}): ` +
+        `${item.model.name} ${item.model.quantLabel} (${item.model.weightsGb} GiB) — ${item.verdictLabelEn}, ` +
+        `${item.ctx4k.headroomGb >= 0 ? '+' : ''}${item.ctx4k.headroomGb} GiB 4K, ${item.headlineTokPerSec} tok/s, $${item.monthlyElectricityUsd}/mo.`;
 
     const withMeta = {
       ...item,

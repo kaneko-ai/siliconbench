@@ -6,7 +6,8 @@ import affiliateLinks from '../../data/affiliates.json';
 import radarSnapshot from '../../data/radarSnapshot.json';
 
 const pageTitle = 'AIボット急増の実態とCloudflare無料枠によるVPS防御ガイド';
-const pageDesc = `Cloudflare Radar 28日実測（世界Bot ${radarSnapshot.botClass.global.bot}%・日本 ${radarSnapshot.botClass.jp.bot}%）を根拠に、個人VPSとブログを守る無料WAF・robots.txt・静的配信分離構成を図解付きで解説します。`;
+const seoTitle = 'AIボット急増対策｜Cloudflare無料枠×軽量VPS防御【2026年12月】｜SiliconBench';
+const pageDesc = `2026年12月実測。Cloudflare Radar 28日統計（世界Bot ${radarSnapshot.botClass.global.bot}%・日本 ${radarSnapshot.botClass.jp.bot}%）を根拠に、1〜2GB軽量VPSとブログを守る無料WAF 5ルール・robots.txt・静的エッジ分離設計を解説。`;
 const canonicalPath = '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 
@@ -170,7 +171,7 @@ const jsonLd = [
     headline: pageTitle,
     description: pageDesc,
     datePublished: '2026-11-28',
-    dateModified: '2026-11-28',
+    dateModified: '2026-12-25',
     author: {
       '@type': 'Organization',
       name: 'SiliconBench',
@@ -200,7 +201,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="article"

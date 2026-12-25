@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
+import Dec2026ModelSpecSection from '../../components/Dec2026ModelSpecSection.astro';
 import measuredDataset from '../../../public/data/siliconbench-measured-v1.json';
 import { SITE_ORIGIN, ORG_ID } from '../../lib/geoSchema.js';
 
 const canonicalPath = '/data/';
-const pageTitle = '一次実測データ公開 JSON/CSV（v1）｜SiliconBench';
+const pageTitle = 'M4 16GB一次実測データ13件＋2026年12月仕様JSON/CSV｜CC-BY-4.0｜SiliconBench';
 const pageDesc =
-  'M4 Mac mini (16GB) で実機計測した Metal 作業上限 12.42 GiB・27B Q2_0 16.21 tok/s・150ラウンド耐久ログを CC-BY-4.0 の機械可読 JSON/CSV で公開。数式推算値は一切含めず厳密分離しています。';
+  '2026年12月公開。M4 Mac mini 16GB一次実測13件（Metal上限12.42 GiB・27B Q2_0 16.21 tok/s・150ラウンド熱警告0件）と検証済みモデル仕様をCC-BY-4.0のJSON/CSVで提供。推算値は完全分離。';
 
 const faqItems = [
   {
@@ -34,6 +35,7 @@ const jsonLd = [
     url: `${SITE_ORIGIN}/data/`,
     version: measuredDataset.version,
     datePublished: measuredDataset.published_at,
+    dateModified: '2026-12-25',
     license: measuredDataset.license,
     isAccessibleForFree: true,
     inLanguage: 'ja',
@@ -156,6 +158,8 @@ const bibtexSample = `@dataset{siliconbench_measured_v1_2026,
     </div>
 
     <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+
+    <Dec2026ModelSpecSection lang="ja" variant="dataset" />
 
     <h2>2. 実測データセット vs 数式ベース理論推算の境界ルール</h2>
     <div class="table-wrap">

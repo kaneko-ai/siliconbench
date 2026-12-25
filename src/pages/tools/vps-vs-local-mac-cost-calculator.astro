@@ -8,7 +8,8 @@ import affiliateLinks from '../../data/affiliates.json';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../../lib/vpsTco.js';
 
 const pageTitle = 'VPS vs ローカル Mac mini (M4) 総保有コスト・損益分岐点シミュレーター';
-const pageDesc = '利用期間（6〜36ヶ月）・1日の稼働時間・用途・電気代単価から、M4 Mac mini購入と国内VPS 5社の総保有コスト（TCO）および損益分岐月を即時試算・グラフ比較できる無料シミュレーターです。';
+const seoTitle = 'VPS 5社 vs M4 Mac mini TCO計算機｜6〜36ヶ月比較【2026年12月】｜SiliconBench';
+const pageDesc = '2026年12月価格確認済。M4 Mac mini（16〜32GB）購入＋電気代（待機6W目安）と国内VPS 5社（月額上限770円〜）の6〜36ヶ月総保有コスト（TCO）と損益分岐月を稼働時間・用途別に即時比較。';
 const canonicalPath = '/tools/vps-vs-local-mac-cost-calculator/';
 const siteBase = Astro.site ?? 'https://siliconbench.kanekiti1125.workers.dev';
 const pageUrl = new URL(canonicalPath, siteBase).toString();
@@ -51,6 +52,7 @@ const jsonLd = [
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Web',
     inLanguage: 'ja',
+    dateModified: '2026-12-25',
     description: pageDesc,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
     featureList: [
@@ -73,7 +75,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${pageTitle}｜SiliconBench`}
+  title={seoTitle}
   description={pageDesc}
   canonicalPath={canonicalPath}
   ogType="website"

@@ -69,8 +69,9 @@ const jsonLd = [
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'macOS, Web',
     inLanguage: 'en',
+    dateModified: '2026-12-25',
     description:
-      'Compare monthly Cloud LLM API spend (prompt caching included) vs. M4 Mac mini hybrid offload to calculate USD hardware payback month.',
+      'Updated Dec 2026: compare monthly Cloud LLM API spend (75% prompt cache discount) vs M4 16GB hybrid offload (12.42 GiB, 6W idle) to find USD payback month.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     featureList: [
       '3-persona workload presets (Solo Dev Light, Daily AI Agents, Heavy Team Batch)',
@@ -90,12 +91,12 @@ const jsonLd = [
     })),
   },
 ];
-const seoTitle = 'Cloud LLM API vs Mac mini ROI Calculator USD | SiliconBench';
+const seoTitle = 'Cloud LLM API vs Mac mini ROI Calc (Dec 2026) | SiliconBench';
 ---
 
 <BaseLayout
   title={seoTitle}
-  description="Model Cloud LLM API costs vs. a local M4 Mac mini hybrid setup (75% prompt cache discount, 6W idle ref) to find your exact USD payback month."
+  description="Updated Dec 2026: compare monthly Cloud LLM API spend (75% prompt cache discount) vs M4 16GB hybrid offload (12.42 GiB, 6W idle) to find USD payback month."
   canonicalPath="/en/tools/llm-api-vs-mac-mini-breakeven-calculator/"
   ogType="website"
   jsonLd={jsonLd}
