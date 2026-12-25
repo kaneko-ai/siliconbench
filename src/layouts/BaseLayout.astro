@@ -16,6 +16,7 @@ import type { PageKpi } from '../lib/pageChrome.js';
 import { getStaticPageVerdictSummary } from '../lib/verdictSummaries.js';
 import FooterTransmission from '../components/FooterTransmission.astro';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
+import { getCompatibilityEntry } from '../lib/compatibilityEngine.js';
 
 interface AlternateLink {
   lang: string;
@@ -146,6 +147,40 @@ const bodyHtml = chrome.bodyHtml;
 const breadcrumbItems = (buildBreadcrumbSchema({ canonicalPath, pageTitle: title, lang }).itemListElement ?? []) as { name: string; item: string }[];
 const crumbHref = (url: string) => { const u = new URL(url); return u.pathname + u.hash; };
 const showMobileToc = tocItems.length >= 2;
+
+const compatSlugMatch = canonicalPath.match(/^\/(?:en\/)?compatibility\/([^/]+)\/$/);
+const compatFoldEntry = compatSlugMatch ? getCompatibilityEntry(compatSlugMatch[1]) : null;
+const foldMaxScale = compatFoldEntry
+  ? Math.max(compatFoldEntry.ctx4k.totalRequiredGb, compatFoldEntry.hw.metalLimitGb, 16)
+  : 16;
+const foldRow1Label = compatFoldEntry
+  ? (isEn
+      ? `${compatFoldEntry.model.shortName}: ${compatFoldEntry.ctx4k.totalRequiredGb} GiB (4K)`
+      : `4K必要: ${compatFoldEntry.ctx4k.totalRequiredGb} GiB (${compatFoldEntry.headlineTokPerSec} tok/s)`)
+  : (isEn
+      ? 'M4 16GB 27B Q2: 7.37 GiB (16.21 t/s)'
+      : 'M4 16GB実測 27B Q2: 7.37 GiB (16.21t/s)');
+const foldRow2Label = compatFoldEntry
+  ? (isEn
+      ? `${compatFoldEntry.hw.shortLabel} Cap: ${compatFoldEntry.hw.metalLimitGb} GiB (${compatFoldEntry.headlineTokPerSec} t/s)`
+      : `${compatFoldEntry.hw.shortLabel} Metal上限: ${compatFoldEntry.hw.metalLimitGb} GiB`)
+  : (isEn
+      ? 'M4 16GB Metal Cap: 12.42 GiB (Measured)'
+      : 'M4 16GB Metal実測上限: 12.42 GiB');
+const foldBar1Val = compatFoldEntry ? compatFoldEntry.ctx4k.totalRequiredGb : 7.37;
+const foldBar2Val = compatFoldEntry ? compatFoldEntry.hw.metalLimitGb : 12.42;
+const foldBar1W = Math.max(14, Math.min(300, Math.round((foldBar1Val / foldMaxScale) * 300)));
+const foldBar2W = Math.max(14, Math.min(300, Math.round((foldBar2Val / foldMaxScale) * 300)));
+const foldBar1Color = compatFoldEntry && compatFoldEntry.ctx4k.totalRequiredGb > compatFoldEntry.hw.metalLimitGb ? '#991b1b' : '#065f46';
+const foldSvgAria = isEn
+  ? `Above-the-fold memory comparison: ${foldRow1Label} vs ${foldRow2Label}`
+  : `ファーストビューメモリ比較: ${foldRow1Label} 対 ${foldRow2Label}`;
+const foldCtaHref = chrome.kind === 'tool'
+  ? (isEn ? '/en/compatibility/' : '/compatibility/')
+  : (isEn ? '/en/tools/apple-silicon-llm-calculator/' : '/tools/apple-silicon-llm-calculator/');
+const foldCtaLabel = chrome.kind === 'tool'
+  ? (isEn ? 'Compare 56-Config LLM Matrix →' : '全56構成の動作・RAM早見表を見る →')
+  : (isEn ? 'Check RAM Fit in VRAM Calculator →' : '自分のMac構成をVRAM計算機で判定 →');
 ---
 
 <!doctype html>
@@ -257,6 +292,28 @@ const showMobileToc = tocItems.length >= 2;
         </nav>
         <p class="sb-page-eyebrow">{chrome.eyebrow}</p>
         {chrome.h1Html && <Fragment set:html={chrome.h1Html} />}
+        {chrome.kind !== 'policy' && (
+          <div class="sb-hero-fold-bar" data-ui="hero-fold-comparison">
+            <svg
+              class="sb-hero-fold-svg"
+              width="320"
+              height="68"
+              viewBox="0 0 320 68"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label={foldSvgAria}
+            >
+              <rect x="0.5" y="0.5" width="319" height="67" rx="2" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="10" y="19" fill="#0a0a0b" font-size="12.5" font-weight="700">{foldRow1Label}</text>
+              <rect x="10" y="24" width="300" height="7" rx="1" fill="#e2e8f0" />
+              <rect x="10" y="24" width={foldBar1W} height="7" rx="1" fill={foldBar1Color} />
+              <text x="10" y="49" fill="#334155" font-size="12.5" font-weight="600">{foldRow2Label}</text>
+              <rect x="10" y="54" width="300" height="7" rx="1" fill="#e2e8f0" />
+              <rect x="10" y="54" width={foldBar2W} height="7" rx="1" fill="#0369a1" />
+            </svg>
+            <a class="sb-hero-primary-cta" href={foldCtaHref}>{foldCtaLabel}</a>
+          </div>
+        )}
         {chrome.summary && (
           <div class="sb-quick-verdict-card" data-ui="3sec-summary-card">
             <p class="sb-page-summary">

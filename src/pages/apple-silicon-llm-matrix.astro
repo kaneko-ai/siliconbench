@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleBenchmarkViz from '../components/ArticleBenchmarkViz.astro';
+import Dec2026ModelSpecSection from '../components/Dec2026ModelSpecSection.astro';
 import AffiliateBox from '../components/AffiliateBox.astro';
 import A8Slot from '../components/A8Slot.astro';
 
@@ -289,6 +290,8 @@ const jsonLd = [
     <p>
       詳しい起動フラグ（<code>--cache-ram 0 --no-webui --no-slots --spec-type draft-mtp</code>）や不採用設定の検証ログは、ピラー記事「<a href="/articles/m4-mac-mini-16gb-hybrid-llm-guide/">M4 Mac mini (16GB) ローカルLLM × クラウドAPI ハイブリッド常時稼働ガイド</a>」にまとめています。
     </p>
+
+    <Dec2026ModelSpecSection lang="ja" variant="matrix" />
 
     <h2 id="tradeoffs">4. 正直なデメリット：Swap 発生時の極端な速度低下と世代差</h2>
     <div class="callout callout-warn">

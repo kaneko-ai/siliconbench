@@ -1,0 +1,154 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  DEC2026_MODEL_SPECS,
+  UNMEASURED_LABEL,
+  getDec2026LlmEntries,
+  getDec2026SpeculativeEntries,
+  renderBenchmarkValue,
+} from '../lib/modelSpecsDec2026.js';
+
+interface Props {
+  lang?: 'ja' | 'en';
+  variant?: 'dataset' | 'matrix' | 'runtime';
+}
+
+const { lang = 'ja', variant = 'dataset' } = Astro.props;
+const isEn = lang === 'en';
+const llmEntries = getDec2026LlmEntries();
+const specEntries = getDec2026SpeculativeEntries();
+
+const diagramsDir = join(process.cwd(), 'public', 'assets', 'diagrams');
+const quantSvg = readFileSync(join(diagramsDir, `dec2026-quant-size-vs-metal-cap-${lang}.svg`), 'utf8');
+const moeSvg = readFileSync(join(diagramsDir, `dec2026-moe-active-vs-total-params-${lang}.svg`), 'utf8');
+
+const headingMap = {
+  dataset: isEn
+    ? 'Dec 2026 Verified Architectural Spec Registry (Fail-Closed Unmeasured)'
+    : '2026年12月 検証済みモデル建築仕様レジストリ（未計測値はFail-Closed分離）',
+  matrix: '2026年12月 注目モデル公式仕様と16GB Metal上限（12.42 GiB）対比',
+  runtime: '2026年12月 新世代MoE・dflash-mlx投機デコードの公式仕様と未計測境界',
+};
+
+const leadMap = {
+  dataset: isEn
+    ? 'Architectural specs below are verified directly from official repositories (every attribute carries source_url and fetched_at). Hardware M4 16GB benchmarks are explicitly null until post-1/19 physical runs.'
+    : '下記は一次ソース（公式モデルカード／リポジトリ）から直接確認した建築仕様のみを収録し、全属性に source_url と fetched_at を付与しています。M4 16GB 実機ベンチマークは 1/19 以降の実測完了まで明示的に null として分離しています。',
+  matrix:
+    'MiniCPM5-15B-A2.5B（9.12 GB）・Qwen3.5-9B（5.68 GB）・GLM-4.7-Flash（18.3 GB）の公式量子化サイズを、M4 16GB 実測 Metal 上限 12.42 GiB と横並び比較しています。実測前の tok/s・Swap は一切推測せず未計測表記を徹底します。',
+  runtime:
+    'llama.cpp / MLX 向けに注目される MiniCPM5-15B-A2.5B・Qwen3.5-9B・GLM-4.7-Flash と、Apple Silicon MLX 向けブロック拡散投機デコード実装 dflash-mlx の公式確認済み仕様を整理しました。実機速度は 1/19 以降の計測予定です。',
+};
+
+const hostLabel = (url: string) => {
+  try {
+    const u = new URL(url);
+    return `${u.hostname}${u.pathname.split('/').slice(0, 3).join('/')}`;
+  } catch {
+    return url;
+  }
+};
+---
+
+<section class="sb-dec2026-section" data-section="dec2026-model-specs">
+  <h2>{headingMap[variant]}</h2>
+  <p class="sb-dec2026-lead">{leadMap[variant]}</p>
+
+  <div class="table-wrap">
+    <table class="sb-dec2026-table">
+      <thead>
+        <tr>
+          <th>{isEn ? 'Model' : 'モデル'}</th>
+          <th class="num">{isEn ? 'Total / Active' : '総数 / 活性'}</th>
+          <th class="num">{isEn ? 'Official Q4_K_M' : '公式Q4_K_M容量'}</th>
+          <th>{isEn ? 'License' : 'ライセンス'}</th>
+          <th>{isEn ? 'M4 16GB tok/s' : 'M4 16GB実測 tok/s'}</th>
+          <th>{isEn ? 'M4 16GB RAM / Swap' : 'M4 16GB RAM / Swap'}</th>
+          <th>{isEn ? 'Verified Source (UTC)' : '一次出典 (UTC確認)'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {llmEntries.map((entry) => {
+          const s = entry.specs;
+          const m4 = entry.hardware_benchmarks.m4_16gb;
+          return (
+            <tr>
+              <td>
+                <strong>{entry.name}</strong>
+                <div class="sb-dec2026-arch">{s.architecture.value}</div>
+              </td>
+              <td class="num">
+                {s.total_params_b.value.toFixed(1)}B / {s.active_params_b.value.toFixed(1)}B
+              </td>
+              <td class="num">
+                <strong>{s.official_quantization_size_gb.value} GB</strong>
+              </td>
+              <td><code>{s.license.value}</code></td>
+              <td>
+                <span class="sb-unmeasured-pill">{renderBenchmarkValue(m4.decode_tok_s, 'tok/s')}</span>
+              </td>
+              <td>
+                <span class="sb-unmeasured-pill">{renderBenchmarkValue(m4.swap_used_mb, 'MB')}</span>
+              </td>
+              <td>
+                <code>{hostLabel(s.total_params_b.source_url)}</code>
+                <div class="sb-dec2026-ts">{s.official_quantization_size_gb.fetched_at}</div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  {specEntries.map((item) => (
+    <div class="sb-dec2026-note">
+      <div class="sb-dec2026-note-head">
+        <strong>{item.name}</strong>
+        <span class="sb-dec2026-meta-tag">{item.specs.license.value}</span>
+        <span class="sb-unmeasured-pill">{renderBenchmarkValue(item.hardware_benchmarks.m4_16gb.decode_tok_s)}</span>
+      </div>
+      <p class="sb-dec2026-note-body">
+        {item.specs.speculative_decoding_note.value}
+      </p>
+      <p class="sb-dec2026-note-meta">
+        <code>{item.specs.total_params_b.value}B drafter</code> ·
+        <code>{item.specs.official_quantization_size_gb.value} GB ({item.specs.official_quantization_size_gb.format})</code> ·
+        <code>{hostLabel(item.specs.architecture.source_url)}</code> ·
+        <span>{item.specs.architecture.fetched_at}</span>
+      </p>
+    </div>
+  ))}
+
+  <div class="sb-dec2026-viz-grid">
+    <figure class="sb-dec2026-viz-card">
+      <div class="sb-dec2026-svg-frame" set:html={quantSvg} />
+      <figcaption class="sb-dec2026-caption">
+        {isEn
+          ? 'Fig A. Official Q4_K_M weight footprint vs. M4 16GB measured 12.42 GiB Metal ceiling.'
+          : '図A. 公式 Q4_K_M 重み容量と M4 16GB 実測 Metal 上限（12.42 GiB）の対比。'}
+      </figcaption>
+    </figure>
+    <figure class="sb-dec2026-viz-card">
+      <div class="sb-dec2026-svg-frame" set:html={moeSvg} />
+      <figcaption class="sb-dec2026-caption">
+        {isEn
+          ? 'Fig B. Active vs. total parameter footprint across Dec 2026 dense/MoE models & dflash-mlx.'
+          : '図B. 2026年12月モデル群（Dense / Sparse MoE）および dflash-mlx の活性対総パラメータ比。'}
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="sb-dec2026-actions">
+    <a class="sb-dec2026-btn" href="/data/siliconbench-model-specs-dec2026.json">
+      {isEn ? 'Inspect Verified Dec 2026 Spec JSON →' : 'Dec 2026 検証済み仕様 JSON を開く →'}
+    </a>
+    <a class="sb-dec2026-btn" href={`/assets/diagrams/dec2026-quant-size-vs-metal-cap-${lang}@2x.png`}>
+      {isEn ? 'Download 2x Retina PNG (Quant vs Metal) →' : '2x Retina PNG（容量対比図）を開く →'}
+    </a>
+    <a class="sb-dec2026-btn" href={`/assets/diagrams/dec2026-moe-active-vs-total-params-${lang}@2x.png`}>
+      {isEn ? 'Download 2x Retina PNG (Active vs Total) →' : '2x Retina PNG（活性パラメータ図）を開く →'}
+    </a>
+  </div>
+</section>

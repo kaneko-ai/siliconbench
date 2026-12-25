@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ArticleBenchmarkViz from '../../../components/ArticleBenchmarkViz.astro';
+import Dec2026ModelSpecSection from '../../../components/Dec2026ModelSpecSection.astro';
 import measuredDataset from '../../../../public/data/siliconbench-measured-v1.json';
 import { SITE_ORIGIN, ORG_ID } from '../../../lib/geoSchema.js';
 
@@ -160,6 +161,8 @@ const bibtexSample = `@dataset{siliconbench_measured_v1_2026,
     </div>
 
     <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+
+    <Dec2026ModelSpecSection lang="en" variant="dataset" />
 
     <h2>2. Measured Dataset vs. Formula Estimates Policy</h2>
     <div class="table-wrap">
