@@ -545,7 +545,7 @@ export function buildAllCompatibilityEntries() {
       return candidates.find((c) => c.length >= 57 && c.length <= 60) || candidates[candidates.length - 1];
     })();
 
-    const DEC2026_CTR_HW_TIERS = new Set(['m4-16gb', 'm4-24gb']);
+    const DEC2026_CTR_HW_TIERS = new Set(['m4-16gb', 'm4-24gb', 'm4-32gb', 'm4-pro-24gb', 'm4-pro-48gb']);
     const useDec2026Ctr = DEC2026_CTR_HW_TIERS.has(item.hw.id);
     const vEnShort = item.verdict === 'oom_vps'
       ? 'OOM/Offload'
