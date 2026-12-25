@@ -169,6 +169,7 @@ export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lan
  */
 export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '', llmoEntry = null, croFaqs = []) {
   const canonicalUrl = new URL(canonicalPath || '/', SITE_ORIGIN).toString();
+  const isEn = lang === 'en' || String(canonicalPath || '').startsWith('/en/');
   const orgRef = {
     '@type': 'Organization',
     '@id': ORG_ID,
@@ -179,12 +180,15 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
     '@type': 'Dataset',
     '@id': DATASET_ID,
     identifier: 'siliconbench-measured-v1',
-    name:
-      lang === 'en'
-        ? 'SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset'
-        : 'SiliconBench M4 Mac mini (16GB) ローカルLLM実測ベンチマークデータセット',
-    url: `${SITE_ORIGIN}${lang === 'en' ? '/en/data/' : '/data/'}`,
+    name: isEn
+      ? 'SiliconBench M4 Mac mini (16GB) Local LLM Physical Benchmark Dataset'
+      : 'SiliconBench M4 Mac mini (16GB) ローカルLLM実測ベンチマークデータセット',
+    description: isEn
+      ? 'CC-BY-4.0 empirical benchmark dataset on M4 Mac mini (16GB): 12.42 GiB Metal cap, 16.21 tok/s on 27B Q2_0, 0 thermal warnings (13 records).'
+      : 'Apple M4 Mac mini (16GB) 実機で計測した Metal 作業上限 12.42 GiB・27B Q2_0 推論 16.21 tok/s・150周連続耐久ログ全13件を収録した CC-BY-4.0 一次実測データセット。',
+    url: `${SITE_ORIGIN}${isEn ? '/en/data/' : '/data/'}`,
     license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { ...orgRef },
     distribution: [
       {
         '@type': 'DataDownload',
