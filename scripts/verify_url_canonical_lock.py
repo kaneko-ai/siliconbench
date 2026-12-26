@@ -30,42 +30,48 @@ OG_URL_RE_B = re.compile(r'<meta\b[^>]*content="([^"]*)"[^>]*property="og:url"',
 LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 
 
-def snapshot_dist(dist_dir: Path) -> dict[str, Any]:
+def snapshot_dist(
+    dist_dir: Path,
+    precomputed_routes: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
     """Extract sorted route metadata and sitemap locs from a built dist/ directory."""
     if not dist_dir.is_dir():
         raise FileNotFoundError(f"dist directory not found: {dist_dir}")
 
-    index_paths: list[str] = []
-    dist_str = str(dist_dir)
-    for cur_root, dirs, files in os.walk(dist_str):
-        dirs.sort()
-        if "index.html" in files:
-            index_paths.append(os.path.join(cur_root, "index.html"))
-    index_paths.sort()
+    if precomputed_routes is not None:
+        routes = precomputed_routes
+    else:
+        index_paths: list[str] = []
+        dist_str = str(dist_dir)
+        for cur_root, dirs, files in os.walk(dist_str):
+            dirs.sort()
+            if "index.html" in files:
+                index_paths.append(os.path.join(cur_root, "index.html"))
+        index_paths.sort()
 
-    routes: list[dict[str, str]] = []
-    prefix_len = len(dist_str.rstrip(os.sep)) + 1
-    for full in index_paths:
-        rel = full[prefix_len:].replace(os.sep, "/")
-        if os.path.basename(rel).startswith("google"):
-            continue
-        url_path = "/" if rel == "index.html" else f"/{rel.removesuffix('index.html')}"
-        with open(full, "rb") as fh:
-            raw = fh.read(16384).decode("utf-8", errors="ignore")
-        m_can = CANONICAL_RE.search(raw)
-        m_og = OG_URL_RE_A.search(raw) or OG_URL_RE_B.search(raw)
-        if "</head>" not in raw.lower() or m_can is None or m_og is None:
-            raw = Path(full).read_text(encoding="utf-8")
+        routes = []
+        prefix_len = len(dist_str.rstrip(os.sep)) + 1
+        for full in index_paths:
+            rel = full[prefix_len:].replace(os.sep, "/")
+            if os.path.basename(rel).startswith("google"):
+                continue
+            url_path = "/" if rel == "index.html" else f"/{rel.removesuffix('index.html')}"
+            with open(full, "rb") as fh:
+                raw = fh.read(16384).decode("utf-8", errors="ignore")
             m_can = CANONICAL_RE.search(raw)
             m_og = OG_URL_RE_A.search(raw) or OG_URL_RE_B.search(raw)
-        routes.append(
-            {
-                "rel_path": rel,
-                "url_path": url_path,
-                "canonical": html.unescape(m_can.group(1)).strip() if m_can else "",
-                "og_url": html.unescape(m_og.group(1)).strip() if m_og else "",
-            }
-        )
+            if "</head>" not in raw.lower() or m_can is None or m_og is None:
+                raw = Path(full).read_text(encoding="utf-8")
+                m_can = CANONICAL_RE.search(raw)
+                m_og = OG_URL_RE_A.search(raw) or OG_URL_RE_B.search(raw)
+            routes.append(
+                {
+                    "rel_path": rel,
+                    "url_path": url_path,
+                    "canonical": html.unescape(m_can.group(1)).strip() if m_can else "",
+                    "og_url": html.unescape(m_og.group(1)).strip() if m_og else "",
+                }
+            )
 
     sm_path = dist_dir / "sitemap-0.xml"
     if not sm_path.is_file():

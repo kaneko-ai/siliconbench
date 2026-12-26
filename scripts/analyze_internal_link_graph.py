@@ -200,20 +200,24 @@ def analyze_graph(
     dist_dir: Path,
     expected_count: int = EXPECTED_PAGE_COUNT,
     max_depth_limit: int = MAX_CLICK_DEPTH,
+    preextracted: list[tuple[str, str, list[str], list[str], list[str]]] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
-    dist_str = str(dist_dir)
-    prefix_len = len(dist_str.rstrip(os.sep)) + 1
-    page_jobs: list[tuple[str, str]] = []
-    for cur_root, dirs, files in os.walk(dist_str):
-        dirs.sort()
-        for fn in sorted(files):
-            if fn.endswith(".html"):
-                full = os.path.join(cur_root, fn)
-                rel = full[prefix_len:].replace(os.sep, "/")
-                page_jobs.append((rel_to_url(rel), full))
-    page_jobs.sort(key=lambda x: x[0])
+    if preextracted is not None:
+        extracted = preextracted
+    else:
+        dist_str = str(dist_dir)
+        prefix_len = len(dist_str.rstrip(os.sep)) + 1
+        page_jobs: list[tuple[str, str]] = []
+        for cur_root, dirs, files in os.walk(dist_str):
+            dirs.sort()
+            for fn in sorted(files):
+                if fn.endswith(".html"):
+                    full = os.path.join(cur_root, fn)
+                    rel = full[prefix_len:].replace(os.sep, "/")
+                    page_jobs.append((rel_to_url(rel), full))
+        page_jobs.sort(key=lambda x: x[0])
 
-    extracted = [x for x in _fork_map(_extract_page_links, page_jobs) if x is not None]
+        extracted = [x for x in _fork_map(_extract_page_links, page_jobs) if x is not None]
     known_urls = {x[0] for x in extracted}
     adj_all: dict[str, set[str]] = {u: set() for u in known_urls}
     adj_main: dict[str, set[str]] = {u: set() for u in known_urls}
