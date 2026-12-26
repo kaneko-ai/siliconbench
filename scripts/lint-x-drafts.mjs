@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency quarantine linter for SiliconBench X relaunch drafts.
+ * Zero-dependency quarantine linter for SiliconBench X relaunch drafts (Wave 3 hardened).
  *
  * Checks (violations === 0 required):
  *   1. Opening TOP3 section appears before the first fenced code block with 3 posts starting at 2026-12-28 00:00
- *   2. Exact 10 posts (6 ja + 4 en), 1 fenced block per post, declared X char count matches computed count
- *   3. Domain whitelist: only https://siliconbench.kanekiti1125.workers.dev real routes (url_canonical_lock.json & dist/) + UTM params; 0 /go/ paths
- *   4. Zero external ASP / shortener / cross-brand / retired literals (assembled dynamically to prevent self-triggers)
- *   5. Visible #PR / #ad disclosure position & X 23-char-URL-adjusted length (JA <= 140, EN <= 260)
- *   6. source_ref provenance files exist in repo + concrete metric/unit token present per post
- *   7. Language-partitioned character 3-gram Jaccard maxJ3 <= 0.15
+ *   2. Exact 10 posts (6 ja + 4 en), 1 fenced block per post, declared X weight matches computed official v3 weight
+ *   3. Official X weighted length (URL=23, half-width=1, full-width=2): JA <= 260/280, EN <= 245/280
+ *   4. Domain whitelist: only https://siliconbench.kanekiti1125.workers.dev real routes (url_canonical_lock.json & dist/) + UTM params; 0 /go/ paths
+ *   5. Zero external ASP / shortener / cross-brand / retired literals & zero forbidden hyperbole (dynamically assembled)
+ *   6. Fixed leading disclosure token: JA token[0] === '#PR', EN token[0] === '#ad'
+ *   7. Opening 10-char contiguous match ban (raw same-lang prefix & cross-post stripped body containment)
+ *   8. Hook triad: concrete metric+unit, explicit condition token, and provenance/measurement date tag
+ *   9. source_ref provenance files exist in repo + language-partitioned character 3-gram Jaccard maxJ3 <= 0.15
  */
 
 import fs from 'node:fs';
@@ -20,15 +22,20 @@ export const ALLOWED_ORIGIN = 'https://siliconbench.kanekiti1125.workers.dev';
 export const DEFAULT_DRAFTS_FILE = 'docs/distribution/x-launch-drafts-2026-12-28.md';
 export const DEFAULT_URL_LOCK = 'tests/fixtures/url_canonical_lock.json';
 export const TOP3_HEADING = '## 12/28 スマホ 1 タップ投下用 最優先 TOP3';
-export const JA_CHAR_LIMIT = 140;
-export const EN_CHAR_LIMIT = 260;
+export const SCALE_MAX = 280;
+export const JA_WEIGHT_LIMIT = 260;
+export const EN_WEIGHT_LIMIT = 245;
+export const JA_CHAR_LIMIT = JA_WEIGHT_LIMIT;
+export const EN_CHAR_LIMIT = EN_WEIGHT_LIMIT;
 export const URL_WEIGHT = 23;
 export const MAX_J3 = 0.15;
 
 const URL_RE = /https?:\/\/[^\s)>"'`]+/gi;
-const METRIC_UNIT_RE = /\d[\d,.]*\s*(?:GiB|GB\/s|GB|MB|Gbps|tok\/s|t\/s|VA|W|%|円|\$|B|s|kWh|rounds|tokens)/i;
+const METRIC_UNIT_RE = /\d[\d,.]*\s*(?:GiB|GB\/s|GB|MB|Gbps|tok\/s|t\/s|VA|W|%|円|\$|B|s|kWh|rounds|tokens|周|件|年)/i;
+const CONDITION_TOKEN_RE = /(?:M4\s*16GB|16GB|24GB|Q2_0|Q4_0|Q4_K_M|--cache-ram\s*0|draft-mtp|150周|102\s*rounds|rtk\s*1\.2\.1|USB4|TB4|40Gbps|1ヶ月契約|31円\/kWh|\$0\.17\/kWh|launchd|2GB\s*VPS)/i;
+const PROVENANCE_DATE_RE = /\[(?:実測|計測|耐久|検証|仕様確認|料金確認|Measured|Sweep|Verified|Pricing)\s*2026-\d{2}-\d{2}\]/;
 
-// Dynamically assembled tokens so OPSEC/AC scanners never self-trigger on this source file.
+// Dynamically assembled tokens so OPSEC/AC/hyperbole scanners never self-trigger on this source file.
 const FORBIDDEN_HOST_TOKENS = [
   ['a8', '.', 'net'].join(''),
   ['0', '.', 'gif'].join(''),
@@ -60,6 +67,40 @@ const FORBIDDEN_BRAND_TOKENS = [
   ['マネー', 'フォワード'].join(''),
 ];
 
+const FORBIDDEN_HYPERBOLE_PATTERNS = [
+  ['ja_cheapest', new RegExp(['最', '安'].join(''))],
+  ['ja_fastest', new RegExp(['最', '速'].join(''))],
+  ['ja_strongest', new RegExp(['最', '強'].join(''))],
+  ['ja_highest', new RegExp(['最', '高'].join(''))],
+  ['ja_absolute', new RegExp(['絶', '対'].join(''))],
+  ['ja_certain', new RegExp(['確', '実'].join(''))],
+  ['ja_complete_guide', new RegExp(['完全', '攻略'].join(''))],
+  ['ja_definitive', new RegExp(['決定', '版'].join(''))],
+  ['ja_overwhelming', new RegExp(['圧倒', '的'].join(''))],
+  ['ja_blazing', new RegExp(['爆', '速'].join(''))],
+  ['ja_only_choice', new RegExp(['一', '択'].join(''))],
+  ['ja_sole', new RegExp(['唯', '一'].join(''))],
+  ['ja_god_cospa', new RegExp(['神', 'コスパ'].join(''))],
+  ['ja_god_tool', new RegExp(['神', 'ツール'].join(''))],
+  ['ja_no1_dot', new RegExp(['No', '\\.', '1'].join(''), 'i')],
+  ['ja_no1_space', new RegExp(['No', '\\.\\s+', '1'].join(''), 'i')],
+  ['ja_number_one', new RegExp(['ナンバー', 'ワン'].join(''))],
+  ['ja_japan_no1', new RegExp(['日本', '一'].join(''))],
+  ['ja_industry_no1', new RegExp(['業界', '一'].join(''))],
+  ['en_hash_1', new RegExp(['#', '1\\b'].join(''))],
+  ['en_no_1', new RegExp(['\\bno', '\\.?\\s*1\\b'].join(''), 'i')],
+  ['en_cheapest', new RegExp(['\\bcheap', 'est\\b'].join(''), 'i')],
+  ['en_fastest', new RegExp(['\\bfast', 'est\\b'].join(''), 'i')],
+  ['en_best', new RegExp(['\\bbe', 'st\\b'].join(''), 'i')],
+  ['en_guaranteed', new RegExp(['\\bguaran', 'teed\\b'].join(''), 'i')],
+  ['en_ultimate', new RegExp(['\\bulti', 'mate\\b'].join(''), 'i')],
+  ['en_insane', new RegExp(['\\bins', 'ane\\b'].join(''), 'i')],
+  ['en_unbeatable', new RegExp(['\\bunbeat', 'able\\b'].join(''), 'i')],
+  ['en_flawless', new RegExp(['\\bflaw', 'less\\b'].join(''), 'i')],
+  ['en_always_works', new RegExp(['\\balways', '\\s+works\\b'].join(''), 'i')],
+  ['en_never_fails', new RegExp(['\\bnever', '\\s+fails\\b'].join(''), 'i')],
+];
+
 function escapeRegex(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -79,6 +120,15 @@ function findForbiddenInText(text) {
     } else if (lower.includes(tok.toLowerCase())) {
       hits.push(`brand:${tok}`);
     }
+  }
+  return hits;
+}
+
+function findHyperboleInText(text) {
+  const hits = [];
+  const input = String(text || '');
+  for (const [label, rx] of FORBIDDEN_HYPERBOLE_PATTERNS) {
+    if (rx.test(input)) hits.push(label);
   }
   return hits;
 }
@@ -109,14 +159,41 @@ export function charNgramJaccard(a, b, n = 3) {
   return inter / (sa.size + sb.size - inter);
 }
 
-export function computeXCharLength(text) {
-  const urls = text.match(URL_RE) || [];
-  const withoutUrls = text.replace(URL_RE, '');
+function codePointWeight(cp) {
+  if (
+    (cp >= 0x0000 && cp <= 0x10ff) ||
+    (cp >= 0x2000 && cp <= 0x200d) ||
+    (cp >= 0x2010 && cp <= 0x201f) ||
+    (cp >= 0x2032 && cp <= 0x2037)
+  ) {
+    return 1;
+  }
+  return 2;
+}
+
+/**
+ * Official X twitter-text v3 weighted character counter.
+ * NFC normalized; URLs count as 23; half-width ranges count as 1; all others count as 2.
+ */
+export function computeXWeightedLength(text) {
+  const nfc = String(text || '').normalize('NFC');
+  const urls = nfc.match(URL_RE) || [];
+  const withoutUrls = nfc.replace(URL_RE, '');
+  let xWeight = urls.length * URL_WEIGHT;
+  for (const ch of Array.from(withoutUrls)) {
+    xWeight += codePointWeight(ch.codePointAt(0));
+  }
   return {
-    xChars: Array.from(withoutUrls).length + urls.length * URL_WEIGHT,
+    xWeight,
+    xChars: xWeight,
+    headroom280: SCALE_MAX - xWeight,
     urls,
     bodyWithoutUrls: withoutUrls.replace(/\s+/g, ' ').trim(),
   };
+}
+
+export function computeXCharLength(text) {
+  return computeXWeightedLength(text);
 }
 
 function parsePostsFromMarkdown(markdown) {
@@ -134,7 +211,7 @@ function parsePostsFromMarkdown(markdown) {
 
     const langMatch = chunk.match(/^-\s*lang:\s*(ja|en)\s*$/m);
     const schedMatch = chunk.match(/^-\s*schedule_jst:\s*([^\n]+)$/m);
-    const xCharsMatch = chunk.match(/^-\s*x_chars:\s*(\d+)\/(\d+)\s*$/m);
+    const xWeightMatch = chunk.match(/^-\s*x_(?:weight|chars):\s*(\d+)\/(\d+)\s*$/m);
     const refMatch = chunk.match(/^-\s*source_ref:\s*([^\n]+)$/m);
     const blockMatches = [...chunk.matchAll(/```(?:text)?\r?\n([\s\S]*?)\r?\n```/g)];
 
@@ -144,8 +221,8 @@ function parsePostsFromMarkdown(markdown) {
       headingPos: start,
       lang: langMatch ? langMatch[1].trim() : '',
       scheduleJst: schedMatch ? schedMatch[1].trim() : '',
-      declaredXChars: xCharsMatch ? Number(xCharsMatch[1]) : null,
-      declaredLimit: xCharsMatch ? Number(xCharsMatch[2]) : null,
+      declaredXWeight: xWeightMatch ? Number(xWeightMatch[1]) : null,
+      declaredLimit: xWeightMatch ? Number(xWeightMatch[2]) : null,
       sourceRefs: refMatch
         ? refMatch[1].split(',').map((s) => s.trim()).filter(Boolean)
         : [],
@@ -174,17 +251,10 @@ function routeExistsInDist(distDir, urlPath) {
 }
 
 function checkDisclosurePosition(text, lang) {
-  const tags = lang === 'ja' ? ['#PR'] : ['#ad', '#PR'];
   const tokens = text.trim().split(/\s+/);
   if (tokens.length === 0) return false;
-  if (tags.includes(tokens[0])) return true;
-
-  // Fallback allowed: standalone tag immediately before the trailing URL (not buried after >1 hashtag).
-  const urlIdx = tokens.findIndex((t) => /^https?:\/\//i.test(t));
-  if (urlIdx >= 1 && tags.includes(tokens[urlIdx - 1])) {
-    const hashtagsBefore = tokens.slice(0, urlIdx - 1).filter((t) => t.startsWith('#'));
-    return hashtagsBefore.length <= 1;
-  }
+  if (lang === 'ja') return tokens[0] === '#PR';
+  if (lang === 'en') return tokens[0] === '#ad';
   return false;
 }
 
@@ -267,6 +337,7 @@ export function lintXDraftsMarkdown(
 
   const jaPosts = [];
   const enPosts = [];
+  const allEntries = [];
   const seenIds = new Set();
   const postSummaries = [];
 
@@ -291,16 +362,16 @@ export function lintXDraftsMarkdown(
     }
 
     const body = post.blocks[0];
-    const { xChars, urls, bodyWithoutUrls } = computeXCharLength(body);
-    const limit = post.lang === 'ja' ? JA_CHAR_LIMIT : EN_CHAR_LIMIT;
+    const { xWeight, headroom280, urls, bodyWithoutUrls } = computeXWeightedLength(body);
+    const limit = post.lang === 'ja' ? JA_WEIGHT_LIMIT : EN_WEIGHT_LIMIT;
 
-    if (post.declaredXChars === null || post.declaredLimit === null) {
-      violations.push(`${post.id}: MISSING_DECLARED_X_CHARS`);
-    } else if (post.declaredXChars !== xChars || post.declaredLimit !== limit) {
-      violations.push(`${post.id}: DECLARED_X_CHARS_MISMATCH declared=${post.declaredXChars}/${post.declaredLimit} computed=${xChars}/${limit}`);
+    if (post.declaredXWeight === null || post.declaredLimit === null) {
+      violations.push(`${post.id}: MISSING_DECLARED_X_WEIGHT`);
+    } else if (post.declaredXWeight !== xWeight || post.declaredLimit !== SCALE_MAX) {
+      violations.push(`${post.id}: DECLARED_X_WEIGHT_MISMATCH declared=${post.declaredXWeight}/${post.declaredLimit} computed=${xWeight}/${SCALE_MAX}`);
     }
-    if (xChars > limit) {
-      violations.push(`${post.id}: X_CHAR_LIMIT_EXCEEDED ${xChars}/${limit}`);
+    if (xWeight > limit) {
+      violations.push(`${post.id}: X_WEIGHT_LIMIT_EXCEEDED ${xWeight}/${SCALE_MAX} (limit=${limit})`);
     }
     if (!checkDisclosurePosition(body, post.lang)) {
       violations.push(`${post.id}: MISSING_OR_BURIED_PR_AD_DISCLOSURE`);
@@ -310,6 +381,15 @@ export function lintXDraftsMarkdown(
     }
     if (!METRIC_UNIT_RE.test(bodyWithoutUrls)) {
       violations.push(`${post.id}: MISSING_CONCRETE_METRIC_UNIT`);
+    }
+    if (!CONDITION_TOKEN_RE.test(bodyWithoutUrls)) {
+      violations.push(`${post.id}: MISSING_CONDITION_TOKEN`);
+    }
+    if (!PROVENANCE_DATE_RE.test(bodyWithoutUrls)) {
+      violations.push(`${post.id}: MISSING_SOURCE_OR_DATE_TAG`);
+    }
+    for (const hLabel of findHyperboleInText(bodyWithoutUrls)) {
+      violations.push(`${post.id}: FORBIDDEN_HYPERBOLE ${hLabel}`);
     }
     if (post.sourceRefs.length === 0) {
       violations.push(`${post.id}: MISSING_SOURCE_REF`);
@@ -329,10 +409,54 @@ export function lintXDraftsMarkdown(
       violations.push(`${post.id}: FORBIDDEN_TOKEN_BODY ${hit}`);
     }
 
-    const entry = { id: post.id, lang: post.lang, xChars, limit, bodyWithoutUrls, g3: charNgrams(bodyWithoutUrls, 3) };
+    const strippedBody = bodyWithoutUrls.replace(/^#(?:PR|ad)\s+/, '');
+    const open10 = Array.from(strippedBody).slice(0, 10).join('');
+    const raw10 = Array.from(bodyWithoutUrls).slice(0, 10).join('');
+    if (Array.from(strippedBody).length < 10) {
+      violations.push(`${post.id}: OPENING_10CHAR_DUPLICATE body_shorter_than_10`);
+    }
+
+    const entry = {
+      id: post.id,
+      lang: post.lang,
+      xWeight,
+      limit,
+      headroom280,
+      bodyWithoutUrls,
+      strippedBody,
+      open10,
+      raw10,
+      g3: charNgrams(bodyWithoutUrls, 3),
+    };
+    allEntries.push(entry);
     if (post.lang === 'ja') jaPosts.push(entry);
     else enPosts.push(entry);
-    postSummaries.push({ id: post.id, lang: post.lang, xChars, limit, urlCount: urls.length, sourceRefCount: post.sourceRefs.length });
+    postSummaries.push({
+      id: post.id,
+      lang: post.lang,
+      xWeight,
+      scaleMax: SCALE_MAX,
+      limit,
+      headroom280,
+      open10,
+      urlCount: urls.length,
+      sourceRefCount: post.sourceRefs.length,
+    });
+  }
+
+  // Opening 10-char contiguous match ban (cross-post stripped containment + same-lang raw prefix)
+  for (let i = 0; i < allEntries.length; i += 1) {
+    for (let j = i + 1; j < allEntries.length; j += 1) {
+      const a = allEntries[i];
+      const b = allEntries[j];
+      const sameLangRawDup = a.lang === b.lang && a.raw10 === b.raw10;
+      const strippedContain =
+        (a.open10.length === 10 && b.strippedBody.includes(a.open10)) ||
+        (b.open10.length === 10 && a.strippedBody.includes(b.open10));
+      if (sameLangRawDup || strippedContain) {
+        violations.push(`OPENING_10CHAR_DUPLICATE: ${a.id}<->${b.id} open10="${a.open10}"/"${b.open10}"`);
+      }
+    }
   }
 
   if (expectedJa !== null && jaPosts.length !== expectedJa) {
@@ -342,7 +466,7 @@ export function lintXDraftsMarkdown(
     violations.push(`EN_POST_COUNT: expected ${expectedEn}, got ${enPosts.length}`);
   }
 
-  // Rule 7: Language-partitioned character 3-gram Jaccard <= 0.15
+  // Language-partitioned character 3-gram Jaccard <= 0.15
   const jaccardStats = {};
   for (const [lang, group] of [['ja', jaPosts], ['en', enPosts]]) {
     let maxJ3 = 0;
@@ -415,8 +539,11 @@ function main() {
     fs.writeFileSync(jsonOut, JSON.stringify(report, null, 2) + '\n', 'utf8');
   }
 
+  const maxJaW = Math.max(0, ...report.posts.filter((p) => p.lang === 'ja').map((p) => p.xWeight));
+  const maxEnW = Math.max(0, ...report.posts.filter((p) => p.lang === 'en').map((p) => p.xWeight));
   console.log(
     `LINT_X: ${report.status} posts=${report.postsChecked} ja=${report.jaCount} en=${report.enCount} ` +
+    `ja_maxW=${maxJaW}/${SCALE_MAX}(lim=${JA_WEIGHT_LIMIT}) en_maxW=${maxEnW}/${SCALE_MAX}(lim=${EN_WEIGHT_LIMIT}) ` +
     `ja_maxJ3=${report.jaccard.ja.maxJ3} en_maxJ3=${report.jaccard.en.maxJ3} violations=${report.violationCount}`,
   );
   if (report.violationCount > 0) {
