@@ -54,12 +54,17 @@ export function resolveClarityId(rawEnvValue) {
  * 3. outbound_affiliate_click: 外側 [data-cta-zone] 委譲による外部提携リンククリック
  * 4. scroll_depth: 25 / 50 / 75 / 90% スクロール到達マイルストーン
  */
+const _telemetryCache = new Map();
+
 export function buildTelemetryInlineScript(options = {}) {
   const ga4Id = GA4_ID_RE.test(String(options.ga4Id ?? '').trim())
     ? String(options.ga4Id).trim()
     : '';
   const clarityId = resolveClarityId(options.clarityProjectId);
   const prodHost = String(options.prodHostname ?? PROD_HOSTNAME).trim().toLowerCase();
+  const cacheKey = `${ga4Id}|${clarityId}|${prodHost}`;
+  const cached = _telemetryCache.get(cacheKey);
+  if (cached !== undefined) return cached;
 
   // 正規表現検証済みの測定 ID を完全 URL リテラルとして埋め込み、生 HTML での GA4 検出と本番発火を両立する
   const ga4Url = ga4Id ? `https://www.googletagmanager.com/gtag/js?id=${ga4Id}` : '';
@@ -72,7 +77,7 @@ export function buildTelemetryInlineScript(options = {}) {
     ? `if(isProd){var m=function(r){var ns=r.querySelectorAll('input,textarea,select,[contenteditable]');for(var i=0;i<ns.length;i++)ns[i].setAttribute('data-clarity-mask','true');};if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',function(){m(doc);});}else{m(doc);}doc.addEventListener('focusin',function(e){if(e.target&&e.target.setAttribute&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.target.setAttribute('data-clarity-mask','true');},true);win.clarity=win.clarity||function(){(win.clarity.q=win.clarity.q||[]).push(arguments);};var cs=doc.createElement('script');cs.async=1;cs.src=${JSON.stringify(clarityUrl)};doc.head.appendChild(cs);}`
     : '';
 
-  return [
+  const scriptOut = [
     '(function(){',
     'var win=window,doc=document;',
     `var isProd=win.location&&String(win.location.hostname||'').toLowerCase()===${JSON.stringify(prodHost)};`,
@@ -101,4 +106,8 @@ export function buildTelemetryInlineScript(options = {}) {
     'if(doc.readyState==="loading"){doc.addEventListener("DOMContentLoaded",bindObs);}else{bindObs();}',
     '})();',
   ].join('');
+  // Return cached string on subsequent identical calls during static build
+  const result = scriptOut;
+  _telemetryCache.set(cacheKey, result);
+  return result;
 }

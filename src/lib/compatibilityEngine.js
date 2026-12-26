@@ -308,6 +308,8 @@ const VERDICT_META = {
 };
 
 let _cachedMatrix = null;
+let _cachedBySlug = null;
+let _cachedPeersByModel = null;
 
 /**
  * 全 56 構成（7 ハード × 8 モデル）の計算結果・相互リンク・FAQ を生成して返す。
@@ -586,9 +588,25 @@ export function buildAllCompatibilityEntries() {
   });
 
   _cachedMatrix = enriched;
+  _cachedBySlug = new Map(enriched.map((e) => [e.slug, e]));
+  _cachedPeersByModel = new Map();
+  for (const e of enriched) {
+    let list = _cachedPeersByModel.get(e.model.id);
+    if (!list) {
+      list = [];
+      _cachedPeersByModel.set(e.model.id, list);
+    }
+    list.push(e);
+  }
   return enriched;
 }
 
 export function getCompatibilityEntry(slug) {
-  return buildAllCompatibilityEntries().find((e) => e.slug === slug) ?? null;
+  if (!_cachedBySlug) buildAllCompatibilityEntries();
+  return _cachedBySlug.get(slug) ?? null;
+}
+
+export function getPeersByModelId(modelId) {
+  if (!_cachedPeersByModel) buildAllCompatibilityEntries();
+  return _cachedPeersByModel.get(modelId) ?? [];
 }

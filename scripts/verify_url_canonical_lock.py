@@ -12,9 +12,9 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,7 @@ DEFAULT_LOCK = REPO_ROOT / "tests" / "fixtures" / "url_canonical_lock.json"
 CANONICAL_RE = re.compile(r'<link\b[^>]*rel="canonical"[^>]*href="([^"]*)"', re.IGNORECASE)
 OG_URL_RE_A = re.compile(r'<meta\b[^>]*property="og:url"[^>]*content="([^"]*)"', re.IGNORECASE)
 OG_URL_RE_B = re.compile(r'<meta\b[^>]*content="([^"]*)"[^>]*property="og:url"', re.IGNORECASE)
+LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 
 
 def snapshot_dist(dist_dir: Path) -> dict[str, Any]:
@@ -34,15 +35,29 @@ def snapshot_dist(dist_dir: Path) -> dict[str, Any]:
     if not dist_dir.is_dir():
         raise FileNotFoundError(f"dist directory not found: {dist_dir}")
 
+    index_paths: list[str] = []
+    dist_str = str(dist_dir)
+    for cur_root, dirs, files in os.walk(dist_str):
+        dirs.sort()
+        if "index.html" in files:
+            index_paths.append(os.path.join(cur_root, "index.html"))
+    index_paths.sort()
+
     routes: list[dict[str, str]] = []
-    for p in sorted(dist_dir.rglob("index.html")):
-        if p.name.startswith("google"):
+    prefix_len = len(dist_str.rstrip(os.sep)) + 1
+    for full in index_paths:
+        rel = full[prefix_len:].replace(os.sep, "/")
+        if os.path.basename(rel).startswith("google"):
             continue
-        rel = p.relative_to(dist_dir).as_posix()
         url_path = "/" if rel == "index.html" else f"/{rel.removesuffix('index.html')}"
-        raw = p.read_text(encoding="utf-8")
+        with open(full, "rb") as fh:
+            raw = fh.read(16384).decode("utf-8", errors="ignore")
         m_can = CANONICAL_RE.search(raw)
         m_og = OG_URL_RE_A.search(raw) or OG_URL_RE_B.search(raw)
+        if "</head>" not in raw.lower() or m_can is None or m_og is None:
+            raw = Path(full).read_text(encoding="utf-8")
+            m_can = CANONICAL_RE.search(raw)
+            m_og = OG_URL_RE_A.search(raw) or OG_URL_RE_B.search(raw)
         routes.append(
             {
                 "rel_path": rel,
@@ -55,10 +70,8 @@ def snapshot_dist(dist_dir: Path) -> dict[str, Any]:
     sm_path = dist_dir / "sitemap-0.xml"
     if not sm_path.is_file():
         raise FileNotFoundError(f"sitemap-0.xml not found in {dist_dir}")
-    tree = ET.parse(sm_path)
-    root = tree.getroot()
-    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    sitemap_locs = sorted(el.text.strip() for el in root.findall("sm:url/sm:loc", ns) if el.text)
+    sm_text = sm_path.read_text(encoding="utf-8")
+    sitemap_locs = sorted(html.unescape(m).strip() for m in LOC_RE.findall(sm_text) if m.strip())
 
     return {
         "page_count": len(routes),
