@@ -79,6 +79,7 @@ LINK_KEY_PATTERN = re.compile(r'linkKey\s*=\s*["\']([^"\']+)["\']')
 
 # Jason Zhu 式 跨ページ同質化チェック（Sameness Test）と追加品質ゲートのしきい値
 SAMENESS_THRESHOLD = 0.72
+TITLE_CANNIBALIZATION_WARN_THRESHOLD = 0.50
 TITLE_MAX_WIDTH_JA = 84
 TITLE_MAX_LEN_EN = 78
 
@@ -666,7 +667,8 @@ _TITLE_STOPWORDS = frozenset({"siliconbench", "the", "and", "for", "with", "guid
 
 
 def _title_tokens(title: str) -> set[str]:
-    clean = title.split("｜", 1)[0].split("|", 1)[0]
+    clean = re.sub(r"\s*(?:｜|\|)\s*SiliconBench\s*$", "", title).strip()
+    clean = re.sub(r"^SiliconBench\s*(?:｜|\|)\s*", "", clean).strip()
     tokens: set[str] = set()
     for m in re.findall(r"[a-z0-9]{2,}", clean.lower()):
         if m not in _TITLE_STOPWORDS:
@@ -1432,7 +1434,7 @@ def check_title_duplicates_and_cannibalization(
             if lang_a != lang_b or not tb:
                 continue
             sim = len(ta & tb) / len(ta | tb)
-            if sim >= 0.70:
+            if sim >= TITLE_CANNIBALIZATION_WARN_THRESHOLD:
                 warnings.append(
                     f"[{lang_a}] タイトル類似度 {sim:.2f}: {path_a} <-> {path_b}"
                 )

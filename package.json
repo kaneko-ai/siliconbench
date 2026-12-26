@@ -10,7 +10,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "audit": "python3 scripts/seo_audit.py && python3 scripts/analyze_internal_link_graph.py && python3 scripts/validate_model_specs.py --check && python3 scripts/verify_url_canonical_lock.py",
-    "check": "npm run build && npm run audit"
+    "check": "npm run build && npm run audit",
+    "lint:x": "node scripts/lint-x-drafts.mjs",
+    "diagnose:gsc": "node scripts/diagnose-gsc-0click.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.0",

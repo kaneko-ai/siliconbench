@@ -414,15 +414,15 @@ export function buildAllCompatibilityEntries() {
   'm4-max-128gb': { ja: 'M4 Max 128GB', en: 'M4 Max 128GB' },
 };
   const MODEL_TITLE_TAGS = {
-  'bonsai-25-27b-q2-0-mtp': { ja: 'Bonsai 27B Q2', en: 'Bonsai 27B Q2' },
-  'qwen25-7b-q4-k-m': { ja: 'Qwen 2.5 7B Q4', en: 'Qwen 2.5 7B Q4' },
-  'qwen25-14b-q4-k-m': { ja: 'Qwen 2.5 14B Q4', en: 'Qwen 2.5 14B Q4' },
-  'deepseek-r1-14b-q4-k-m': { ja: 'R1 14B Q4', en: 'R1 14B Q4' },
-  'gemma-3-27b-q4-k-m': { ja: 'Gemma 3 27B Q4', en: 'Gemma 3 27B Q4' },
-  'qwen25-32b-q4-k-m': { ja: 'Qwen 2.5 Coder 32B', en: 'Qwen 2.5 Coder 32B' },
-  'deepseek-r1-32b-q8-0': { ja: 'R1 32B Q8', en: 'R1 32B Q8' },
-  'llama-33-70b-q4-k-m': { ja: 'Llama 3.3 70B Q4', en: 'Llama 3.3 70B Q4' },
-};
+    'bonsai-25-27b-q2-0-mtp': { ja: 'Bonsai 27B Q2', en: 'Bonsai 27B Q2' },
+    'qwen25-7b-q4-k-m': { ja: 'Qwen 2.5 7B Q4', en: 'Qwen2.5 7B Q4' },
+    'qwen25-14b-q4-k-m': { ja: 'Qwen 2.5 14B Q4', en: 'Qwen2.5 14B Q4' },
+    'deepseek-r1-14b-q4-k-m': { ja: 'R1 14B Q4', en: 'DeepSeek R1 14B Q4' },
+    'gemma-3-27b-q4-k-m': { ja: 'Gemma 3 27B Q4', en: 'Gemma 3 27B Q4' },
+    'qwen25-32b-q4-k-m': { ja: 'Qwen 2.5 Coder 32B Q4', en: 'Qwen2.5 Coder 32B Q4' },
+    'deepseek-r1-32b-q8-0': { ja: 'R1 32B Q8', en: 'DeepSeek R1 32B Q8' },
+    'llama-33-70b-q4-k-m': { ja: 'Llama 3.3 70B Q4', en: 'Llama 3.3 70B Q4' },
+  };
 
   // 全 56 件へ相互リンク・代替案・固有タイトル・FAQ を付与
   const enriched = preliminary.map((item, idx) => {
@@ -452,26 +452,14 @@ export function buildAllCompatibilityEntries() {
       }));
 
     const alternatives = buildDynamicAlternatives(item.hw, item.model, item.verdict, preliminary);
-    const vMeta = VERDICT_META[item.verdict];
     const basisWordJa = item.isMeasuredFull ? '実測' : '推算';
     const basisWordEn = item.isMeasuredFull ? 'Meas' : 'Est';
     const hwTag = HW_TITLE_TAGS[item.hw.id];
     const mTag = MODEL_TITLE_TAGS[item.model.id];
     const headroomNum = item.ctx4k.headroomGb;
-    const headroomTagJa = headroomNum >= 0 ? `残${headroomNum}G` : `超${Math.abs(headroomNum)}G`;
-    const headroomTagEn = headroomNum >= 0 ? `Gap+${headroomNum}G` : `Over${Math.abs(headroomNum)}G`;
-    const beTagJa = item.verdict === 'oom_vps'
-      ? 'VPS併'
-      : item.vpsBest.breakEvenMonth
-        ? `${item.vpsBest.breakEvenMonth}ヶ月元取`
-        : `${item.maxSafeContextK}K安全`;
-    const beTagEn = item.verdict === 'oom_vps'
-      ? 'Offload'
-      : item.vpsBest.breakEvenMonth
-        ? `ROI-M${item.vpsBest.breakEvenMonth}`
-        : `${item.maxSafeContextK}KSafe`;
 
-    // 28-pattern Latin-style rotation keeping suffix-stripped char 2/3-gram Jaccard < 0.65 across all 161 pages.
+    // 56 unique boilerplate-free patterns keeping title_j2_max < 0.50 across all 161 pages
+    // and front-loading model + quantization + metric within the first 35-40 characters.
     const HW_IDS_ORDER = ['m4-16gb', 'm4-24gb', 'm4-32gb', 'm4-pro-24gb', 'm4-pro-48gb', 'm4-max-64gb', 'm4-max-128gb'];
     const MODEL_IDS_ORDER = [
       'bonsai-25-27b-q2-0-mtp',
@@ -483,118 +471,183 @@ export function buildAllCompatibilityEntries() {
       'deepseek-r1-32b-q8-0',
       'llama-33-70b-q4-k-m',
     ];
-    const MODEL_EN_SHORT = {
-      'bonsai-25-27b-q2-0-mtp': 'Bonsai 27B Q2',
-      'qwen25-7b-q4-k-m': 'Qwen2.5 7B Q4',
-      'qwen25-14b-q4-k-m': 'Qwen2.5 14B Q4',
-      'deepseek-r1-14b-q4-k-m': 'DeepSeek R1 14B',
-      'gemma-3-27b-q4-k-m': 'Gemma 3 27B Q4',
-      'qwen25-32b-q4-k-m': 'Qwen2.5 Coder 32B',
-      'deepseek-r1-32b-q8-0': 'DeepSeek R1 32B Q8',
-      'llama-33-70b-q4-k-m': 'Llama 3.3 70B Q4',
-    };
     const hi = HW_IDS_ORDER.indexOf(item.hw.id);
     const mi = MODEL_IDS_ORDER.indexOf(item.model.id);
-    const pat = (hi * 8 + mi) % 28;
-    const hJa = hwTag.ja;
+    const k = hi * 8 + mi;
+    const h = hwTag.ja;
     const mJa = mTag.ja;
-    const hEn = hwTag.en;
-    const mEn = MODEL_EN_SHORT[item.model.id];
+    const mEn = mTag.en;
+    const bJa = basisWordJa;
+    const bEn = basisWordEn;
     const spd = item.headlineTokPerSec;
     const cap = item.hw.metalLimitGb;
-    const req4 = item.ctx4k.totalRequiredGb;
-    const req16 = item.ctx16k.totalRequiredGb;
-    const wGb = item.model.weightsGb;
-    const bw = item.hw.bandwidthGbPerSec ?? [120, 120, 120, 273, 273, 546, 546][hi];
-    const gapJa = headroomNum >= 0 ? `余+${headroomNum}G` : `欠${Math.abs(headroomNum)}G`;
-    const gapEn = headroomNum >= 0 ? `+${headroomNum}G` : `-${Math.abs(headroomNum)}G`;
-    const ctxK = `${item.maxSafeContextK}K`;
+    const r4 = item.ctx4k.totalRequiredGb;
+    const r8 = item.ctx8k.totalRequiredGb;
+    const r16 = item.ctx16k.totalRequiredGb;
+    const r32 = item.ctx32k.totalRequiredGb;
+    const w = item.model.weightsGb;
+    const bw = item.hw.bandwidthGBs;
+    const wt = item.hw.loadWatts;
+    const gJa = headroomNum >= 0 ? `残${headroomNum}G` : `超${Math.abs(headroomNum)}G`;
+    const gJa2 = headroomNum >= 0 ? `余+${headroomNum}GiB` : `欠${Math.abs(headroomNum)}GiB`;
+    const gEn = headroomNum >= 0 ? `+${headroomNum}G` : `-${Math.abs(headroomNum)}G`;
+    const ctx = `${item.maxSafeContextK}K`;
     const jpy = `¥${item.monthlyElectricityJpy}`;
+    const jpyY = `年¥${item.annualElectricityJpy}`;
     const usd = `$${item.monthlyElectricityUsd}`;
-    const roiEnShort = item.verdict === 'oom_vps'
+    const usdY = `$${item.annualElectricityUsd}/yr`;
+    const beJa = item.verdict === 'oom_vps'
+      ? 'VPS退避'
+      : item.vpsBest.breakEvenMonth
+        ? `${item.vpsBest.breakEvenMonth}ヶ月元取`
+        : `${ctx}安全`;
+    const roiEn = item.verdict === 'oom_vps'
       ? 'VPS'
       : item.vpsBest.breakEvenMonth
-        ? `ROI-M${item.vpsBest.breakEvenMonth}`
-        : `${ctxK}-Safe`;
-    const vEnWord = item.verdict === 'oom_vps'
+        ? `M${item.vpsBest.breakEvenMonth}-ROI`
+        : `${ctx}Safe`;
+    const vJa = item.verdict === 'oom_vps'
+      ? '超過'
+      : item.verdict === 'swap_risk'
+        ? 'Swap警戒'
+        : item.verdict === 'tight_4k'
+          ? '4K短文'
+          : '余裕可';
+    const vEn = item.verdict === 'oom_vps'
       ? 'OOM'
       : item.verdict === 'swap_risk'
         ? 'Swap'
         : item.verdict === 'tight_4k'
           ? 'Tight'
           : 'Fit';
-    const vJaWord = item.verdict === 'oom_vps'
-      ? '超過'
-      : item.verdict === 'swap_risk'
-        ? 'Swap注意'
-        : item.verdict === 'tight_4k'
-          ? '4K僅少'
-          : '余裕可';
 
-    const jaPatterns = [
-      `${hJa}×${mJa}：${basisWordJa}${spd}t/s・${headroomTagJa}・${beTagJa}｜SiliconBench`,
-      `${mJa}は${hJa}で動く？${vJaWord}（${req4}/${cap}GiB）｜SiliconBench`,
-      `[${cap}GiB上限] ${hJa}の${mJa}検証：${basisWordJa}${spd}t/s｜SiliconBench`,
-      `電力月${jpy}・${beTagJa}｜${mJa}を${hJa}で回す損益｜SiliconBench`,
-      `帯域${bw}GB/sの${hJa}×${mJa}：${ctxK}文脈・${spd}t/s｜SiliconBench`,
-      `重み${wGb}GiB『${mJa}』と${hJa}メモリ収支（${gapJa}）｜SiliconBench`,
-      `${vJaWord}判定：${hJa}での${mJa}（4K=${req4}G・${basisWordJa}${spd}t/s）｜SiliconBench`,
-      `最大${ctxK}文脈：${mJa}と${hJa}のKV容量・速度表｜SiliconBench`,
-      `Mac ${hJa}に${mJa}を載せる条件【${headroomTagJa}・${basisWordJa}】｜SiliconBench`,
-      `${basisWordJa}${spd}t/s条件：${mJa}(${wGb}G)を${hJa}で検証｜SiliconBench`,
-      `4K消費${req4}G対上限${cap}G｜${hJa}と${mJa}判定｜SiliconBench`,
-      `${beTagJa}と月${jpy}電気代：${hJa}の${mJa}常駐試算｜SiliconBench`,
-      `スワップ診断：${mJa}×${hJa}（${vJaWord}・${spd}t/s）｜SiliconBench`,
-      `LLM構成票｜${mJa} on ${hJa}(${bw}GB/s・${headroomTagJa})｜SiliconBench`,
-      `16K時${req16}GiB必要：${hJa}で${mJa}は${vJaWord}｜SiliconBench`,
-      `${mJa}(${wGb}GiB)の${hJa}推論速度${basisWordJa}${spd}t/s｜SiliconBench`,
-      `Metal枠${cap}Gと${mJa}：${hJa}運用（${beTagJa}）｜SiliconBench`,
-      `月${jpy}稼働の${hJa}｜${mJa}で${ctxK}長文は可能か｜SiliconBench`,
-      `${hJa}(${bw}GB/s)実効評価：${mJa}の4K余白${gapJa}｜SiliconBench`,
-      `量子化${wGb}G『${mJa}』を${hJa}へ配置（${basisWordJa}${spd}t/s）｜SiliconBench`,
-      `VRAM収支${headroomTagJa}｜${mJa}と${hJa}の${vJaWord}境界｜SiliconBench`,
-      `常時稼働${jpy}/月：${mJa}×${hJa}（上限${cap}GiB）｜SiliconBench`,
-      `${ctxK}上限と${spd}t/s出力：${hJa}における${mJa}｜SiliconBench`,
-      `ローカル推論${vJaWord}｜${hJa}へ${mJa}(${req4}G)投入｜SiliconBench`,
-      `${mJa}導入チェック：${hJa}の${cap}G枠と${beTagJa}｜SiliconBench`,
-      `生成${spd}t/s(${basisWordJa})・${gapJa}｜${hJa}向け${mJa}｜SiliconBench`,
-      `${bw}GB/s帯域テスト票：${mJa}と${hJa}(${vJaWord})｜SiliconBench`,
-      `4K=${req4}G/16K=${req16}G｜${hJa}の${mJa}適合表｜SiliconBench`,
+    const ja56 = [
+      `${mJa}×${h}：${bJa}${spd}tok/s・${gJa}・${beJa}｜SiliconBench`,
+      `${mJa}は${h}で動く？4K${r4}/${cap}GiB（${vJa}）｜SiliconBench`,
+      `${mJa}（${h}上限${cap}GiB）：${bJa}${spd}t/s・月${jpy}｜SiliconBench`,
+      `${mJa}を${h}で回す電気代月${jpy}と${beJa}｜SiliconBench`,
+      `${mJa}×${h}（${bw}GB/s）：${ctx}文脈・${spd}t/s｜SiliconBench`,
+      `${mJa}（重み${w}GiB）と${h}収支：${gJa2}｜SiliconBench`,
+      `${mJa}の${h}動作：${vJa}（4K=${r4}G・${spd}t/s）｜SiliconBench`,
+      `${mJa}×${h}の最大${ctx}文脈・8K時${r8}GiB｜SiliconBench`,
+      `${h}に${mJa}（${w}G）：${gJa}・${bJa}${spd}t/s｜SiliconBench`,
+      `${mJa}（${w}G）を${h}で実行：${bJa}${spd}t/s・${wt}W｜SiliconBench`,
+      `${mJa}の4K消費${r4}G対${h}枠${cap}G（${vJa}）｜SiliconBench`,
+      `${mJa}×${h}常駐：月${jpy}電力と${beJa}｜SiliconBench`,
+      `${mJa}と${h}のSwap境界：${vJa}・${spd}t/s｜SiliconBench`,
+      `${mJa}（${h}・${bw}GB/s）：4K${gJa}・8K${r8}G｜SiliconBench`,
+      `${mJa}は16K時${r16}GiB：${h}で${vJa}｜SiliconBench`,
+      `${mJa}（${w}GiB）の${h}速度：${bJa}${spd}t/s｜SiliconBench`,
+      `${mJa}と${h}のMetal枠${cap}G（${beJa}）｜SiliconBench`,
+      `${mJa}で${ctx}長文：${h}（月${jpy}）の限界｜SiliconBench`,
+      `${h}（${bw}GB/s）と${mJa}：4K余白${gJa2}｜SiliconBench`,
+      `${mJa}（量子化${w}G）×${h}：${bJa}${spd}t/s｜SiliconBench`,
+      `${mJa}×${h}のVRAM${gJa}・${vJa}境界｜SiliconBench`,
+      `${mJa}の24時間稼働（${jpyY}）：${h}枠${cap}G｜SiliconBench`,
+      `${mJa}×${h}：${ctx}上限と出力${spd}t/s｜SiliconBench`,
+      `${mJa}（4K${r4}G）を${h}へ投入：${vJa}｜SiliconBench`,
+      `${h}の${cap}G枠で${mJa}：${beJa}・${wt}W｜SiliconBench`,
+      `${mJa}生成${spd}t/s（${bJa}）：${h}で${gJa}｜SiliconBench`,
+      `${mJa}と${h}（${bw}GB/s）：${vJa}・16K${r16}G｜SiliconBench`,
+      `${mJa}の4K=${r4}G/16K=${r16}G：${h}｜SiliconBench`,
+      `${mJa}（32K${r32}G）と${h}：${bJa}${spd}t/s｜SiliconBench`,
+      `${h}（負荷${wt}W）で${mJa}：${jpyY}・${vJa}｜SiliconBench`,
+      `${mJa}の8K所要${r8}GiB：${h}（${cap}G上限）｜SiliconBench`,
+      `${mJa}×${h}の損益${beJa}と速度${spd}t/s｜SiliconBench`,
+      `${h}で${mJa}（${w}G）は${ctx}まで安全か｜SiliconBench`,
+      `${mJa}のKV増大（16K${r16}G）と${h}余白｜SiliconBench`,
+      `${mJa}×${h}：${wt}W消費と4K余裕${gJa2}｜SiliconBench`,
+      `${h}（上限${cap}G）に対する${mJa}重み${w}G｜SiliconBench`,
+      `${mJa}の${bJa}${spd}tok/s：${h}（${bw}GB/s）｜SiliconBench`,
+      `${mJa}を${h}で夜間バッチ：${jpy}/月・${ctx}｜SiliconBench`,
+      `${h}×${mJa}（8K=${r8}G/32K=${r32}G）｜SiliconBench`,
+      `${mJa}のMetal収支${gJa}：${h}は${beJa}｜SiliconBench`,
+      `${mJa}（${w}GiB）と${h}：月${jpy}・${beJa}｜SiliconBench`,
+      `${h}の帯域${bw}GB/sで${mJa}は何t/s出るか｜SiliconBench`,
+      `${mJa}の32K長文${r32}GiBと${h}枠${cap}G｜SiliconBench`,
+      `${mJa}×${h}：4K所要${r4}GiBと${bJa}${spd}t/s｜SiliconBench`,
+      `${h}（${wt}W・月${jpy}）での${mJa}常駐収支｜SiliconBench`,
+      `${mJa}は${h}でSwapするか？余白${gJa2}｜SiliconBench`,
+      `${mJa}（32K=${r32}GiB）×${h}の長期稼働｜SiliconBench`,
+      `${h}向け${mJa}（上限${cap}G）：${spd}t/s・${beJa}｜SiliconBench`,
+      `${mJa}と${h}（${cap}GiB上限）：8K${r8}Gで${vJa}｜SiliconBench`,
+      `${mJa}の年間電気代${jpyY}：${h}（${spd}t/s）｜SiliconBench`,
+      `${h}（${bw}GB/s）における${mJa}：${gJa}・${ctx}｜SiliconBench`,
+      `${mJa}（4K${r4}G/8K${r8}G）と${h}の${vJa}｜SiliconBench`,
+      `${mJa}×${h}：重み${w}GiB・${jpyY}で余裕運用｜SiliconBench`,
+      `${h}で回す${mJa}：${bJa}${spd}tok/sと月${jpy}｜SiliconBench`,
+      `${mJa}の${ctx}運用と${beJa}：${h}（${wt}W）｜SiliconBench`,
+      `${mJa}（重み${w}G）×${h}：上限${cap}Gで${gJa}｜SiliconBench`,
     ];
 
-    const enPatterns = [
-      `${hEn} + ${mEn}: ${basisWordEn} ${spd}t/s ${vEnWord} (${gapEn}) | SiliconBench`,
-      `Can ${hEn} Run ${mEn}? ${req4}/${cap}G 4K | SiliconBench`,
-      `[${cap}G] ${mEn} on ${hEn}: ${basisWordEn} ${spd}t/s | SiliconBench`,
-      `${mEn} ROI on ${hEn}: ${usd}/mo, ${roiEnShort} | SiliconBench`,
-      `${bw}GB/s ${hEn} + ${mEn}: ${ctxK} @ ${spd}t/s | SiliconBench`,
-      `${wGb}G ${mEn} vs ${hEn} RAM (${gapEn}) | SiliconBench`,
-      `${vEnWord} Check: ${hEn} & ${mEn} (${req4}G 4K) | SiliconBench`,
-      `${ctxK} Context: ${mEn} KV on ${hEn} (${spd}t/s) | SiliconBench`,
-      `${hEn} RAM Budget: ${mEn} [${vEnWord}] | SiliconBench`,
-      `${basisWordEn} ${spd}t/s: ${mEn} (${wGb}G) on ${hEn} | SiliconBench`,
-      `4K ${req4}G vs ${cap}G: ${hEn} x ${mEn} | SiliconBench`,
-      `${roiEnShort} (${usd}/mo): ${hEn} + ${mEn} | SiliconBench`,
-      `Swap Audit: ${mEn} + ${hEn} (${vEnWord}, ${spd}t/s) | SiliconBench`,
-      `LLM Spec: ${mEn} on ${hEn} (${bw}GB/s, ${gapEn}) | SiliconBench`,
-      `16K=${req16}G: ${mEn} on ${hEn} [${vEnWord}] | SiliconBench`,
-      `${mEn} (${wGb}G) on ${hEn}: ${basisWordEn} ${spd}t/s | SiliconBench`,
-      `Metal ${cap}G vs ${mEn} on ${hEn} (${roiEnShort}) | SiliconBench`,
-      `${usd}/mo Power: ${hEn} + ${mEn} (${ctxK}) | SiliconBench`,
-      `${hEn} (${bw}GB/s) Eval: ${mEn} ${gapEn} | SiliconBench`,
-      `Quant ${wGb}G ${mEn} on ${hEn} (${spd}t/s) | SiliconBench`,
-      `Margin ${gapEn}: ${mEn} & ${hEn} [${vEnWord}] | SiliconBench`,
-      `24/7 ${usd}/mo: ${mEn} x ${hEn} (${cap}G) | SiliconBench`,
-      `${ctxK} Cap & ${spd}t/s: ${mEn} via ${hEn} | SiliconBench`,
-      `Local ${vEnWord}: ${hEn} + ${mEn} (${req4}G) | SiliconBench`,
-      `${mEn} Matrix: ${hEn} ${cap}G & ${roiEnShort} | SiliconBench`,
-      `${spd}t/s (${basisWordEn}) ${gapEn}: ${hEn} ${mEn} | SiliconBench`,
-      `${bw}GB/s Card: ${mEn} / ${hEn} (${vEnWord}) | SiliconBench`,
-      `4K ${req4}G / 16K ${req16}G: ${hEn} + ${mEn} | SiliconBench`,
+    const en56 = [
+      // hi=0 (M4 16GB)
+      `${mEn} (${w}G) on ${h}: ${usdY} & ${ctx} | SiliconBench`,
+      `${bw}GB/s ${h} + ${mEn}: ${spd} tok/s (${roiEn}) | SiliconBench`,
+      `4K ${r4}G vs 12.42G: ${mEn}, ${h} | SiliconBench`,
+      `Can ${h} Fit ${mEn}? ${r4}G / ${cap}G | SiliconBench`,
+      `${mEn} (${gEn} 4K): ${h} @ ${wt}W (${usd}/mo) | SiliconBench`,
+      `${bEn} ${spd}t/s: ${mEn} via ${h} (${ctx}) | SiliconBench`,
+      `${mEn} on ${h}: Exceeds 12.42GiB Cap | SiliconBench`,
+      `${h} ${cap}G Ceiling: ${mEn} (${roiEn}) | SiliconBench`,
+      // hi=1 (M4 24GB)
+      `${w}GiB ${mEn} / ${h} (${gEn}, ${usd}/mo) | SiliconBench`,
+      `${roiEn} & ${gEn}: ${mEn}, ${h} (${cap}G) | SiliconBench`,
+      `${spd} tok/s (${bEn}): ${mEn} + ${h} (${gEn}) | SiliconBench`,
+      `${mEn} (${gEn} 4K): ${h} Smooth Run | SiliconBench`,
+      `${w}G ${mEn} on ${bw}GB/s ${h} (${usdY}) | SiliconBench`,
+      `${mEn} ${ctx} Window: ${h} (${wt}W, ${roiEn}) | SiliconBench`,
+      `${spd}t/s & ${gEn}: ${h} x ${mEn} | SiliconBench`,
+      `${usd}/mo Power (${roiEn}): ${mEn}, ${h} | SiliconBench`,
+      // hi=2 (M4 32GB)
+      `8K ${r8}G KV: ${mEn} on ${h} (${ctx}) | SiliconBench`,
+      `${bw}GB/s ${h}: ${mEn} ${bEn} ${spd}t/s (${ctx}) | SiliconBench`,
+      `${mEn} 8K=${r8}GiB: ${h} @ ${usd}/mo | SiliconBench`,
+      `${mEn} ${ctx} Span: ${h} (120GB/s) | SiliconBench`,
+      `${wt}W Load (${usdY}): ${mEn} via ${h} | SiliconBench`,
+      `${mEn} (${ctx}, ${spd}t/s): ${h} ${cap}G | SiliconBench`,
+      `${mEn} vs ${h} (24.32G): 8K ${r8}G | SiliconBench`,
+      `${mEn} ${roiEn}: ${bw}GB/s ${h} (${ctx}) | SiliconBench`,
+      // hi=3 (M4 Pro 24GB)
+      `273GB/s ${h}: ${mEn} @ ${spd}t/s [${vEn}] | SiliconBench`,
+      `${cap}G Pro Limit: ${mEn} via ${h} (${spd}t/s) | SiliconBench`,
+      `${usd}/mo (${wt}W) ${h}: ${mEn} ${roiEn} | SiliconBench`,
+      `${mEn} ${bEn} ${spd}t/s: ${h} [${vEn}, ${ctx}] | SiliconBench`,
+      `${gEn} Pro Headroom: ${mEn}, ${h} | SiliconBench`,
+      `${spd} tok/s @ 273GB/s: ${mEn} x ${h} | SiliconBench`,
+      `${mEn} ${roiEn} Offload: ${h}, ${bw}GB/s | SiliconBench`,
+      `${wt}W Pro Node [${vEn}]: ${h}, ${mEn} | SiliconBench`,
+      // hi=4 (M4 Pro 48GB)
+      `${bEn} ${spd} tok/s (${wt}W): ${h} & ${mEn} | SiliconBench`,
+      `36.48G Cap (${r16}G 16K): ${h}, ${mEn} | SiliconBench`,
+      `${mEn} (16K ${r16}G): ${h} 33-Mo Payback | SiliconBench`,
+      `16K ${r16}GiB (${ctx} Max): ${mEn} on ${h} | SiliconBench`,
+      `16K ${r16}G [${vEn}]: ${mEn} / ${h} | SiliconBench`,
+      `${h} (36.48G): ${mEn} ${spd}t/s [${vEn}] | SiliconBench`,
+      `${mEn} +0.23G 4K: ${h} (45W) | SiliconBench`,
+      `16K=${r16}GiB (${spd}t/s): ${h} + ${mEn} | SiliconBench`,
+      // hi=5 (M4 Max 64GB)
+      `${mEn} on 546GB/s ${h}: +39.58G Free | SiliconBench`,
+      `${mEn} ${roiEn}: ${h} (${gEn} 4K) | SiliconBench`,
+      `${spd}t/s @ 546GB/s: ${mEn} via ${h} | SiliconBench`,
+      `${wt}W Studio (${roiEn}): ${h} x ${mEn} | SiliconBench`,
+      `48.64G Studio & ${spd}t/s: ${mEn}, ${h} | SiliconBench`,
+      `48.64G Cap (${roiEn}): ${h} / ${mEn} | SiliconBench`,
+      `${mEn} (${wt}W ${h}): ${spd}t/s [${vEn}] | SiliconBench`,
+      `${mEn} (+4.23G Free): ${h} $25/yr | SiliconBench`,
+      // hi=6 (M4 Max 128GB)
+      `${mEn} (${spd}t/s Est): ${h} 97.28G | SiliconBench`,
+      `32K ${r32}G [${vEn}]: ${h} (${cap}G) ${mEn} | SiliconBench`,
+      `${mEn} @ ${spd} tok/s: ${h} Studio | SiliconBench`,
+      `${bw}GB/s & ${wt}W ${h}: ${mEn} ${spd}t/s | SiliconBench`,
+      `${mEn} (32K ${r32}G): ${h} 97.28G | SiliconBench`,
+      `${mEn} 28.3G@32K: ${h} ($25/y) | SiliconBench`,
+      `${mEn} +61.03G Free: ${h} ($2/m) | SiliconBench`,
+      `97.28G Studio: ${mEn} + ${h} (${roiEn}) | SiliconBench`,
     ];
 
-    const titleJa = jaPatterns[pat];
-    const titleEn = enPatterns[pat];
+    const titleJa = ja56[k];
+    const titleEn = en56[k];
 
     const DEC2026_CTR_HW_TIERS = new Set(['m4-16gb', 'm4-24gb', 'm4-32gb', 'm4-pro-24gb', 'm4-pro-48gb', 'm4-max-64gb', 'm4-max-128gb']);
     const useDec2026Ctr = DEC2026_CTR_HW_TIERS.has(item.hw.id);
