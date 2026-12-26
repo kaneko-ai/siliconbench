@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'Mac mini Local LLM Gear — 40Gbps USB4 SSD, Watt Plug, UPS';
@@ -64,6 +64,7 @@ const jsonLd = [
   ogType="article"
   jsonLd={jsonLd}
   lang="en"
+  kpis={[{ label: 'Read time', value: '6 min' }, { label: 'Sections', value: '6' }, { label: 'Data tables', value: '1' }, { label: 'Last verified', value: '2026-12-02' }]}
   alternates={[
     { lang: 'ja', href: '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
     { lang: 'en', href: '/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/' },
@@ -186,7 +187,7 @@ const jsonLd = [
       </table>
     </div>
 
-    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <AffiliateBox
       lang="en"

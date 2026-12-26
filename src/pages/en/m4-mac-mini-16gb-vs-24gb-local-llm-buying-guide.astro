@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 
 const pageTitle = 'M4 Mac mini 16GB vs 24GB for Local LLMs & VPS Break-Even';
 const seoTitle = 'M4 Mac mini 16GB vs 24GB: 27B Q2_0 16.21t/s | SiliconBench';
@@ -153,35 +154,7 @@ const jsonLd = [
       Even within the same 27B parameter class, weight size varies by 3x–4x across 1-bit/Q2, Q4, and Q8 quantizations. You can test custom context lengths and electricity costs interactively in the <a href="/en/tools/apple-silicon-llm-calculator/">EN Apple Silicon LLM Calculator</a>.
     </p>
 
-    <figure class="sb-demolab-fig" data-viz="article-benchmark">
-      <figcaption class="sb-demolab-caption">Figure 1: 16GB (12.42 GiB Verified Cap) vs. 24GB (~18.0 GiB Estimate)</figcaption>
-      <svg class="sb-demolab-svg" data-demolab-svg="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 264" width="360" height="264" role="img" aria-label="Comparison of 16GB 12.42 GiB Metal limit and 24GB ~18.0 GiB estimated limit against 27B Q2_0 7.37 GiB, Qwen3.6 35B-A3B 13.9 GB, 27B Q4_K_M ~16.5 GiB, and Muse Glimmer 30B 19.6 GB">
-        <rect x="0" y="0" width="360" height="264" fill="#FFFFFF" />
-        <text x="12" y="18" font-size="13" font-weight="700" fill="#0369A1">16G cap 12.42</text>
-        <text x="348" y="18" font-size="13" font-weight="600" fill="#575B5F" text-anchor="end">24G est. ~18.0 GiB</text>
-        <line x1="12" y1="28" x2="12" y2="234" stroke="#D8DCE0" stroke-width="1" />
-        <line x1="185.9" y1="24" x2="185.9" y2="234" stroke="#0369A1" stroke-width="1.5" stroke-dasharray="4 3" />
-        <line x1="264" y1="24" x2="264" y2="234" stroke="#575B5F" stroke-width="1" stroke-dasharray="4 3" />
-        <line x1="12" y1="234" x2="348" y2="234" stroke="#111111" stroke-width="1" />
-        <text x="12" y="48" font-size="13" font-weight="700" fill="#111111">27B Q2_0 (Meas.)</text>
-        <text x="348" y="48" font-size="13" font-weight="700" fill="#0369A1" text-anchor="end">7.37 GiB</text>
-        <rect x="12" y="55" width="103.2" height="10" fill="#0369A1" />
-        <text x="12" y="98" font-size="13" fill="#111111">Qwen3.6 35B-A3B</text>
-        <text x="348" y="98" font-size="13" fill="#575B5F" text-anchor="end">13.9 GB</text>
-        <rect x="12" y="105" width="194.6" height="10" fill="#111111" />
-        <text x="12" y="148" font-size="13" fill="#111111">27B Q4_K_M (Est.)</text>
-        <text x="348" y="148" font-size="13" fill="#575B5F" text-anchor="end">~16.5 GiB</text>
-        <rect x="12" y="155" width="231" height="10" fill="#575B5F" />
-        <text x="12" y="198" font-size="13" fill="#111111">Muse Glimmer 30B</text>
-        <text x="348" y="198" font-size="13" fill="#575B5F" text-anchor="end">19.6 GB</text>
-        <rect x="12" y="205" width="274.4" height="10" fill="#575B5F" />
-        <text x="12" y="254" font-size="13" fill="#575B5F">0</text>
-        <text x="180" y="254" font-size="13" fill="#575B5F" text-anchor="middle">12</text>
-        <text x="264" y="254" font-size="13" fill="#575B5F" text-anchor="middle">18</text>
-        <text x="348" y="254" font-size="13" fill="#575B5F" text-anchor="end">24 GiB</text>
-      </svg>
-      <p class="sb-demolab-note">Accent bar = measured M4 16GB baseline (12.42 GiB cap, 7.37 GiB). Dark/gray bars = published specs or capacity estimates.</p>
-    </figure>
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <div class="table-wrap">
       <table>

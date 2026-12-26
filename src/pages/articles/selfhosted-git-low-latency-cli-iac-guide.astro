@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
@@ -168,37 +169,7 @@ const jsonLd = [
       GitHub が落ちた瞬間に「手元の変更をリモートへ退避できない」「別マシンや本番サーバーから pull できない」状態になるのが最大のリスクです。しかし、最初から GitHub を完全廃止すると外部コントリビュータ連携やエコシステムを失います。そこで有効なのが <strong>Dual-Push（二重リモート）構成</strong>です。
     </p>
 
-    <div class="chart-card" style="margin: 1.5rem 0;">
-      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：GitHub 主系＋軽量VPS セルフホスト Git ミラーの耐障害トポロジー</p>
-      <svg viewBox="0 0 360 366" width="360" height="366" role="img" aria-label="ローカルMacからGitHubと軽量VPSセルフホストGitへ二重Pushする構成図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="360" height="366" rx="6" fill="#f8fafc" />
-        <!-- Local -->
-        <rect x="14" y="14" width="332" height="62" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="2" />
-        <text x="180" y="39" font-size="14" font-weight="800" fill="#0369a1" text-anchor="middle">ローカル開発機 (Mac)</text>
-        <text x="180" y="61" font-size="13.5" fill="#0c4a6e" text-anchor="middle">git push origin main（二重Push）</text>
-
-        <line x1="180" y1="76" x2="180" y2="98" stroke="#0369a1" stroke-width="2" />
-
-        <!-- Primary GitHub -->
-        <rect x="14" y="98" width="332" height="62" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
-        <text x="180" y="123" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">主系：GitHub</text>
-        <text x="180" y="145" font-size="13.5" fill="#334155" text-anchor="middle">PR / 外部連携 / Pages連携</text>
-
-        <line x1="180" y1="160" x2="180" y2="182" stroke="#065f46" stroke-width="2" />
-
-        <!-- Secondary VPS Git -->
-        <rect x="14" y="182" width="332" height="64" rx="6" fill="#d1fae5" stroke="#065f46" stroke-width="2" />
-        <text x="180" y="207" font-size="14" font-weight="800" fill="#065f46" text-anchor="middle">副系：軽量VPS セルフホストGit</text>
-        <text x="180" y="230" font-size="13.5" fill="#064e3b" text-anchor="middle">Forgejo / Bare Git + SSH Mirror</text>
-
-        <!-- Failover -->
-        <line x1="180" y1="246" x2="180" y2="272" stroke="#065f46" stroke-width="2" stroke-dasharray="4 3" />
-        <rect x="14" y="272" width="332" height="80" rx="6" fill="#f0fdf4" stroke="#065f46" />
-        <text x="180" y="298" font-size="14" font-weight="800" fill="#065f46" text-anchor="middle">障害時フェイルオーバー</text>
-        <text x="180" y="322" font-size="13.5" fill="#064e3b" text-anchor="middle">別端末 clone / 本番デプロイを</text>
-        <text x="180" y="342" font-size="13.5" fill="#064e3b" text-anchor="middle">副系ミラーから即時継続</text>
-      </svg>
-    </div>
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <p>既存の Git 設定を壊さず、1つの <code>git push</code> で主系と副系の両方に送るコマンドは次の通りです（主系・副系のどちらかが一時停止しても、個別リモートを指定して継続できます）。</p>
     <pre><code set:text={dualRemoteSnippet} /></pre>

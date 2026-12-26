@@ -1,0 +1,62 @@
+---
+/**
+ * Google DeepMind `demolab` subtractive static inline SVG component.
+ * Driven 100% by SSOT JSON datasets via `src/lib/demolabSvgBuilder.js`.
+ * Palette: #FFFFFF / #111111 / #575B5F / #D8DCE0 + single accent #0369A1.
+ */
+import { buildDemolabChartSpec, DEMOLAB_PALETTE } from '../lib/demolabSvgBuilder.js';
+
+interface Props {
+  canonicalPath: string;
+}
+
+const { canonicalPath } = Astro.props;
+const spec = buildDemolabChartSpec(canonicalPath);
+---
+
+{spec && (
+  <figure class="sb-demolab-fig" data-viz="article-benchmark">
+    <figcaption class="sb-demolab-caption">{spec.caption}</figcaption>
+    <svg
+      id={spec.svgId}
+      class="sb-demolab-svg"
+      data-demolab-svg="true"
+      data-top20-svg={spec.inTop20 ? 'true' : undefined}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={`0 0 ${spec.width} ${spec.height}`}
+      width={spec.width}
+      height={spec.height}
+      role="img"
+      aria-label={spec.ariaLabel}
+    >
+      <rect x="0" y="0" width={spec.width} height={spec.height} fill={DEMOLAB_PALETTE.bg} />
+      <line x1={spec.padX} y1={spec.marker ? 26 : 10} x2={spec.padX} y2={spec.axisY} stroke={DEMOLAB_PALETTE.rule} stroke-width="1" />
+      <line x1={spec.padX} y1={spec.axisY} x2={spec.width - spec.padX} y2={spec.axisY} stroke={DEMOLAB_PALETTE.ink} stroke-width="1" />
+      {spec.marker && (
+        <line x1={spec.marker.x} y1="24" x2={spec.marker.x} y2={spec.axisY} stroke={spec.marker.color} stroke-width="1.5" stroke-dasharray="4 3" />
+      )}
+      {spec.marker && (
+        <text x={spec.marker.tx} y="18" font-size={spec.fontSize} font-weight="700" fill={spec.marker.color} text-anchor={spec.marker.anchor}>
+          {spec.marker.label}
+        </text>
+      )}
+      {spec.rows.map((row) => (
+        <text x={spec.padX} y={row.labelY} font-size={spec.fontSize} font-weight="700" fill={row.labelColor}>
+          {row.label}
+        </text>
+      ))}
+      {spec.rows.map((row) => (
+        <text x={row.valX} y={row.valY} font-size={spec.fontSize} font-weight="700" fill={row.valColor} text-anchor={row.valAnchor}>
+          {row.valueText}
+        </text>
+      ))}
+      {spec.rows.map((row) => (
+        <rect x={spec.padX} y={row.barY} width={row.barW} height={row.barH} fill={row.color} />
+      ))}
+      <text x={spec.padX} y={spec.tickY} font-size={spec.fontSize} fill={DEMOLAB_PALETTE.muted}>0</text>
+      <text x={spec.width / 2} y={spec.tickY} font-size={spec.fontSize} fill={DEMOLAB_PALETTE.muted} text-anchor="middle">{spec.midTickLabel}</text>
+      <text x={spec.width - spec.padX} y={spec.tickY} font-size={spec.fontSize} fill={DEMOLAB_PALETTE.muted} text-anchor="end">{spec.maxTickLabel}</text>
+    </svg>
+    <p class="sb-demolab-note">{spec.note}</p>
+  </figure>
+)}
