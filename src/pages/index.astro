@@ -2,6 +2,7 @@
 import FooterTransmission from '../components/FooterTransmission.astro';
 import A8Slot from '../components/A8Slot.astro';
 import CalcSsrSvg from '../components/CalcSsrSvg.astro';
+import MacMiniParallaxStage from '../components/MacMiniParallaxStage.astro';
 import '../styles/global.css';
 import affiliateLinks from '../data/affiliates.json';
 import arenaSnapshot from '../data/heroArenaSnapshot.json';
@@ -248,141 +249,7 @@ const enDirectoryLinks = [
           <div class="sb-hero-grid">
             <!-- 左カラム：2Dレイヤー分解ステージ -->
             <div class="sb-hero-col-stage">
-              <div class="sb-stage-shell" id="macmini-stage">
-                <div class="sb-stage-box">
-                  <div class="sb-stage-grid">
-                    <div class="sb-anno-rail sb-anno-rail-left" aria-hidden="true">
-                      <div class="sb-anno-card">
-                        <span class="sb-anno-num">01</span>
-                        <strong class="sb-anno-title">外装（アルミボディ）</strong>
-                        <span class="sb-anno-desc">省スペース筐体で静音運用</span>
-                      </div>
-                      <div class="sb-anno-card">
-                        <span class="sb-anno-num">03</span>
-                        <strong class="sb-anno-title">底面の冷却ベース</strong>
-                        <span class="sb-anno-desc">吸気・排気の連続熱制御</span>
-                      </div>
-                    </div>
-
-                    <div class="sb-layer-viewport" id="sb-layer-viewport">
-                      <div class="sb-layer sb-layer-base">
-                        <img
-                          class="sb-layer-img"
-                          src="/assets/macmini-layers/base_foot.webp"
-                          width="760"
-                          height="579"
-                          alt="M4 Mac mini 底面の冷却ベース（吸気・排気）"
-                          loading="eager"
-                          decoding="async"
-                        />
-                      </div>
-                      <div class="sb-layer sb-layer-core">
-                        <img
-                          class="sb-layer-img"
-                          src="/assets/macmini-layers/m4_core.webp"
-                          width="760"
-                          height="569"
-                          alt="M4 Mac mini 内部のM4チップと16GBメモリ・冷却構造"
-                          loading="eager"
-                          decoding="async"
-                        />
-                      </div>
-                      <div class="sb-layer sb-layer-top">
-                        <img
-                          class="sb-layer-img"
-                          src="/assets/macmini-layers/top_shell.webp"
-                          width="759"
-                          height="550"
-                          alt="M4 Mac mini 外装（アルミボディ）"
-                          loading="eager"
-                          decoding="async"
-                          fetchpriority="high"
-                        />
-                      </div>
-                    </div>
-
-                    <div class="sb-anno-rail sb-anno-rail-right" aria-hidden="true">
-                      <div class="sb-anno-card">
-                        <span class="sb-anno-num">02</span>
-                        <strong class="sb-anno-title">M4チップと16GBメモリ</strong>
-                        <span class="sb-anno-desc">統合メモリ実測 {defaultProfile.tokPerSec.toFixed(2)} tok/s</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="sb-stage-fallback" id="sb-stage-fallback" hidden role="status">
-                    <p class="sb-stage-fallback-title">M4 Mac mini 3層構造（代替テキスト表示）</p>
-                    <ol class="sb-stage-fallback-list">
-                      <li><strong>01 外装（アルミボディ）</strong>：小型筐体で手元設置に適した静音アルミ外装</li>
-                      <li><strong>02 M4チップと16GBメモリ</strong>：統合メモリ上でローカルLLMを実測稼働</li>
-                      <li><strong>03 底面の冷却ベース（吸気・排気）</strong>：底面吸排気で連続推論時の熱上昇を抑制</li>
-                    </ol>
-                  </div>
-                </div>
-
-                <!-- 同期フォールバック監視（画像abortがモジュール読み込みより先に起きても取りこぼさず捕捉） -->
-                <script is:inline>
-                  (function () {
-                    var shell = document.getElementById('macmini-stage');
-                    var fb = document.getElementById('sb-stage-fallback');
-                    if (!shell || !fb) return;
-                    var showFb = function () {
-                      shell.classList.add('is-fallback');
-                      fb.hidden = false;
-                    };
-                    var imgs = shell.querySelectorAll('.sb-layer-img');
-                    for (var i = 0; i < imgs.length; i++) {
-                      var im = imgs[i];
-                      im.addEventListener('error', showFb);
-                      if (im.complete && im.naturalWidth === 0) showFb();
-                    }
-                  })();
-                </script>
-
-                <!-- 390px〜639px 通常フロー縦リスト注釈（--explode >= 0.45 で表示） -->
-                <ul class="sb-anno-mobile-list" id="sb-anno-mobile-list" hidden aria-label="M4 Mac mini 3層構造の注釈">
-                  <li class="sb-anno-mobile-item">
-                    <span class="sb-anno-num">01</span>
-                    <span><strong>外装（アルミボディ）</strong>：省スペース筐体・静音運用</span>
-                  </li>
-                  <li class="sb-anno-mobile-item">
-                    <span class="sb-anno-num">02</span>
-                    <span><strong>M4チップと16GBメモリ</strong>：統合メモリ実測 {defaultProfile.tokPerSec.toFixed(2)} tok/s</span>
-                  </li>
-                  <li class="sb-anno-mobile-item">
-                    <span class="sb-anno-num">03</span>
-                    <span><strong>底面の冷却ベース（吸気・排気）</strong>：連続稼働の吸排気冷却</span>
-                  </li>
-                </ul>
-
-                <div class="sb-stage-controls">
-                  <div class="sb-range-row">
-                    <label for="explode-range">レイヤー分解度</label>
-                    <output id="explode-range-out" class="sb-range-out" for="explode-range">0%</output>
-                  </div>
-                  <input
-                    id="explode-range"
-                    class="sb-explode-range"
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="5"
-                    value="0"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
-                    aria-valuetext="0%（組み立て状態）"
-                  />
-                  <div class="sb-stage-btn-row">
-                    <button type="button" id="explode-btn-full" class="sb-btn-dark-primary" aria-pressed="false">
-                      中身を開いて見る
-                    </button>
-                    <button type="button" id="explode-btn-half" class="sb-btn-dark-secondary" aria-pressed="false">
-                      半分開く（50%）
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <MacMiniParallaxStage defaultTokPerSec={defaultProfile.tokPerSec} />
             </div>
 
             <!-- 右カラム：標準と最適化後の実測比較 -->
@@ -1093,93 +960,7 @@ const enDirectoryLinks = [
       syncStickyOffset();
       window.addEventListener('resize', syncStickyOffset, { passive: true });
 
-      // 2. 2Dレイヤー分解ステージ制御（CSS変数 --explode 0..1）
-      const stageShell = document.getElementById('macmini-stage');
-      const rangeInput = document.getElementById('explode-range') as HTMLInputElement | null;
-      const rangeOut = document.getElementById('explode-range-out');
-      const btnFull = document.getElementById('explode-btn-full');
-      const btnHalf = document.getElementById('explode-btn-half');
-      const mobileAnnoList = document.getElementById('sb-anno-mobile-list');
-
-      let currentPct = 0;
-
-      const applyExplode = (pct: number) => {
-        const clamped = Math.min(100, Math.max(0, Math.round(pct)));
-        currentPct = clamped;
-        const ratio = clamped / 100;
-        if (stageShell) {
-          stageShell.style.setProperty('--explode', ratio.toFixed(2));
-          stageShell.classList.toggle('is-annotated', ratio >= 0.45);
-        }
-        if (mobileAnnoList) {
-          mobileAnnoList.hidden = ratio < 0.45;
-        }
-        if (rangeInput) {
-          rangeInput.value = String(clamped);
-          rangeInput.setAttribute('aria-valuenow', String(clamped));
-          const valText =
-            clamped === 0
-              ? '0%（組み立て状態）'
-              : clamped === 50
-                ? '50%（半分展開）'
-                : clamped === 100
-                  ? '100%（全層展開）'
-                  : `${clamped}%展開`;
-          rangeInput.setAttribute('aria-valuetext', valText);
-        }
-        if (rangeOut) rangeOut.textContent = `${clamped}%`;
-        if (btnFull) {
-          const isOpen = clamped === 100;
-          btnFull.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
-          btnFull.textContent = isOpen ? '組み立てに戻す' : '中身を開いて見る';
-        }
-        if (btnHalf) {
-          btnHalf.setAttribute('aria-pressed', clamped === 50 ? 'true' : 'false');
-        }
-      };
-
-      rangeInput?.addEventListener('input', () => {
-        applyExplode(Number(rangeInput.value));
-      });
-      rangeInput?.addEventListener('change', () => {
-        applyExplode(Number(rangeInput.value));
-      });
-      btnFull?.addEventListener('click', () => {
-        applyExplode(currentPct === 100 ? 0 : 100);
-      });
-      btnHalf?.addEventListener('click', () => {
-        applyExplode(50);
-      });
-
-      // fineポインタ＆デスクトップ（>=1024px）＆通常モーション時のみ ±6px パララックス（常時rAFなし）
-      const desktopPointerQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
-      const viewportBox = document.getElementById('sb-layer-viewport');
-      const resetParallax = () => {
-        if (!stageShell) return;
-        for (const k of ['--px-top', '--py-top', '--px-core', '--py-core', '--px-base', '--py-base']) {
-          stageShell.style.setProperty(k, '0px');
-        }
-      };
-      viewportBox?.addEventListener(
-        'pointermove',
-        (ev) => {
-          if (!stageShell || !desktopPointerQuery.matches || isReducedMotion()) return;
-          const rect = viewportBox.getBoundingClientRect();
-          if (rect.width <= 0 || rect.height <= 0) return;
-          const nx = Math.min(1, Math.max(-1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
-          const ny = Math.min(1, Math.max(-1, ((ev.clientY - rect.top) / rect.height) * 2 - 1));
-          stageShell.style.setProperty('--px-top', `${(nx * 6).toFixed(1)}px`);
-          stageShell.style.setProperty('--py-top', `${(ny * 4).toFixed(1)}px`);
-          stageShell.style.setProperty('--px-core', `${(nx * 2.5).toFixed(1)}px`);
-          stageShell.style.setProperty('--py-core', `${(ny * 1.5).toFixed(1)}px`);
-          stageShell.style.setProperty('--px-base', `${(nx * -4).toFixed(1)}px`);
-          stageShell.style.setProperty('--py-base', `${(ny * -3).toFixed(1)}px`);
-        },
-        { passive: true },
-      );
-      viewportBox?.addEventListener('pointerleave', resetParallax, { passive: true });
-
-      // 3. 実測データ比較＋プロファイル01/02/03切替（厳密null判定＆2軸再正規化）
+      // 2. 実測データ比較＋プロファイル01/02/03切替（厳密null判定＆2軸再正規化）
       type Rec = {
         id?: string;
         label?: string;
@@ -1447,7 +1228,6 @@ const enDirectoryLinks = [
         });
       });
 
-      applyExplode(0);
       renderComparison();
 
       // 5. 既存 vpsTcoUi.js を1文字も改変せず初期化（禁止誇張語を含まない文言マップを供給）

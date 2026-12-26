@@ -1,0 +1,757 @@
+---
+interface Props {
+  defaultTokPerSec: number;
+}
+
+const { defaultTokPerSec } = Astro.props;
+const tokLabel = `${defaultTokPerSec.toFixed(2)} tok/s`;
+---
+
+<div class="sb-stage-shell" id="macmini-stage" data-parallax-layers="8">
+  <div class="sb-stage-box">
+    <!-- Layer 1: 背景グリッド（等角製図グリッド＆減衰ビネット・textゼロ） -->
+    <div data-v2="grid" aria-hidden="true">
+      <svg
+        data-v2="grid-svg"
+        viewBox="0 0 600 450"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <pattern id="sb-v2-iso" width="60" height="34.64" patternUnits="userSpaceOnUse">
+            <path
+              d="M0 17.32L30 0L60 17.32L30 34.64Z"
+              fill="none"
+              stroke="#27272a"
+              stroke-width="0.9"
+            />
+          </pattern>
+        </defs>
+        <rect width="600" height="450" fill="url(#sb-v2-iso)" />
+        <line x1="300" y1="24" x2="300" y2="426" stroke="#3f3f46" stroke-width="0.9" stroke-dasharray="4 6" opacity="0.6" />
+        <line x1="36" y1="225" x2="564" y2="225" stroke="#3f3f46" stroke-width="0.9" stroke-dasharray="4 6" opacity="0.6" />
+        <g stroke="#52525b" stroke-width="1.2" fill="none">
+          <path d="M24 38V24H38" />
+          <path d="M562 24H576V38" />
+          <path d="M24 412V426H38" />
+          <path d="M562 426H576V412" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="sb-stage-grid">
+      <div class="sb-anno-rail sb-anno-rail-left" aria-hidden="true">
+        <div class="sb-anno-card">
+          <span class="sb-anno-num">01</span>
+          <strong class="sb-anno-title">外装（アルミボディ）</strong>
+          <span class="sb-anno-desc">省スペース筐体で静音運用</span>
+        </div>
+        <div class="sb-anno-card">
+          <span class="sb-anno-num">03</span>
+          <strong class="sb-anno-title">底面の冷却ベース</strong>
+          <span class="sb-anno-desc">吸気・排気の連続熱制御</span>
+        </div>
+      </div>
+
+      <div class="sb-layer-viewport" id="sb-layer-viewport">
+        <!-- Layer 2: 接地影（静的radial-gradientのみ・filter: blur不使用） -->
+        <div class="sb-layer" data-v2="shadow" aria-hidden="true">
+          <span data-v2="ground-shadow"></span>
+        </div>
+
+        <!-- Layer 3: 筐体ベース -->
+        <div class="sb-layer sb-layer-base">
+          <img
+            class="sb-layer-img"
+            src="/assets/macmini-layers/base_foot.webp"
+            width="760"
+            height="579"
+            alt="M4 Mac mini 底面の冷却ベース（吸気・排気）"
+            loading="eager"
+            decoding="async"
+          />
+          <span data-v2="occ-base" aria-hidden="true"></span>
+        </div>
+
+        <!-- Layer 4: チップ・ヒートシンク -->
+        <div class="sb-layer sb-layer-core">
+          <img
+            class="sb-layer-img"
+            src="/assets/macmini-layers/m4_core.webp"
+            width="760"
+            height="569"
+            alt="M4 Mac mini 内部のM4チップと16GBメモリ・冷却構造"
+            loading="eager"
+            decoding="async"
+          />
+          <span data-v2="occ-core" aria-hidden="true"></span>
+        </div>
+
+        <!-- Layer 5: 帯域フロー線（m4_core同心配置・分解時に外装下から露出） -->
+        <div class="sb-layer" data-v2="flow" aria-hidden="true">
+          <svg
+            data-v2="flow-svg"
+            viewBox="0 0 760 569"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <g fill="none">
+              <ellipse cx="380" cy="296" rx="282" ry="154" stroke="#a1a1aa" stroke-width="1.1" stroke-dasharray="10 8" opacity="0.58" vector-effect="non-scaling-stroke" />
+              <ellipse cx="380" cy="296" rx="232" ry="128" stroke="#ff6b45" stroke-width="1.2" stroke-dasharray="8 10" opacity="0.80" vector-effect="non-scaling-stroke" />
+              <polygon points="380,238 446,276 380,314 314,276" stroke="#ff6b45" stroke-width="1.3" opacity="0.90" vector-effect="non-scaling-stroke" />
+              <path d="M326 252 L132 168 L76 168" stroke="#a1a1aa" stroke-width="1.1" opacity="0.82" vector-effect="non-scaling-stroke" />
+              <path d="M326 252 L132 168" stroke="#ff6b45" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.95" vector-effect="non-scaling-stroke" />
+              <path d="M434 252 L628 166 L684 166" stroke="#a1a1aa" stroke-width="1.1" opacity="0.82" vector-effect="non-scaling-stroke" />
+              <path d="M434 252 L628 166" stroke="#ff6b45" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.95" vector-effect="non-scaling-stroke" />
+              <path d="M326 304 L128 394 L72 394" stroke="#a1a1aa" stroke-width="1.1" opacity="0.82" vector-effect="non-scaling-stroke" />
+              <path d="M326 304 L128 394" stroke="#ff6b45" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.95" vector-effect="non-scaling-stroke" />
+              <path d="M434 304 L632 396 L688 396" stroke="#a1a1aa" stroke-width="1.1" opacity="0.82" vector-effect="non-scaling-stroke" />
+              <path d="M434 304 L632 396" stroke="#ff6b45" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.95" vector-effect="non-scaling-stroke" />
+            </g>
+            <g fill="#ff6b45">
+              <circle cx="326" cy="252" r="5.2" />
+              <circle cx="434" cy="252" r="5.2" />
+              <circle cx="326" cy="304" r="5.2" />
+              <circle cx="434" cy="304" r="5.2" />
+            </g>
+            <g fill="#a1a1aa">
+              <circle cx="76" cy="168" r="5.6" />
+              <circle cx="684" cy="166" r="5.6" />
+              <circle cx="72" cy="394" r="5.6" />
+              <circle cx="688" cy="396" r="5.6" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Layer 6: アルミ外装トップ -->
+        <div class="sb-layer sb-layer-top">
+          <img
+            class="sb-layer-img"
+            src="/assets/macmini-layers/top_shell.webp"
+            width="759"
+            height="550"
+            alt="M4 Mac mini 外装（アルミボディ）"
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+
+        <!-- Layer 7: 浮遊指標（ソリッド背景＋WCAG AA >= 6.96:1 コントラスト） -->
+        <div data-v2="hud" aria-hidden="true">
+          <div data-v2="chip-tl">
+            <span data-v2="chip-k">UMA 16GB</span>
+            <strong data-v2="chip-v">120 GB/s</strong>
+          </div>
+          <div data-v2="chip-br">
+            <span data-v2="chip-pip"></span>
+            <span data-v2="chip-k">実測</span>
+            <strong data-v2="chip-v">{tokLabel}</strong>
+          </div>
+        </div>
+
+        <!-- Layer 8: 前景ハイライト（アルミ面取りエッジの控えめなスペキュラー反射） -->
+        <div class="sb-layer" data-v2="highlight" aria-hidden="true">
+          <svg
+            data-v2="rim-svg"
+            viewBox="0 0 759 550"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="sb-v2-chamfer" x1="72" y1="213" x2="680" y2="194" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                <stop offset="32%" stop-color="#ffffff" stop-opacity="0.42" />
+                <stop offset="56%" stop-color="#ffffff" stop-opacity="0.56" />
+                <stop offset="82%" stop-color="#ffffff" stop-opacity="0.24" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M72 213 L385 305 Q430 318 475 301 L680 194"
+              fill="none"
+              stroke="url(#sb-v2-chamfer)"
+              stroke-width="1.35"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+            <g stroke="#a1a1aa" stroke-width="1.1" fill="none" opacity="0.62">
+              <path d="M52 108V94H66" vector-effect="non-scaling-stroke" />
+              <path d="M693 94H707V108" vector-effect="non-scaling-stroke" />
+              <path d="M52 442V456H66" vector-effect="non-scaling-stroke" />
+              <path d="M693 456H707V442" vector-effect="non-scaling-stroke" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="sb-anno-rail sb-anno-rail-right" aria-hidden="true">
+        <div class="sb-anno-card">
+          <span class="sb-anno-num">02</span>
+          <strong class="sb-anno-title">M4チップと16GBメモリ</strong>
+          <span class="sb-anno-desc">統合メモリ実測 {tokLabel}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-stage-fallback" id="sb-stage-fallback" hidden role="status">
+      <p class="sb-stage-fallback-title">M4 Mac mini 3層構造（代替テキスト表示）</p>
+      <ol class="sb-stage-fallback-list">
+        <li><strong>01 外装（アルミボディ）</strong>：小型筐体で手元設置に適した静音アルミ外装</li>
+        <li><strong>02 M4チップと16GBメモリ</strong>：統合メモリ上でローカルLLMを実測稼働</li>
+        <li><strong>03 底面の冷却ベース（吸気・排気）</strong>：底面吸排気で連続推論時の熱上昇を抑制</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 同期フォールバック監視（画像abortがモジュール読み込みより先に起きても取りこぼさず捕捉） -->
+  <script is:inline>
+    (function () {
+      var shell = document.getElementById('macmini-stage');
+      var fb = document.getElementById('sb-stage-fallback');
+      if (!shell || !fb) return;
+      var showFb = function () {
+        shell.classList.add('is-fallback');
+        fb.hidden = false;
+      };
+      var imgs = shell.querySelectorAll('.sb-layer-img');
+      for (var i = 0; i < imgs.length; i++) {
+        var im = imgs[i];
+        im.addEventListener('error', showFb);
+        if (im.complete && im.naturalWidth === 0) showFb();
+      }
+    })();
+  </script>
+
+  <!-- 390px〜639px 通常フロー縦リスト注釈（--explode >= 0.45 で表示） -->
+  <ul class="sb-anno-mobile-list" id="sb-anno-mobile-list" hidden aria-label="M4 Mac mini 3層構造の注釈">
+    <li class="sb-anno-mobile-item">
+      <span class="sb-anno-num">01</span>
+      <span><strong>外装（アルミボディ）</strong>：省スペース筐体・静音運用</span>
+    </li>
+    <li class="sb-anno-mobile-item">
+      <span class="sb-anno-num">02</span>
+      <span><strong>M4チップと16GBメモリ</strong>：統合メモリ実測 {tokLabel}</span>
+    </li>
+    <li class="sb-anno-mobile-item">
+      <span class="sb-anno-num">03</span>
+      <span><strong>底面の冷却ベース（吸気・排気）</strong>：連続稼働の吸排気冷却</span>
+    </li>
+  </ul>
+
+  <div class="sb-stage-controls">
+    <div class="sb-range-row">
+      <label for="explode-range">レイヤー分解度</label>
+      <output id="explode-range-out" class="sb-range-out" for="explode-range">0%</output>
+    </div>
+    <input
+      id="explode-range"
+      class="sb-explode-range"
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value="0"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      aria-valuetext="0%（組み立て状態）"
+    />
+    <div class="sb-stage-btn-row">
+      <button type="button" id="explode-btn-full" class="sb-btn-dark-primary" aria-pressed="false">
+        中身を開いて見る
+      </button>
+      <button type="button" id="explode-btn-half" class="sb-btn-dark-secondary" aria-pressed="false">
+        半分開く（50%）
+      </button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* 8層 GPU合成パララックス（global.css 0-diff・高詳細度スコープ） */
+  #macmini-stage[data-parallax-layers="8"] .sb-stage-box {
+    isolation: isolate;
+    background: radial-gradient(circle at 50% 48%, #1a1a1f 0%, #111113 68%, #0d0d10 100%);
+  }
+
+  #macmini-stage[data-parallax-layers="8"].is-fallback [data-v2="grid"] {
+    display: none;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] .sb-stage-grid {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Layer 1: 背景グリッド */
+  #macmini-stage[data-parallax-layers="8"] [data-v2="grid"] {
+    position: absolute;
+    inset: -18px;
+    z-index: 1;
+    pointer-events: none;
+    will-change: transform;
+    background: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(39, 39, 42, 0.34) 0%, rgba(17, 17, 19, 0) 76%);
+    transform: translate3d(
+      calc(var(--px, 0) * -8px),
+      calc(var(--py, 0) * -6px + var(--explode, 0) * 0.16 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="grid-svg"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.72;
+  }
+
+  /* 全Z平面共通：420ms CSS transitionを解除し、demand-driven rAF補間と競合させない */
+  #macmini-stage[data-parallax-layers="8"] .sb-layer {
+    will-change: transform;
+    transition: none;
+  }
+
+  /* Layer 2: 接地影 */
+  #macmini-stage[data-parallax-layers="8"] [data-v2="shadow"] {
+    z-index: 2;
+    pointer-events: none;
+    opacity: calc(0.92 - var(--explode, 0) * 0.24);
+    transform: translate3d(
+      calc(var(--px, 0) * -5.5px),
+      calc(var(--py, 0) * -4px + var(--explode, 0) * 1.18 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="ground-shadow"] {
+    display: block;
+    width: 88%;
+    height: 42%;
+    margin-top: 30%;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse 50% 48% at 50% 52%,
+      rgba(0, 0, 0, 0.92) 0%,
+      rgba(0, 0, 0, 0.56) 52%,
+      rgba(63, 63, 70, 0.16) 66%,
+      rgba(0, 0, 0, 0) 78%
+    );
+  }
+
+  /* Layer 3: 筐体ベース */
+  #macmini-stage[data-parallax-layers="8"] .sb-layer-base {
+    z-index: 3;
+    transform: translate3d(
+      calc(var(--px, 0) * -3.5px + var(--explode, 0) * -2px),
+      calc(var(--py, 0) * -2.5px + var(--explode, 0) * 0.96 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  /* Layer 4: チップ・ヒートシンク */
+  #macmini-stage[data-parallax-layers="8"] .sb-layer-core {
+    z-index: 4;
+    transform: translate3d(
+      calc(var(--px, 0) * 0.8px),
+      calc(var(--py, 0) * 0.6px + var(--explode, 0) * 0.04 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="occ-base"],
+  #macmini-stage[data-parallax-layers="8"] [data-v2="occ-core"] {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse 50% 42% at 50% 50%,
+      rgba(0, 0, 0, 0.62) 0%,
+      rgba(0, 0, 0, 0.24) 56%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="occ-base"] {
+    width: 72%;
+    height: 44%;
+    opacity: calc(0.38 - var(--explode, 0) * 0.32);
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="occ-core"] {
+    width: 66%;
+    height: 40%;
+    opacity: calc(0.44 - var(--explode, 0) * 0.40);
+  }
+
+  /* Layer 5: 帯域フロー線 */
+  #macmini-stage[data-parallax-layers="8"] [data-v2="flow"] {
+    z-index: 5;
+    pointer-events: none;
+    opacity: calc(0.16 + var(--explode, 0) * 0.84);
+    transform: translate3d(
+      calc(var(--px, 0) * 3.2px + var(--explode, 0) * 1px),
+      calc(var(--py, 0) * 2.2px + var(--explode, 0) * -0.12 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  /* Layer 6: アルミ外装トップ */
+  #macmini-stage[data-parallax-layers="8"] .sb-layer-top {
+    z-index: 6;
+    transform: translate3d(
+      calc(var(--px, 0) * 5.8px + var(--explode, 0) * 2px),
+      calc(var(--py, 0) * 4.2px + var(--explode, 0) * -0.96 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  /* Layer 7: 浮遊指標（ソリッド #141416・backdrop-filter不使用） */
+  #macmini-stage[data-parallax-layers="8"] [data-v2="hud"] {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2^="chip-t"], #macmini-stage[data-parallax-layers="8"] [data-v2^="chip-b"] {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    background-color: #141416;
+    border: 1px solid #3f3f46;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    will-change: transform;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="chip-tl"] {
+    top: 8px;
+    left: 6px;
+    transform: translate3d(
+      calc(var(--px, 0) * 7.6px),
+      calc(var(--py, 0) * 5.2px + var(--explode, 0) * -4px),
+      0
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="chip-br"] {
+    bottom: 8px;
+    right: 6px;
+    transform: translate3d(
+      calc(var(--px, 0) * 8.6px),
+      calc(var(--py, 0) * 6.0px + var(--explode, 0) * 4px),
+      0
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] #explode-range-out {
+    min-width: 4ch;
+    text-align: right;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] #explode-btn-full {
+    min-width: 11.4em;
+    justify-content: center;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="chip-k"] {
+    color: #a1a1aa;
+    font-weight: 600;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="chip-v"] {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="chip-pip"] {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: #ff6b45;
+    flex-shrink: 0;
+  }
+
+  /* Layer 8: 前景ハイライト */
+  #macmini-stage[data-parallax-layers="8"] [data-v2="highlight"] {
+    z-index: 8;
+    pointer-events: none;
+    transform: translate3d(
+      calc(var(--px, 0) * 7.4px + var(--explode, 0) * 2.4px),
+      calc(var(--py, 0) * 5.2px + var(--explode, 0) * -0.96 * var(--spread, 56px)),
+      0
+    );
+  }
+
+  #macmini-stage[data-parallax-layers="8"] [data-v2="flow-svg"],
+  #macmini-stage[data-parallax-layers="8"] [data-v2="rim-svg"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  @media (max-width: 639.98px) {
+    #macmini-stage[data-parallax-layers="8"] .sb-layer {
+      inset: 42px 20px;
+    }
+
+    #macmini-stage[data-parallax-layers="8"] [data-v2="chip-tl"] {
+      top: 2px;
+      left: 0;
+    }
+
+    #macmini-stage[data-parallax-layers="8"] [data-v2="chip-br"] {
+      bottom: 2px;
+      right: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #macmini-stage[data-parallax-layers="8"] {
+      --px: 0 !important;
+      --py: 0 !important;
+    }
+
+    #macmini-stage[data-parallax-layers="8"],
+    #macmini-stage[data-parallax-layers="8"] *,
+    #macmini-stage[data-parallax-layers="8"] *::before,
+    #macmini-stage[data-parallax-layers="8"] *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  const stageShell = document.getElementById('macmini-stage');
+  const viewportBox = document.getElementById('sb-layer-viewport');
+  const rangeInput = document.getElementById('explode-range') as HTMLInputElement | null;
+  const rangeOut = document.getElementById('explode-range-out');
+  const btnFull = document.getElementById('explode-btn-full');
+  const btnHalf = document.getElementById('explode-btn-half');
+  const mobileAnnoList = document.getElementById('sb-anno-mobile-list');
+
+  if (stageShell) {
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const isReducedMotion = () => reducedMotionQuery.matches;
+
+    let currentPct = 0;
+    let targetPx = 0;
+    let targetPy = 0;
+    let curPx = 0;
+    let curPy = 0;
+    let targetExplode = 0;
+    let curExplode = 0;
+    let explodeLerp = 0.15;
+    let rafId = 0;
+    let scrollReadQueued = false;
+    let pointerActive = false;
+    let inViewport = true;
+
+    const writeVars = () => {
+      stageShell.style.setProperty('--px', curPx === 0 ? '0' : curPx.toFixed(4));
+      stageShell.style.setProperty('--py', curPy === 0 ? '0' : curPy.toFixed(4));
+      stageShell.style.setProperty('--explode', curExplode === 0 ? '0' : curExplode.toFixed(4));
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (isReducedMotion()) {
+        curPx = 0;
+        curPy = 0;
+        targetPx = 0;
+        targetPy = 0;
+        curExplode = targetExplode;
+        writeVars();
+        return;
+      }
+
+      const dPx = targetPx - curPx;
+      const dPy = targetPy - curPy;
+      const dEx = targetExplode - curExplode;
+      const pLerp = pointerActive ? 0.22 : 0.14;
+
+      if (Math.abs(dPx) < 0.0015) curPx = targetPx;
+      else curPx += dPx * pLerp;
+
+      if (Math.abs(dPy) < 0.0015) curPy = targetPy;
+      else curPy += dPy * pLerp;
+
+      if (Math.abs(dEx) < 0.0015) curExplode = targetExplode;
+      else curExplode += dEx * explodeLerp;
+
+      writeVars();
+
+      if (
+        Math.abs(targetPx - curPx) >= 0.0015 ||
+        Math.abs(targetPy - curPy) >= 0.0015 ||
+        Math.abs(targetExplode - curExplode) >= 0.0015
+      ) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleTick = () => {
+      if (isReducedMotion()) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        curPx = 0;
+        curPy = 0;
+        targetPx = 0;
+        targetPy = 0;
+        curExplode = targetExplode;
+        writeVars();
+        return;
+      }
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const applyExplode = (pct: number, immediateOrScrub: 'immediate' | 'scrub' | 'smooth' = 'smooth') => {
+      const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+      currentPct = clamped;
+      const ratio = clamped / 100;
+      targetExplode = ratio;
+
+      stageShell.classList.toggle('is-annotated', ratio >= 0.45);
+      if (mobileAnnoList) mobileAnnoList.hidden = ratio < 0.45;
+      if (rangeInput) {
+        rangeInput.value = String(clamped);
+        rangeInput.setAttribute('aria-valuenow', String(clamped));
+        const valText =
+          clamped === 0
+            ? '0%（組み立て状態）'
+            : clamped === 50
+              ? '50%（半分展開）'
+              : clamped === 100
+                ? '100%（全層展開）'
+                : `${clamped}%展開`;
+        rangeInput.setAttribute('aria-valuetext', valText);
+      }
+      if (rangeOut) rangeOut.textContent = `${clamped}%`;
+      if (btnFull) {
+        const isOpen = clamped === 100;
+        btnFull.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
+        btnFull.textContent = isOpen ? '組み立てに戻す' : '中身を開いて見る';
+      }
+      if (btnHalf) btnHalf.setAttribute('aria-pressed', clamped === 50 ? 'true' : 'false');
+
+      if (immediateOrScrub === 'immediate' || isReducedMotion()) {
+        curExplode = ratio;
+        writeVars();
+        return;
+      }
+      explodeLerp = immediateOrScrub === 'scrub' ? 0.36 : 0.15;
+      scheduleTick();
+    };
+
+    rangeInput?.addEventListener('input', () => {
+      applyExplode(Number(rangeInput.value), 'scrub');
+    });
+    rangeInput?.addEventListener('change', () => {
+      applyExplode(Number(rangeInput.value), 'scrub');
+    });
+    btnFull?.addEventListener('click', () => {
+      applyExplode(currentPct === 100 ? 0 : 100, 'smooth');
+    });
+    btnHalf?.addEventListener('click', () => {
+      applyExplode(50, 'smooth');
+    });
+
+    const syncScrollTarget = () => {
+      scrollReadQueued = false;
+      if (!inViewport || pointerActive || isReducedMotion()) return;
+      const rect = stageShell.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh * 0.65);
+      const clampedY = Math.min(1, Math.max(-1, centerOffset));
+      targetPy = -clampedY * 0.85;
+      targetPx = clampedY * 0.42;
+      scheduleTick();
+    };
+
+    const queueScrollRead = () => {
+      if (scrollReadQueued || !inViewport || pointerActive || isReducedMotion()) return;
+      scrollReadQueued = true;
+      requestAnimationFrame(syncScrollTarget);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          inViewport = Boolean(entries[0]?.isIntersecting);
+          if (inViewport) queueScrollRead();
+        },
+        { rootMargin: '120px 0px' },
+      );
+      io.observe(stageShell);
+    }
+
+    window.addEventListener('scroll', queueScrollRead, { passive: true });
+    window.addEventListener('resize', queueScrollRead, { passive: true });
+
+    const setPointerTarget = (ev: PointerEvent) => {
+      if (!viewportBox || isReducedMotion()) return;
+      const rect = viewportBox.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = Math.min(1, Math.max(-1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.min(1, Math.max(-1, ((ev.clientY - rect.top) / rect.height) * 2 - 1));
+      pointerActive = true;
+      targetPx = nx;
+      targetPy = ny;
+      scheduleTick();
+    };
+
+    const releasePointer = () => {
+      pointerActive = false;
+      if (isReducedMotion()) {
+        scheduleTick();
+        return;
+      }
+      queueScrollRead();
+    };
+
+    viewportBox?.addEventListener('pointerdown', setPointerTarget, { passive: true });
+    viewportBox?.addEventListener('pointermove', setPointerTarget, { passive: true });
+    viewportBox?.addEventListener('pointerup', releasePointer, { passive: true });
+    viewportBox?.addEventListener('pointercancel', releasePointer, { passive: true });
+    viewportBox?.addEventListener('pointerleave', releasePointer, { passive: true });
+
+    const onReducedChange = () => {
+      if (isReducedMotion()) {
+        pointerActive = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        curPx = 0;
+        curPy = 0;
+        targetPx = 0;
+        targetPy = 0;
+        curExplode = targetExplode;
+        writeVars();
+      } else {
+        queueScrollRead();
+      }
+    };
+
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', onReducedChange);
+    }
+
+    applyExplode(0, 'immediate');
+    syncScrollTarget();
+  }
+</script>
