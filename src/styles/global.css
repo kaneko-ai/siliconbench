@@ -343,8 +343,12 @@ pre {
 
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.86em;
+  font-size: max(0.75rem, 0.86em);
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+pre code {
+  font-size: 1em;
 }
 
 p code, li code, td code {
@@ -2222,7 +2226,7 @@ body:has(.fixed-bar, .sticky-cta-bar) main {
 
 .cro-tier {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -2261,7 +2265,7 @@ body:has(.fixed-bar, .sticky-cta-bar) main {
 .cro-badge {
   padding: 0.05rem 0.45rem;
   border-radius: 2px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -4507,7 +4511,7 @@ body.sb-sub .site-header .nav-links a:hover {
 
 .sb-kpi-index {
   color: var(--sb-signal);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -4528,7 +4532,7 @@ body.sb-sub .site-header .nav-links a:hover {
 
 .sb-kpi-note {
   color: #a1a1aa;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -4625,7 +4629,7 @@ body.sb-sub .site-footer strong {
   border-radius: var(--sb-radius);
   background: var(--sb-ink);
   color: var(--sb-on-ink);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -4748,7 +4752,7 @@ th[aria-sort='descending'] .sb-sort-btn::after {
 }
 
 .sb-related-index {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #52525b;
@@ -5425,7 +5429,7 @@ body.sb-toc-sheet-open {
 
 .sb-next-eyebrow {
   margin: 0;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #334155;
@@ -5467,7 +5471,7 @@ body.sb-toc-sheet-open {
 }
 
 .sb-next-kind {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: #075985;
