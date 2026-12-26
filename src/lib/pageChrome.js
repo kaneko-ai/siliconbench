@@ -123,14 +123,19 @@ export function buildPageChrome({ html, canonicalPath = '/', lang = 'ja', title 
   const compact = kind === 'policy' || kind === 'tool';
   const resolvedKpis = compact ? [] : (Array.isArray(kpis) && kpis.length ? kpis.slice(0, 4) : buildAutoKpis({ html, lang, tocCount }));
   const cleanSummary = compact ? '' : extractConclusionSummary({ html, summary, description });
-  const verdictHighlights = compact ? [] : extractHighlights({ html, kpis: resolvedKpis, lang });
+  let cachedHighlights = null;
   return {
     kind,
     eyebrow,
     h1Html,
     bodyHtml,
     summary: cleanSummary,
-    verdictHighlights,
+    get verdictHighlights() {
+      if (cachedHighlights === null) {
+        cachedHighlights = compact ? [] : extractHighlights({ html, kpis: resolvedKpis, lang });
+      }
+      return cachedHighlights;
+    },
     kpis: resolvedKpis,
     fallbackTitle: title,
   };

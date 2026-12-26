@@ -5,7 +5,7 @@ import CalcSsrSvg from '../components/CalcSsrSvg.astro';
 import '../styles/global.css';
 import affiliateLinks from '../data/affiliates.json';
 import arenaSnapshot from '../data/heroArenaSnapshot.json';
-import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo } from '../lib/geoSchema.js';
+import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, serializeJsonLdSafe } from '../lib/geoSchema.js';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 import { MAC_MODELS, USE_CASES, VPS_PROVIDERS, IDLE_W, computeTco } from '../lib/vpsTco.js';
 
@@ -206,7 +206,7 @@ const enDirectoryLinks = [
     <meta name="twitter:description" content={pageDesc} />
     <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
     {enrichedJsonLd.map((schema) => (
-      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      <script type="application/ld+json" set:html={serializeJsonLdSafe(schema)} />
     ))}
     {telemetryScript && <script is:inline set:html={telemetryScript} />}
   </head>

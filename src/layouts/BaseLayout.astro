@@ -10,13 +10,15 @@ import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
 import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
 import { getSidebarConfig } from '../lib/sidebarConfig.js';
-import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, buildBreadcrumbSchema } from '../lib/geoSchema.js';
+import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, buildBreadcrumbSchema, serializeJsonLdSafe } from '../lib/geoSchema.js';
 import { buildPageChrome } from '../lib/pageChrome.js';
 import type { PageKpi } from '../lib/pageChrome.js';
 import { getStaticPageVerdictSummary } from '../lib/verdictSummaries.js';
 import FooterTransmission from '../components/FooterTransmission.astro';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 import { getCompatibilityEntry } from '../lib/compatibilityEngine.js';
+import { getLlmoConclusionBlock } from '../lib/llmoConclusionBlocks.js';
+import { SUBPAGE_INLINE_RUNTIME } from '../lib/subpageInlineRuntime.js';
 
 interface AlternateLink {
   lang: string;
@@ -55,6 +57,7 @@ const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
 const llmoMap = llmoTop20 as Record<string, LlmoBriefEntry>;
 const activeLlmo: LlmoBriefEntry | null = llmoBrief ?? llmoMap[canonicalPath] ?? null;
+const llmoConclusion = getLlmoConclusionBlock(canonicalPath);
 const llmoCollapsible = canonicalPath === '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
 const croPage = getCroPage(canonicalPath);
 // GA4 は標準ビルドで本番ID (G-CFVEXTXQFZ) を出力し、明示的な空文字・無効値指定時のみ無効化する
@@ -67,7 +70,7 @@ const telemetryScript = (gaId || clarityId)
       prodHostname: new URL(String(siteOrigin)).hostname,
     })
   : '';
-const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo, croPage ? croPage.faqs : []);
+const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo, croPage ? croPage.faqs : [], llmoConclusion);
 const sidebarConfig = getSidebarConfig(canonicalPath, lang);
 
 // <h2> へ静的 id を付与しつつページ内目次を SSR 抽出する（CLS 0・JS依存なし）
@@ -144,7 +147,12 @@ const chrome = buildPageChrome({
   summary: summary ?? getStaticPageVerdictSummary(canonicalPath) ?? activeLlmo?.directAnswer,
 });
 const bodyHtml = chrome.bodyHtml;
-const breadcrumbItems = (buildBreadcrumbSchema({ canonicalPath, pageTitle: title, lang }).itemListElement ?? []) as { name: string; item: string }[];
+const breadcrumbSchema = enrichedJsonLd.find((s) => s && s['@type'] === 'BreadcrumbList');
+const breadcrumbItems = (
+  breadcrumbSchema?.itemListElement ??
+  buildBreadcrumbSchema({ canonicalPath, pageTitle: title, lang }).itemListElement ??
+  []
+) as { name: string; item: string }[];
 const crumbHref = (url: string) => { const u = new URL(url); return u.pathname + u.hash; };
 const showMobileToc = tocItems.length >= 2;
 
@@ -171,7 +179,7 @@ const foldBar1Val = compatFoldEntry ? compatFoldEntry.ctx4k.totalRequiredGb : 7.
 const foldBar2Val = compatFoldEntry ? compatFoldEntry.hw.metalLimitGb : 12.42;
 const foldBar1W = Math.max(14, Math.min(300, Math.round((foldBar1Val / foldMaxScale) * 300)));
 const foldBar2W = Math.max(14, Math.min(300, Math.round((foldBar2Val / foldMaxScale) * 300)));
-const foldBar1Color = compatFoldEntry && compatFoldEntry.ctx4k.totalRequiredGb > compatFoldEntry.hw.metalLimitGb ? '#991b1b' : '#065f46';
+const foldBar1Color = compatFoldEntry && compatFoldEntry.ctx4k.totalRequiredGb > compatFoldEntry.hw.metalLimitGb ? '#575B5F' : '#111111';
 const foldSvgAria = isEn
   ? `Above-the-fold memory comparison: ${foldRow1Label} vs ${foldRow2Label}`
   : `ファーストビューメモリ比較: ${foldRow1Label} 対 ${foldRow2Label}`;
@@ -206,7 +214,7 @@ const foldCtaLabel = chrome.kind === 'tool'
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
     {enrichedJsonLd.map((schema) => (
-      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      <script type="application/ld+json" set:html={serializeJsonLdSafe(schema)} />
     ))}
     {telemetryScript && (
       <script is:inline set:html={telemetryScript} />
@@ -303,13 +311,13 @@ const foldCtaLabel = chrome.kind === 'tool'
               role="img"
               aria-label={foldSvgAria}
             >
-              <rect x="0.5" y="0.5" width="319" height="67" rx="2" fill="#ffffff" stroke="#cbd5e1" />
-              <text x="10" y="19" fill="#0a0a0b" font-size="12.5" font-weight="700">{foldRow1Label}</text>
-              <rect x="10" y="24" width="300" height="7" rx="1" fill="#e2e8f0" />
+              <rect x="0.5" y="0.5" width="319" height="67" rx="2" fill="#FFFFFF" stroke="#D8DCE0" />
+              <text x="10" y="19" fill="#111111" font-size="12.5" font-weight="700">{foldRow1Label}</text>
+              <rect x="10" y="24" width="300" height="7" rx="1" fill="#D8DCE0" />
               <rect x="10" y="24" width={foldBar1W} height="7" rx="1" fill={foldBar1Color} />
-              <text x="10" y="49" fill="#334155" font-size="12.5" font-weight="600">{foldRow2Label}</text>
-              <rect x="10" y="54" width="300" height="7" rx="1" fill="#e2e8f0" />
-              <rect x="10" y="54" width={foldBar2W} height="7" rx="1" fill="#0369a1" />
+              <text x="10" y="49" fill="#575B5F" font-size="12.5" font-weight="600">{foldRow2Label}</text>
+              <rect x="10" y="54" width="300" height="7" rx="1" fill="#D8DCE0" />
+              <rect x="10" y="54" width={foldBar2W} height="7" rx="1" fill="#0369A1" />
             </svg>
             <a class="sb-hero-primary-cta" href={foldCtaHref}>{foldCtaLabel}</a>
           </div>
@@ -352,6 +360,9 @@ const foldCtaLabel = chrome.kind === 'tool'
               </details>
             </nav>
           )}
+          {llmoConclusion && (
+            <p class="sb-llmo-conclusion" data-llmo-conclusion="true">{llmoConclusion}</p>
+          )}
           <Fragment set:html={bodyHtml} />
           {croPage && <CroBlock canonicalPath={canonicalPath} />}
           {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
@@ -380,6 +391,9 @@ const foldCtaLabel = chrome.kind === 'tool'
               </ol>
             </details>
           </nav>
+        )}
+        {llmoConclusion && (
+          <p class="sb-llmo-conclusion" data-llmo-conclusion="true">{llmoConclusion}</p>
         )}
         <Fragment set:html={bodyHtml} />
         {croPage && <CroBlock canonicalPath={canonicalPath} />}
@@ -448,349 +462,6 @@ const foldCtaLabel = chrome.kind === 'tool'
         </div>
       </>
     )}
-    <script is:inline>
-      document.addEventListener(
-        'click',
-        function (ev) {
-          try {
-            var target = ev.target && ev.target.closest ? ev.target.closest('a[data-sb-slug]') : null;
-            if (!target || !navigator.sendBeacon) return;
-            var slug = target.getAttribute('data-sb-slug');
-            if (!slug) return;
-            var lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
-            navigator.sendBeacon(
-              '/api/click-event',
-              JSON.stringify({ slug: slug, ref: location.pathname, lang: lang }),
-            );
-          } catch (_) {}
-        },
-        { passive: true },
-      );
-    </script>
-    <script is:inline>
-      // モバイル追従目次ボトムシート制御（375pxでは単一ボタン1個に退避し固定UI衝突をゼロ化）
-      (function () {
-        var fab = document.getElementById('sb-toc-fab');
-        var sheet = document.getElementById('sb-toc-sheet');
-        if (!fab || !sheet) return;
-        var setOpen = function (open) {
-          sheet.hidden = !open;
-          fab.setAttribute('aria-expanded', open ? 'true' : 'false');
-          document.body.classList.toggle('sb-toc-sheet-open', open);
-        };
-        fab.addEventListener('click', function () {
-          setOpen(sheet.hidden);
-        });
-        sheet.addEventListener('click', function (ev) {
-          var t = ev.target;
-          if (!t || !t.closest) return;
-          if (t.closest('[data-toc-close="true"]') || t.closest('.sb-toc-sheet-link')) {
-            setOpen(false);
-          }
-        });
-        document.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && !sheet.hidden) {
-            setOpen(false);
-            fab.focus();
-          }
-        });
-      })();
-    </script>
-    <script is:inline>
-      // 全テーブル横スクロール右端フェード誘導＋左端1列目sticky固定、および比較テーブルのソート・絞り込み
-      // セル内の A8 発行 HTML は絶対に書き換えず、<tr> の並び替えと class 切替のみを行う
-      (function () {
-        var isEn = document.documentElement.lang === 'en';
-        var parseNum = function (text) {
-          var s = String(text || '').replace(/,/g, '').replace(/[¥￥$,]/g, '').replace(/\u00a0/g, ' ').trim();
-          if (!s || /^[-—–−]+$/.test(s) || /^(n\/a|na|不可|超過|非対応|未計測|tbd)$/i.test(s)) return NaN;
-          var m = s.match(/([+-]?\d+(?:\.\d+)?)\s*(万|億)?/);
-          if (!m) return NaN;
-          var v = parseFloat(m[1]);
-          if (isNaN(v)) return NaN;
-          if (m[2] === '万') v *= 10000;
-          else if (m[2] === '億') v *= 100000000;
-          return v;
-        };
-
-        var buildFacets = function (rows) {
-          var candidates = isEn
-            ? [
-                { key: '16gb', label: '16GB', re: /\b16\s?gb\b|\b16g\b/i },
-                { key: '24gb', label: '24GB', re: /\b24\s?gb\b|\b24g\b/i },
-                { key: '32plus', label: '32GB+', re: /\b(32|36|48|64|96|128)\s?gb\b|\b(32|36|48|64|96|128)g\b/i },
-                { key: 'under1k', label: 'Under $1k', re: /\$[1-9]\d{1,2}\b|\$[0-9](?:\.\d+)?\/mo|\$[1-4]\d\/mo/i },
-                { key: 'midbudget', label: '$1k–$3k', re: /\$[12],?\d{3}\b|\$5\d\/mo|\$[6-9]\d\/mo/i },
-                { key: 'measured', label: 'Measured', re: /\bmeasured\b/i },
-                { key: 'comfortable', label: 'Comfortable', re: /\bcomfortable\b|\bsafe\b/i },
-                { key: 'usb4', label: 'USB4', re: /\busb4\b|\btb4\b|\b40\s?gbps\b/i },
-                { key: 'bot', label: 'Bot / 2–4GB', re: /\bbot\b|\b2\s?gb\b|\b4\s?gb\b/i },
-              ]
-            : [
-                { key: '16gb', label: '16GB', re: /16\s?GB|16G\b/i },
-                { key: '24gb', label: '24GB', re: /24\s?GB|24G\b/i },
-                { key: '32plus', label: '32GB+', re: /(32|36|48|64|96|128)\s?GB|(32|36|48|64|96|128)G\b/i },
-                { key: 'lowprice', label: '〜¥2,000/月', re: /(?:[5-9]\d{2}|1,?\d{3})\s*(?:円|\/月)/ },
-                { key: 'mac10', label: '10万円前後', re: /(?:9|10|11|12|13|14|15)\.\d万|¥?(?:9[0-9]|1[0-5][0-9]),?\d{3}/ },
-                { key: 'mac20', label: '20万円〜', re: /(?:[2-9]\d|1\d\d)\.\d万|¥?[2-9]\d{2},?\d{3}/ },
-                { key: 'comfort', label: '快適・安全', re: /快適|安全圏|余裕/ },
-                { key: 'measured', label: '実測', re: /実測/ },
-                { key: 'bot2g', label: 'Bot・2GB', re: /Bot|2GB/i },
-                { key: 'usb4', label: 'USB4', re: /USB4|40Gbps/i },
-              ];
-          var out = [];
-          candidates.forEach(function (c) {
-            if (out.length >= 6) return;
-            var hits = 0;
-            rows.forEach(function (r) {
-              if (c.re.test(r.textContent || '')) hits += 1;
-            });
-            if (hits >= 1 && hits < rows.length) out.push(c);
-          });
-          return out;
-        };
-
-        var compatOwned = Boolean(document.getElementById('compat-filters'));
-
-        [].slice.call(document.querySelectorAll('main table, footer table')).forEach(function (table, tIdx) {
-          var scrollWrap = table.parentElement;
-          if (!scrollWrap || !/\b(table-wrap|table-scroll|sb-table-scroll|footer-transmission-scroll)\b/.test(scrollWrap.className)) {
-            scrollWrap = document.createElement('div');
-            scrollWrap.className = 'sb-table-scroll';
-            table.parentElement.insertBefore(scrollWrap, table);
-            scrollWrap.appendChild(table);
-          }
-
-          var fadeWrap = scrollWrap.parentElement;
-          if (!fadeWrap || !fadeWrap.classList.contains('sb-scroll-fade')) {
-            fadeWrap = document.createElement('div');
-            fadeWrap.className = 'sb-scroll-fade';
-            fadeWrap.setAttribute('data-scroll-state', 'start');
-            scrollWrap.parentElement.insertBefore(fadeWrap, scrollWrap);
-            fadeWrap.appendChild(scrollWrap);
-          }
-
-          var isStaticOrAux =
-            !table.closest('main') ||
-            table.getAttribute('data-sb-table') === 'static' ||
-            Boolean(table.closest('.cro-block, .privacy-ext-table, .footer-transmission-table'));
-
-          var head = table.tHead;
-          var body = table.tBodies[0];
-          var headCells = head && head.rows.length ? [].slice.call(head.rows[head.rows.length - 1].cells) : [];
-          var hasColSpan = Boolean(table.querySelector('[rowspan],[colspan]'));
-          if (headCells.length >= 2 && !hasColSpan) {
-            table.classList.add('sb-sticky-col');
-          }
-
-          var hint = null;
-          var block = null;
-          if (!isStaticOrAux && head && body && !hasColSpan && body.rows.length >= 2) {
-            block = fadeWrap.closest('.sb-table-block');
-            if (!block) {
-              block = document.createElement('div');
-              block.className = 'sb-table-block';
-              fadeWrap.parentElement.insertBefore(block, fadeWrap);
-              block.appendChild(fadeWrap);
-            }
-            hint = document.createElement('div');
-            hint.className = 'sb-scroll-hint';
-            hint.setAttribute('data-scroll-state', 'start');
-            hint.setAttribute('aria-hidden', 'true');
-            hint.textContent = isEn
-              ? '← Swipe horizontally to compare · Col 1 pinned →'
-              : '← 横スクロールで全列比較・1列目固定 →';
-            block.insertBefore(hint, fadeWrap);
-          }
-
-          var syncScrollState = function () {
-            var scrollable = table.scrollWidth > scrollWrap.clientWidth + 2;
-            fadeWrap.classList.toggle('is-scrollable', scrollable);
-            if (hint) hint.classList.toggle('is-scrollable', scrollable);
-            if (!scrollable) {
-              fadeWrap.setAttribute('data-scroll-state', 'end');
-              return;
-            }
-            var left = scrollWrap.scrollLeft;
-            var maxLeft = scrollWrap.scrollWidth - scrollWrap.clientWidth;
-            var state = left <= 4 ? 'start' : left >= maxLeft - 4 ? 'end' : 'middle';
-            fadeWrap.setAttribute('data-scroll-state', state);
-            if (hint) hint.setAttribute('data-scroll-state', state);
-          };
-          scrollWrap.addEventListener('scroll', syncScrollState, { passive: true });
-          window.addEventListener('resize', syncScrollState, { passive: true });
-          if ('ResizeObserver' in window) {
-            try {
-              var ro = new ResizeObserver(syncScrollState);
-              ro.observe(scrollWrap);
-              ro.observe(table);
-            } catch (_) {}
-          }
-          requestAnimationFrame(syncScrollState);
-
-          if (isStaticOrAux || !head || !body || hasColSpan) return;
-          var rows = [].slice.call(body.rows);
-          if (rows.length < 2) return;
-
-          if (rows.length >= 3) {
-            headCells.forEach(function (th, col) {
-              if (!th.textContent.trim()) return;
-              var btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'sb-sort-btn';
-              while (th.firstChild) btn.appendChild(th.firstChild);
-              th.appendChild(btn);
-              btn.addEventListener('click', function () {
-                var asc = th.getAttribute('aria-sort') !== 'ascending';
-                headCells.forEach(function (c) { c.removeAttribute('aria-sort'); });
-                th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
-                var current = [].slice.call(body.rows);
-                var vals = current.map(function (r) { return r.cells[col] ? r.cells[col].textContent.trim() : ''; });
-                var numCount = vals.filter(function (v) { return !isNaN(parseNum(v)); }).length;
-                var numeric = numCount >= Math.max(2, Math.floor(vals.length * 0.5));
-                current
-                  .map(function (r, i) { return { r: r, v: vals[i], n: parseNum(vals[i]), i: i }; })
-                  .sort(function (a, b) {
-                    if (numeric) {
-                      var aNa = isNaN(a.n);
-                      var bNa = isNaN(b.n);
-                      if (aNa && bNa) return a.i - b.i;
-                      if (aNa) return 1;
-                      if (bNa) return -1;
-                      return (asc ? a.n - b.n : b.n - a.n) || a.i - b.i;
-                    }
-                    return (asc ? a.v.localeCompare(b.v, isEn ? 'en' : 'ja') : b.v.localeCompare(a.v, isEn ? 'en' : 'ja')) || a.i - b.i;
-                  })
-                  .forEach(function (x) { body.appendChild(x.r); });
-              });
-            });
-          }
-
-          var isCompatTable = compatOwned && Boolean(table.closest('section, main')) && rows.length >= 20;
-          if (rows.length >= 4 && block && hint) {
-            var tools = document.createElement('div');
-            tools.className = 'sb-table-tools';
-            var input = document.createElement('input');
-            input.type = 'search';
-            input.className = 'sb-table-filter';
-            input.id = 'sb-table-filter-' + tIdx;
-            input.placeholder = isEn ? 'Filter rows (e.g. 16GB, USB4)…' : '行を絞り込む（例: 16GB / USB4）';
-            input.setAttribute('aria-label', isEn ? 'Filter table rows' : '表の行を絞り込む');
-            var badge = document.createElement('span');
-            badge.className = 'sb-count-badge';
-            badge.setAttribute('aria-live', 'polite');
-
-            var activeFacet = null;
-            var facets = isCompatTable ? [] : buildFacets(rows);
-            var chipBtns = [];
-
-            var update = function () {
-              var q = input.value.trim().toLowerCase();
-              var shown = 0;
-              [].slice.call(body.rows).forEach(function (r) {
-                var txt = r.textContent || '';
-                var hitSearch = !q || txt.toLowerCase().indexOf(q) !== -1;
-                var hitFacet = !activeFacet || activeFacet.re.test(txt);
-                var hit = hitSearch && hitFacet;
-                r.classList.toggle('sb-row-hidden', !hit);
-                if (hit && r.style.display !== 'none') shown += 1;
-              });
-              badge.textContent = shown + ' / ' + body.rows.length;
-              syncScrollState();
-            };
-
-            input.addEventListener('input', update);
-            tools.appendChild(input);
-            tools.appendChild(badge);
-
-            if (facets.length > 0) {
-              var chipBar = document.createElement('div');
-              chipBar.className = 'sb-table-chips';
-              chipBar.setAttribute('role', 'group');
-              chipBar.setAttribute('aria-label', isEn ? 'Quick table filters' : '簡易絞り込み条件');
-              var allBtn = document.createElement('button');
-              allBtn.type = 'button';
-              allBtn.className = 'sb-filter-chip is-active';
-              allBtn.setAttribute('aria-pressed', 'true');
-              allBtn.textContent = isEn ? 'All' : 'すべて';
-              allBtn.addEventListener('click', function () {
-                activeFacet = null;
-                chipBtns.forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
-                allBtn.classList.add('is-active');
-                allBtn.setAttribute('aria-pressed', 'true');
-                update();
-              });
-              chipBar.appendChild(allBtn);
-              facets.forEach(function (f) {
-                var cb = document.createElement('button');
-                cb.type = 'button';
-                cb.className = 'sb-filter-chip';
-                cb.setAttribute('aria-pressed', 'false');
-                cb.textContent = f.label;
-                cb.addEventListener('click', function () {
-                  activeFacet = f;
-                  allBtn.classList.remove('is-active');
-                  allBtn.setAttribute('aria-pressed', 'false');
-                  chipBtns.forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
-                  cb.classList.add('is-active');
-                  cb.setAttribute('aria-pressed', 'true');
-                  update();
-                });
-                chipBtns.push(cb);
-                chipBar.appendChild(cb);
-              });
-              tools.appendChild(chipBar);
-            }
-
-            if ('MutationObserver' in window) {
-              new MutationObserver(update).observe(body, { attributes: true, attributeFilter: ['style'], subtree: true });
-            }
-            block.insertBefore(tools, hint);
-            update();
-          }
-        });
-      })();
-    </script>
-    <script is:inline>
-      // デスクトップ追従目次の現在地ハイライト（CLS 0・軽量 IntersectionObserver）
-      (function () {
-        var links = [].slice.call(document.querySelectorAll('.sb-toc-link[href^="#"]'));
-        if (!links.length || !('IntersectionObserver' in window)) return;
-        var map = {};
-        var targets = [];
-        links.forEach(function (a) {
-          var id = a.getAttribute('href').slice(1);
-          var el = id ? document.getElementById(id) : null;
-          if (el) {
-            map[id] = a;
-            targets.push(el);
-          }
-        });
-        if (!targets.length) return;
-        var setActive = function (id) {
-          links.forEach(function (a) {
-            a.classList.remove('is-active');
-            a.removeAttribute('aria-current');
-          });
-          if (map[id]) {
-            map[id].classList.add('is-active');
-            map[id].setAttribute('aria-current', 'location');
-          }
-        };
-        setActive(targets[0].id);
-        var io = new IntersectionObserver(
-          function (entries) {
-            var visible = entries
-              .filter(function (e) { return e.isIntersecting; })
-              .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
-            if (visible.length > 0 && visible[0].target && visible[0].target.id) {
-              setActive(visible[0].target.id);
-            }
-          },
-          { rootMargin: '-12% 0px -70% 0px', threshold: [0, 1] },
-        );
-        targets.forEach(function (el) { io.observe(el); });
-      })();
-    </script>
+    <script is:inline set:html={SUBPAGE_INLINE_RUNTIME} />
   </body>
 </html>

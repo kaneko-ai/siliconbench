@@ -128,7 +128,6 @@ a:hover {
 .pr-banner {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--text);
   border-radius: 2px;
   padding: 0.32rem 0.65rem;
   font-size: 0.78rem;
@@ -228,32 +227,31 @@ h3 {
   padding: 0.85rem 1rem;
   margin: 1rem 0;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--text);
   background: var(--surface);
 }
 
 .callout-info {
   background: var(--accent-soft);
   border-color: var(--border);
-  border-left-color: var(--accent);
+  border-color: var(--border);
 }
 
 .callout-success {
   background: var(--emerald-soft);
   border-color: #a7f3d0;
-  border-left-color: var(--emerald);
+  border-color: #a7f3d0;
 }
 
 .callout-warn {
   background: var(--amber-soft);
   border-color: #fcd34d;
-  border-left-color: var(--amber);
+  border-color: #fcd34d;
 }
 
 .callout-danger {
   background: var(--rose-soft);
   border-color: #fca5a5;
-  border-left-color: var(--rose);
+  border-color: #fca5a5;
 }
 
 .callout-title {
@@ -381,7 +379,6 @@ p code, li code, td code {
 .affiliate-box {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--text);
   border-radius: 3px;
   padding: 1rem 1.15rem;
   margin: 1.15rem 0;
@@ -509,7 +506,6 @@ p code, li code, td code {
   padding: 0.85rem 1rem;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: 2px;
   font-variant-numeric: tabular-nums;
 }
@@ -719,7 +715,6 @@ p code, li code, td code {
 
 .seg-option input:checked + span {
   border-color: var(--text);
-  border-left: 3px solid var(--text);
   background: var(--surface-alt);
   box-shadow: none;
 }
@@ -912,7 +907,6 @@ p code, li code, td code {
 .guide-wrapup {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--text);
   border-radius: 2px;
   padding: 1.1rem 1.25rem;
   margin: 2rem 0 1.25rem;
@@ -1484,7 +1478,6 @@ p code, li code, td code {
   padding: 0.32rem 0.65rem;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--text);
   border-radius: 2px;
   font-size: 0.78rem;
   line-height: 1.42;
@@ -1530,7 +1523,6 @@ p code, li code, td code {
   padding: 1rem 1.15rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--text);
 }
 
 .tier-routes-header {
@@ -1625,7 +1617,7 @@ p code, li code, td code {
 /* 上位20頁向け LLMO / AI Overviews 条件付き要約パネル */
 .llmo-brief-card {
   margin-top: 2rem;
-  border-left: 4px solid var(--accent);
+  border-color: var(--border);
 }
 
 .llmo-direct-answer {
@@ -2484,7 +2476,7 @@ body.has-cro-sticky {
   padding: 0.85rem 1.05rem;
   background: #f8fafc;
   border: 1.5px solid #cbd5e1;
-  border-left: 5px solid var(--accent-dark);
+  border-color: #cbd5e1;
   border-radius: 2px;
 }
 .fv-verdict-head {
@@ -3076,7 +3068,6 @@ html:has(.sb-home-2d) {
 .sb-home-2d .sb-anno-card {
   background: #18181b;
   border: 1px solid #52525b;
-  border-left: 3px solid #ff6b45;
   border-radius: 2px;
   padding: 0.45rem 0.55rem;
   display: flex;
@@ -3153,7 +3144,6 @@ html:has(.sb-home-2d) {
   padding: 0.55rem 0.75rem;
   background: #18181b;
   border: 1px solid #52525b;
-  border-left: 3px solid #ff6b45;
   border-radius: 2px;
   font-size: 0.84rem;
   color: #d4d4d8;
@@ -3668,7 +3658,6 @@ html:has(.sb-home-2d) {
 .sb-home-2d .sb-vps-bridge {
   background: #f4f4f1;
   border: 1px solid #e4e4e0;
-  border-left: 4px solid #b93212;
   border-radius: 2px;
   padding: 1.15rem 1.25rem;
   display: flex;
@@ -4590,7 +4579,6 @@ body.sb-sub .site-footer strong {
 .sb-mobile-toc {
   margin: 0 0 1rem;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--sb-ink);
   border-radius: var(--sb-radius);
   background: #ffffff;
 }
@@ -5251,7 +5239,6 @@ body.sb-sub .site-footer .sb-scroll-fade::after,
   margin: 0.65rem 0 0;
   padding: 0.7rem 0.85rem;
   border: 1px solid var(--sb-ink-rule);
-  border-left: 3px solid var(--sb-signal);
   border-radius: var(--sb-radius);
   background: var(--sb-ink-soft);
 }
@@ -5648,7 +5635,7 @@ select {
 
 /* Scoped FV de-slop & CLS=0 polish for EN Bing zero-click CTR landing pages */
 .sb-fv-clean .callout {
-  border-left: 1px solid var(--border);
+  border-color: var(--border);
 }
 
 .sb-fv-clean .kv-triage-card {
@@ -5657,7 +5644,7 @@ select {
 }
 
 .main-col:has(> .sb-fv-clean) > .sb-mobile-toc-nav .sb-mobile-toc {
-  border-left: 1px solid var(--border);
+  border-color: var(--border);
 }
 
 .sb-fv-clean .kv-chart-wrap {
@@ -5867,7 +5854,6 @@ select {
   padding: 0.95rem 1.05rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 3px solid #0369a1;
   border-radius: var(--sb-radius);
 }
 
@@ -5969,3 +5955,73 @@ select {
 }
 
 
+
+/* Kasumigaseki @gkurttech unslop utilities, tabular numerals & demolab subtractive SVGs */
+table td,
+table th,
+.num,
+.kpi-value,
+.kpi-delta,
+.sb-kpi-value,
+.sb-count-badge,
+output,
+input[type="number"],
+.calc-input {
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-stretched-card {
+  position: relative;
+}
+
+.sb-stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.sb-demolab-fig {
+  margin: 1.5rem 0;
+  padding: 0;
+  background: #FFFFFF;
+  border: 0;
+  box-shadow: none;
+}
+
+.sb-demolab-caption {
+  margin: 0 0 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.45;
+}
+
+.sb-demolab-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  color: #575B5F;
+  line-height: 1.5;
+}
+
+.sb-demolab-svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  background: #FFFFFF;
+  border: 0;
+  box-shadow: none;
+}
+
+.sb-llmo-conclusion {
+  margin: 0 0 1.15rem;
+  padding: 0.75rem 0.95rem;
+  background: #FFFFFF;
+  border: 1px solid #D8DCE0;
+  border-radius: 2px;
+  color: #111111;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}

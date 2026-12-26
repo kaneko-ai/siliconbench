@@ -428,7 +428,7 @@ const jsonLd = [
         verdictVpsDetail: (gap: string, be: number | null, cheapest: string, cheapestName: string) =>
           `Mac mini 購入より ${gap} 安く済みます。` +
           (be === null ? 'この条件では Mac の電気代が VPS 月額を上回るため、Mac は元を取れません。' : `Mac が元を取るのは ${be}ヶ月目以降です。`) +
-          `5社中の最安は ${cheapestName}（期間合計 ${cheapest}）です。`,
+          `比較5社（1ヶ月契約・税込基準）の期間最小額は ${cheapestName}（期間合計 ${cheapest}）です。`,
         verdictMacTitle: (m: number) => `判定: ${m}ヶ月使うなら Mac mini 購入の方がお得`,
         verdictMacDetail: (gap: string, be: number | null, name: string) =>
           `${name} を借り続けるより ${gap} 安くなり、${be}ヶ月目で本体代を回収できます。外部公開の窓口だけ小さな VPS に分ける併用も検討してみてください。`,

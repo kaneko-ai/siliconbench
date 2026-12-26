@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "phase": "pass2_independent_disproof",
+  "counts": {
+    "confirmed": 5,
+    "needs_validation": 1,
+    "rejected": 4
+  },
+  "verdicts": [
+    {
+      "id": "CF-001",
+      "status": "confirmed",
+      "disproof_attempt": "Inspected BaseLayout.astro and index.astro output pipelines. Even though current static data contains no '</script>', JSON.stringify leaves literal '<', U+2028, and U+2029 unescaped, violating defense-in-depth for inline script tags.",
+      "remediation": "Added serializeJsonLdSafe(schema) in src/lib/geoSchema.js escaping '<' -> '\\u003c', U+2028 -> '\\u2028', U+2029 -> '\\u2029', and applied it in BaseLayout.astro and index.astro.",
+      "regression_test": "tests/test_kasumigaseki_security_audit.py::test_jsonld_safe_serialization_and_dist_clean"
+    },
+    {
+      "id": "CF-002",
+      "status": "confirmed",
+      "disproof_attempt": "Tested POST /api/click-event logic with 800 multibyte CJK characters (UTF-16 length=800 <= 2048, UTF-8 byte length=2400 > 2048) and missing Content-Length header; original request.text() buffered the entire stream and passed the .length check.",
+      "remediation": "Added exported readBoundedUtf8Body(request, maxBytes) in worker/index.js with upfront Content-Length check and streaming Uint8Array reader that cancels and rejects once totalBytes > 2048.",
+      "regression_test": "tests/test_kasumigaseki_security_audit.py::test_worker_rejects_oversized_utf8_and_content_length"
+    },
+    {
+      "id": "CF-003",
+      "status": "confirmed",
+      "disproof_attempt": "Confirmed both JA and EN calculator Astro pages built dynamic SVG chart updates by concatenating HTML strings into svgEl.innerHTML.",
+      "remediation": "Replaced svgEl.innerHTML with document.createElementNS('http://www.w3.org/2000/svg', ...) helper and svgEl.replaceChildren(...) preserving exact coordinates, attributes, colors, and labels.",
+      "regression_test": "tests/test_kasumigaseki_security_audit.py::test_calculators_have_no_innerhtml_sinks"
+    },
+    {
+      "id": "CF-004",
+      "status": "confirmed",
+      "disproof_attempt": "Inspected mcp-server/server.mjs startStdioLoop(). Buffer.concat grew without limit on oversized Content-Length or newline-less stdin streams.",
+      "remediation": "Exported MAX_STDIO_FRAME_BYTES = 1048576 and added bounds checks in both Content-Length and NDJSON branches returning JSON-RPC error -32600.",
+      "regression_test": "tests/test_kasumigaseki_security_audit.py::test_mcp_server_rejects_oversized_frames"
+    },
+    {
+      "id": "CF-005",
+      "status": "confirmed",
+      "disproof_attempt": "Repo-wide scan across src/ confirmed 11 unqualified superlative tokens outside src/lib/compactCta.js's validator ban list.",
+      "remediation": "Rewrote all 11 occurrences across 9 files to specify explicit contract/tax/bandwidth/price-tier scope while leaving all measured values and compactCta.js untouched.",
+      "regression_test": "tests/test_kasumigaseki_security_audit.py::test_no_unqualified_superlatives_in_src"
+    },
+    {
+      "id": "CF-006",
+      "status": "needs_validation",
+      "disproof_attempt": "Cannot safely deploy an enforcing CSP header from an offline sandbox because rotating A8 impression-pixel hosts, GA4, and Clarity endpoints require live staging telemetry verification in Report-Only mode before blocking mode.",
+      "remediation": "Deferred to BACKLOG / staging rollout: evaluate Content-Security-Policy-Report-Only in live Cloudflare Workers preview before enabling enforcement.",
+      "regression_test": null
+    },
+    {
+      "id": "CF-007",
+      "status": "rejected",
+      "disproof_attempt": "Verified worker/index.js sanitizeRefPath strips query strings, fragments, and external origins (normalizing external referers to literal 'external' and invalid paths to 'invalid'), locked by tests/test_worker_click_attribution.py.",
+      "remediation": "None required.",
+      "regression_test": "tests/test_worker_click_attribution.py::test_worker_anonymizes_external_referer_and_detects_en_from_ref"
+    },
+    {
+      "id": "CF-008",
+      "status": "rejected",
+      "disproof_attempt": "Verified src/lib/a8Slots.js is a static build-time SSOT dictionary locked 0-diff against main by tests/test_dec2026_models_and_url_lock.py and accepts zero user/runtime input.",
+      "remediation": "None required (preserved 0-diff by guard rail).",
+      "regression_test": "tests/test_dec2026_models_and_url_lock.py"
+    },
+    {
+      "id": "CF-009",
+      "status": "rejected",
+      "disproof_attempt": "Verified worker/index.js returns 410 Gone for /go/* across curl, GPTBot, and browser UAs and 405 for non-GET/HEAD; static dist/ emits zero /go/* anchor hrefs (checked by seo_audit.py). wrangler.jsonc routes /api/* through run_worker_first and delegates unmatched assets to Worker fetch.",
+      "remediation": "None required.",
+      "regression_test": "tests/test_worker_click_attribution.py::test_worker_retires_go_with_410_no_403_and_rejects_invalid_click_events"
+    },
+    {
+      "id": "CF-010",
+      "status": "rejected",
+      "disproof_attempt": "Verified src/lib/telemetry.js gates GA4 and Clarity injection strictly on location.hostname === prodHostname && !navigator.webdriver, preventing analytics firing in localhost, preview hosts, and headless browsers.",
+      "remediation": "None required.",
+      "regression_test": "tests/test_ga4_gating.py"
+    }
+  ]
+}

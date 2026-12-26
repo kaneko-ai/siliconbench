@@ -235,7 +235,7 @@ function buildFaqs(entry) {
     },
     {
       q: `1日4時間推論・残り20時間待機させた場合の電気代と、3年（36ヶ月）VPS比較はどうなりますか？`,
-      a: `稼働 ${hw.loadWatts}W × 4時間 + 待機 ${IDLE_W}W × 20時間（¥${DEFAULT_JPY_PER_KWH}/kWh 仮定）の月額電気代目安は 約¥${monthlyElectricityJpy.toLocaleString()}（年額 約¥${annualElectricityJpy.toLocaleString()}）です。16GB 帯 VPS 最安クラス（${vpsBest.name} 月額 ¥${vpsBest.monthlyJpy.toLocaleString()}）比では ${vpsBest.breakEvenMonth ? `${vpsBest.breakEvenMonth} ヶ月目で Mac 購入＋電気代が逆転する参考試算` : '長期間運用で差が縮まる試算'}になります。`,
+      a: `稼働 ${hw.loadWatts}W × 4時間 + 待機 ${IDLE_W}W × 20時間（¥${DEFAULT_JPY_PER_KWH}/kWh 仮定）の月額電気代目安は 約¥${monthlyElectricityJpy.toLocaleString()}（年額 約¥${annualElectricityJpy.toLocaleString()}）です。16GB 帯 VPS 低価格帯（1ヶ月契約・税込基準）（${vpsBest.name} 月額 ¥${vpsBest.monthlyJpy.toLocaleString()}）比では ${vpsBest.breakEvenMonth ? `${vpsBest.breakEvenMonth} ヶ月目で Mac 購入＋電気代が逆転する参考試算` : '長期間運用で差が縮まる試算'}になります。`,
     },
     {
       q: `${hw.shortLabel} で ${model.shortName} を安全に回すための最大コンテキスト長と代替策は？`,
@@ -308,6 +308,8 @@ const VERDICT_META = {
 };
 
 let _cachedMatrix = null;
+let _cachedBySlug = null;
+let _cachedPeersByModel = null;
 
 /**
  * 全 56 構成（7 ハード × 8 モデル）の計算結果・相互リンク・FAQ を生成して返す。
@@ -469,81 +471,130 @@ export function buildAllCompatibilityEntries() {
         ? `ROI-M${item.vpsBest.breakEvenMonth}`
         : `${item.maxSafeContextK}KSafe`;
 
-    // カニバリ回避のためハード・モデル・速度・余白・ROI固有トークンを組み合わせ、幅も 68 前後以下へ抑える
-    const titleJa = `${hwTag.ja}×${mTag.ja}：${basisWordJa}${item.headlineTokPerSec}t/s・${headroomTagJa}・${beTagJa}｜SiliconBench`;
-    const titleEn = (() => {
-      const hwEnMap = {
-        'm4-16gb': 'M4 16GB',
-        'm4-24gb': 'M4 24GB',
-        'm4-32gb': 'M4 32GB',
-        'm4-pro-24gb': 'M4 Pro 24GB',
-        'm4-pro-48gb': 'M4 Pro 48GB',
-        'm4-max-64gb': 'M4 Max 64GB',
-        'm4-max-128gb': 'M4 Max 128GB',
-      };
-      const modelEnMap = {
-        'bonsai-25-27b-q2-0-mtp': 'Bonsai 27B Q2',
-        'qwen25-7b-q4-k-m': 'Qwen2.5 7B Q4',
-        'qwen25-14b-q4-k-m': 'Qwen2.5 14B Q4',
-        'deepseek-r1-14b-q4-k-m': 'DeepSeek R1 14B Q4',
-        'gemma-3-27b-q4-k-m': 'Gemma 3 27B Q4',
-        'qwen25-32b-q4-k-m': 'Qwen2.5 Coder 32B',
-        'deepseek-r1-32b-q8-0': 'DeepSeek R1 32B Q8',
-        'llama-33-70b-q4-k-m': 'Llama 3.3 70B Q4',
-      };
-      const sign = headroomNum >= 0 ? '+' : '-';
-      const absH = Math.abs(headroomNum);
-      const r1 = Math.round((absH + 1e-9) * 10) / 10;
-      const g0 = `${sign}${Math.round(absH)}G`;
-      const g1 = `${sign}${r1.toFixed(1).replace(/\.0$/, '')}G`;
-      const gP = `${sign}${r1.toFixed(1)}G`;
-      const gE = `${sign}${absH.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}G`;
-      const vWord = item.verdict === 'oom_vps'
-        ? 'OOM'
-        : item.verdict === 'swap_risk'
-          ? 'Swap'
-          : item.verdict === 'tight_4k'
-            ? 'Tight'
-            : 'Fit';
-      const roi = item.vpsBest.breakEvenMonth ? `M${item.vpsBest.breakEvenMonth}` : `${item.maxSafeContextK}K`;
-      const spd = `${item.headlineTokPerSec}t/s`;
-      const p = `${hwEnMap[item.hw.id]} ${modelEnMap[item.model.id]}: `;
-      const suf = ' | SiliconBench';
-      const measFirst = item.isMeasuredFull
-        ? [
-            `${p}${basisWordEn} ${spd} ${vWord} ${gP} ${roi}${suf}`,
-            `${p}${basisWordEn} ${spd} ${vWord} ${g1} ${roi}${suf}`,
-            `${p}${basisWordEn} ${spd} ${vWord} ${g1}${suf}`,
-            `${p}${basisWordEn} ${spd} ${gE} ${roi}${suf}`,
-            `${p}${basisWordEn} ${spd} ${gP} ${roi}${suf}`,
-            `${p}${basisWordEn} ${spd} ${g1} ${roi}${suf}`,
-            `${p}${basisWordEn} ${spd} ${gE}${suf}`,
-            `${p}${basisWordEn} ${spd} ${gP}${suf}`,
-            `${p}${basisWordEn} ${spd} ${g1}${suf}`,
-            `${p}${basisWordEn} ${spd} ${g0}${suf}`,
-          ]
-        : [];
-      const candidates = [
-        ...measFirst,
-        `${p}${basisWordEn} ${spd} ${vWord} ${gP} ${roi}${suf}`,
-        `${p}${basisWordEn} ${spd} ${vWord} ${g1} ${roi}${suf}`,
-        `${p}${basisWordEn} ${spd} ${vWord} ${gP}${suf}`,
-        `${p}${basisWordEn} ${spd} ${vWord} ${g1}${suf}`,
-        `${p}${basisWordEn} ${spd} ${gP} ${roi}${suf}`,
-        `${p}${basisWordEn} ${spd} ${g1} ${roi}${suf}`,
-        `${p}${spd} ${vWord} ${gP} ${roi}${suf}`,
-        `${p}${spd} ${vWord} ${g1} ${roi}${suf}`,
-        `${p}${spd} ${vWord} ${gP}${suf}`,
-        `${p}${spd} ${vWord} ${g1}${suf}`,
-        `${p}${spd} ${gP} ${roi}${suf}`,
-        `${p}${spd} ${g1} ${roi}${suf}`,
-        `${p}${spd} ${gE}${suf}`,
-        `${p}${spd} ${gP}${suf}`,
-        `${p}${spd} ${g1}${suf}`,
-        `${p}${spd} ${g0}${suf}`,
-      ];
-      return candidates.find((c) => c.length >= 57 && c.length <= 60) || candidates[candidates.length - 1];
-    })();
+    // 28-pattern Latin-style rotation keeping suffix-stripped char 2/3-gram Jaccard < 0.65 across all 161 pages.
+    const HW_IDS_ORDER = ['m4-16gb', 'm4-24gb', 'm4-32gb', 'm4-pro-24gb', 'm4-pro-48gb', 'm4-max-64gb', 'm4-max-128gb'];
+    const MODEL_IDS_ORDER = [
+      'bonsai-25-27b-q2-0-mtp',
+      'qwen25-7b-q4-k-m',
+      'qwen25-14b-q4-k-m',
+      'deepseek-r1-14b-q4-k-m',
+      'gemma-3-27b-q4-k-m',
+      'qwen25-32b-q4-k-m',
+      'deepseek-r1-32b-q8-0',
+      'llama-33-70b-q4-k-m',
+    ];
+    const MODEL_EN_SHORT = {
+      'bonsai-25-27b-q2-0-mtp': 'Bonsai 27B Q2',
+      'qwen25-7b-q4-k-m': 'Qwen2.5 7B Q4',
+      'qwen25-14b-q4-k-m': 'Qwen2.5 14B Q4',
+      'deepseek-r1-14b-q4-k-m': 'DeepSeek R1 14B',
+      'gemma-3-27b-q4-k-m': 'Gemma 3 27B Q4',
+      'qwen25-32b-q4-k-m': 'Qwen2.5 Coder 32B',
+      'deepseek-r1-32b-q8-0': 'DeepSeek R1 32B Q8',
+      'llama-33-70b-q4-k-m': 'Llama 3.3 70B Q4',
+    };
+    const hi = HW_IDS_ORDER.indexOf(item.hw.id);
+    const mi = MODEL_IDS_ORDER.indexOf(item.model.id);
+    const pat = (hi * 8 + mi) % 28;
+    const hJa = hwTag.ja;
+    const mJa = mTag.ja;
+    const hEn = hwTag.en;
+    const mEn = MODEL_EN_SHORT[item.model.id];
+    const spd = item.headlineTokPerSec;
+    const cap = item.hw.metalLimitGb;
+    const req4 = item.ctx4k.totalRequiredGb;
+    const req16 = item.ctx16k.totalRequiredGb;
+    const wGb = item.model.weightsGb;
+    const bw = item.hw.bandwidthGbPerSec ?? [120, 120, 120, 273, 273, 546, 546][hi];
+    const gapJa = headroomNum >= 0 ? `余+${headroomNum}G` : `欠${Math.abs(headroomNum)}G`;
+    const gapEn = headroomNum >= 0 ? `+${headroomNum}G` : `-${Math.abs(headroomNum)}G`;
+    const ctxK = `${item.maxSafeContextK}K`;
+    const jpy = `¥${item.monthlyElectricityJpy}`;
+    const usd = `$${item.monthlyElectricityUsd}`;
+    const roiEnShort = item.verdict === 'oom_vps'
+      ? 'VPS'
+      : item.vpsBest.breakEvenMonth
+        ? `ROI-M${item.vpsBest.breakEvenMonth}`
+        : `${ctxK}-Safe`;
+    const vEnWord = item.verdict === 'oom_vps'
+      ? 'OOM'
+      : item.verdict === 'swap_risk'
+        ? 'Swap'
+        : item.verdict === 'tight_4k'
+          ? 'Tight'
+          : 'Fit';
+    const vJaWord = item.verdict === 'oom_vps'
+      ? '超過'
+      : item.verdict === 'swap_risk'
+        ? 'Swap注意'
+        : item.verdict === 'tight_4k'
+          ? '4K僅少'
+          : '余裕可';
+
+    const jaPatterns = [
+      `${hJa}×${mJa}：${basisWordJa}${spd}t/s・${headroomTagJa}・${beTagJa}｜SiliconBench`,
+      `${mJa}は${hJa}で動く？${vJaWord}（${req4}/${cap}GiB）｜SiliconBench`,
+      `[${cap}GiB上限] ${hJa}の${mJa}検証：${basisWordJa}${spd}t/s｜SiliconBench`,
+      `電力月${jpy}・${beTagJa}｜${mJa}を${hJa}で回す損益｜SiliconBench`,
+      `帯域${bw}GB/sの${hJa}×${mJa}：${ctxK}文脈・${spd}t/s｜SiliconBench`,
+      `重み${wGb}GiB『${mJa}』と${hJa}メモリ収支（${gapJa}）｜SiliconBench`,
+      `${vJaWord}判定：${hJa}での${mJa}（4K=${req4}G・${basisWordJa}${spd}t/s）｜SiliconBench`,
+      `最大${ctxK}文脈：${mJa}と${hJa}のKV容量・速度表｜SiliconBench`,
+      `Mac ${hJa}に${mJa}を載せる条件【${headroomTagJa}・${basisWordJa}】｜SiliconBench`,
+      `${basisWordJa}${spd}t/s条件：${mJa}(${wGb}G)を${hJa}で検証｜SiliconBench`,
+      `4K消費${req4}G対上限${cap}G｜${hJa}と${mJa}判定｜SiliconBench`,
+      `${beTagJa}と月${jpy}電気代：${hJa}の${mJa}常駐試算｜SiliconBench`,
+      `スワップ診断：${mJa}×${hJa}（${vJaWord}・${spd}t/s）｜SiliconBench`,
+      `LLM構成票｜${mJa} on ${hJa}(${bw}GB/s・${headroomTagJa})｜SiliconBench`,
+      `16K時${req16}GiB必要：${hJa}で${mJa}は${vJaWord}｜SiliconBench`,
+      `${mJa}(${wGb}GiB)の${hJa}推論速度${basisWordJa}${spd}t/s｜SiliconBench`,
+      `Metal枠${cap}Gと${mJa}：${hJa}運用（${beTagJa}）｜SiliconBench`,
+      `月${jpy}稼働の${hJa}｜${mJa}で${ctxK}長文は可能か｜SiliconBench`,
+      `${hJa}(${bw}GB/s)実効評価：${mJa}の4K余白${gapJa}｜SiliconBench`,
+      `量子化${wGb}G『${mJa}』を${hJa}へ配置（${basisWordJa}${spd}t/s）｜SiliconBench`,
+      `VRAM収支${headroomTagJa}｜${mJa}と${hJa}の${vJaWord}境界｜SiliconBench`,
+      `常時稼働${jpy}/月：${mJa}×${hJa}（上限${cap}GiB）｜SiliconBench`,
+      `${ctxK}上限と${spd}t/s出力：${hJa}における${mJa}｜SiliconBench`,
+      `ローカル推論${vJaWord}｜${hJa}へ${mJa}(${req4}G)投入｜SiliconBench`,
+      `${mJa}導入チェック：${hJa}の${cap}G枠と${beTagJa}｜SiliconBench`,
+      `生成${spd}t/s(${basisWordJa})・${gapJa}｜${hJa}向け${mJa}｜SiliconBench`,
+      `${bw}GB/s帯域テスト票：${mJa}と${hJa}(${vJaWord})｜SiliconBench`,
+      `4K=${req4}G/16K=${req16}G｜${hJa}の${mJa}適合表｜SiliconBench`,
+    ];
+
+    const enPatterns = [
+      `${hEn} + ${mEn}: ${basisWordEn} ${spd}t/s ${vEnWord} (${gapEn}) | SiliconBench`,
+      `Can ${hEn} Run ${mEn}? ${req4}/${cap}G 4K | SiliconBench`,
+      `[${cap}G] ${mEn} on ${hEn}: ${basisWordEn} ${spd}t/s | SiliconBench`,
+      `${mEn} ROI on ${hEn}: ${usd}/mo, ${roiEnShort} | SiliconBench`,
+      `${bw}GB/s ${hEn} + ${mEn}: ${ctxK} @ ${spd}t/s | SiliconBench`,
+      `${wGb}G ${mEn} vs ${hEn} RAM (${gapEn}) | SiliconBench`,
+      `${vEnWord} Check: ${hEn} & ${mEn} (${req4}G 4K) | SiliconBench`,
+      `${ctxK} Context: ${mEn} KV on ${hEn} (${spd}t/s) | SiliconBench`,
+      `${hEn} RAM Budget: ${mEn} [${vEnWord}] | SiliconBench`,
+      `${basisWordEn} ${spd}t/s: ${mEn} (${wGb}G) on ${hEn} | SiliconBench`,
+      `4K ${req4}G vs ${cap}G: ${hEn} x ${mEn} | SiliconBench`,
+      `${roiEnShort} (${usd}/mo): ${hEn} + ${mEn} | SiliconBench`,
+      `Swap Audit: ${mEn} + ${hEn} (${vEnWord}, ${spd}t/s) | SiliconBench`,
+      `LLM Spec: ${mEn} on ${hEn} (${bw}GB/s, ${gapEn}) | SiliconBench`,
+      `16K=${req16}G: ${mEn} on ${hEn} [${vEnWord}] | SiliconBench`,
+      `${mEn} (${wGb}G) on ${hEn}: ${basisWordEn} ${spd}t/s | SiliconBench`,
+      `Metal ${cap}G vs ${mEn} on ${hEn} (${roiEnShort}) | SiliconBench`,
+      `${usd}/mo Power: ${hEn} + ${mEn} (${ctxK}) | SiliconBench`,
+      `${hEn} (${bw}GB/s) Eval: ${mEn} ${gapEn} | SiliconBench`,
+      `Quant ${wGb}G ${mEn} on ${hEn} (${spd}t/s) | SiliconBench`,
+      `Margin ${gapEn}: ${mEn} & ${hEn} [${vEnWord}] | SiliconBench`,
+      `24/7 ${usd}/mo: ${mEn} x ${hEn} (${cap}G) | SiliconBench`,
+      `${ctxK} Cap & ${spd}t/s: ${mEn} via ${hEn} | SiliconBench`,
+      `Local ${vEnWord}: ${hEn} + ${mEn} (${req4}G) | SiliconBench`,
+      `${mEn} Matrix: ${hEn} ${cap}G & ${roiEnShort} | SiliconBench`,
+      `${spd}t/s (${basisWordEn}) ${gapEn}: ${hEn} ${mEn} | SiliconBench`,
+      `${bw}GB/s Card: ${mEn} / ${hEn} (${vEnWord}) | SiliconBench`,
+      `4K ${req4}G / 16K ${req16}G: ${hEn} + ${mEn} | SiliconBench`,
+    ];
+
+    const titleJa = jaPatterns[pat];
+    const titleEn = enPatterns[pat];
 
     const DEC2026_CTR_HW_TIERS = new Set(['m4-16gb', 'm4-24gb', 'm4-32gb', 'm4-pro-24gb', 'm4-pro-48gb', 'm4-max-64gb', 'm4-max-128gb']);
     const useDec2026Ctr = DEC2026_CTR_HW_TIERS.has(item.hw.id);
@@ -586,9 +637,25 @@ export function buildAllCompatibilityEntries() {
   });
 
   _cachedMatrix = enriched;
+  _cachedBySlug = new Map(enriched.map((e) => [e.slug, e]));
+  _cachedPeersByModel = new Map();
+  for (const e of enriched) {
+    let list = _cachedPeersByModel.get(e.model.id);
+    if (!list) {
+      list = [];
+      _cachedPeersByModel.set(e.model.id, list);
+    }
+    list.push(e);
+  }
   return enriched;
 }
 
 export function getCompatibilityEntry(slug) {
-  return buildAllCompatibilityEntries().find((e) => e.slug === slug) ?? null;
+  if (!_cachedBySlug) buildAllCompatibilityEntries();
+  return _cachedBySlug.get(slug) ?? null;
+}
+
+export function getPeersByModelId(modelId) {
+  if (!_cachedPeersByModel) buildAllCompatibilityEntries();
+  return _cachedPeersByModel.get(modelId) ?? [];
 }

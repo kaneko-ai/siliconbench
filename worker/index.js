@@ -5,7 +5,7 @@ import { FEEDBACK_GUIDE_SPEC } from './feedbackGuide.js';
 const SAFE_PATH_RE = /^\/[a-zA-Z0-9/_-]{0,119}$/;
 const UTC_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CLICK_KV_TTL_SECONDS = 60 * 60 * 24 * 90; // 90日間保持（無料枠KV容量節約）
-const MAX_CLICK_EVENT_BODY_BYTES = 2048;
+export const MAX_CLICK_EVENT_BODY_BYTES = 2048;
 
 const NOINDEX_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
@@ -234,6 +234,56 @@ export function handleFeedbackGuideRequest(request, now = null, temporalApi = gl
   });
 }
 
+export async function readBoundedUtf8Body(request, maxBytes = MAX_CLICK_EVENT_BODY_BYTES) {
+  const clHeader = request.headers.get('Content-Length');
+  if (clHeader !== null && clHeader.trim() !== '') {
+    const declared = Number.parseInt(clHeader, 10);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return { ok: false, error: 'Invalid Payload Size' };
+    }
+  }
+  if (!request.body || typeof request.body.getReader !== 'function') {
+    const text = await request.text();
+    const byteLen = new TextEncoder().encode(text).byteLength;
+    if (byteLen === 0 || byteLen > maxBytes) {
+      return { ok: false, error: 'Invalid Payload Size' };
+    }
+    return { ok: true, text };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+      totalBytes += chunk.byteLength;
+      if (totalBytes > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {}
+        return { ok: false, error: 'Invalid Payload Size' };
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {}
+  }
+  if (totalBytes === 0) {
+    return { ok: false, error: 'Invalid Payload Size' };
+  }
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const ch of chunks) {
+    merged.set(ch, offset);
+    offset += ch.byteLength;
+  }
+  return { ok: true, text: new TextDecoder('utf-8', { fatal: false }).decode(merged) };
+}
+
 /**
  * 受動ゼロPIIクリック計測エンドポイント（POST /api/click-event）。
  * ブラウザ側の navigator.sendBeacon から送信されたスラッグを許可リスト照合し、KVへ日次集計する。
@@ -265,9 +315,9 @@ export async function handleClickEventRequest(request, url, env, ctx, now = null
     });
   }
 
-  let rawBody = '';
+  let bodyResult;
   try {
-    rawBody = await request.text();
+    bodyResult = await readBoundedUtf8Body(request, MAX_CLICK_EVENT_BODY_BYTES);
   } catch {
     return new Response(JSON.stringify({ error: 'Bad Request' }), {
       status: 400,
@@ -278,8 +328,8 @@ export async function handleClickEventRequest(request, url, env, ctx, now = null
     });
   }
 
-  if (!rawBody || rawBody.length > MAX_CLICK_EVENT_BODY_BYTES) {
-    return new Response(JSON.stringify({ error: 'Invalid Payload Size' }), {
+  if (!bodyResult.ok) {
+    return new Response(JSON.stringify({ error: bodyResult.error }), {
       status: 400,
       headers: {
         ...NOINDEX_HEADERS,
@@ -287,6 +337,7 @@ export async function handleClickEventRequest(request, url, env, ctx, now = null
       },
     });
   }
+  const rawBody = bodyResult.text;
 
   let payload;
   try {

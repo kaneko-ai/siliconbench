@@ -496,7 +496,7 @@
     ],
     "faqs": [
       {
-        "q": "国内VPS 5社（ABLENET・XServer・さくら・KAGOYA・ConoHa）の中で2GB帯の最安目安は？",
+        "q": "国内VPS 5社（ABLENET・XServer・さくら・KAGOYA・ConoHa）の中で1ヶ月契約・税込基準の2GB帯最小月額目安は？",
         "a": "本計算機の2026-12-22確認・1ヶ月契約税込基準では、2GB帯はKAGOYA CLOUD VPSが月額上限770円（日額課金）、さくらのVPSが1,738円/月、ABLENET VPSが1,800円/月、XServer VPSが1,980円/月、ConoHa VPSが2,033円/月を目安としています（最新条件は各社公式で確認が必要です）。"
       },
       {

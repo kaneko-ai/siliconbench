@@ -414,7 +414,18 @@ const SECTION_ORDERS = [
 /**
  * 構成インデックスに基づき、日英それぞれの固有コンテンツ（見出し群・導入文・量子化分析・落とし穴・判断分岐・固有FAQ4問）を構築する。
  */
+const _profileCache = new Map();
+
 export function buildDifferentiatedProfile(entry, lang = 'ja') {
+  const key = `${entry.slug}:${lang}`;
+  const hit = _profileCache.get(key);
+  if (hit !== undefined) return hit;
+  const profile = _buildDifferentiatedProfile(entry, lang);
+  _profileCache.set(key, profile);
+  return profile;
+}
+
+function _buildDifferentiatedProfile(entry, lang = 'ja') {
   const { hw, model, verdict, isMeasuredFull, isMeasuredMetal, ctx4k, ctx8k, headlineTokPerSec, maxSafeContextK, vpsBest, alternatives } = entry;
   const hwProfile = HW_PROFILES[hw.id][lang];
   const modelProfile = MODEL_PROFILES[model.id][lang];

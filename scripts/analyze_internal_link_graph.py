@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import pickle
 import re
 import sys
 from collections import deque
@@ -27,32 +29,82 @@ EXPECTED_PAGE_COUNT = 161
 MAX_CLICK_DEPTH = 3
 
 
+CLUSTER_NAV_ARIA_LABELS = frozenset({"関連ツール・ガイド導線", "Related tools and guides"})
+
+
+_LINK_FAST_TOKEN_RE = re.compile(
+    r"<!--.*?-->|<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>|<(/?)(main|section|a)\b([^>]*)>",
+    re.S | re.I,
+)
+_LINK_ATTR_RE = re.compile(
+    r'([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))'
+)
+
+
+def _extract_attr_fast(attrs_str: str, name: str) -> str:
+    if name not in attrs_str.lower():
+        return ""
+    for m in _LINK_ATTR_RE.finditer(attrs_str):
+        if m.group(1).lower() == name:
+            val = m.group(2) if m.group(2) is not None else (m.group(3) if m.group(3) is not None else (m.group(4) or ""))
+            return html_unescape(val) if "&" in val else val
+    return ""
+
+
+from html import unescape as html_unescape
+
+
 class LinkExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.all_links: list[str] = []
         self.in_main = False
         self.main_links: list[str] = []
+        self.cluster_nav_stack: list[str] = []
+        self.ctx_main_links: list[str] = []
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        t = tag.lower()
-        if t == "main":
-            self.in_main = True
-            return
-        if t == "a":
-            href = ""
-            for k, v in attrs:
-                if k.lower() == "href":
-                    href = (v or "").strip()
-                    break
+    def feed(self, data: str) -> None:
+        for m in _LINK_FAST_TOKEN_RE.finditer(data):
+            tag = m.group(2)
+            if tag is None:
+                continue
+            is_end = m.group(1) == "/"
+            attrs_str = m.group(3) or ""
+            t = tag.lower()
+            if is_end:
+                if t == "main":
+                    self.in_main = False
+                    self.cluster_nav_stack.clear()
+                elif self.in_main and self.cluster_nav_stack and t == self.cluster_nav_stack[-1]:
+                    self.cluster_nav_stack.pop()
+                continue
+
+            is_self_close = attrs_str.rstrip().endswith("/")
+            if t == "main":
+                if not is_self_close:
+                    self.in_main = True
+                continue
+            if t == "section":
+                if self.in_main:
+                    if self.cluster_nav_stack:
+                        if not is_self_close and self.cluster_nav_stack[-1] == "section":
+                            self.cluster_nav_stack.append("section")
+                    else:
+                        label = _extract_attr_fast(attrs_str, "aria-label")
+                        if label in CLUSTER_NAV_ARIA_LABELS and not is_self_close:
+                            self.cluster_nav_stack.append("section")
+                continue
+            # t == "a"
+            href = _extract_attr_fast(attrs_str, "href").strip()
             if href:
                 self.all_links.append(href)
                 if self.in_main:
                     self.main_links.append(href)
+                    if not self.cluster_nav_stack:
+                        self.ctx_main_links.append(href)
 
-    def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "main":
-            self.in_main = False
+    def close(self) -> None:
+        return None
 
 
 def rel_to_url(rel_path: str) -> str:
@@ -91,34 +143,87 @@ def strip_cluster_nav(raw_html: str) -> str:
     )
 
 
+def _fork_map(fn: Any, items: list[Any], max_workers: int = 4) -> list[Any]:
+    n = len(items)
+    nw = min(max_workers, os.cpu_count() or 1, n)
+    if nw < 2 or not hasattr(os, "fork"):
+        return [fn(x) for x in items]
+    chunks = [items[i::nw] for i in range(nw)]
+    children: list[tuple[int, int]] = []
+    for chunk in chunks:
+        r_fd, w_fd = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(r_fd)
+            try:
+                res = [fn(x) for x in chunk]
+                payload = pickle.dumps(res, protocol=pickle.HIGHEST_PROTOCOL)
+                view = memoryview(payload)
+                total = len(view)
+                sent = 0
+                while sent < total:
+                    sent += os.write(w_fd, view[sent:])
+            finally:
+                os.close(w_fd)
+                os._exit(0)
+        os.close(w_fd)
+        children.append((pid, r_fd))
+    out: list[Any] = [None] * n
+    for w_idx, (pid, r_fd) in enumerate(children):
+        bufs: list[bytes] = []
+        while True:
+            b = os.read(r_fd, 65536)
+            if not b:
+                break
+            bufs.append(b)
+        os.close(r_fd)
+        os.waitpid(pid, 0)
+        chunk_res = pickle.loads(b"".join(bufs))
+        for k, val in enumerate(chunk_res):
+            out[w_idx + k * nw] = val
+    return out
+
+
+def _extract_page_links(item: tuple[str, str]) -> tuple[str, str, list[str], list[str], list[str]] | None:
+    src_url, full_path = item
+    fname = os.path.basename(full_path)
+    with open(full_path, "r", encoding="utf-8", errors="ignore") as fh:
+        raw = fh.read()
+    if fname.startswith("google") and raw.lstrip().startswith("google-site-verification:"):
+        return None
+    p = LinkExtractor()
+    p.feed(raw)
+    return (src_url, full_path, p.all_links, p.main_links, p.ctx_main_links)
+
+
 def analyze_graph(
     dist_dir: Path,
     expected_count: int = EXPECTED_PAGE_COUNT,
     max_depth_limit: int = MAX_CLICK_DEPTH,
 ) -> tuple[dict[str, Any], list[str]]:
-    pages: dict[str, Path] = {}
-    for html_path in sorted(dist_dir.rglob("*.html")):
-        if html_path.name.startswith("google"):
-            content = html_path.read_text(encoding="utf-8", errors="ignore")
-            if content.lstrip().startswith("google-site-verification:"):
-                continue
-        rel = html_path.relative_to(dist_dir).as_posix()
-        pages[rel_to_url(rel)] = html_path
+    dist_str = str(dist_dir)
+    prefix_len = len(dist_str.rstrip(os.sep)) + 1
+    page_jobs: list[tuple[str, str]] = []
+    for cur_root, dirs, files in os.walk(dist_str):
+        dirs.sort()
+        for fn in sorted(files):
+            if fn.endswith(".html"):
+                full = os.path.join(cur_root, fn)
+                rel = full[prefix_len:].replace(os.sep, "/")
+                page_jobs.append((rel_to_url(rel), full))
+    page_jobs.sort(key=lambda x: x[0])
 
-    known_urls = set(pages.keys())
+    extracted = [x for x in _fork_map(_extract_page_links, page_jobs) if x is not None]
+    known_urls = {x[0] for x in extracted}
     adj_all: dict[str, set[str]] = {u: set() for u in known_urls}
     adj_main: dict[str, set[str]] = {u: set() for u in known_urls}
     inlinks_all: dict[str, set[str]] = {u: set() for u in known_urls}
     inlinks_ctx: dict[str, set[str]] = {u: set() for u in known_urls}
     broken_links: list[dict[str, str]] = []
+    asset_cache: dict[str, bool] = {}
 
-    for src_url, html_path in sorted(pages.items()):
-        raw = html_path.read_text(encoding="utf-8")
-        p = LinkExtractor()
-        p.feed(raw)
-        p.close()
-
-        for raw_href in p.all_links:
+    for src_url, _full_path, all_links, main_links, ctx_main_links in extracted:
+        for raw_href in all_links:
             target = normalize_internal_href(raw_href, src_url)
             if not target:
                 continue
@@ -126,20 +231,20 @@ def analyze_graph(
                 adj_all[src_url].add(target)
                 inlinks_all[target].add(src_url)
             else:
-                trimmed = target.lstrip("/")
-                asset_ok = (dist_dir / trimmed).is_file() or (dist_dir / trimmed / "index.html").is_file()
-                if not asset_ok:
+                ok = asset_cache.get(target)
+                if ok is None:
+                    trimmed = target.lstrip("/")
+                    ok = (dist_dir / trimmed).is_file() or (dist_dir / trimmed / "index.html").is_file()
+                    asset_cache[target] = ok
+                if not ok:
                     broken_links.append({"source": src_url, "href": raw_href})
 
-        for raw_href in p.main_links:
+        for raw_href in main_links:
             target = normalize_internal_href(raw_href, src_url)
             if target and target in known_urls:
                 adj_main[src_url].add(target)
 
-        ctx_parser = LinkExtractor()
-        ctx_parser.feed(strip_cluster_nav(raw))
-        ctx_parser.close()
-        for raw_href in ctx_parser.main_links:
+        for raw_href in ctx_main_links:
             target = normalize_internal_href(raw_href, src_url)
             if target and target in known_urls:
                 inlinks_ctx[target].add(src_url)

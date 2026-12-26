@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "runs": 5,
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "build": {
+    "samples_ms": [
+      9332.15,
+      8163.89,
+      8323.32,
+      8227.58,
+      8287.96
+    ],
+    "median_ms": 8287.96,
+    "min_ms": 8163.89,
+    "max_ms": 9332.15
+  },
+  "build_phase_sample": {
+    "vite_client_and_ssr_build_ms": 125,
+    "page_generation_ms": 1020,
+    "pages_built_summary": "161 page(s) built in 6.24s",
+    "sitemap_emitted": true
+  },
+  "audit": {
+    "total": {
+      "samples_ms": [
+        25221.84,
+        22920.78,
+        23073.71,
+        22728.2,
+        22856.47
+      ],
+      "median_ms": 22920.78,
+      "min_ms": 22728.2,
+      "max_ms": 25221.84
+    },
+    "seo_audit": {
+      "samples_ms": [
+        19734.32,
+        17568.83,
+        17571.77,
+        17445.9,
+        17477.98
+      ],
+      "median_ms": 17568.83,
+      "min_ms": 17445.9,
+      "max_ms": 19734.32
+    },
+    "link_graph": {
+      "samples_ms": [
+        4633.62,
+        4440.79,
+        4642.42,
+        4445.33,
+        4520.24
+      ],
+      "median_ms": 4520.24,
+      "min_ms": 4440.79,
+      "max_ms": 4642.42
+    },
+    "model_specs": {
+      "samples_ms": [
+        375.49,
+        393.81,
+        387.88,
+        377.28,
+        387.09
+      ],
+      "median_ms": 387.09,
+      "min_ms": 375.49,
+      "max_ms": 393.81
+    },
+    "url_canonical_lock": {
+      "samples_ms": [
+        478.4,
+        517.34,
+        471.64,
+        459.69,
+        471.16
+      ],
+      "median_ms": 471.64,
+      "min_ms": 459.69,
+      "max_ms": 517.34
+    }
+  },
+  "frontend_bundles": {
+    "html_page_count": 161,
+    "css_total_raw_bytes": 87677,
+    "css_total_gzip_bytes": 15831,
+    "css_assets": [
+      {
+        "file": "_astro/about.BrGCskSg.css",
+        "raw_bytes": 87677,
+        "gzip_bytes": 15831
+      }
+    ],
+    "js_total_raw_bytes": 98147,
+    "js_total_gzip_bytes": 40189,
+    "js_assets": [
+      {
+        "file": "_astro/apiVsMacUi.vBLaqm5H.js",
+        "raw_bytes": 20284,
+        "gzip_bytes": 7940
+      },
+      {
+        "file": "_astro/apple-silicon-llm-speed-kv-calculator.astro_astro_type_script_index_0_lang.BX1MmrMJ.js",
+        "raw_bytes": 226,
+        "gzip_bytes": 209
+      },
+      {
+        "file": "_astro/apple-silicon-llm-speed-kv-calculator.astro_astro_type_script_index_0_lang.D9l3u2-k.js",
+        "raw_bytes": 232,
+        "gzip_bytes": 209
+      },
+      {
+        "file": "_astro/index.astro_astro_type_script_index_0_lang.DbjlGs5l.js",
+        "raw_bytes": 13586,
+        "gzip_bytes": 5497
+      },
+      {
+        "file": "_astro/llm-api-vs-mac-mini-breakeven-calculator.astro_astro_type_script_index_0_lang.ClFE1Z7R.js",
+        "raw_bytes": 223,
+        "gzip_bytes": 203
+      },
+      {
+        "file": "_astro/llm-api-vs-mac-mini-breakeven-calculator.astro_astro_type_script_index_0_lang.Cpw-BaN5.js",
+        "raw_bytes": 229,
+        "gzip_bytes": 208
+      },
+      {
+        "file": "_astro/llmSpeedKvUi.jHzwdxDg.js",
+        "raw_bytes": 19418,
+        "gzip_bytes": 7934
+      },
+      {
+        "file": "_astro/mac-mini-llm-ssd-usb4-transfer-calculator.astro_astro_type_script_index_0_lang.Ds2uRE0m.js",
+        "raw_bytes": 217,
+        "gzip_bytes": 197
+      },
+      {
+        "file": "_astro/mac-mini-llm-ssd-usb4-transfer-calculator.astro_astro_type_script_index_0_lang.PbwFCnuX.js",
+        "raw_bytes": 223,
+        "gzip_bytes": 201
+      },
+      {
+        "file": "_astro/numericInput.BY_gIycs.js",
+        "raw_bytes": 1051,
+        "gzip_bytes": 598
+      },
+      {
+        "file": "_astro/ssdTransferUi.CAvGmh6r.js",
+        "raw_bytes": 15279,
+        "gzip_bytes": 6497
+      },
+      {
+        "file": "_astro/vps-vs-local-mac-cost-calculator.astro_astro_type_script_index_0_lang.D8KJ-qv5.js",
+        "raw_bytes": 2291,
+        "gzip_bytes": 1167
+      },
+      {
+        "file": "_astro/vps-vs-local-mac-cost-calculator.astro_astro_type_script_index_0_lang.OwvdGnN0.js",
+        "raw_bytes": 13503,
+        "gzip_bytes": 3926
+      },
+      {
+        "file": "_astro/vpsTcoUi.kRpM4vSE.js",
+        "raw_bytes": 11385,
+        "gzip_bytes": 5403
+      }
+    ],
+    "subpage_sample": "compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/index.html",
+    "subpage_inline_body_js_raw_bytes": 16237,
+    "subpage_inline_body_js_gzip_bytes": 4743,
+    "total_dist_inline_js_bytes": 3285640,
+    "total_dist_html_bytes": 11984540
+  }
+}

@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 import { VPS_PROVIDERS } from '../../lib/vpsTco.js';
@@ -155,7 +154,33 @@ const providerFocus: Record<string, { role: string; highlight: string }> = {
       </table>
     </div>
 
-    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+    <figure class="sb-demolab-fig" data-viz="article-benchmark">
+      <figcaption class="sb-demolab-caption">図1：国内VPS 5社 2GB帯・1ヶ月契約 参考月額比較（税込・2026-12-22確認）</figcaption>
+      <svg class="sb-demolab-svg" data-demolab-svg="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 288" width="360" height="288" role="img" aria-label="国内VPS 5社 2GB帯 1ヶ月契約 税込参考月額比較：KAGOYA 770円、さくらのVPS 1,738円、ABLENET VPS 1,800円、XServer VPS参考 1,980円、ConoHa VPS 2,033円">
+        <rect x="0" y="0" width="360" height="288" fill="#FFFFFF" />
+        <line x1="12" y1="12" x2="12" y2="258" stroke="#D8DCE0" stroke-width="1" />
+        <line x1="12" y1="258" x2="348" y2="258" stroke="#111111" stroke-width="1" />
+        <text x="12" y="28" font-size="13" font-weight="700" fill="#111111">KAGOYA (日額上限)</text>
+        <text x="348" y="28" font-size="13" font-weight="700" fill="#0369A1" text-anchor="end">770円/月</text>
+        <rect x="12" y="35" width="118" height="10" fill="#0369A1" />
+        <text x="12" y="76" font-size="13" fill="#111111">さくらのVPS (2GB)</text>
+        <text x="348" y="76" font-size="13" fill="#575B5F" text-anchor="end">1,738円/月</text>
+        <rect x="12" y="83" width="266.2" height="10" fill="#111111" />
+        <text x="12" y="124" font-size="13" fill="#111111">ABLENET VPS (2GB)</text>
+        <text x="348" y="124" font-size="13" fill="#575B5F" text-anchor="end">1,800円/月</text>
+        <rect x="12" y="131" width="275.7" height="10" fill="#111111" />
+        <text x="12" y="172" font-size="13" fill="#111111">XServer VPS (参考※)</text>
+        <text x="348" y="172" font-size="13" fill="#575B5F" text-anchor="end">1,980円/月</text>
+        <rect x="12" y="179" width="303.3" height="10" fill="#575B5F" />
+        <text x="12" y="220" font-size="13" fill="#111111">ConoHa VPS (2GB)</text>
+        <text x="348" y="220" font-size="13" fill="#575B5F" text-anchor="end">2,033円/月</text>
+        <rect x="12" y="227" width="311.4" height="10" fill="#575B5F" />
+        <text x="12" y="278" font-size="13" fill="#575B5F">0</text>
+        <text x="180" y="278" font-size="13" fill="#575B5F" text-anchor="middle">1,100</text>
+        <text x="348" y="278" font-size="13" fill="#575B5F" text-anchor="end">2,200円/月</text>
+      </svg>
+      <p class="sb-demolab-note">※全社1ヶ月契約・税込比較（2026-12-22確認）。XServer VPSは2026/12/28〜2027/3/1新規受付一時停止予定のため、案内枠はXServer VPS クラウドへ切替済。</p>
+    </figure>
     <p class="tool-footnote">
       ※月額は <a href="/tools/vps-vs-local-mac-cost-calculator/">TCO 計算機</a> 内の比較基準値（全社1ヶ月契約の税込額、確認日: 2026-12-22）と一致させています。XServer VPS 2GB は参考月額1,980円（1ヶ月契約・税込）、KAGOYA CLOUD VPS は 2GB 月額上限770円 / 4GB 月額上限1,760円（日額課金・税込／2026-12-22 公式表示）です。なお、XServer VPS は 2026年12月28日 14:00 以降、新規受付を一時停止（2027年3月1日再開予定／4GB以上は先行停止中）のため、広告リンクは代替の XServer VPS クラウド（月額2,480円〜・1ヶ月契約、最新の在庫・受付状況は公式参照）を案内しています。
     </p>

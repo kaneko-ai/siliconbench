@@ -489,23 +489,31 @@ const jsonLd = [
           svgEl.setAttribute('viewBox', '0 0 360 236');
           svgEl.setAttribute('width', '360');
           svgEl.setAttribute('height', '236');
-          svgEl.innerHTML =
-            '<rect x="0" y="0" width="360" height="236" rx="4" fill="#f8fafc" />' +
-            '<text x="14" y="24" font-size="14" font-weight="700" fill="#0f172a">メモリ使用量 vs Metal上限 (GiB)</text>' +
-            '<rect x="14" y="34" width="' + barW + '" height="22" rx="3" fill="#e2e8f0" />' +
-            '<rect x="14" y="34" width="' + Math.min(barW, wWeights).toFixed(1) + '" height="22" rx="3" fill="' + wColor + '" />' +
-            '<rect x="' + (14 + Math.min(barW, wWeights)).toFixed(1) + '" y="34" width="' + Math.min(Math.max(0, barW - wWeights), wKv).toFixed(1) + '" height="22" fill="#475569" />' +
-            '<line x1="' + Math.min(344, xLimit).toFixed(1) + '" y1="29" x2="' + Math.min(344, xLimit).toFixed(1) + '" y2="62" stroke="#991b1b" stroke-width="2.5" stroke-dasharray="4 3" />' +
-            '<text x="14" y="78" font-size="13.5" font-weight="600" fill="#0f172a">必要 ' + needed.toFixed(2) + ' / 上限 ' + metal.limit.toFixed(2) + ' GiB（' + statusNote + '）</text>' +
-            '<text x="14" y="110" font-size="14" font-weight="700" fill="#0f172a">月額コスト比較（円/月）</text>' +
-            '<text x="14" y="134" font-size="13.5" font-weight="600" fill="#0f172a">ローカル電気代</text>' +
-            '<text x="346" y="134" font-size="13.5" font-weight="700" fill="#065f46" text-anchor="end">' + fmtYen(powerCost) + '/月</text>' +
-            '<rect x="14" y="141" width="' + barW + '" height="16" rx="3" fill="#e2e8f0" />' +
-            '<rect x="14" y="141" width="' + wPow.toFixed(1) + '" height="16" rx="3" fill="#065f46" />' +
-            '<text x="14" y="184" font-size="13.5" font-weight="600" fill="#0f172a">クラウドAPI</text>' +
-            '<text x="346" y="184" font-size="13.5" font-weight="700" fill="#991b1b" text-anchor="end">' + fmtYen(apiCost) + '/月</text>' +
-            '<rect x="14" y="191" width="' + barW + '" height="16" rx="3" fill="#e2e8f0" />' +
-            '<rect x="14" y="191" width="' + wApi.toFixed(1) + '" height="16" rx="3" fill="#991b1b" />';
+          const SVG_NS = 'http://www.w3.org/2000/svg';
+          const mkSvg = (tag, attrs, text) => {
+            const el = document.createElementNS(SVG_NS, tag);
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+            if (text !== undefined) el.textContent = String(text);
+            return el;
+          };
+          svgEl.replaceChildren(
+            mkSvg('rect', { x: 0, y: 0, width: 360, height: 236, rx: 4, fill: '#f8fafc' }),
+            mkSvg('text', { x: 14, y: 24, 'font-size': 14, 'font-weight': 700, fill: '#0f172a' }, 'メモリ使用量 vs Metal上限 (GiB)'),
+            mkSvg('rect', { x: 14, y: 34, width: barW, height: 22, rx: 3, fill: '#e2e8f0' }),
+            mkSvg('rect', { x: 14, y: 34, width: Math.min(barW, wWeights).toFixed(1), height: 22, rx: 3, fill: wColor }),
+            mkSvg('rect', { x: (14 + Math.min(barW, wWeights)).toFixed(1), y: 34, width: Math.min(Math.max(0, barW - wWeights), wKv).toFixed(1), height: 22, fill: '#475569' }),
+            mkSvg('line', { x1: Math.min(344, xLimit).toFixed(1), y1: 29, x2: Math.min(344, xLimit).toFixed(1), y2: 62, stroke: '#991b1b', 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }),
+            mkSvg('text', { x: 14, y: 78, 'font-size': 13.5, 'font-weight': 600, fill: '#0f172a' }, '必要 ' + needed.toFixed(2) + ' / 上限 ' + metal.limit.toFixed(2) + ' GiB（' + statusNote + '）'),
+            mkSvg('text', { x: 14, y: 110, 'font-size': 14, 'font-weight': 700, fill: '#0f172a' }, '月額コスト比較（円/月）'),
+            mkSvg('text', { x: 14, y: 134, 'font-size': 13.5, 'font-weight': 600, fill: '#0f172a' }, 'ローカル電気代'),
+            mkSvg('text', { x: 346, y: 134, 'font-size': 13.5, 'font-weight': 700, fill: '#065f46', 'text-anchor': 'end' }, fmtYen(powerCost) + '/月'),
+            mkSvg('rect', { x: 14, y: 141, width: barW, height: 16, rx: 3, fill: '#e2e8f0' }),
+            mkSvg('rect', { x: 14, y: 141, width: wPow.toFixed(1), height: 16, rx: 3, fill: '#065f46' }),
+            mkSvg('text', { x: 14, y: 184, 'font-size': 13.5, 'font-weight': 600, fill: '#0f172a' }, 'クラウドAPI'),
+            mkSvg('text', { x: 346, y: 184, 'font-size': 13.5, 'font-weight': 700, fill: '#991b1b', 'text-anchor': 'end' }, fmtYen(apiCost) + '/月'),
+            mkSvg('rect', { x: 14, y: 191, width: barW, height: 16, rx: 3, fill: '#e2e8f0' }),
+            mkSvg('rect', { x: 14, y: 191, width: wApi.toFixed(1), height: 16, rx: 3, fill: '#991b1b' }),
+          );
         }
 
         // 共有URLと GitHub/Zenn/ブログ向け Markdown 引用スニペットを更新

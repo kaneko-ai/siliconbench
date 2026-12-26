@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
@@ -88,7 +87,7 @@ const jsonLd = [
     <div class="callout callout-info">
       <span class="callout-title">結論サマリー（AI検索・引用向け 1文要点）</span>
       <p class="callout-body">
-        2026-12-22 時点のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max 36GB（460 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で単発デコード最速と CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
+        2026-12-22 時点のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max 36GB（460 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で公称帯域1,792 GB/sによる単発高速デコードと CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
       </p>
     </div>
 
@@ -197,7 +196,33 @@ const jsonLd = [
       </table>
     </div>
 
-    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+    <figure class="sb-demolab-fig" data-viz="article-benchmark">
+      <figcaption class="sb-demolab-caption">図1：メモリ帯域幅比較（GB/s）— M4 16GB 実測基点 vs M5世代・RTX 5090 公称値</figcaption>
+      <svg class="sb-demolab-svg" data-demolab-svg="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 288" width="360" height="288" role="img" aria-label="メモリ帯域幅 GB/s 比較：M4 16GB 120 GB/s 実測基点、M5 Pro 64GB 307 GB/s、M5 Max 36GB 460 GB/s、M5 Ultra 96GB 1,228 GB/s、RTX 5090 32GB 1,792 GB/s">
+        <rect x="0" y="0" width="360" height="288" fill="#FFFFFF" />
+        <line x1="12" y1="12" x2="12" y2="258" stroke="#D8DCE0" stroke-width="1" />
+        <line x1="12" y1="258" x2="348" y2="258" stroke="#111111" stroke-width="1" />
+        <text x="12" y="28" font-size="13" font-weight="700" fill="#111111">M4 16GB (実測基点)</text>
+        <text x="348" y="28" font-size="13" font-weight="700" fill="#0369A1" text-anchor="end">120 GB/s</text>
+        <rect x="12" y="35" width="21.4" height="10" fill="#0369A1" />
+        <text x="12" y="76" font-size="13" fill="#111111">M5 Pro 64GB (公称)</text>
+        <text x="348" y="76" font-size="13" fill="#575B5F" text-anchor="end">307 GB/s</text>
+        <rect x="12" y="83" width="54.8" height="10" fill="#575B5F" />
+        <text x="12" y="124" font-size="13" fill="#111111">M5 Max 36GB (公称)</text>
+        <text x="348" y="124" font-size="13" fill="#575B5F" text-anchor="end">460 GB/s</text>
+        <rect x="12" y="131" width="82.1" height="10" fill="#575B5F" />
+        <text x="12" y="172" font-size="13" fill="#111111">M5 Ultra 96GB (公称)</text>
+        <text x="348" y="172" font-size="13" fill="#575B5F" text-anchor="end">1,228 GB/s</text>
+        <rect x="12" y="179" width="219.1" height="10" fill="#111111" />
+        <text x="12" y="220" font-size="13" fill="#111111">RTX 5090 32GB (公称)</text>
+        <text x="348" y="220" font-size="13" fill="#575B5F" text-anchor="end">1,792 GB/s</text>
+        <rect x="12" y="227" width="319.7" height="10" fill="#111111" />
+        <text x="12" y="278" font-size="13" fill="#575B5F">0</text>
+        <text x="180" y="278" font-size="13" fill="#575B5F" text-anchor="middle">940</text>
+        <text x="348" y="278" font-size="13" fill="#575B5F" text-anchor="end">1,880 GB/s</text>
+      </svg>
+      <p class="sb-demolab-note">M4 16GB（120 GB/s）のみ当ラボ実測基点。M5 Pro/Max/Ultra と RTX 5090（TGP 575W）は未実測の公式仕様値（2026-12-22 時点）。</p>
+    </figure>
     <p style="font-size: 0.9rem; color: #475569;">
       ※M4 Mac mini の発売時 Apple 直販参考価格（16GB 94,800円〜）。現行の Apple 公式販売は M6 モデル（149,800円〜）へ移行済みのため、M4 の在庫・実勢価格は各販売店でご確認ください（確認日: 2026-12-22）。電気代は <code>(負荷W × 6h + 待機W × 18h) / 1000 × 30.4日 × 31円/kWh</code> の理論計算です。RTX 5090 の ¥393,800〜 は国内発表時ベース価格（GPU単体）であり、実購入時はホストPC一式（CPU/RAM/1000W以上電源で+20〜35万円目安）と市場実売の上振れを別途見込む必要があります。
     </p>
@@ -240,7 +265,7 @@ const jsonLd = [
             <td>120 GB/s・7B〜14B / 27B Q2_0</td>
             <td>307 GB/s・32B〜70B Q4 を1台へ収容</td>
             <td>460〜1,228 GB/s・27B〜125B級 MoE</td>
-            <td>1,792 GB/s・32GB以内の最速デコード</td>
+            <td>公称1,792 GB/s・32GB以内の高速デコード</td>
           </tr>
           <tr>
             <td><strong>電気代・設置環境</strong></td>

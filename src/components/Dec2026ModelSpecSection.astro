@@ -20,8 +20,18 @@ const llmEntries = getDec2026LlmEntries();
 const specEntries = getDec2026SpeculativeEntries();
 
 const diagramsDir = join(process.cwd(), 'public', 'assets', 'diagrams');
-const quantSvg = readFileSync(join(diagramsDir, `dec2026-quant-size-vs-metal-cap-${lang}.svg`), 'utf8');
-const moeSvg = readFileSync(join(diagramsDir, `dec2026-moe-active-vs-total-params-${lang}.svg`), 'utf8');
+const SVG_CACHE: Map<string, string> =
+  ((globalThis as Record<string, unknown>).__sbDec2026SvgCache as Map<string, string>) ??
+  (((globalThis as Record<string, unknown>).__sbDec2026SvgCache = new Map<string, string>()) as Map<string, string>);
+function readDiagramSvg(filename: string): string {
+  const hit = SVG_CACHE.get(filename);
+  if (hit !== undefined) return hit;
+  const content = readFileSync(join(diagramsDir, filename), 'utf8');
+  SVG_CACHE.set(filename, content);
+  return content;
+}
+const quantSvg = readDiagramSvg(`dec2026-quant-size-vs-metal-cap-${lang}.svg`);
+const moeSvg = readDiagramSvg(`dec2026-moe-active-vs-total-params-${lang}.svg`);
 
 const headingMap = {
   dataset: isEn
