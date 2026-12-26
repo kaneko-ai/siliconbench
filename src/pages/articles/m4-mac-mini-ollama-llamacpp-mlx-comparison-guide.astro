@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import Dec2026ModelSpecSection from '../../components/Dec2026ModelSpecSection.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
@@ -150,7 +149,30 @@ const jsonLd = [
       </table>
     </div>
 
-    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+    <figure class="sb-demolab-fig" data-viz="article-benchmark">
+      <figcaption class="sb-demolab-caption">図1：M4 Mac mini 16GB における llama-server 27B Q2_0 実測生成速度（tok/s）</figcaption>
+      <svg class="sb-demolab-svg" data-demolab-svg="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 248" width="360" height="248" role="img" aria-label="M4 Mac mini 16GB llama.cpp 27B Q2_0 実測生成速度比較：最適化前 10.30 tok/s、Stock調整後 15.53 tok/s、M4専用最適化 16.21 tok/s、1K帯150周耐久 17.67 tok/s">
+        <rect x="0" y="0" width="360" height="248" fill="#FFFFFF" />
+        <line x1="12" y1="12" x2="12" y2="218" stroke="#D8DCE0" stroke-width="1" />
+        <line x1="12" y1="218" x2="348" y2="218" stroke="#111111" stroke-width="1" />
+        <text x="12" y="28" font-size="13" fill="#111111">最適化前 (初期設定)</text>
+        <text x="348" y="28" font-size="13" fill="#575B5F" text-anchor="end">10.30 tok/s</text>
+        <rect x="12" y="35" width="173" height="10" fill="#575B5F" />
+        <text x="12" y="76" font-size="13" fill="#111111">Stock調整後 (KV制御)</text>
+        <text x="348" y="76" font-size="13" fill="#575B5F" text-anchor="end">15.53 tok/s</text>
+        <rect x="12" y="83" width="260.9" height="10" fill="#111111" />
+        <text x="12" y="124" font-size="13" font-weight="700" fill="#111111">M4専用最適化 (実測基準)</text>
+        <text x="348" y="124" font-size="13" font-weight="700" fill="#0369A1" text-anchor="end">16.21 tok/s</text>
+        <rect x="12" y="131" width="272.3" height="10" fill="#0369A1" />
+        <text x="12" y="172" font-size="13" fill="#111111">1K帯 150周連続耐久</text>
+        <text x="348" y="172" font-size="13" fill="#575B5F" text-anchor="end">17.67 tok/s</text>
+        <rect x="12" y="179" width="296.9" height="10" fill="#111111" />
+        <text x="12" y="238" font-size="13" fill="#575B5F">0</text>
+        <text x="180" y="238" font-size="13" fill="#575B5F" text-anchor="middle">10</text>
+        <text x="348" y="238" font-size="13" fill="#575B5F" text-anchor="end">20 tok/s</text>
+      </svg>
+      <p class="sb-demolab-note">当ラボ M4 Mac mini 16GB（Metal上限 12.42 GiB / Dirty heap 236 MB）上の llama.cpp 一次実測値。Ollama・MLX 単体の同条件速度は未計測。</p>
+    </figure>
 
     <div class="callout callout-success">
       <span class="callout-title">モデル別の理論速度・メモリ試算ツール</span>

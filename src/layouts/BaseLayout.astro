@@ -177,7 +177,7 @@ const foldBar1Val = compatFoldEntry ? compatFoldEntry.ctx4k.totalRequiredGb : 7.
 const foldBar2Val = compatFoldEntry ? compatFoldEntry.hw.metalLimitGb : 12.42;
 const foldBar1W = Math.max(14, Math.min(300, Math.round((foldBar1Val / foldMaxScale) * 300)));
 const foldBar2W = Math.max(14, Math.min(300, Math.round((foldBar2Val / foldMaxScale) * 300)));
-const foldBar1Color = compatFoldEntry && compatFoldEntry.ctx4k.totalRequiredGb > compatFoldEntry.hw.metalLimitGb ? '#991b1b' : '#065f46';
+const foldBar1Color = compatFoldEntry && compatFoldEntry.ctx4k.totalRequiredGb > compatFoldEntry.hw.metalLimitGb ? '#575B5F' : '#111111';
 const foldSvgAria = isEn
   ? `Above-the-fold memory comparison: ${foldRow1Label} vs ${foldRow2Label}`
   : `ファーストビューメモリ比較: ${foldRow1Label} 対 ${foldRow2Label}`;
@@ -309,13 +309,13 @@ const foldCtaLabel = chrome.kind === 'tool'
               role="img"
               aria-label={foldSvgAria}
             >
-              <rect x="0.5" y="0.5" width="319" height="67" rx="2" fill="#ffffff" stroke="#cbd5e1" />
-              <text x="10" y="19" fill="#0a0a0b" font-size="12.5" font-weight="700">{foldRow1Label}</text>
-              <rect x="10" y="24" width="300" height="7" rx="1" fill="#e2e8f0" />
+              <rect x="0.5" y="0.5" width="319" height="67" rx="2" fill="#FFFFFF" stroke="#D8DCE0" />
+              <text x="10" y="19" fill="#111111" font-size="12.5" font-weight="700">{foldRow1Label}</text>
+              <rect x="10" y="24" width="300" height="7" rx="1" fill="#D8DCE0" />
               <rect x="10" y="24" width={foldBar1W} height="7" rx="1" fill={foldBar1Color} />
-              <text x="10" y="49" fill="#334155" font-size="12.5" font-weight="600">{foldRow2Label}</text>
-              <rect x="10" y="54" width="300" height="7" rx="1" fill="#e2e8f0" />
-              <rect x="10" y="54" width={foldBar2W} height="7" rx="1" fill="#0369a1" />
+              <text x="10" y="49" fill="#575B5F" font-size="12.5" font-weight="600">{foldRow2Label}</text>
+              <rect x="10" y="54" width="300" height="7" rx="1" fill="#D8DCE0" />
+              <rect x="10" y="54" width={foldBar2W} height="7" rx="1" fill="#0369A1" />
             </svg>
             <a class="sb-hero-primary-cta" href={foldCtaHref}>{foldCtaLabel}</a>
           </div>

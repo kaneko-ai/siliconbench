@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleBenchmarkViz from '../../components/ArticleBenchmarkViz.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
@@ -198,7 +197,33 @@ const jsonLd = [
       </table>
     </div>
 
-    <ArticleBenchmarkViz canonicalPath={canonicalPath} />
+    <figure class="sb-demolab-fig" data-viz="article-benchmark">
+      <figcaption class="sb-demolab-caption">Figure 1: Memory Bandwidth (GB/s) — Measured M4 16GB Baseline vs. Official Specs</figcaption>
+      <svg class="sb-demolab-svg" data-demolab-svg="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 288" width="360" height="288" role="img" aria-label="Memory bandwidth comparison in GB/s: M4 16GB 120 GB/s measured baseline, M5 Pro 64GB 307 GB/s, M5 Max 36GB 460 GB/s, M5 Ultra 96GB 1,228 GB/s, RTX 5090 32GB 1,792 GB/s">
+        <rect x="0" y="0" width="360" height="288" fill="#FFFFFF" />
+        <line x1="12" y1="12" x2="12" y2="258" stroke="#D8DCE0" stroke-width="1" />
+        <line x1="12" y1="258" x2="348" y2="258" stroke="#111111" stroke-width="1" />
+        <text x="12" y="28" font-size="13" font-weight="700" fill="#111111">M4 16GB (Measured)</text>
+        <text x="348" y="28" font-size="13" font-weight="700" fill="#0369A1" text-anchor="end">120 GB/s</text>
+        <rect x="12" y="35" width="21.4" height="10" fill="#0369A1" />
+        <text x="12" y="76" font-size="13" fill="#111111">M5 Pro 64GB (Spec)</text>
+        <text x="348" y="76" font-size="13" fill="#575B5F" text-anchor="end">307 GB/s</text>
+        <rect x="12" y="83" width="54.8" height="10" fill="#575B5F" />
+        <text x="12" y="124" font-size="13" fill="#111111">M5 Max 36GB (Spec)</text>
+        <text x="348" y="124" font-size="13" fill="#575B5F" text-anchor="end">460 GB/s</text>
+        <rect x="12" y="131" width="82.1" height="10" fill="#575B5F" />
+        <text x="12" y="172" font-size="13" fill="#111111">M5 Ultra 96GB (Spec)</text>
+        <text x="348" y="172" font-size="13" fill="#575B5F" text-anchor="end">1,228 GB/s</text>
+        <rect x="12" y="179" width="219.1" height="10" fill="#111111" />
+        <text x="12" y="220" font-size="13" fill="#111111">RTX 5090 32GB (Spec)</text>
+        <text x="348" y="220" font-size="13" fill="#575B5F" text-anchor="end">1,792 GB/s</text>
+        <rect x="12" y="227" width="319.7" height="10" fill="#111111" />
+        <text x="12" y="278" font-size="13" fill="#575B5F">0</text>
+        <text x="180" y="278" font-size="13" fill="#575B5F" text-anchor="middle">940</text>
+        <text x="348" y="278" font-size="13" fill="#575B5F" text-anchor="end">1,880 GB/s</text>
+      </svg>
+      <p class="sb-demolab-note">Accent = lab-measured M4 16GB baseline (120 GB/s). M5 Pro/Max/Ultra and RTX 5090 (575W TGP) are unmeasured official vendor specs (as of 2026-12-22).</p>
+    </figure>
     <p style="font-size: 0.9rem; color: #475569;">
       *Monthly electricity assumes <code>(Load_W × 6h + Idle_W × 18h) / 1000 × 30.4 days × $0.17/kWh</code>. The RTX 5090 $1,999 MSRP reflects the bare card at launch—add host CPU/RAM/1000W+ PSU ($1,200–$2,000+) and real-world AI-driven retail markups before comparing TCO.
     </p>
