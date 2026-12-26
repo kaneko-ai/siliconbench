@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "PASS",
-  "repo_files_scanned": 390,
+  "repo_files_scanned": 393,
   "dist_files_scanned": 192,
   "violation_count": 0,
   "violations_by_rule": {
@@ -24,8 +24,8 @@
   },
   "legacy_affiliates_key_present": false,
   "non_affiliate_historical_price_mentions": {
-    "repo_lines": 265,
-    "dist_lines": 192,
+    "repo_lines": 269,
+    "dist_lines": 193,
     "policy": "Price comparison reference prose only (with 2026-12-28 signup-pause disclosure); zero retired affiliate href/src links."
   }
 }

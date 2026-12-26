@@ -17,6 +17,7 @@ import { getStaticPageVerdictSummary } from '../lib/verdictSummaries.js';
 import FooterTransmission from '../components/FooterTransmission.astro';
 import { buildTelemetryInlineScript, resolveClarityId, resolveGa4Id } from '../lib/telemetry.js';
 import { getCompatibilityEntry } from '../lib/compatibilityEngine.js';
+import { getLlmoConclusionBlock } from '../lib/llmoConclusionBlocks.js';
 import { SUBPAGE_INLINE_RUNTIME } from '../lib/subpageInlineRuntime.js';
 
 interface AlternateLink {
@@ -56,6 +57,7 @@ const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const isEn = lang === 'en';
 const llmoMap = llmoTop20 as Record<string, LlmoBriefEntry>;
 const activeLlmo: LlmoBriefEntry | null = llmoBrief ?? llmoMap[canonicalPath] ?? null;
+const llmoConclusion = getLlmoConclusionBlock(canonicalPath);
 const llmoCollapsible = canonicalPath === '/en/tools/mac-mini-llm-ssd-usb4-transfer-calculator/';
 const croPage = getCroPage(canonicalPath);
 // GA4 は標準ビルドで本番ID (G-CFVEXTXQFZ) を出力し、明示的な空文字・無効値指定時のみ無効化する
@@ -68,7 +70,7 @@ const telemetryScript = (gaId || clarityId)
       prodHostname: new URL(String(siteOrigin)).hostname,
     })
   : '';
-const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo, croPage ? croPage.faqs : []);
+const enrichedJsonLd = enrichJsonLdWithGeo(jsonLd, lang, canonicalPath, title, activeLlmo, croPage ? croPage.faqs : [], llmoConclusion);
 const sidebarConfig = getSidebarConfig(canonicalPath, lang);
 
 // <h2> へ静的 id を付与しつつページ内目次を SSR 抽出する（CLS 0・JS依存なし）
@@ -358,6 +360,9 @@ const foldCtaLabel = chrome.kind === 'tool'
               </details>
             </nav>
           )}
+          {llmoConclusion && (
+            <p class="sb-llmo-conclusion" data-llmo-conclusion="true">{llmoConclusion}</p>
+          )}
           <Fragment set:html={bodyHtml} />
           {croPage && <CroBlock canonicalPath={canonicalPath} />}
           {activeLlmo && <LlmoQuickBrief entry={activeLlmo} lang={lang} collapsible={llmoCollapsible} />}
@@ -386,6 +391,9 @@ const foldCtaLabel = chrome.kind === 'tool'
               </ol>
             </details>
           </nav>
+        )}
+        {llmoConclusion && (
+          <p class="sb-llmo-conclusion" data-llmo-conclusion="true">{llmoConclusion}</p>
         )}
         <Fragment set:html={bodyHtml} />
         {croPage && <CroBlock canonicalPath={canonicalPath} />}

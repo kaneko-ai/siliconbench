@@ -8,97 +8,97 @@
   },
   "build": {
     "samples_ms": [
-      7586.09,
-      7413.08,
-      7769.94,
-      7294.56,
-      8671
+      8119.32,
+      7702.69,
+      7620.5,
+      7515.98,
+      7594.39
     ],
-    "median_ms": 7586.09,
-    "min_ms": 7294.56,
-    "max_ms": 8671
+    "median_ms": 7620.5,
+    "min_ms": 7515.98,
+    "max_ms": 8119.32
   },
   "build_phase_sample": {
-    "vite_client_and_ssr_build_ms": 144,
-    "page_generation_ms": 1140,
-    "pages_built_summary": "161 page(s) built in 6.75s",
+    "vite_client_and_ssr_build_ms": 140,
+    "page_generation_ms": 986,
+    "pages_built_summary": "161 page(s) built in 5.65s",
     "sitemap_emitted": true
   },
   "audit": {
     "total": {
       "samples_ms": [
-        3289.72,
-        3227.45,
-        3190.06,
-        3247.76,
-        3010.88
+        3142.29,
+        3183.77,
+        3157.86,
+        2992.67,
+        3005.98
       ],
-      "median_ms": 3227.45,
-      "min_ms": 3010.88,
-      "max_ms": 3289.72
+      "median_ms": 3142.29,
+      "min_ms": 2992.67,
+      "max_ms": 3183.77
     },
     "seo_audit": {
       "samples_ms": [
-        1806,
-        1936.64,
-        1898.48,
-        1891.67,
-        1781.72
+        1789.93,
+        1842.33,
+        1820.55,
+        1685.43,
+        1723.73
       ],
-      "median_ms": 1891.67,
-      "min_ms": 1781.72,
-      "max_ms": 1936.64
+      "median_ms": 1789.93,
+      "min_ms": 1685.43,
+      "max_ms": 1842.33
     },
     "link_graph": {
       "samples_ms": [
-        626.54,
-        505.08,
-        534.52,
-        571.61,
-        489.35
+        531.09,
+        556.27,
+        536.15,
+        533.96,
+        525.82
       ],
-      "median_ms": 534.52,
-      "min_ms": 489.35,
-      "max_ms": 626.54
+      "median_ms": 533.96,
+      "min_ms": 525.82,
+      "max_ms": 556.27
     },
     "model_specs": {
       "samples_ms": [
-        404.13,
-        390.76,
-        358.99,
-        377.02,
-        354.77
+        388.9,
+        377.38,
+        382.06,
+        366.65,
+        363.63
       ],
-      "median_ms": 377.02,
-      "min_ms": 354.77,
-      "max_ms": 404.13
+      "median_ms": 377.38,
+      "min_ms": 363.63,
+      "max_ms": 388.9
     },
     "url_canonical_lock": {
       "samples_ms": [
-        453.06,
-        394.97,
-        398.07,
-        407.47,
-        385.05
+        432.37,
+        407.8,
+        419.11,
+        406.63,
+        392.8
       ],
-      "median_ms": 398.07,
-      "min_ms": 385.05,
-      "max_ms": 453.06
+      "median_ms": 407.8,
+      "min_ms": 392.8,
+      "max_ms": 432.37
     }
   },
   "frontend_bundles": {
     "html_page_count": 161,
-    "css_total_raw_bytes": 87677,
-    "css_total_gzip_bytes": 15831,
+    "css_total_raw_bytes": 87863,
+    "css_total_gzip_bytes": 15919,
     "css_assets": [
       {
-        "file": "_astro/about.BrGCskSg.css",
-        "raw_bytes": 87677,
-        "gzip_bytes": 15831
+        "file": "_astro/about.B-CvtMC6.css",
+        "raw_bytes": 87863,
+        "gzip_bytes": 15919
       }
     ],
-    "js_total_raw_bytes": 98147,
-    "js_total_gzip_bytes": 40189,
+    "js_total_raw_bytes": 98202,
+    "js_total_gzip_bytes": 40226,
     "js_assets": [
       {
         "file": "_astro/apiVsMacUi.vBLaqm5H.js",
@@ -116,9 +116,9 @@
         "gzip_bytes": 209
       },
       {
-        "file": "_astro/index.astro_astro_type_script_index_0_lang.DbjlGs5l.js",
+        "file": "_astro/index.astro_astro_type_script_index_0_lang.BDNvdizl.js",
         "raw_bytes": 13586,
-        "gzip_bytes": 5497
+        "gzip_bytes": 5495
       },
       {
         "file": "_astro/llm-api-vs-mac-mini-breakeven-calculator.astro_astro_type_script_index_0_lang.ClFE1Z7R.js",
@@ -156,39 +156,39 @@
         "gzip_bytes": 6497
       },
       {
-        "file": "_astro/vps-vs-local-mac-cost-calculator.astro_astro_type_script_index_0_lang.D8KJ-qv5.js",
+        "file": "_astro/vps-vs-local-mac-cost-calculator.astro_astro_type_script_index_0_lang.BLdc_Tg9.js",
         "raw_bytes": 2291,
         "gzip_bytes": 1167
       },
       {
-        "file": "_astro/vps-vs-local-mac-cost-calculator.astro_astro_type_script_index_0_lang.OwvdGnN0.js",
-        "raw_bytes": 13503,
-        "gzip_bytes": 3926
+        "file": "_astro/vps-vs-local-mac-cost-calculator.astro_astro_type_script_index_0_lang.BM4ghA6o.js",
+        "raw_bytes": 13549,
+        "gzip_bytes": 3955
       },
       {
-        "file": "_astro/vpsTcoUi.kRpM4vSE.js",
-        "raw_bytes": 11385,
-        "gzip_bytes": 5403
+        "file": "_astro/vpsTcoUi.D_hbbrM4.js",
+        "raw_bytes": 11394,
+        "gzip_bytes": 5413
       }
     ],
     "subpage_sample": "compatibility/m4-16gb-bonsai-25-27b-q2-0-mtp/index.html",
     "subpage_inline_body_js_raw_bytes": 8961,
     "subpage_inline_body_js_gzip_bytes": 3563,
-    "total_dist_inline_js_bytes": 2121046,
-    "total_dist_html_bytes": 10804106
+    "total_dist_inline_js_bytes": 2121918,
+    "total_dist_html_bytes": 10813712
   },
   "comparison_vs_baseline": {
     "build_speedup_x": 1.09,
-    "audit_total_speedup_x": 7.1,
-    "seo_audit_speedup_x": 9.29,
-    "link_graph_speedup_x": 8.46,
+    "audit_total_speedup_x": 7.29,
+    "seo_audit_speedup_x": 9.82,
+    "link_graph_speedup_x": 8.47,
     "subpage_inline_body_js_raw_delta_bytes": -7276,
     "subpage_inline_body_js_gzip_delta_bytes": -1180,
     "subpage_inline_body_js_reduction_pct": 44.81,
-    "total_dist_inline_js_delta_bytes": -1164594,
-    "total_dist_html_delta_bytes": -1180434,
-    "css_total_raw_delta_bytes": 0,
-    "css_total_gzip_delta_bytes": 0,
+    "total_dist_inline_js_delta_bytes": -1163722,
+    "total_dist_html_delta_bytes": -1170828,
+    "css_total_raw_delta_bytes": 186,
+    "css_total_gzip_delta_bytes": 88,
     "physical_bottleneck_proof": "Clean `npx astro build` wall-clock time is bounded by npx wrapper (~636ms), Node/Vite/Astro cold start (~1,150ms), single-threaded `@astrojs/compiler` Go-WASM compilation of 66 `.astro` modules (~2,030ms), Rollup bundling (~1,000ms), and 161 static HTML writes (~900–1,200ms); `/opt/pyenv/shims/python3` adds a ~280ms × 4 (~1,120ms) bash-shim floor across the 4 audit subprocesses. Pre-minified inline runtime cuts subpage inline JS by 44.81% (-1.16 MB across dist/), and C memmem + array(\"q\") binary IPC + df>=2 bitplane bit_count() + 4-core os.fork drive seo_audit.py >= 10x faster (pure-Python audit work > 11x faster)."
   }
 }

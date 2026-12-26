@@ -167,7 +167,7 @@ export function buildBreadcrumbSchema({ canonicalPath = '/', pageTitle = '', lan
  * 上位20頁の LLMO/AI Overviews データ（llmoEntry）が渡された場合のみ、既存単一 FAQPage への設問統合と
  * Speakable / Table 構造化メタデータを非破壊的に付与する（未指定ページへは一切影響しない）。
  */
-export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '', llmoEntry = null, croFaqs = []) {
+export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/', pageTitle = '', llmoEntry = null, croFaqs = [], llmoConclusion = null) {
   const canonicalUrl = new URL(canonicalPath || '/', SITE_ORIGIN).toString();
   const isEn = lang === 'en' || String(canonicalPath || '').startsWith('/en/');
   const orgRef = {
@@ -372,6 +372,36 @@ export function enrichJsonLdWithGeo(jsonLd = [], lang = 'ja', canonicalPath = '/
           '@type': 'Thing',
           name: String(topic),
         }));
+      }
+    }
+  }
+
+  if (typeof llmoConclusion === 'string' && llmoConclusion.trim()) {
+    const cleanConclusion = llmoConclusion.trim();
+    const primaryEntity = normalized.find(
+      (item) =>
+        item &&
+        (item['@type'] === 'WebApplication' ||
+          item['@type'] === 'TechArticle' ||
+          item['@type'] === 'Article' ||
+          item['@type'] === 'Dataset'),
+    );
+    if (primaryEntity) {
+      if (!primaryEntity.abstract) {
+        primaryEntity.abstract = cleanConclusion;
+      }
+      if (!primaryEntity.speakable) {
+        primaryEntity.speakable = {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', '.sb-llmo-conclusion'],
+        };
+      } else if (Array.isArray(primaryEntity.speakable.cssSelector)) {
+        if (!primaryEntity.speakable.cssSelector.includes('.sb-llmo-conclusion')) {
+          primaryEntity.speakable = {
+            ...primaryEntity.speakable,
+            cssSelector: [...primaryEntity.speakable.cssSelector, '.sb-llmo-conclusion'],
+          };
+        }
       }
     }
   }
