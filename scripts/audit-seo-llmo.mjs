@@ -157,7 +157,7 @@ function normPath(urlOrPath) {
   }
 }
 
-export function auditDistSeoLlmo(distDir, { expectedPageCount = 161, threshold = 0.65 } = {}) {
+export function auditDistSeoLlmo(distDir, { expectedPageCount = 161, threshold = 0.50, llmo3Max = 0.15 } = {}) {
   const pages = walkPublicHtml(distDir);
   const violations = [];
   const strippedTitles = [];
@@ -373,14 +373,14 @@ export function auditDistSeoLlmo(distDir, { expectedPageCount = 161, threshold =
       if (j2 > maxLlmo2) maxLlmo2 = j2;
       if (j3 > maxLlmo3) maxLlmo3 = j3;
       if (j2 >= threshold) llmoOver2.push({ sim: Number(j2.toFixed(4)), a: a.route, b: b.route });
-      if (j3 >= threshold) llmoOver3.push({ sim: Number(j3.toFixed(4)), a: a.route, b: b.route });
+      if (Number(j3.toFixed(4)) > llmo3Max) llmoOver3.push({ sim: Number(j3.toFixed(4)), a: a.route, b: b.route });
     }
   }
   if (llmoOver2.length > 0) {
     violations.push(`LLMO_2GRAM_JACCARD >= ${threshold}: ${llmoOver2.length} pair(s)`);
   }
   if (llmoOver3.length > 0) {
-    violations.push(`LLMO_3GRAM_JACCARD >= ${threshold}: ${llmoOver3.length} pair(s)`);
+    violations.push(`LLMO_3GRAM_JACCARD > ${llmo3Max}: ${llmoOver3.length} pair(s)`);
   }
 
   return {
