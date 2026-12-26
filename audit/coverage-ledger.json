@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "audit_framework": "cloudflare-6-stage-adversarial-audit",
+  "pass_separation": {
+    "pass1_artifacts": [
+      "audit/coverage-ledger.json",
+      "audit/pass1-findings.json"
+    ],
+    "pass2_artifacts": [
+      "audit/pass2-disproof.json",
+      "audit/REPORT.md"
+    ]
+  },
+  "stages": [
+    {
+      "stage_id": "1_edge_worker_and_headers",
+      "title": "Edge Worker Input Handling, Route Isolation & Security Headers",
+      "scopes": [
+        "worker/index.js",
+        "worker/feedbackGuide.js",
+        "worker/redirects.js",
+        "wrangler.jsonc",
+        "public/_headers"
+      ],
+      "files_reviewed": 5,
+      "checks": [
+        "POST /api/click-event body-size and UTF-8 byte enforcement",
+        "Deprecated /go/* route returns 410 Gone via Worker",
+        "Referer / path sanitization strips query, fragment, and external origins",
+        "KV namespace preview isolation and fail-open behavior",
+        "HTTP response headers (nosniff, DENY, Referrer-Policy, Permissions-Policy, CSP status)"
+      ],
+      "finding_ids": ["CF-002", "CF-006", "CF-007", "CF-009"]
+    },
+    {
+      "stage_id": "2_ssr_template_and_jsonld_injection",
+      "title": "SSR Template Injection & Inline JSON-LD Breakout Analysis",
+      "scopes": [
+        "src/layouts/BaseLayout.astro",
+        "src/pages/index.astro",
+        "src/lib/geoSchema.js",
+        "src/lib/pageChrome.js",
+        "src/lib/compatibilityEngine.js"
+      ],
+      "files_reviewed": 5,
+      "checks": [
+        "Raw JSON.stringify inside <script type=\"application/ld+json\" set:html=...>",
+        "Unescaped <, U+2028, U+2029 inside serialized JSON-LD payloads",
+        "set:html usage inventory across Astro templates"
+      ],
+      "finding_ids": ["CF-001", "CF-008"]
+    },
+    {
+      "stage_id": "3_client_dom_xss_and_sinks",
+      "title": "Client DOM XSS Sinks & Local MCP Stdio Frame Boundaries",
+      "scopes": [
+        "src/pages/tools/apple-silicon-llm-calculator.astro",
+        "src/pages/en/tools/apple-silicon-llm-calculator.astro",
+        "src/lib/subpageInlineRuntime.js",
+        "src/lib/vpsTcoUi.js",
+        "mcp-server/server.mjs",
+        "mcp-server/tools.mjs"
+      ],
+      "files_reviewed": 6,
+      "checks": [
+        "innerHTML / outerHTML / document.write / eval / new Function scan across src/",
+        "SVG dynamic DOM rendering safety in JA/EN calculators",
+        "MCP stdio NDJSON / Content-Length frame memory bounds"
+      ],
+      "finding_ids": ["CF-003", "CF-004"]
+    },
+    {
+      "stage_id": "4_external_transmission_and_telemetry_gating",
+      "title": "External Transmission Discipline & Telemetry Prod-Only Gating",
+      "scopes": [
+        "src/lib/telemetry.js",
+        "src/components/FooterTransmission.astro",
+        "src/data/externalTransmission.json",
+        "src/pages/privacy.astro",
+        "src/pages/en/privacy.astro"
+      ],
+      "files_reviewed": 5,
+      "checks": [
+        "GA4/Clarity restricted to production hostname and non-webdriver sessions",
+        "Zero PII emitted by /api/click-event and sendBeacon payload",
+        "Privacy external transmission disclosure parity"
+      ],
+      "finding_ids": ["CF-010"]
+    },
+    {
+      "stage_id": "5_affiliate_link_integrity_and_a8_locks",
+      "title": "Affiliate Link Integrity, 38 A8 Slot Preservation & Advertising Claim Compliance",
+      "scopes": [
+        "src/lib/a8Slots.js",
+        "src/components/A8Slot.astro",
+        "src/data/affiliates.json",
+        "src/lib/verdictSummaries.js",
+        "src/data/llmoTop20.json",
+        "src/pages/"
+      ],
+      "files_reviewed": 56,
+      "checks": [
+        "38 active A8 slots preserved byte-for-byte with rel and 1x1 pixels",
+        "First-view PR/Affiliate disclosures present on all 161 pages",
+        "Unqualified superlative advertising claim audit across src/"
+      ],
+      "finding_ids": ["CF-005", "CF-008"]
+    },
+    {
+      "stage_id": "6_opsec_and_retired_program_isolation",
+      "title": "OPSEC Hygiene, 4-Brand Isolation & Retired A/C Program 0-Hit Proof",
+      "scopes": [
+        "scripts/opsec_legal_ci.py",
+        "scripts/audit_ac_grep.py",
+        "audit/ac-grep-report.json",
+        "dist/"
+      ],
+      "files_reviewed": 390,
+      "checks": [
+        "0 hits for retired accounting/legacy VPS program IDs and keys",
+        "0 hits for sibling brand names, private repo names, or local OS absolute paths",
+        "Dist HTML scan across all 161 public pages plus GSC verification file"
+      ],
+      "finding_ids": []
+    }
+  ],
+  "totals": {
+    "stages_completed": 6,
+    "repo_files_scanned_ac_grep": 390,
+    "dist_files_scanned_ac_grep": 192,
+    "pass1_candidate_findings": 10
+  }
+}

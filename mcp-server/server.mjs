@@ -112,6 +112,8 @@ function writeResponse(obj) {
   }
 }
 
+export const MAX_STDIO_FRAME_BYTES = 1024 * 1024;
+
 function startStdioLoop() {
   let buffer = Buffer.alloc(0);
 
@@ -121,7 +123,13 @@ function startStdioLoop() {
       // Content-Length ヘッダー形式（LSP/旧MCPクライアント互換）
       if (preview.startsWith('Content-Length:')) {
         const headerEnd = buffer.indexOf('\r\n\r\n');
-        if (headerEnd === -1) break;
+        if (headerEnd === -1) {
+          if (buffer.length > MAX_STDIO_FRAME_BYTES) {
+            buffer = Buffer.alloc(0);
+            writeResponse(makeError(null, -32600, 'Invalid Request: frame exceeds maximum size'));
+          }
+          break;
+        }
         const headerStr = buffer.slice(0, headerEnd).toString('utf8');
         const match = /Content-Length:\s*(\d+)/i.exec(headerStr);
         if (!match) {
@@ -129,6 +137,11 @@ function startStdioLoop() {
           continue;
         }
         const len = Number.parseInt(match[1], 10);
+        if (!Number.isFinite(len) || len < 0 || len > MAX_STDIO_FRAME_BYTES) {
+          buffer = Buffer.alloc(0);
+          writeResponse(makeError(null, -32600, 'Invalid Request: frame exceeds maximum size'));
+          break;
+        }
         const bodyStart = headerEnd + 4;
         if (buffer.length < bodyStart + len) break;
         const body = buffer.slice(bodyStart, bodyStart + len).toString('utf8');
@@ -144,7 +157,18 @@ function startStdioLoop() {
 
       // 標準的な改行区切り JSON-RPC (NDJSON)
       const nlIdx = buffer.indexOf(0x0a);
-      if (nlIdx === -1) break;
+      if (nlIdx === -1) {
+        if (buffer.length > MAX_STDIO_FRAME_BYTES) {
+          buffer = Buffer.alloc(0);
+          writeResponse(makeError(null, -32600, 'Invalid Request: frame exceeds maximum size'));
+        }
+        break;
+      }
+      if (nlIdx > MAX_STDIO_FRAME_BYTES) {
+        buffer = buffer.slice(nlIdx + 1);
+        writeResponse(makeError(null, -32600, 'Invalid Request: frame exceeds maximum size'));
+        continue;
+      }
       const line = buffer.slice(0, nlIdx).toString('utf8').trim();
       buffer = buffer.slice(nlIdx + 1);
       if (!line) continue;
@@ -158,6 +182,13 @@ function startStdioLoop() {
   };
 
   process.stdin.on('data', (chunk) => {
+    if (buffer.length + chunk.length > MAX_STDIO_FRAME_BYTES && !buffer.slice(0, 15).toString('utf8').startsWith('Content-Length:')) {
+      const nlInChunk = chunk.indexOf(0x0a);
+      buffer = nlInChunk === -1 ? Buffer.alloc(0) : chunk.slice(nlInChunk + 1);
+      writeResponse(makeError(null, -32600, 'Invalid Request: frame exceeds maximum size'));
+      if (buffer.length > 0) processBuffer();
+      return;
+    }
     buffer = Buffer.concat([buffer, chunk]);
     processBuffer();
   });
@@ -165,6 +196,10 @@ function startStdioLoop() {
   process.stdin.on('end', () => {
     const trailing = buffer.toString('utf8').trim();
     if (trailing && !trailing.startsWith('Content-Length:')) {
+      if (Buffer.byteLength(trailing, 'utf8') > MAX_STDIO_FRAME_BYTES) {
+        writeResponse(makeError(null, -32600, 'Invalid Request: frame exceeds maximum size'));
+        return;
+      }
       try {
         const parsed = JSON.parse(trailing);
         writeResponse(handleJsonRpcMessage(parsed));

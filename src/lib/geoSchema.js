@@ -462,3 +462,14 @@ export function buildEntityKnowledgeGraph() {
     ],
   };
 }
+
+/**
+ * Serialize JSON-LD safely for inline `<script type="application/ld+json">` injection
+ * by neutralizing `<`, U+2028, and U+2029 against script-tag breakout or parser hazards.
+ */
+export function serializeJsonLdSafe(schema) {
+  return JSON.stringify(schema)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}

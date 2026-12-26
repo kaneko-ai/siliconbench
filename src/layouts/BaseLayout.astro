@@ -10,7 +10,7 @@ import LlmoQuickBrief from '../components/LlmoQuickBrief.astro';
 import type { LlmoBriefEntry } from '../components/LlmoQuickBrief.astro';
 import llmoTop20 from '../data/llmoTop20.json';
 import { getSidebarConfig } from '../lib/sidebarConfig.js';
-import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, buildBreadcrumbSchema } from '../lib/geoSchema.js';
+import { DEFAULT_IMAGE_URL, enrichJsonLdWithGeo, buildBreadcrumbSchema, serializeJsonLdSafe } from '../lib/geoSchema.js';
 import { buildPageChrome } from '../lib/pageChrome.js';
 import type { PageKpi } from '../lib/pageChrome.js';
 import { getStaticPageVerdictSummary } from '../lib/verdictSummaries.js';
@@ -212,7 +212,7 @@ const foldCtaLabel = chrome.kind === 'tool'
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={DEFAULT_IMAGE_URL} />
     {enrichedJsonLd.map((schema) => (
-      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      <script type="application/ld+json" set:html={serializeJsonLdSafe(schema)} />
     ))}
     {telemetryScript && (
       <script is:inline set:html={telemetryScript} />

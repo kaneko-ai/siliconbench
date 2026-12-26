@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "repo_files_scanned": 390,
+  "dist_files_scanned": 192,
+  "violation_count": 0,
+  "violations_by_rule": {
+    "AC_MF_EN": 0,
+    "AC_MF_JA": 0,
+    "AC_MF_A8_PROGRAM_ID": 0,
+    "AC_OLD_XSERVER_VPS_A8_ID": 0,
+    "AC_OLD_XSERVER_VPS_A8_MAT": 0,
+    "AC_OLD_XSERVER_AFFILIATE_KEY": 0,
+    "AC_LEGACY_XSERVER_LINK_ATTR": 0,
+    "AC_A8_CLOUD_URL_OUTSIDE_SLOT": 0
+  },
+  "violations": [],
+  "active_switched_xserver_vps_cloud_slots": 38,
+  "active_slot_materials": {
+    "banner": 3,
+    "cta": 17,
+    "rectangle": 4,
+    "text": 14
+  },
+  "legacy_affiliates_key_present": false,
+  "non_affiliate_historical_price_mentions": {
+    "repo_lines": 265,
+    "dist_lines": 192,
+    "policy": "Price comparison reference prose only (with 2026-12-28 signup-pause disclosure); zero retired affiliate href/src links."
+  }
+}

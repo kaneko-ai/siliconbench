@@ -45,7 +45,7 @@ const STATIC_VERDICTS = Object.freeze({
   '/articles/m4-mac-mini-ollama-llamacpp-mlx-comparison-guide/':
     '手軽さ優先ならOllama、16GB機のヒープ最小化（実測236 MB・16.21 tok/s）はllama.cpp、Python実験はMLX（未計測）で分ける。',
   '/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/':
-    '個人入門は実測M4 16GB、静音32B〜70Bは公称460 GB/sのM5 Max、32GB以内最速は575WのRTX 5090（いずれも未実測）が適所。',
+    '個人入門は実測M4 16GB、静音32B〜70Bは公称460 GB/sのM5 Max、32GB以内の高帯域単発推論は公称1,792 GB/s・575WのRTX 5090（いずれも未実測）が適所。',
   '/articles/mac-mini-local-llm-accessories-ssd-ups-power-guide/':
     '本体より先にUSB4 40Gbps放熱SSDケースと純粋正弦波UPSを揃えるべき。瞬停のAPFS破損と10Gbps落ちを根絶できる。',
   '/articles/quixiai-nvdriver-rust-nvidia-vs-apple-silicon-llm-guide/':
@@ -97,7 +97,7 @@ const COMPAT_JA = {
   'm4-16gb-bonsai-25-27b-q2-0-mtp': (e) =>
     `唯一の実機実測構成。--spec-type draft-mtp併用で${e.headlineTokPerSec} tok/s・4K余裕+${e.ctx4k.headroomGb} GiBだが自由作文よりJSON抽出向き。`,
   'm4-16gb-qwen25-7b-q4-k-m': (e) =>
-    `16GB実測上限${e.hw.metalLimitGb} GiBに対し重み${e.model.weightsGb} GiBで最大${e.maxSafeContextK}K対応。日常チャット最安枠（推算${e.headlineTokPerSec} tok/s）。`,
+    `16GB実測上限${e.hw.metalLimitGb} GiBに対し重み${e.model.weightsGb} GiBで最大${e.maxSafeContextK}K対応。日常チャットの省メモリ定番枠（推算${e.headlineTokPerSec} tok/s）。`,
   'm4-16gb-qwen25-14b-q4-k-m': (e) =>
     `4K残余+${e.ctx4k.headroomGb} GiBと薄く${e.maxSafeContextK}Kが限界（推算${e.headlineTokPerSec} tok/s）。ブラウザ併用時はq8_0 KV圧縮か24GB化が前提。`,
   'm4-16gb-deepseek-r1-14b-q4-k-m': (e) =>

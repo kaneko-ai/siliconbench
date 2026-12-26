@@ -88,7 +88,7 @@ const jsonLd = [
     <div class="callout callout-info">
       <span class="callout-title">結論サマリー（AI検索・引用向け 1文要点）</span>
       <p class="callout-body">
-        2026-12-22 時点のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max 36GB（460 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で単発デコード最速と CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
+        2026-12-22 時点のローカルLLM導入は、予算10万円以下・単一ユーザー定型処理なら当ラボ実測済みの M4 Mac mini 16GB（Metal上限 12.42 GiB・27B Q2_0 16.21 tok/s）、20GB超〜70B級の中大規模モデルや静音常時稼働なら公式仕様ベースの Mac Studio M5 Max 36GB（460 GB/s・¥419,800〜）および Mac mini M5 Pro 64GB（307 GB/s・¥479,800〜目安）または M5 Ultra（1,228 GB/s・¥949,800〜）、32GB以内で公称帯域1,792 GB/sによる単発高速デコードと CUDA/Yasakani 最適化を取るなら RTX 5090（公式 1,792 GB/s・TGP 575W・未実測）を選ぶのが合理的です。
       </p>
     </div>
 
@@ -240,7 +240,7 @@ const jsonLd = [
             <td>120 GB/s・7B〜14B / 27B Q2_0</td>
             <td>307 GB/s・32B〜70B Q4 を1台へ収容</td>
             <td>460〜1,228 GB/s・27B〜125B級 MoE</td>
-            <td>1,792 GB/s・32GB以内の最速デコード</td>
+            <td>公称1,792 GB/s・32GB以内の高速デコード</td>
           </tr>
           <tr>
             <td><strong>電気代・設置環境</strong></td>

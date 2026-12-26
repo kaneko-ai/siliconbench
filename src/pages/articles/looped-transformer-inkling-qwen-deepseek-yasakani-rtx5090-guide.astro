@@ -209,7 +209,7 @@ const jsonLd = [
     </p>
     <ul>
       <li><strong>汎用オーバーヘッドの排除：</strong> GGUF や汎用サービング層を通さず独自形式（<code>.yskn</code>）・カスタム GPU カーネル・KV5 圧縮・MTP（Multi-Token Prediction）を組み合わせ、OpenAI 互換ローカル API として動作します。</li>
-      <li><strong>2つのモード使い分け：</strong> 極限速度向けの「最速モデル」に加え、元モデル <code>Qwen3.8-27B</code> との次トークン一致率 <code>95.24%</code> を掲げる「品質モデル」を選択できます。</li>
+      <li><strong>2つのモード使い分け：</strong> スループット優先の「高速モード（公開仕様呼称）」に加え、元モデル <code>Qwen3.8-27B</code> との次トークン一致率 <code>95.24%</code> を掲げる「品質モデル」を選択できます。</li>
       <li><strong>開発者公開ベンチ（RTX 5090 600W定格・Thinking Off・当ラボ未実測）：</strong> Code edit <code>1,222 tok/s</code>、Long JSONL <code>1,260 tok/s</code>、Structured <code>909 tok/s</code>（品質モデルは <code>930 tok/s</code>）、Translation <code>494 tok/s</code>、Story <code>201 tok/s</code>。汎用 <code>llama.cpp</code> や <code>vLLM</code> に対して単一特化の圧倒的速度を示していますが、特定環境専用である点と 575W 級 GPU の消費電力・騒音は前提条件になります。</li>
     </ul>
 

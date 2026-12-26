@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "phase": "pass1_discovery",
+  "findings": [
+    {
+      "id": "CF-001",
+      "stage": "2_ssr_template_and_jsonld_injection",
+      "severity": "medium",
+      "category": "xss_jsonld_breakout",
+      "files": [
+        "src/lib/geoSchema.js",
+        "src/layouts/BaseLayout.astro",
+        "src/pages/index.astro"
+      ],
+      "lines": [215, 209],
+      "summary": "Inline <script type=\"application/ld+json\"> blocks serialized raw JSON.stringify(schema) via set:html without escaping '<', U+2028, or U+2029.",
+      "attack_vector": "If any upstream JSON data field ever includes '</script>' or '<!--', the HTML parser terminates the script block early and interprets trailing text as HTML/JS."
+    },
+    {
+      "id": "CF-002",
+      "stage": "1_edge_worker_and_headers",
+      "severity": "medium",
+      "category": "dos_unbounded_body_read",
+      "files": [
+        "worker/index.js"
+      ],
+      "lines": [270, 281],
+      "summary": "POST /api/click-event buffered the entire request stream via await request.text() and compared UTF-16 string .length instead of enforcing an upfront Content-Length and streaming UTF-8 byte cap.",
+      "attack_vector": "Oversized chunked bodies buffer fully in Worker memory before rejection, and multibyte UTF-8 payloads (e.g. 800 CJK chars = 2,400 bytes) bypass a 2,048 UTF-16 code-unit check."
+    },
+    {
+      "id": "CF-003",
+      "stage": "3_client_dom_xss_and_sinks",
+      "severity": "low",
+      "category": "dom_innerhtml_sink",
+      "files": [
+        "src/pages/tools/apple-silicon-llm-calculator.astro",
+        "src/pages/en/tools/apple-silicon-llm-calculator.astro"
+      ],
+      "lines": [492, 494],
+      "summary": "Dynamic chart SVG updates used string-concatenated svgEl.innerHTML assignments instead of DOM namespace element creation.",
+      "attack_vector": "String interpolation into innerHTML creates a brittle XSS sink if future refactors pass unvalidated user labels or currency symbols into the SVG."
+    },
+    {
+      "id": "CF-004",
+      "stage": "3_client_dom_xss_and_sinks",
+      "severity": "medium",
+      "category": "dos_unbounded_stdio_buffer",
+      "files": [
+        "mcp-server/server.mjs"
+      ],
+      "lines": [115, 163],
+      "summary": "Local MCP stdio server accumulated incoming stdin chunks and Content-Length payloads into an unbounded Buffer with no maximum frame byte limit.",
+      "attack_vector": "A malformed Content-Length header or unterminated NDJSON line causes unbounded memory growth until process OOM."
+    },
+    {
+      "id": "CF-005",
+      "stage": "5_affiliate_link_integrity_and_a8_locks",
+      "severity": "medium",
+      "category": "advertising_claim_compliance",
+      "files": [
+        "src/lib/vpsTcoUi.js",
+        "src/pages/apple-silicon-llm-matrix.astro",
+        "src/pages/articles/m4-mac-mini-16gb-hybrid-llm-guide.astro",
+        "src/pages/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide.astro",
+        "src/pages/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide.astro",
+        "src/pages/tools/vps-vs-local-mac-cost-calculator.astro",
+        "src/lib/compatibilityEngine.js",
+        "src/lib/verdictSummaries.js",
+        "src/data/llmoTop20.json"
+      ],
+      "lines": [220, 145, 395, 212, 91, 243, 431, 238, 48, 100, 499],
+      "summary": "11 occurrences of unqualified superlative wording (fastest / cheapest equivalents in JA) appeared without explicit measurement condition, contract term, or price scope.",
+      "attack_vector": "Potential misrepresentation risk under Japanese advertising regulations (Act against Unjustifiable Premiums and Misleading Representations)."
+    },
+    {
+      "id": "CF-006",
+      "stage": "1_edge_worker_and_headers",
+      "severity": "low",
+      "category": "missing_strict_csp_header",
+      "files": [
+        "public/_headers"
+      ],
+      "lines": [1, 18],
+      "summary": "public/_headers sets nosniff, X-Frame-Options: DENY, Referrer-Policy, and Permissions-Policy, but does not define an enforcing Content-Security-Policy header.",
+      "attack_vector": "Absence of CSP removes a defense-in-depth layer against unexpected inline or third-party script execution."
+    },
+    {
+      "id": "CF-007",
+      "stage": "1_edge_worker_and_headers",
+      "severity": "low",
+      "category": "referer_pii_leak_candidate",
+      "files": [
+        "worker/index.js"
+      ],
+      "lines": [60, 140],
+      "summary": "Candidate concern that Referer headers or payload.ref values submitted to /api/click-event could leak query tokens, external URLs, or PII into logs/KV.",
+      "attack_vector": "External referer URLs with email or token query strings reflected into KV keys or structured stdout logs."
+    },
+    {
+      "id": "CF-008",
+      "stage": "2_ssr_template_and_jsonld_injection",
+      "severity": "info",
+      "category": "set_html_affiliate_snippet",
+      "files": [
+        "src/components/A8Slot.astro",
+        "src/lib/a8Slots.js"
+      ],
+      "lines": [1, 60],
+      "summary": "A8Slot.astro injects raw HTML snippet strings via set:html from src/lib/a8Slots.js.",
+      "attack_vector": "Potential HTML injection if snippet dictionary accepted untrusted runtime or query input."
+    },
+    {
+      "id": "CF-009",
+      "stage": "1_edge_worker_and_headers",
+      "severity": "info",
+      "category": "deprecated_go_redirect_bypass",
+      "files": [
+        "wrangler.jsonc",
+        "worker/index.js"
+      ],
+      "lines": [9, 13],
+      "summary": "Candidate concern that deprecated /go/* affiliate redirect paths could remain active or return 302/403 instead of 410 Gone.",
+      "attack_vector": "Cloaked redirect routes bypassing direct ASP links or blocking crawlers inconsistently."
+    },
+    {
+      "id": "CF-010",
+      "stage": "4_external_transmission_and_telemetry_gating",
+      "severity": "info",
+      "category": "dev_or_bot_telemetry_firing",
+      "files": [
+        "src/lib/telemetry.js"
+      ],
+      "lines": [1, 80],
+      "summary": "Candidate concern that GA4/Clarity inline loader scripts might fire during local previews, staging hosts, or headless WebDriver verification runs.",
+      "attack_vector": "Unwanted outbound requests to third-party analytics endpoints during automated tests or preview builds."
+    }
+  ]
+}

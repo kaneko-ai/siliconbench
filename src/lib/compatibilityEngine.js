@@ -235,7 +235,7 @@ function buildFaqs(entry) {
     },
     {
       q: `1日4時間推論・残り20時間待機させた場合の電気代と、3年（36ヶ月）VPS比較はどうなりますか？`,
-      a: `稼働 ${hw.loadWatts}W × 4時間 + 待機 ${IDLE_W}W × 20時間（¥${DEFAULT_JPY_PER_KWH}/kWh 仮定）の月額電気代目安は 約¥${monthlyElectricityJpy.toLocaleString()}（年額 約¥${annualElectricityJpy.toLocaleString()}）です。16GB 帯 VPS 最安クラス（${vpsBest.name} 月額 ¥${vpsBest.monthlyJpy.toLocaleString()}）比では ${vpsBest.breakEvenMonth ? `${vpsBest.breakEvenMonth} ヶ月目で Mac 購入＋電気代が逆転する参考試算` : '長期間運用で差が縮まる試算'}になります。`,
+      a: `稼働 ${hw.loadWatts}W × 4時間 + 待機 ${IDLE_W}W × 20時間（¥${DEFAULT_JPY_PER_KWH}/kWh 仮定）の月額電気代目安は 約¥${monthlyElectricityJpy.toLocaleString()}（年額 約¥${annualElectricityJpy.toLocaleString()}）です。16GB 帯 VPS 低価格帯（1ヶ月契約・税込基準）（${vpsBest.name} 月額 ¥${vpsBest.monthlyJpy.toLocaleString()}）比では ${vpsBest.breakEvenMonth ? `${vpsBest.breakEvenMonth} ヶ月目で Mac 購入＋電気代が逆転する参考試算` : '長期間運用で差が縮まる試算'}になります。`,
     },
     {
       q: `${hw.shortLabel} で ${model.shortName} を安全に回すための最大コンテキスト長と代替策は？`,
