@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "selection_rule": "All 12/28 X-launch editorial articles (TechArticle) plus remaining articles ranked by rendered <article> prose character count descending, total 20.",
+  "palette": [
+    "#FFFFFF",
+    "#111111",
+    "#575B5F",
+    "#D8DCE0",
+    "#0369A1"
+  ],
+  "mechanical_gates": {
+    "max_bytes": 12288,
+    "max_elements": 40,
+    "min_rendered_font_px_375": 11,
+    "max_overlaps": 0,
+    "new_pngs_allowed": 0,
+    "new_faqpage_allowed": 0
+  },
+  "entry_count": 20,
+  "entries": [
+    {
+      "rank": 1,
+      "route": "/en/m4-mac-mini-24x7-always-on-power-launchd-guide/",
+      "source_astro": "src/pages/en/m4-mac-mini-24x7-always-on-power-launchd-guide.astro",
+      "lang": "en",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 8082,
+      "svg_id": "demolab-svg-en-m4-mac-mini-24x7-always-on-power-launchd-guide",
+      "ssot_json_sources": [
+        "src/data/compatibilityMatrix.json",
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    },
+    {
+      "rank": 2,
+      "route": "/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "source_astro": "src/pages/articles/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide.astro",
+      "lang": "ja",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 7192,
+      "svg_id": "demolab-svg-ja-m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json",
+        "src/data/compatibilityMatrix.json"
+      ]
+    },
+    {
+      "rank": 3,
+      "route": "/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "source_astro": "src/pages/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide.astro",
+      "lang": "ja",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 6667,
+      "svg_id": "demolab-svg-ja-m4-mac-mini-external-nvme-ssd-llm-storage-guide",
+      "ssot_json_sources": [
+        "src/data/evidence.json"
+      ]
+    },
+    {
+      "rank": 4,
+      "route": "/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+      "source_astro": "src/pages/articles/apple-silicon-metal-oom-swap-thrashing-fix-guide.astro",
+      "lang": "ja",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 6077,
+      "svg_id": "demolab-svg-ja-apple-silicon-metal-oom-swap-thrashing-fix-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json",
+        "src/data/m4-16gb-swap-cliff-v1.json"
+      ]
+    },
+    {
+      "rank": 5,
+      "route": "/articles/japan-vps-5-providers-comparison-bot-llm/",
+      "source_astro": "src/pages/articles/japan-vps-5-providers-comparison-bot-llm.astro",
+      "lang": "ja",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 5080,
+      "svg_id": "demolab-svg-ja-japan-vps-5-providers-comparison-bot-llm",
+      "ssot_json_sources": [
+        "src/data/evidence.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "route": "/articles/rtk-rust-token-killer-m4-benchmark-guide/",
+      "source_astro": "src/pages/articles/rtk-rust-token-killer-m4-benchmark-guide.astro",
+      "lang": "ja",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 4467,
+      "svg_id": "demolab-svg-ja-rtk-rust-token-killer-m4-benchmark-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    },
+    {
+      "rank": 7,
+      "route": "/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark/",
+      "source_astro": "src/pages/articles/m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark.astro",
+      "lang": "ja",
+      "selection_reason": "x_launch_2026_12_28",
+      "prose_chars": 3102,
+      "svg_id": "demolab-svg-ja-m4-mac-mini-16gb-4hour-endurance-thermal-throttling-benchmark",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    },
+    {
+      "rank": 8,
+      "route": "/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+      "source_astro": "src/pages/en/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 10462,
+      "svg_id": "demolab-svg-en-looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json",
+        "src/data/modelSpecsDec2026.json"
+      ]
+    },
+    {
+      "rank": 9,
+      "route": "/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+      "source_astro": "src/pages/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide.astro",
+      "lang": "ja",
+      "selection_reason": "char_count_top",
+      "prose_chars": 10454,
+      "svg_id": "demolab-svg-ja-ai-bot-crawler-traffic-vps-cloudflare-defense-guide",
+      "ssot_json_sources": [
+        "src/data/radarSnapshot.json"
+      ]
+    },
+    {
+      "rank": 10,
+      "route": "/articles/m4-mac-mini-16gb-hybrid-llm-guide/",
+      "source_astro": "src/pages/articles/m4-mac-mini-16gb-hybrid-llm-guide.astro",
+      "lang": "ja",
+      "selection_reason": "char_count_top",
+      "prose_chars": 9795,
+      "svg_id": "demolab-svg-ja-m4-mac-mini-16gb-hybrid-llm-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    },
+    {
+      "rank": 11,
+      "route": "/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+      "source_astro": "src/pages/en/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 9509,
+      "svg_id": "demolab-svg-en-m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
+      "ssot_json_sources": [
+        "src/data/compatibilityMatrix.json",
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    },
+    {
+      "rank": 12,
+      "route": "/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/",
+      "source_astro": "src/pages/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 8823,
+      "svg_id": "demolab-svg-en-m4-mac-mini-external-nvme-ssd-llm-storage-guide",
+      "ssot_json_sources": [
+        "src/data/evidence.json"
+      ]
+    },
+    {
+      "rank": 13,
+      "route": "/en/mac-mini-local-llm-accessories-ssd-ups-power-guide/",
+      "source_astro": "src/pages/en/mac-mini-local-llm-accessories-ssd-ups-power-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 8698,
+      "svg_id": "demolab-svg-en-mac-mini-local-llm-accessories-ssd-ups-power-guide",
+      "ssot_json_sources": [
+        "src/data/evidence.json"
+      ]
+    },
+    {
+      "rank": 14,
+      "route": "/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/",
+      "source_astro": "src/pages/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 8078,
+      "svg_id": "demolab-svg-en-ai-bot-crawler-traffic-vps-cloudflare-defense-guide",
+      "ssot_json_sources": [
+        "src/data/radarSnapshot.json"
+      ]
+    },
+    {
+      "rank": 15,
+      "route": "/en/m4-mac-mini-16gb-hybrid-llm-guide/",
+      "source_astro": "src/pages/en/m4-mac-mini-16gb-hybrid-llm-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 8053,
+      "svg_id": "demolab-svg-en-m4-mac-mini-16gb-hybrid-llm-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    },
+    {
+      "rank": 16,
+      "route": "/en/apple-silicon-metal-oom-swap-thrashing-fix-guide/",
+      "source_astro": "src/pages/en/apple-silicon-metal-oom-swap-thrashing-fix-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 7985,
+      "svg_id": "demolab-svg-en-apple-silicon-metal-oom-swap-thrashing-fix-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json",
+        "src/data/m4-16gb-swap-cliff-v1.json"
+      ]
+    },
+    {
+      "rank": 17,
+      "route": "/articles/selfhosted-git-low-latency-cli-iac-guide/",
+      "source_astro": "src/pages/articles/selfhosted-git-low-latency-cli-iac-guide.astro",
+      "lang": "ja",
+      "selection_reason": "char_count_top",
+      "prose_chars": 7691,
+      "svg_id": "demolab-svg-ja-selfhosted-git-low-latency-cli-iac-guide",
+      "ssot_json_sources": [
+        "src/data/evidence.json"
+      ]
+    },
+    {
+      "rank": 18,
+      "route": "/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide/",
+      "source_astro": "src/pages/articles/looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide.astro",
+      "lang": "ja",
+      "selection_reason": "char_count_top",
+      "prose_chars": 7579,
+      "svg_id": "demolab-svg-ja-looped-transformer-inkling-qwen-deepseek-yasakani-rtx5090-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json",
+        "src/data/modelSpecsDec2026.json"
+      ]
+    },
+    {
+      "rank": 19,
+      "route": "/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide/",
+      "source_astro": "src/pages/en/m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide.astro",
+      "lang": "en",
+      "selection_reason": "char_count_top",
+      "prose_chars": 7390,
+      "svg_id": "demolab-svg-en-m4-mac-mini-16gb-vs-24gb-local-llm-buying-guide",
+      "ssot_json_sources": [
+        "public/data/siliconbench-measured-v1.json",
+        "src/data/compatibilityMatrix.json"
+      ]
+    },
+    {
+      "rank": 20,
+      "route": "/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide/",
+      "source_astro": "src/pages/articles/m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide.astro",
+      "lang": "ja",
+      "selection_reason": "char_count_top",
+      "prose_chars": 7237,
+      "svg_id": "demolab-svg-ja-m5-mac-mini-studio-vs-m4-rtx5090-local-llm-buying-guide",
+      "ssot_json_sources": [
+        "src/data/compatibilityMatrix.json",
+        "public/data/siliconbench-measured-v1.json"
+      ]
+    }
+  ]
+}

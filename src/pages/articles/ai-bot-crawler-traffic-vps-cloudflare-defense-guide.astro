@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 import affiliateLinks from '../../data/affiliates.json';
@@ -207,6 +208,7 @@ const jsonLd = [
   ogType="article"
   jsonLd={jsonLd}
   lang="ja"
+  kpis={[{ label: '読了目安', value: '約17分' }, { label: 'セクション数', value: '7' }, { label: '比較・データ表', value: '4件' }, { label: '最終確認日', value: '2026-12-22' }]}
   alternates={[
     { lang: 'ja', href: '/articles/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/' },
     { lang: 'en', href: '/en/ai-bot-crawler-traffic-vps-cloudflare-defense-guide/' },
@@ -291,140 +293,7 @@ const jsonLd = [
       「最近 VPS のアクセスログが AI クローラーだらけで重い」という体感は、実際のグローバル観測データでも明確に裏付けられています。本記事では Cloudflare Radar API v4（対象期間: <code>{radarSnapshot.period.startTime}</code> 〜 <code>{radarSnapshot.period.endTime}</code>、取得日時: <code>{radarSnapshot.fetchedAt}</code>）から取得した実測値のみをもとに現状を整理します。
     </p>
 
-    <div class="chart-grid">
-      <figure class="chart-card">
-        <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
-          図1：Global vs Japan の Human / Bot 比率 ＆ 認証済みボットカテゴリ内訳（Cloudflare Radar 28日間実測）
-        </figcaption>
-        {(() => {
-          const topCats = radarSnapshot.botCategory.slice(0, 7);
-          const maxCat = Math.max(40, ...topCats.map((c) => c.pct));
-          const svgH = 196 + topCats.length * 44 + 10;
-          return (
-            <svg viewBox={`0 0 360 ${svgH}`} width="360" height={svgH} role="img" aria-label={`GlobalはBot ${globalBotPct}%・Human ${globalHumanPct}%、JapanはBot ${jpBotPct}%・Human ${jpHumanPct}%。認証済みボット内訳は検索エンジン35.07%、AIクローラー15.46%、AIアシスタント11.38%など`}>
-              <rect x="0" y="0" width="360" height={svgH} rx="6" fill="#f8fafc" />
-
-              <!-- セクションA: Human vs Bot 積み上げバー -->
-              <text x="14" y="24" font-size="13.5" font-weight="800" fill="#0f172a">A. HTTP Human vs Bot 比率</text>
-
-              <text x="14" y="48" font-size="13.5" font-weight="700" fill="#334155">世界 (Global)</text>
-              <text x="346" y="48" font-size="13.5" font-weight="700" fill="#334155" text-anchor="end">H {globalHumanPct}% / B {globalBotPct}%</text>
-              <rect x="14" y="55" width={Number((globalHumanPct * 3.32).toFixed(1))} height="18" rx="3" fill="#0369a1" />
-              <rect x={14 + Number((globalHumanPct * 3.32).toFixed(1))} y="55" width={Number((globalBotPct * 3.32).toFixed(1))} height="18" rx="3" fill="#92400e" />
-
-              <text x="14" y="96" font-size="13.5" font-weight="700" fill="#334155">日本 (JP)</text>
-              <text x="346" y="96" font-size="13.5" font-weight="700" fill="#334155" text-anchor="end">H {jpHumanPct}% / B {jpBotPct}%</text>
-              <rect x="14" y="103" width={Number((jpHumanPct * 3.32).toFixed(1))} height="18" rx="3" fill="#0369a1" />
-              <rect x={14 + Number((jpHumanPct * 3.32).toFixed(1))} y="103" width={Number((jpBotPct * 3.32).toFixed(1))} height="18" rx="3" fill="#92400e" />
-
-              <!-- 凡例 -->
-              <rect x="14" y="132" width="12" height="12" rx="2" fill="#0369a1" />
-              <text x="32" y="143" font-size="13.5" fill="#334155">Human（人間）</text>
-              <rect x="166" y="132" width="12" height="12" rx="2" fill="#92400e" />
-              <text x="184" y="143" font-size="13.5" fill="#334155">Bot（自動）</text>
-
-              <!-- セクションB: 認証済みボットカテゴリ上位 -->
-              <line x1="14" y1="158" x2="346" y2="158" stroke="#cbd5e1" stroke-width="1" />
-              <text x="14" y="180" font-size="13.5" font-weight="800" fill="#0f172a">B. 認証済みボット別シェア（上位7）</text>
-
-              {topCats.map((item, idx) => {
-                const y = 204 + idx * 44;
-                const barW = Math.max(4, Number(((item.pct / maxCat) * 332).toFixed(1)));
-                const isAi = item.name === 'AI_CRAWLER' || item.name === 'AI_ASSISTANT';
-                const fillColor = isAi ? '#059669' : '#64748b';
-                const textColor = isAi ? '#065f46' : '#334155';
-                const label = categoryLabelMap[item.name] ?? item.name;
-                return (
-                  <g>
-                    <text x="14" y={y} font-size="13.5" font-weight={isAi ? '800' : '600'} fill={textColor}>{label}</text>
-                    <text x="346" y={y} font-size="13.5" font-weight={isAi ? '800' : '700'} fill={textColor} text-anchor="end">{item.pct}%</text>
-                    <rect x="14" y={y + 6} width="332" height="13" rx="3" fill="#e2e8f0" />
-                    <rect x="14" y={y + 6} width={barW} height="13" rx="3" fill={fillColor} />
-                  </g>
-                );
-              })}
-            </svg>
-          );
-        })()}
-        <p style="font-size: 0.82rem; color: #475569; margin: 0.6rem 0 0;">
-          出典: Cloudflare Radar API (<code>http/summary/bot_class</code>, <code>bots/summary/bot_category</code>)。AI_CRAWLER（{radarSnapshot.botCategory[1].pct}%）と AI_ASSISTANT（{radarSnapshot.botCategory[2].pct}%）を合算すると、認証済みボット全体の <strong>{aiCategorySumPct}%</strong> を AI 関連トラフィックが占めています。
-        </p>
-      </figure>
-
-      <figure class="chart-card">
-        <figcaption style="font-weight: 800; margin-bottom: 0.75rem;">
-          図2：AIボット User-Agent シェア（Global vs JP）とクロール目的別内訳
-        </figcaption>
-        {(() => {
-          const maxUa = Math.max(25, ...topChartUas.flatMap((ua) => [globalAiMap[ua] ?? 0, jpAiMap[ua] ?? 0]));
-          const secAY0 = 68;
-          const uaStep = 50;
-          const divY = secAY0 + topChartUas.length * uaStep + 2;
-          const secBTitleY = divY + 24;
-          const maxPurp = Math.max(55, ...radarSnapshot.aiBotsCrawlPurpose.map((p) => p.pct));
-          let cursorY = secBTitleY + 24;
-          const purpRows = radarSnapshot.aiBotsCrawlPurpose.map((item) => {
-            const label = purposeLabelMap[item.name] ?? item.name;
-            const highlight = item.name === 'Mixed Purpose' || item.name === 'Training';
-            const barW = Math.max(4, Number(((item.pct / maxPurp) * 332).toFixed(1)));
-            const labelY = cursorY;
-            const barY = cursorY + 6;
-            cursorY = barY + 34;
-            return { ...item, label, highlight, barW, labelY, barY };
-          });
-          const svgH = cursorY - 6;
-          return (
-            <svg viewBox={`0 0 360 ${svgH}`} width="360" height={svgH} role="img" aria-label={`AIボットUAシェアはGlobalでGooglebot ${globalAiMap['Googlebot']}%・ClaudeBot ${globalAiMap['ClaudeBot']}%、日本ではClaudeBot ${jpAiMap['ClaudeBot']}%が首位。目的別はMixed Purpose ${radarSnapshot.aiBotsCrawlPurpose[0].pct}%、Training ${radarSnapshot.aiBotsCrawlPurpose[1].pct}%`}>
-              <rect x="0" y="0" width="360" height={svgH} rx="6" fill="#f8fafc" />
-
-              <text x="14" y="24" font-size="13.5" font-weight="800" fill="#0f172a">A. AI ボット UA別シェア比較</text>
-              <rect x="14" y="34" width="12" height="12" rx="2" fill="#0369a1" />
-              <text x="32" y="45" font-size="13.5" fill="#334155">Global (G)</text>
-              <rect x="136" y="34" width="12" height="12" rx="2" fill="#065f46" />
-              <text x="154" y="45" font-size="13.5" fill="#334155">Japan (JP)</text>
-
-              {topChartUas.map((ua, idx) => {
-                const y = secAY0 + idx * uaStep;
-                const gVal = globalAiMap[ua] ?? 0;
-                const jVal = jpAiMap[ua] ?? 0;
-                const gW = Math.max(3, Number(((gVal / maxUa) * 332).toFixed(1)));
-                const jW = Math.max(3, Number(((jVal / maxUa) * 332).toFixed(1)));
-                return (
-                  <g>
-                    <text x="14" y={y} font-size="13.5" font-weight="700" fill="#0f172a">{ua}</text>
-                    <text x="346" y={y} font-size="13.5" font-weight="700" fill="#334155" text-anchor="end">G {gVal}% / JP {jVal}%</text>
-                    <rect x="14" y={y + 6} width="332" height="9" rx="2" fill="#e2e8f0" />
-                    <rect x="14" y={y + 6} width={gW} height="9" rx="2" fill="#0369a1" />
-                    <rect x="14" y={y + 18} width="332" height="9" rx="2" fill="#e2e8f0" />
-                    <rect x="14" y={y + 18} width={jW} height="9" rx="2" fill="#065f46" />
-                  </g>
-                );
-              })}
-
-              <!-- セクションB: クロール目的別 -->
-              <line x1="14" y1={divY} x2="346" y2={divY} stroke="#cbd5e1" stroke-width="1" />
-              <text x="14" y={secBTitleY} font-size="13.5" font-weight="800" fill="#0f172a">B. クロール目的別割合（Global）</text>
-
-              {purpRows.map((item) => (
-                <g>
-                  <text x="14" y={item.labelY} font-size="13.5" font-weight={item.highlight ? '800' : '600'} fill={item.highlight ? '#92400e' : '#334155'}>
-                    {item.label}
-                  </text>
-                  <text x="346" y={item.labelY} font-size="13.5" font-weight={item.highlight ? '800' : '700'} fill={item.highlight ? '#92400e' : '#334155'} text-anchor="end">
-                    {item.pct}%
-                  </text>
-                  <rect x="14" y={item.barY} width="332" height="13" rx="3" fill="#e2e8f0" />
-                  <rect x="14" y={item.barY} width={item.barW} height="13" rx="3" fill={item.highlight ? '#d97706' : '#64748b'} />
-                </g>
-              ))}
-            </svg>
-          );
-        })()}
-        <p style="font-size: 0.82rem; color: #475569; margin: 0.6rem 0 0;">
-          出典: Cloudflare Radar API (<code>ai/bots/summary/user_agent</code>, <code>ai/bots/summary/crawl_purpose</code>)。日本（JP）では <code>other</code> が {jpAiMap['other']}% と多様化している点も特徴です。
-        </p>
-      </figure>
-    </div>
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <p>
       世界全体（Global）と日本国内（<code>location=JP</code>）の AI ボット User-Agent シェアを全項目並べると、検索クローラー以外の比率や日本特有の偏りがより鮮明になります。

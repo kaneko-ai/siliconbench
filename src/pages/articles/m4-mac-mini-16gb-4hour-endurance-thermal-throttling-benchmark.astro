@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = "M4 Mac mini (16GB) 150ラウンド連続推論・熱・Swap耐久実測";
@@ -123,31 +124,7 @@ const jsonLd = [
     </p>
 
     <h2 id="results">2. コンテキスト帯別（1K / 4K / 8K）の耐久実測結果</h2>
-    <div class="chart-card" style="margin: 1.5rem 0;">
-      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：コンテキスト帯別 Decode 平均速度と序盤25%→終盤25%変化率</p>
-      <svg viewBox="0 0 360 236" width="360" height="236" role="img" aria-label="1K帯・4K帯・8K帯のDecode速度とドリフト比較図">
-        <rect x="0" y="0" width="360" height="236" rx="6" fill="#f8fafc" />
-        <text x="14" y="24" font-size="13.5" font-weight="800" fill="#0f172a">Decode 速度安定性（序盤25%→終盤25%）</text>
-
-        <text x="14" y="50" font-size="13.5" font-weight="700" fill="#0f172a">1K 帯 (50回)</text>
-        <text x="346" y="50" font-size="13.5" font-weight="800" fill="#065f46" text-anchor="end">17.67 tok/s (+0.70%)</text>
-        <text x="14" y="67" font-size="13.5" fill="#334155">序盤 17.4 → 終盤 17.52 tok/s</text>
-        <rect x="14" y="73" width="332" height="13" rx="3" fill="#e2e8f0" />
-        <rect x="14" y="73" width="293.3" height="13" rx="3" fill="#065f46" />
-
-        <text x="14" y="112" font-size="13.5" font-weight="700" fill="#0f172a">4K 帯 (50回)</text>
-        <text x="346" y="112" font-size="13.5" font-weight="800" fill="#0369a1" text-anchor="end">16.14 tok/s (+1.65%)</text>
-        <text x="14" y="129" font-size="13.5" fill="#334155">序盤 15.95 → 終盤 16.21 tok/s</text>
-        <rect x="14" y="135" width="332" height="13" rx="3" fill="#e2e8f0" />
-        <rect x="14" y="135" width="267.9" height="13" rx="3" fill="#0369a1" />
-
-        <text x="14" y="174" font-size="13.5" font-weight="700" fill="#0f172a">8K 帯 (50回)</text>
-        <text x="346" y="174" font-size="13.5" font-weight="800" fill="#92400e" text-anchor="end">15.11 tok/s (+1.12%)</text>
-        <text x="14" y="191" font-size="13.5" fill="#334155">序盤 14.88 → 終盤 15.05 tok/s</text>
-        <rect x="14" y="197" width="332" height="13" rx="3" fill="#e2e8f0" />
-        <rect x="14" y="197" width="250.8" height="13" rx="3" fill="#92400e" />
-      </svg>
-    </div>
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <div class="table-wrap">
       <table>

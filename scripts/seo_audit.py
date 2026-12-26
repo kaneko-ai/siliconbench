@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import array
+import heapq
 import json
 from html import unescape
 import math
@@ -151,7 +152,7 @@ def _fast_parse_attrs(attrs_str: str) -> list[tuple[str, str | None]]:
 
 
 def _fast_extract_classes(attrs_str: str, target: set[str]) -> None:
-    if "class" not in attrs_str.lower():
+    if "c" not in attrs_str and "C" not in attrs_str:
         return
     m = _FAST_CLASS_RE.search(attrs_str)
     if not m:
@@ -177,6 +178,7 @@ class PageAuditParser(HTMLParser):
         self.titles: list[str] = []
 
         self.descriptions: list[str] = []
+        self.og_urls: list[str] = []
         self.canonicals: list[str] = []
 
         self.h1_count = 0
@@ -307,6 +309,8 @@ class PageAuditParser(HTMLParser):
         elif tag_lower == "meta" and self.in_head:
             if attr_map.get("name", "").strip().lower() == "description":
                 self.descriptions.append(attr_map.get("content", "").strip())
+            if attr_map.get("property", "").strip().lower() == "og:url":
+                self.og_urls.append(attr_map.get("content", "").strip())
         elif tag_lower == "link" and self.in_head:
             rel_tokens = attr_map.get("rel", "").lower().split()
             if "canonical" in rel_tokens:
@@ -1039,8 +1043,9 @@ def _sameness_score_slice(args: tuple[int, int, float]) -> tuple[int, list[tuple
     h_lists = _SAMENESS_COW["h_lists"]
     m = len(paths)
     sm = SequenceMatcher(None)
+    h_list_lens = [len(x) for x in h_lists]
     checked = 0
-    scored: list[tuple[Any, ...]] = []
+    top25: list[tuple[float, int, int, tuple[Any, ...]]] = []
     fails: list[tuple[Any, ...]] = []
     for j in range(1 + wid, m, nw):
         bj_path = paths[j]
@@ -1051,6 +1056,7 @@ def _sameness_score_slice(args: tuple[int, int, float]) -> tuple[int, list[tuple
         b_hm = h_masks[j]
         b_hl = h_lens[j]
         b_hlist = h_lists[j]
+        len_b_hlist = h_list_lens[j]
         sm_ready = False
         for i in range(j):
             checked += 1
@@ -1072,6 +1078,14 @@ def _sameness_score_slice(args: tuple[int, int, float]) -> tuple[int, list[tuple
                 hi = (h_masks[i] & b_hm).bit_count()
                 if hi:
                     h_jacc = hi / (a_hl + b_hl - hi)
+                    if len(top25) == 25:
+                        la = h_list_lens[i]
+                        denom_h = la + len_b_hlist
+                        if denom_h:
+                            ratio_ub = (2.0 * (la if la < len_b_hlist else len_b_hlist)) / denom_h
+                            comp_ub = 0.40 * sim3 + 0.35 * sim4 + 0.125 * (h_jacc + ratio_ub)
+                            if comp_ub < threshold and (round(comp_ub, 4), -i, -j) < (top25[0][0], top25[0][1], top25[0][2]):
+                                continue
                     if not sm_ready:
                         sm.set_seq2(b_hlist)
                         sm_ready = True
@@ -1082,12 +1096,22 @@ def _sameness_score_slice(args: tuple[int, int, float]) -> tuple[int, list[tuple
             else:
                 simh = 0.0
             comp = 0.40 * sim3 + 0.35 * sim4 + 0.25 * simh
-            item = (round(comp, 4), i, j, paths[i], bj_path, round(sim3, 4), round(sim4, 4), round(simh, 4))
-            scored.append(item)
+            comp_r = round(comp, 4)
             if comp >= threshold:
+                item = (comp_r, i, j, paths[i], bj_path, round(sim3, 4), round(sim4, 4), round(simh, 4))
                 fails.append(item)
-    scored.sort(key=lambda x: (x[0], -x[1], -x[2]), reverse=True)
-    return checked, scored[:25], fails
+                if len(top25) < 25:
+                    heapq.heappush(top25, (comp_r, -i, -j, item))
+                elif (comp_r, -i, -j) > (top25[0][0], top25[0][1], top25[0][2]):
+                    heapq.heapreplace(top25, (comp_r, -i, -j, item))
+            elif len(top25) < 25:
+                item = (comp_r, i, j, paths[i], bj_path, round(sim3, 4), round(sim4, 4), round(simh, 4))
+                heapq.heappush(top25, (comp_r, -i, -j, item))
+            elif (comp_r, -i, -j) > (top25[0][0], top25[0][1], top25[0][2]):
+                item = (comp_r, i, j, paths[i], bj_path, round(sim3, 4), round(sim4, 4), round(simh, 4))
+                heapq.heapreplace(top25, (comp_r, -i, -j, item))
+    top25.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    return checked, [x[3] for x in top25], fails
 
 
 def _sameness_pack_slice(indices: list[int]) -> list[tuple[int, list[tuple[int, int]], int]]:
@@ -2026,6 +2050,7 @@ def _audit_single_html_file(job: tuple[str, str]) -> dict[str, Any]:
         "css_classes": page_parser.css_classes,
         "main_links": page_parser.main_links,
         "contextual_main_links": page_parser.contextual_main_links,
+        "og_url": page_parser.og_urls[0] if page_parser.og_urls else "",
     }
     return {
         "skipped": False,
@@ -2064,36 +2089,17 @@ def _audit_single_html_file(job: tuple[str, str]) -> dict[str, Any]:
     }
 
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(
-        description="SiliconBench 決定論的 SEO・アフィリエイト規約・ブランド分離監査"
-    )
-    parser.add_argument("--dist", type=Path, default=repo_root / "dist")
-    parser.add_argument(
-        "--affiliate-json",
-        type=Path,
-        default=repo_root / "src" / "data" / "affiliates.json",
-    )
-    parser.add_argument(
-        "--articles-dir",
-        type=Path,
-        default=repo_root / "src" / "pages",
-    )
-    parser.add_argument(
-        "--css-file",
-        type=Path,
-        default=repo_root / "src" / "styles" / "global.css",
-    )
-    parser.add_argument(
-        "--facts-out",
-        type=Path,
-        default=Path("/tmp/siliconbench_seo_facts.json"),
-    )
-    args = parser.parse_args()
-
-    dist_dir: Path = args.dist.resolve()
-    facts_out: Path = args.facts_out.resolve()
+def run_seo_audit(
+    dist_dir: Path,
+    affiliate_json: Path,
+    articles_dir: Path,
+    css_file: Path,
+    facts_out: Path,
+    repo_root: Path | None = None,
+) -> tuple[int, dict[str, Any], dict[str, Any]]:
+    resolved_root = repo_root if repo_root is not None else Path(__file__).resolve().parent.parent
+    dist_dir = dist_dir.resolve()
+    facts_out = facts_out.resolve()
 
     # dist/ 配下を汚さない安全ガード
     try:
@@ -2102,13 +2108,13 @@ def main() -> int:
             f"ERROR: --facts-out は dist/ 配下以外に指定してください: {facts_out}",
             file=sys.stderr,
         )
-        return 1
+        return 1, {}, {}
     except ValueError:
         pass
 
     if not dist_dir.exists():
         print(f"ERROR: dist ディレクトリが存在しません: {dist_dir}", file=sys.stderr)
-        return 1
+        return 1, {}, {}
 
     from types import SimpleNamespace
 
@@ -2165,22 +2171,22 @@ def main() -> int:
     all_violations.extend(robots_violations)
 
     affiliate_facts, affiliate_violations = audit_affiliates(
-        args.affiliate_json.resolve(),
-        args.articles_dir.resolve(),
+        affiliate_json.resolve(),
+        articles_dir.resolve(),
         page_parsers,
     )
     all_violations.extend(affiliate_violations)
 
     worker_violations = audit_worker_redirects(
-        repo_root / "worker" / "redirects.js",
-        args.affiliate_json.resolve(),
+        resolved_root / "worker" / "redirects.js",
+        affiliate_json.resolve(),
     )
     all_violations.extend(worker_violations)
 
     hreflang_facts, hreflang_violations = audit_hreflang(page_facts)
     all_violations.extend(hreflang_violations)
 
-    css_facts, css_violations = audit_css_classes(page_parsers, args.css_file.resolve())
+    css_facts, css_violations = audit_css_classes(page_parsers, css_file.resolve())
     all_violations.extend(css_violations)
 
     internal_link_facts, internal_link_violations = audit_internal_links(dist_dir, page_parsers)
@@ -2246,7 +2252,46 @@ def main() -> int:
     )
 
     print_summary(facts_payload)
-    return 0 if not all_violations else 1
+    return (0 if not all_violations else 1), facts_payload, page_parsers
+
+
+def main() -> int:
+    repo_root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(
+        description="SiliconBench 決定論的 SEO・アフィリエイト規約・ブランド分離監査"
+    )
+    parser.add_argument("--dist", type=Path, default=repo_root / "dist")
+    parser.add_argument(
+        "--affiliate-json",
+        type=Path,
+        default=repo_root / "src" / "data" / "affiliates.json",
+    )
+    parser.add_argument(
+        "--articles-dir",
+        type=Path,
+        default=repo_root / "src" / "pages",
+    )
+    parser.add_argument(
+        "--css-file",
+        type=Path,
+        default=repo_root / "src" / "styles" / "global.css",
+    )
+    parser.add_argument(
+        "--facts-out",
+        type=Path,
+        default=Path("/tmp/siliconbench_seo_facts.json"),
+    )
+    args = parser.parse_args()
+
+    rc, _facts, _parsers = run_seo_audit(
+        dist_dir=args.dist,
+        affiliate_json=args.affiliate_json,
+        articles_dir=args.articles_dir,
+        css_file=args.css_file,
+        facts_out=args.facts_out,
+        repo_root=repo_root,
+    )
+    return rc
 
 
 if __name__ == "__main__":

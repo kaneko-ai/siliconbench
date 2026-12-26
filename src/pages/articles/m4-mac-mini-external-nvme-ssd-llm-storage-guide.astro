@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) 外付けNVMe SSD選びとLLM保管設計';
@@ -87,6 +88,7 @@ const jsonLd = [
   canonicalPath={canonicalPath}
   ogType="article"
   jsonLd={jsonLd}
+  kpis={[{ label: '読了目安', value: '約11分' }, { label: 'セクション数', value: '8' }, { label: '比較・データ表', value: '3件' }, { label: '最終確認日', value: '2026-11-28' }]}
   alternates={[
     { lang: 'ja', href: '/articles/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
     { lang: 'en', href: '/en/m4-mac-mini-external-nvme-ssd-llm-storage-guide/' },
@@ -146,42 +148,7 @@ const jsonLd = [
       Amazon や量販店で外付け SSD を探すと、「最大 2,000 MB/s（USB 3.2 Gen 2x2 / 20Gbps）」と書かれた製品が多く見つかります。しかし、<strong>Apple Silicon（M1〜M4）の Mac は USB 3.2 Gen 2x2 規格をサポートしていません</strong>。結果として 20Gbps 対応 SSD を繋いでも <strong>USB 3.2 Gen 2（10Gbps）上限で頭打ち</strong> になります。
     </p>
 
-    <div class="chart-card" style="margin: 1.5rem 0;">
-      <p style="font-weight: 800; margin: 0 0 0.75rem;">図1：Apple Silicon (M4 Mac mini) 接続時の規格別・理論リンク帯域の違い</p>
-      <svg viewBox="0 0 360 264" width="360" height="264" role="img" aria-label="Apple SiliconにおけるUSB 3.2 Gen 2、Gen 2x2フォールバック、USB4 40Gbpsのリンク帯域比較図" style="width: 100%; height: auto; display: block;">
-        <rect x="0" y="0" width="360" height="264" rx="6" fill="#f8fafc" />
-        <line x1="14" y1="16" x2="14" y2="232" stroke="#cbd5e1" stroke-width="1" />
-        <line x1="97" y1="16" x2="97" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="180" y1="16" x2="180" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="263" y1="16" x2="263" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="346" y1="16" x2="346" y2="232" stroke="#e2e8f0" stroke-dasharray="4 4" />
-        <line x1="14" y1="232" x2="346" y2="232" stroke="#52525b" stroke-width="1.2" />
-
-        <!-- USB 3.2 Gen 2 -->
-        <text x="14" y="34" font-size="13.5" font-weight="700" fill="#0f172a">USB 3.2 Gen 2（標準10Gbps）</text>
-        <text x="14" y="52" font-size="13.5" font-weight="700" fill="#334155">10 Gbps（実用・安価）</text>
-        <rect x="14" y="59" width="332" height="16" rx="3" fill="#e2e8f0" />
-        <rect x="14" y="59" width="83" height="16" rx="3" fill="#334155" />
-
-        <!-- USB 3.2 Gen 2x2 -->
-        <text x="14" y="102" font-size="13.5" font-weight="700" fill="#92400e">USB 3.2 Gen 2x2（20Gbps製品）</text>
-        <text x="14" y="120" font-size="13.5" font-weight="700" fill="#92400e">Macでは 10 Gbps へ低下（非対応）</text>
-        <rect x="14" y="127" width="332" height="16" rx="3" fill="#e2e8f0" />
-        <rect x="14" y="127" width="83" height="16" rx="3" fill="#92400e" />
-        <rect x="97" y="127" width="83" height="16" rx="3" fill="none" stroke="#92400e" stroke-dasharray="4 3" />
-
-        <!-- USB4 / TB4 -->
-        <text x="14" y="170" font-size="13.5" font-weight="800" fill="#065f46">USB4 / Thunderbolt 4（40Gbps）</text>
-        <text x="14" y="188" font-size="13.5" font-weight="800" fill="#065f46">40 Gbps フル対応（高速ロード）</text>
-        <rect x="14" y="195" width="332" height="16" rx="3" fill="#065f46" />
-
-        <text x="14" y="254" font-size="13.5" fill="#334155" text-anchor="start">0</text>
-        <text x="97" y="254" font-size="13.5" fill="#334155" text-anchor="middle">10G</text>
-        <text x="180" y="254" font-size="13.5" fill="#334155" text-anchor="middle">20G</text>
-        <text x="263" y="254" font-size="13.5" fill="#334155" text-anchor="middle">30G</text>
-        <text x="346" y="254" font-size="13.5" fill="#334155" text-anchor="end">40 Gbps</text>
-      </svg>
-    </div>
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <div class="table-wrap">
       <table>

@@ -4,17 +4,17 @@
  *
  *   npm run build && node scripts/verify_preship_audit.mjs
  *
- * Starts `astro preview` on a free port and drives headless Chromium over every
- * built page at 390px and 1440px. Fails on: horizontal scroll, a visible link
- * under 40px tall at 390px, a badge/PR note (.sb-calc-badge, .sb-offer-badge,
+ * Serves preloaded `dist/` bytes from an in-process Node HTTP server (Keep-Alive)
+ * and drives headless Chromium with an 8-tab concurrent pool per viewport over every
+ * built page at 375px, 390px, and 1440px. Fails on: horizontal scroll, a visible link
+ * under 40px tall under 768px, a badge/PR note (.sb-calc-badge, .sb-offer-badge,
  * .brand-badge, .site-pr-badge, .sb-pr-note) under 12px (or wrapping/overflow),
  * a console error, an internal link with no built target, or JSON-LD `sameAs`
  * in the HTML. Requests to other origins are aborted, so no ASP endpoint is hit.
  */
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:net';
+import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -25,6 +25,7 @@ const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
 ];
+const CONCURRENCY = 8;
 const MIN_TAP_PX = 40;
 const MIN_BADGE_PX = 12;
 // 12px（0.75rem）以上を強制するバッジ・PR注記セレクタ一覧（Shift Left 再発防止）
@@ -36,44 +37,93 @@ const FONT_CHECK_SELECTORS = [
   '.sb-pr-note',
 ];
 
-function builtPages(dir = DIST) {
-  const out = [];
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) out.push(...builtPages(full));
-    else if (name === 'index.html') out.push('/' + relative(DIST, dir).split('\\').join('/') + (dir === DIST ? '' : '/'));
-  }
-  return out.sort();
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+};
+
+function preloadDist(dir) {
+  const fileMap = new Map();
+  const validPaths = new Set();
+  const pages = [];
+  const sameAsPages = [];
+
+  const walk = (cur) => {
+    for (const name of readdirSync(cur)) {
+      const full = join(cur, name);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+      } else {
+        const rel = '/' + relative(dir, full).split('\\').join('/');
+        const buf = readFileSync(full);
+        fileMap.set(rel, {
+          buf,
+          mime: MIME_TYPES[extname(name).toLowerCase()] || 'application/octet-stream',
+        });
+        validPaths.add(rel);
+        if (name === 'index.html') {
+          const route = '/' + relative(dir, cur).split('\\').join('/') + (cur === dir ? '' : '/');
+          pages.push(route);
+          validPaths.add(route);
+          if (route.length > 1 && route.endsWith('/')) validPaths.add(route.slice(0, -1));
+          if (buf.includes('"sameAs"')) sameAsPages.push(route);
+        }
+      }
+    }
+  };
+  walk(dir);
+  pages.sort();
+  sameAsPages.sort();
+  return { fileMap, validPaths, pages, sameAsPages };
 }
 
-function freePort() {
+function startStaticServer(fileMap) {
   return new Promise((resolve, reject) => {
-    const srv = createServer();
+    const srv = createServer((req, res) => {
+      let urlPath = '/';
+      try {
+        urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      } catch {
+        res.writeHead(400);
+        res.end('Bad Request');
+        return;
+      }
+      let entry = fileMap.get(urlPath);
+      if (!entry && urlPath.endsWith('/')) entry = fileMap.get(`${urlPath}index.html`);
+      if (!entry && !extname(urlPath)) entry = fileMap.get(`${urlPath}/index.html`);
+      if (!entry) {
+        res.writeHead(404);
+        res.end('Not Found');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': entry.mime,
+        'Content-Length': entry.buf.length,
+        Connection: 'keep-alive',
+      });
+      res.end(entry.buf);
+    });
+    srv.keepAliveTimeout = 60_000;
     srv.once('error', reject);
     srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address();
-      srv.close(() => resolve(port));
+      resolve({ srv, origin: `http://127.0.0.1:${srv.address().port}` });
     });
   });
-}
-
-async function waitForServer(origin, child) {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error(`preview server exited with code ${child.exitCode}`);
-    try {
-      if ((await fetch(origin + '/')).ok) return;
-    } catch {
-      /* not up yet */
-    }
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  throw new Error('preview server did not start within 30s');
-}
-
-function hasBuiltTarget(pathname) {
-  const p = join(DIST, decodeURIComponent(pathname));
-  return (existsSync(p) && statSync(p).isFile()) || existsSync(join(p, 'index.html'));
 }
 
 function measure(selectors) {
@@ -110,23 +160,27 @@ function measure(selectors) {
 
 async function main() {
   if (!existsSync(join(DIST, 'index.html'))) throw new Error('dist/ not found: run `npm run build` first');
-  const pages = builtPages();
+  const { fileMap, validPaths, pages, sameAsPages } = preloadDist(DIST);
   const failures = [];
   const stats = {};
 
-  const sameAsPages = pages.filter((p) => readFileSync(join(DIST, p, 'index.html'), 'utf8').includes('"sameAs"'));
+  const hasBuiltTarget = (pathname) => {
+    let decoded = pathname;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      return false;
+    }
+    if (validPaths.has(decoded)) return true;
+    const normalized = decoded.endsWith('/') ? decoded : `${decoded}/`;
+    return validPaths.has(normalized);
+  };
+
   for (const p of sameAsPages) failures.push(`${p}: JSON-LD sameAs is still emitted`);
 
-  const port = await freePort();
-  const origin = `http://127.0.0.1:${port}`;
-  const server = spawn(
-    process.execPath,
-    [join(ROOT, 'node_modules', 'astro', 'astro.js'), 'preview', '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] },
-  );
+  const { srv, origin } = await startStaticServer(fileMap);
   let browser;
   try {
-    await waitForServer(origin, server);
     browser = await chromium.launch();
     const brokenInternal = new Set();
     for (const vp of VIEWPORTS) {
@@ -145,19 +199,43 @@ async function main() {
       };
       const ctx = await browser.newContext({ viewport: vp });
       await ctx.route((u) => u.origin !== origin, (r) => r.abort());
-      const page = await ctx.newPage();
-      const errors = [];
-      page.on('console', (m) => {
-        // 外部オリジンは上で遮断しているため、その読込失敗はエラーに数えない
-        if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(m.text());
-      });
-      page.on('pageerror', (e) => errors.push(String(e)));
-      for (const p of pages) {
-        errors.length = 0;
-        const res = await page.goto(origin + p, { waitUntil: 'load' });
+
+      const poolSize = Math.min(CONCURRENCY, pages.length);
+      const tabPool = await Promise.all(Array.from({ length: poolSize }, () => ctx.newPage()));
+      const pageResults = new Array(pages.length);
+      let nextIdx = 0;
+
+      const worker = async (page) => {
+        const errors = [];
+        page.on('console', (m) => {
+          // 外部オリジンは上で遮断しているため、その読込失敗はエラーに数えない
+          if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(m.text());
+        });
+        page.on('pageerror', (e) => errors.push(String(e)));
+
+        while (true) {
+          const idx = nextIdx;
+          nextIdx += 1;
+          if (idx >= pages.length) break;
+          const p = pages[idx];
+          errors.length = 0;
+          const res = await page.goto(origin + p, { waitUntil: 'load' });
+          const m = await page.evaluate(measure, FONT_CHECK_SELECTORS);
+          pageResults[idx] = {
+            status: res ? res.status() : null,
+            m,
+            errors: [...errors],
+          };
+        }
+      };
+
+      await Promise.all(tabPool.map((pg) => worker(pg)));
+
+      for (let idx = 0; idx < pages.length; idx += 1) {
+        const p = pages[idx];
+        const { status, m, errors } = pageResults[idx];
         const where = `${vp.width}px ${p}`;
-        if (!res || res.status() !== 200) failures.push(`${where}: HTTP ${res ? res.status() : 'no response'}`);
-        const m = await page.evaluate(measure, FONT_CHECK_SELECTORS);
+        if (status !== 200) failures.push(`${where}: HTTP ${status !== null ? status : 'no response'}`);
         if (m.hscroll) {
           s.hscroll += 1;
           failures.push(`${where}: horizontal scroll`);
@@ -202,7 +280,7 @@ async function main() {
     stats.pagesWithSameAs = sameAsPages.length;
   } finally {
     if (browser) await browser.close();
-    server.kill('SIGTERM');
+    srv.close();
   }
 
   console.log(JSON.stringify(stats, null, 2));

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import A8Slot from '../../components/A8Slot.astro';
 
@@ -154,35 +155,7 @@ const jsonLd = [
       同じ 27B クラスのモデルでも、量子化方式を 1-bit / Q2 系・Q4 系・Q8 系のどれにするかで必要メモリは数倍変わります。16GB 機と 24GB 機で「Metal 上限に収まるライン」を整理しました。詳細は <a href="/tools/apple-silicon-llm-calculator/">VRAM・電気代計算ツール</a> でも手元の数値を入れて試算できます。
     </p>
 
-    <figure class="sb-demolab-fig" data-viz="article-benchmark">
-      <figcaption class="sb-demolab-caption">図1：16GB（実測上限 12.42 GiB）vs 24GB（推定上限 約18.0 GiB）とモデル重み</figcaption>
-      <svg class="sb-demolab-svg" data-demolab-svg="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 264" width="360" height="264" role="img" aria-label="16GB Metal上限 12.42 GiB と 24GB推定上限 18.0 GiB に対する 27B Q2_0 7.37 GiB、Qwen3.6 35B-A3B 13.9 GB、27B Q4_K_M 約16.5 GiB、Muse Glimmer 30B 19.6 GB の比較図">
-        <rect x="0" y="0" width="360" height="264" fill="#FFFFFF" />
-        <text x="12" y="18" font-size="13" font-weight="700" fill="#0369A1">16G実測 12.42</text>
-        <text x="348" y="18" font-size="13" font-weight="600" fill="#575B5F" text-anchor="end">24G推定 ~18.0 GiB</text>
-        <line x1="12" y1="28" x2="12" y2="234" stroke="#D8DCE0" stroke-width="1" />
-        <line x1="185.9" y1="24" x2="185.9" y2="234" stroke="#0369A1" stroke-width="1.5" stroke-dasharray="4 3" />
-        <line x1="264" y1="24" x2="264" y2="234" stroke="#575B5F" stroke-width="1" stroke-dasharray="4 3" />
-        <line x1="12" y1="234" x2="348" y2="234" stroke="#111111" stroke-width="1" />
-        <text x="12" y="48" font-size="13" font-weight="700" fill="#111111">27B Q2_0 (実測)</text>
-        <text x="348" y="48" font-size="13" font-weight="700" fill="#0369A1" text-anchor="end">7.37 GiB</text>
-        <rect x="12" y="55" width="103.2" height="10" fill="#0369A1" />
-        <text x="12" y="98" font-size="13" fill="#111111">Qwen3.6 35B-A3B</text>
-        <text x="348" y="98" font-size="13" fill="#575B5F" text-anchor="end">13.9 GB</text>
-        <rect x="12" y="105" width="194.6" height="10" fill="#111111" />
-        <text x="12" y="148" font-size="13" fill="#111111">27B Q4_K_M (推定)</text>
-        <text x="348" y="148" font-size="13" fill="#575B5F" text-anchor="end">~16.5 GiB</text>
-        <rect x="12" y="155" width="231" height="10" fill="#575B5F" />
-        <text x="12" y="198" font-size="13" fill="#111111">Muse Glimmer 30B</text>
-        <text x="348" y="198" font-size="13" fill="#575B5F" text-anchor="end">19.6 GB</text>
-        <rect x="12" y="205" width="274.4" height="10" fill="#575B5F" />
-        <text x="12" y="254" font-size="13" fill="#575B5F">0</text>
-        <text x="180" y="254" font-size="13" fill="#575B5F" text-anchor="middle">12</text>
-        <text x="264" y="254" font-size="13" fill="#575B5F" text-anchor="middle">18</text>
-        <text x="348" y="254" font-size="13" fill="#575B5F" text-anchor="end">24 GiB</text>
-      </svg>
-      <p class="sb-demolab-note">青実棒＝M4 16GB 実測値（12.42 GiB 上限・7.37 GiB）。濃墨・灰棒＝公開仕様または理論推定値。</p>
-    </figure>
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <div class="table-wrap">
       <table>

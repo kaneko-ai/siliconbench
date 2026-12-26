@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BenchmarkCharts from '../../components/BenchmarkCharts.astro';
+import DemolabSsoSvg from '../../components/DemolabSsoSvg.astro';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 
 const pageTitle = 'M4 Mac mini (16GB) ローカルLLM × API ハイブリッド常時運用';
@@ -266,7 +266,7 @@ const jsonLd = [
       </table>
     </div>
 
-    <BenchmarkCharts />
+    <DemolabSsoSvg canonicalPath={canonicalPath} />
 
     <p>
       注目すべきは、速度（<code>10.30 → 16.21 tok/s</code>）以上に<strong>メモリ挙動の劇的な安定化</strong>です。16GB Mac でローカルLLMを常駐させると他のアプリやブラウザの動作が重くなりがちですが、不要な RAM キャッシュ等を停止するだけでプロセス専有の物理フットプリントが <strong><code>2.840 GB → 0.897 GB</code>（-68.4%）</strong>、常駐ヒープが <strong><code>2,374 MB → 236 MB</code>（-90.1%）</strong> まで縮み、Swap の増加も止まりました。
